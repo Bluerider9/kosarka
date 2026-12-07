@@ -54,7 +54,7 @@ const clan = (k) => chip(CLANARINA[k].label, CLANARINA[k].cls);
 const GRUPE_PRIJAVA = ['Selekcija', 'Škola košarke – OŠ 1', 'Škola košarke – OŠ 2', 'Škola košarke – OŠ 3'];
 const GRUPE_DODJELA = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke – OŠ 1', 'Škola košarke – OŠ 2', 'Škola košarke – OŠ 3'];
 const prijave = [
-  { id: 101, dat: '24.11.2026.', ime: 'Dora', prezime: 'Šarić', rod: '2014-03-18', adresa: 'Ulica primjera 12', pbr: '10000', mjesto: 'Zagreb', oib: '54321098766', mob: '091 234 5678', email: 'roditelj.saric@example.com', grupa: 'Selekcija', majica: '152', foto: true, status: 'ceka' },
+  { id: 101, dat: '24.11.2026.', ime: 'Dora', prezime: 'Šarić', rod: '2014-03-18', adresa: 'Ulica primjera 12', pbr: '10000', mjesto: 'Zagreb', oib: '54321098766', mob: '091 234 5678', email: 'roditelj.saric@example.com', emailR2: 'otac.saric@example.com', emailIgr: 'dora.saric@example.com', grupa: 'Selekcija', majica: '152', foto: true, status: 'ceka' },
   { id: 102, dat: '23.11.2026.', ime: 'Ema', prezime: 'Kovač', rod: '2016-09-02', adresa: 'Trg primjera 3', pbr: '10020', mjesto: 'Zagreb', oib: '87654321011', mob: '098 111 2233', email: 'kovac.ema.mama@example.com', grupa: 'Škola košarke – OŠ 1', majica: '128', foto: false, status: 'ceka', dup: true },
   { id: 100, dat: '20.11.2026.', ime: 'Tia', prezime: 'Lončar', rod: '2013-06-11', adresa: 'Cesta primjera 7', pbr: '10010', mjesto: 'Zagreb', oib: '11111111119', mob: '095 555 1212', email: 'loncar.tia@example.com', grupa: 'Selekcija', majica: '164', foto: true, status: 'odobreno', dodijeljeno: 'U14' },
 ];
@@ -847,12 +847,12 @@ const SCREENS = {
 
         <div class="step stack" data-stepbox="2" hidden>
           <div class="sub-title">Kontakt roditelja</div>
-          ${field('mob', 'Mobitel', { type: 'tel' })}${field('email', 'E-mail', { type: 'email' })}
-          <div class="meta">Na ovaj e-mail stiže potvrda prijave i pristup aplikaciji.</div>
-          ${field('emailR2', 'E-mail drugog roditelja (neobavezno)', { type: 'email' })}
-          <div class="meta">Ako se i drugi roditelj želi prijaviti u aplikaciju, upišite njegovu adresu: nakon potvrde prijave dobiva poziv za vlastiti račun. Može i kasnije iz aplikacije. Djevojčica se prijavljuje samo preko roditelja; njezin poziv šaljete naknadno u aplikaciji.</div>
-          ${field('emailIgr', 'E-mail djevojčice (neobavezno)', { type: 'email' })}
-          <div class="meta">Ako djevojčica ima vlastitu adresu, nakon potvrde prijave dobiva poziv za svoj račun uz vašu privolu. Može i kasnije iz aplikacije.</div>
+          ${field('mob', 'Mobitel', { type: 'tel' })}${field('email', 'E-mail roditelja', { type: 'email' })}
+          <div class="meta">Na ovu adresu stiže potvrda prijave i poziv za vaš račun u aplikaciji.</div>
+          ${field('emailR2', 'E-mail drugog roditelja (neobavezno)', { type: 'email', ph: 'neobavezno' })}
+          <div class="meta">Nakon potvrde prijave i drugi roditelj dobiva poziv za vlastiti račun.</div>
+          ${field('emailIgr', 'E-mail djevojčice (neobavezno)', { type: 'email', ph: 'neobavezno' })}
+          <div class="meta">Nakon potvrde prijave djevojčica dobiva poziv za vlastiti račun, uz vašu privolu. Svaka osoba treba svoju adresu. Pozive možete poslati i kasnije iz aplikacije.</div>
           <div class="sub-title">Grupa</div>
           ${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
           <div class="meta">Ako se prijavljujete u selekciju, trener određuje u koju točno spada.</div>
@@ -1481,7 +1481,7 @@ document.addEventListener('click', (e) => {
     modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">${p.ime} ${p.prezime}</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
       ${p.dup && p.status === 'ceka' ? '<div class="alert">⚠ OIB se podudara s postojećom prijavom/članicom. Provjeri prije potvrde.</div>' : ''}
       <div class="kvs">${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}${red('Adresa', `${p.adresa}, ${p.pbr} ${p.mjesto}`)}
-      ${red('Mobitel', p.mob)}${red('E-mail', p.email)}${red('Zatražena grupa', p.grupa)}${red('Veličina majice', p.majica)}${red('Privola za fotografiju', p.foto ? 'Da' : 'Ne')}</div>
+      ${red('Mobitel', p.mob)}${red('E-mail roditelja', p.email)}${red('E-mail drugog roditelja', p.emailR2 ? p.emailR2 : 'nije upisan')}${red('E-mail djevojčice', p.emailIgr ? p.emailIgr : 'nije upisan')}${red('Zatražena grupa', p.grupa)}${red('Veličina majice', p.majica)}${red('Privola za fotografiju', p.foto ? 'Da' : 'Ne')}</div>
       ${p.status === 'ceka' ? `<div class="field" style="margin-top:16px"><label>Dodijeli grupu</label><select class="input" id="dodjela">${GRUPE_DODJELA.map((g) => `<option ${g === (p.grupa === 'Selekcija' ? 'U14' : p.grupa) ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
       <div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i pošalji welcome mail</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>`
       : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}
@@ -1493,7 +1493,7 @@ document.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const p = prijave.find((x) => x.id === +act.dataset.id);
-    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela').value; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na <b>${p.email}</b>:</div>${mailPreview(p)}<button class="btn block" style="margin-top:14px" data-close>Zatvori</button>`); }
+    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela').value; if (p.emailR2 || p.emailIgr) { const pozivi = (state.pozivi = state.pozivi || {}); pozivi[p.id] = [p.emailR2 && `drugi roditelj (${p.emailR2})`, p.emailIgr && `djevojčica (${p.emailIgr})`].filter(Boolean); } render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na <b>${p.email}</b>:${(state.pozivi && state.pozivi[p.id] || []).length ? `<br>Pozivi za vlastiti račun poslani su na: ${state.pozivi[p.id].join(' i ')}.` : ''}</div>${mailPreview(p)}<button class="btn block" style="margin-top:14px" data-close>Zatvori</button>`); }
     else if (act.dataset.act === 'odbij') {
       const RAZLOZI = ['Duplikat prijave', 'Nepotpuni ili neispravni podaci', 'Neispravan OIB', 'Nema slobodnih mjesta u grupi', 'Izvan dobne granice', 'Roditelj je odustao'];
       modal(`<h2 style="font-size:var(--fs-xl);margin-bottom:4px">Odbij registraciju</h2><div class="meta" style="margin-bottom:14px">${p.ime} ${p.prezime} · ${p.email}</div>
