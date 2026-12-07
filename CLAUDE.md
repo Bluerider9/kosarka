@@ -186,7 +186,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 ## Baza (admin)
 
-- Admin izbornik ima stavku **Baza**: jedna tablica (izgled kao proračunska) s tabovima, svaki tab je jedna tablica buduće MySQL baze: Igračice, Grupe, Uplate, Falcoini, Ormar, Narudžbe, Novosti, Tjedni zadaci (broj redaka na tabu). Nazivi stupaca su nazivi polja u bazi (npr. `ime_prezime`), sticky zaglavlje, brojevi redaka, pretraga po tablici, **Izvezi CSV** za aktivni tab. U prototipu je samo za čitanje ("Novi redak" još nije u prototipu). Prava aplikacija: ista pregledna tablica nad stvarnim tablicama (uređivanje ćelija, uvoz iz Relaga).
+- Admin izbornik ima stavku **Baza**: jedna tablica (izgled kao proračunska) s tabovima, svaki tab je jedna tablica buduće MySQL baze: Igračice, Grupe, Uplate, Falcoini, Ormar, Narudžbe, Novosti, Tjedni zadaci (broj redaka na tabu). Nazivi stupaca su nazivi polja u bazi (npr. `ime_prezime`), sticky zaglavlje, brojevi redaka, pretraga po tablici, **Izvezi CSV** za aktivni tab. **Tab Igračice ima stupac `aktivna` s kvačicom** (admin označava aktivnu / neaktivnu igračicu; polje `neaktivna` na igračici; u Članovima stupac Status i brojač "N aktivnih · M neaktivnih"; CSV izvozi da/ne). Neaktivne se još ne filtriraju iz popisa trenera, dolazaka i članarina (otvoreno). U prototipu je ostalo samo za čitanje ("Novi redak" još nije u prototipu). Prava aplikacija: ista pregledna tablica nad stvarnim tablicama (uređivanje ćelija, uvoz iz Relaga).
 
 ## Fotografije igračica i logotipi protivnika (admin)
 

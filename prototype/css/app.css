@@ -1304,3 +1304,7 @@ button.card.utk-sum { background: #fff; padding: 14px; }
 .cal-row[data-utkuredi]:hover { filter: brightness(.97); }
 .cal-edit { position: absolute; top: 8px; right: 10px; display: inline-flex; color: var(--navy); opacity: .7; }
 .cal-row[data-utkuredi]:hover .cal-edit { opacity: 1; }
+/* aktivna / neaktivna igračica (Baza) */
+.aktiv-chk { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+.aktiv-chk input { width: 18px; height: 18px; accent-color: var(--navy); cursor: pointer; }
+.aktiv-chk.off { color: var(--muted); }

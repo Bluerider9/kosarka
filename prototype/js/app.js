@@ -1101,7 +1101,7 @@ function adminUtakmica() {
 }
 // Baza (admin): jedna tablica s više tabova; svaki tab = jedna tablica u pravoj MySQL bazi
 const BAZA = [
-  ['igracice', 'Igračice', ['id', 'ime_prezime', 'godina_rodenja', 'grupe', 'roditelj', 'clanarina', 'falcoini'], () => PLAYERS.map((p) => [p.id, p.ime, p.god, p.grupe.join(', '), p.roditelj, { ok: 'plaćeno', due: 'dospjela', late: 'kasni' }[p.clanarina] || p.clanarina, FALCOINI[p.id] ?? 0])],
+  ['igracice', 'Igračice', ['id', 'ime_prezime', 'aktivna', 'godina_rodenja', 'grupe', 'roditelj', 'clanarina', 'falcoini'], () => PLAYERS.map((p) => [p.id, p.ime, p.neaktivna ? 'ne' : 'da', p.god, p.grupe.join(', '), p.roditelj, { ok: 'plaćeno', due: 'dospjela', late: 'kasni' }[p.clanarina] || p.clanarina, FALCOINI[p.id] ?? 0])],
   ['grupe', 'Grupe', ['id', 'naziv', 'trener', 'clanova', 'raspored'], () => GROUPS.map((g) => [g.id, g.ime, g.trener, g.cl, g.raspored])],
   ['uplate', 'Uplate', ['datum', 'platitelj', 'opis', 'iznos_eur', 'status', 'clan'], () => UPLATE.map((u) => [u.dat, u.platitelj, u.opis, u.iznos, { ok: 'sparena', review: 'za pregled', none: 'nije članarina' }[u.st] || u.st, u.clan])],
   ['falcoini', 'Falcoini', ['datum', 'opis', 'iznos_flc'], () => FALCOIN_POVIJEST.map((f) => [f.dat, f.opis, f.iznos])],
@@ -1118,7 +1118,7 @@ function bazaScreen() {
     <button class="btn ghost" data-bazacsv>${ic('file', 18)} Izvezi CSV</button><button class="btn" data-toast="Novi redak — sljedeći korak">${ic('plus', 18)} Novi redak</button></div>
     <div class="baza-tabs" role="tablist">${BAZA.map((x) => `<button type="button" role="tab" class="${x[0] === t[0] ? 'on' : ''}" data-bazatab="${x[0]}">${x[1]}<span>${x[3]().length}</span></button>`).join('')}</div>
     <div class="baza-bar"><input class="input" id="bazaQ" placeholder="Traži u tablici ${t[1]}…" value="${state.bazaQ || ''}"><span class="meta">${rows.length} redaka · tablica <b>${t[0]}</b></span></div>
-    ${pogled('baza-' + t[0], { cols: t[2].map((c, ci) => ({ id: c, label: c.replace(/_/g, ' '), val: (r) => r[ci] })), rows, lnaslov: t[1], title: t[2][t[2][0] === 'id' ? 1 : 0], empty: 'Nema redaka.' })}`;
+    ${pogled('baza-' + t[0], { cols: t[2].map((c, ci) => ({ id: c, label: c.replace(/_/g, ' '), val: (r) => r[ci], ...(c === 'aktivna' ? { html: (r) => `<label class="aktiv-chk ${r[ci] === 'da' ? '' : 'off'}"><input type="checkbox" data-aktivna="${r[0]}" ${r[ci] === 'da' ? 'checked' : ''}><span>${r[ci] === 'da' ? 'aktivna' : 'neaktivna'}</span></label>` } : {}) })), rows, lnaslov: t[1], title: t[2][t[2][0] === 'id' ? 1 : 0], empty: 'Nema redaka.' })}`;
 }
 /* Nove registracije (javni obrazac) stoje na vrhu Članova dok ne budu potvrđene; nakon potvrde nestaju i članica je u tablici */
 const regTraka = () => {
@@ -1164,7 +1164,7 @@ const ADMIN = {
       <div class="card stack"><h3>Zadnji uvoz izvoda</h3><div class="meta">Ponedjeljak, 23.11. · Erste (WRI)</div>
         <div class="row">${chip('52 spareno', 'ok')}${chip('3 za pregled', 'warn')}${chip('1 nije članarina')}</div>
         <button class="btn ghost" data-go="admin-clanarine">Otvori članarine</button></div></div>`,
-  clanovi: () => `<div class="page-head"><div><h1>Članovi</h1><div class="sub">128 aktivnih</div></div><div class="grow"></div>
+  clanovi: () => `<div class="page-head"><div><h1>Članovi</h1><div class="sub">${128 - PLAYERS.filter((p) => p.neaktivna).length} aktivnih${PLAYERS.some((p) => p.neaktivna) ? ` · ${PLAYERS.filter((p) => p.neaktivna).length} neaktivnih` : ''}</div></div><div class="grow"></div>
       <button class="btn" data-toast="Obrazac za novu članicu — sljedeći korak">${ic('plus', 18)} Nova članica</button></div>
     ${regTraka()}
     <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži po imenu…" value="${state.clQ || ''}"></label>
@@ -1173,7 +1173,8 @@ const ADMIN = {
       rows: PLAYERS.filter((p) => ((state.clG || 'Sve') === 'Sve' || p.grupe.some((x) => x.startsWith(state.clG))) && p.ime.toLowerCase().includes((state.clQ || '').toLowerCase())),
       cols: [{ id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
         { id: 'grupe', label: 'Grupe', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'roditelj', label: 'Roditelj', val: (p) => p.roditelj },
-        { id: 'clan', label: 'Članarina', val: (p) => CLANARINA[p.clanarina].label, html: (p) => clan(p.clanarina) }] })}`,
+        { id: 'clan', label: 'Članarina', val: (p) => CLANARINA[p.clanarina].label, html: (p) => clan(p.clanarina) },
+        { id: 'status', label: 'Status', val: (p) => (p.neaktivna ? 'neaktivna' : 'aktivna'), html: (p) => (p.neaktivna ? chip('Neaktivna', 'warn') : chip('Aktivna', 'ok')) }] })}`,
   profil: () => profilBody(profilIgr(), 'admin'),
   zadatak: () => `<div class="page-head"><div><h1>Tjedni zadaci</h1><div class="sub">Planiranje zadataka i odobravanje videa i fotografija</div></div></div>${izazovPodsjetnik()}
     <div class="pf-grid">
@@ -1397,6 +1398,7 @@ document.addEventListener('change', (e) => { const t = e.target, d = state.utkDr
   const { kolo } = glavnoKolo(); d.vr = $('#utkVr').value; d.dv = $('#utkDv').value; const uw = $('#utkWarn'); if (uw) uw.innerHTML = utkWarnHtml(d.vr);
   if (t.hasAttribute('data-utkzam')) { d.zamjena = t.checked; d.dv = utkDvorane(kolo.gost !== d.zamjena, kolo.prot)[0] || ''; render(); utkModalOsvjezi(); } });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
+  if (t.dataset.aktivna !== undefined) { const p = PLAYERS.find((x) => x.id === +t.dataset.aktivna); if (p) { p.neaktivna = !t.checked; render(); toastIn(p.neaktivna ? `${p.ime} je označena kao neaktivna` : `${p.ime} je opet aktivna`); } return; }
   if (t.dataset.pogsort !== undefined) { state.pog[t.dataset.pogsort].sort = t.value; render(); }
   if (t.dataset.pogrup !== undefined) { state.pog[t.dataset.pogrup].grupa = t.value; render(); }
   const f = (a) => { const [li, ki] = a.split('-'); return LIGE.find((x) => x.id === li).kola.find((x) => x.k === +ki); };
