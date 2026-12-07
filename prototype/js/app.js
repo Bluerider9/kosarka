@@ -851,6 +851,8 @@ const SCREENS = {
           <div class="meta">Na ovaj e-mail stiže potvrda prijave i pristup aplikaciji.</div>
           ${field('emailR2', 'E-mail drugog roditelja (neobavezno)', { type: 'email' })}
           <div class="meta">Ako se i drugi roditelj želi prijaviti u aplikaciju, upišite njegovu adresu: nakon potvrde prijave dobiva poziv za vlastiti račun. Može i kasnije iz aplikacije. Djevojčica se prijavljuje samo preko roditelja; njezin poziv šaljete naknadno u aplikaciji.</div>
+          ${field('emailIgr', 'E-mail djevojčice (neobavezno)', { type: 'email' })}
+          <div class="meta">Ako djevojčica ima vlastitu adresu, nakon potvrde prijave dobiva poziv za svoj račun uz vašu privolu. Može i kasnije iz aplikacije.</div>
           <div class="sub-title">Grupa</div>
           ${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
           <div class="meta">Ako se prijavljujete u selekciju, trener određuje u koju točno spada.</div>
@@ -1359,6 +1361,7 @@ function validate(form, step) {
   if (need.includes('rod') && d.rod && !datOk(d.rod)) { showErr(form, 'rod', 'Upiši datum kao dd.mm.gggg'); ok = false; }
   if (need.includes('oib') && d.oib && !oibOk(d.oib)) { showErr(form, 'oib', 'OIB nije ispravan'); ok = false; }
   if (need.includes('email') && d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { showErr(form, 'email', 'Unesi ispravan e-mail'); ok = false; }
+  if (step !== 1 && d.emailIgr) { const em = d.emailIgr.toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.emailIgr)) { showErr(form, 'emailIgr', 'Unesi ispravan e-mail'); ok = false; } else if (em === (d.email || '').toLowerCase() || em === (d.emailR2 || '').toLowerCase()) { showErr(form, 'emailIgr', 'Djevojčica treba svoju adresu, različitu od adresa roditelja'); ok = false; } }
   if (step !== 1 && d.emailR2) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.emailR2)) { showErr(form, 'emailR2', 'Unesi ispravan e-mail'); ok = false; } else if (d.emailR2.toLowerCase() === (d.email || '').toLowerCase()) { showErr(form, 'emailR2', 'Drugi roditelj treba svoju adresu, različitu od vaše'); ok = false; } }
   if (step !== 1) {
     [['privola', 'Privola je obavezna za prijavu'], ['fotoPrivola', 'Privola za fotografiju je obavezna']].forEach(([k, msg]) => { form.querySelector(`[data-err="${k}"]`).textContent = d[k] ? '' : msg; if (!d[k]) ok = false; });
