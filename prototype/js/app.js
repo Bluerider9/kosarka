@@ -408,6 +408,20 @@ function detalji(p) {
 const kv = (k, v) => `<div class="pf-kv"><span>${k}</span><b>${v}</b></div>`;
 const NOGE = Array.from({ length: 20 }, (_, k) => String(28 + k)); // 28–47
 const velOd = (p) => { state.vel = state.vel || {}; return state.vel[p.id] || (state.vel[p.id] = { majica: null, noga: null }); };
+/* ---------- računi u obitelji: drugi roditelj i igračica ---------- */
+const obt = (id) => { state.obitelj = state.obitelj || { 1: { ig: { email: 'ana.horvat@example.com', st: 'aktivan' } } }; return (state.obitelj[id] = state.obitelj[id] || {}); };
+const obtRed = (naslov, o, tip, id, uloga) => { const dugme = (t) => `<button class="btn ghost sm" data-obt="${id}|${tip}">${t}</button>`;
+  const stat = !o ? '<span class="meta">nije dodan</span>' : o.st === 'aktivan' ? chip('Račun aktivan', 'ok') : chip('Poziv poslan', 'warn');
+  return `<div class="obt-red"><div class="obt-t"><b>${naslov}</b>${o ? `<div class="meta">${o.email}</div>` : ''}</div><div class="obt-s">${stat}${!o ? dugme(tip === 'r2' ? 'Dodaj' : 'Pozovi') : o.st === 'aktivan' ? (uloga === 'admin' ? dugme('Promijeni e-mail') : '') : `${dugme('Pošalji ponovno')}<button class="btn ghost sm proto-link" data-obtprihvati="${id}|${tip}" title="Samo u prototipu">Prihvati (proto)</button>`}</div></div>`; };
+const obiteljKartica = (p, uloga) => { const o = obt(p.id), d = detalji(p);
+  return `<div class="card pf-sec wide"><h4>Računi u obitelji</h4>${obtRed('Roditelj 1', { email: d.email || 'marija.horvat@example.com', st: 'aktivan' }, 'r1', p.id, uloga)}${obtRed('Roditelj 2', o.r2, 'r2', p.id, uloga)}${obtRed(p.ime.split(' ')[0], o.ig, 'ig', p.id, uloga)}
+    <div class="meta" style="margin-top:8px">Svatko ima svoj e-mail i lozinku. Oba roditelja vide isto i oboje dobivaju obavijesti; igračica ima vlastiti račun uz privolu roditelja.</div></div>`; };
+function obtSheet(id, tip) { const p = PLAYERS.find((x) => x.id === +id), ig = tip === 'ig', cur = (obt(p.id)[tip] || {}).email || '';
+  modal(`<div class="row spread" style="margin-bottom:6px"><h2>${ig ? 'Pozovi igračicu' : 'Dodaj drugog roditelja'}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <p class="meta" style="text-align:left">${ig ? `${p.ime.split(' ')[0]} dobiva link na svoj e-mail, postavlja lozinku i ima vlastiti račun u aplikaciji. Ne treba upisivati OIB ni datum rođenja.` : `Drugi roditelj dobiva link, postavlja lozinku i automatski se povezuje s ${p.ime.split(' ')[0]}. Ne treba ponovno upisivati OIB ni adresu.`}</p>
+    <div class="field"><label>${ig ? 'E-mail igračice' : 'E-mail drugog roditelja'}</label><input class="input" id="obtMail" type="email" placeholder="ime@email.com" value="${cur}"></div>
+    <div class="err" id="obtErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
+    <button class="btn block" data-obtposalji="${p.id}|${tip}">Pošalji poziv</button>`); }
 function profilBody(p, uloga) {
   const d = detalji(p); const vl = velOd(p); const admin = uloga === 'admin', trener = uloga === 'trener', roditelj = uloga === 'roditelj';
   const natrag = { admin: ['admin-clanovi', 'Članovi'], trener: ['trener-dolasci', 'Dolasci'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
@@ -433,7 +447,7 @@ function profilBody(p, uloga) {
   const potvrde = (admin || roditelj) ? `<div class="card pf-sec"><h4>Potvrde i privole</h4>${kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`)}${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')}
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
   const akcije = admin ? `<div class="pf-actions"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">Uredi podatke</button><button class="btn ghost" data-toast="Učitavanje fotografije — sljedeći korak">${ic('upload', 18)} Fotografija</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div>` : '';
-  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${falco}${clanarina}${kontakt}${potvrde}</div>${akcije}`;
+  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${falco}${clanarina}${kontakt}${(admin || roditelj) ? obiteljKartica(p, uloga) : ''}${potvrde}</div>${akcije}`;
 }
 const profilIgr = () => PLAYERS.find((x) => x.id === state.profil) || PLAYERS[0];
 /* ---------- NOVOSTI ---------- */
@@ -835,6 +849,8 @@ const SCREENS = {
           <div class="sub-title">Kontakt roditelja</div>
           ${field('mob', 'Mobitel', { type: 'tel' })}${field('email', 'E-mail', { type: 'email' })}
           <div class="meta">Na ovaj e-mail stiže potvrda prijave i pristup aplikaciji.</div>
+          ${field('emailIgr', 'E-mail djevojčice (neobavezno)', { type: 'email' })}
+          <div class="meta">Ako djevojčica ima vlastitu adresu, nakon potvrde prijave dobiva poziv za svoj račun. Mlađe djevojčice mogu ostati samo preko roditelja; poziv možete poslati i kasnije iz aplikacije. Adresa mora biti različita od vaše.</div>
           <div class="sub-title">Grupa</div>
           ${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
           <div class="meta">Ako se prijavljujete u selekciju, trener određuje u koju točno spada.</div>
@@ -1677,6 +1693,13 @@ document.addEventListener('click', (e) => {
     toastIn(dano || vraceno ? `Spremljeno · dodijeljeno ${fmt(dano * n)} Falcoina za ${dano} ${dano === 1 ? 'igračicu' : 'igračica'}${vraceno ? `, vraćeno ${vraceno}` : ''}` : 'Dolasci spremljeni — nema promjena'); return;
   }
   const rs = e.target.closest('[data-rsvp]');
+  const obO = e.target.closest('[data-obt]'); if (obO) { const [a, b] = obO.dataset.obt.split('|'); obtSheet(a, b); return; }
+  const obp = e.target.closest('[data-obtposalji]'); if (obp) { const [a, b] = obp.dataset.obtposalji.split('|'), em = ($('#obtMail').value || '').trim().toLowerCase(), err = $('#obtErr'), o = obt(+a);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Upiši ispravan e-mail.'; return; }
+    const sve = [(detalji(PLAYERS.find((x) => x.id === +a)).email || '').toLowerCase(), (o.r2 && b !== 'r2' ? o.r2.email : ''), (o.ig && b !== 'ig' ? o.ig.email : '')];
+    if (sve.includes(em)) { err.textContent = 'Ovaj e-mail već koristi druga osoba u obitelji. Svatko treba svoju adresu.'; return; }
+    o[b] = { email: em, st: 'poziv' }; closeModal(); render(); toastIn(`Poziv je poslan na ${em}`); return; }
+  const obh = e.target.closest('[data-obtprihvati]'); if (obh) { const [a, b] = obh.dataset.obtprihvati.split('|'); obt(+a)[b].st = 'aktivan'; render(); toastIn(b === 'r2' ? 'Drugi roditelj je prihvatio poziv' : 'Igračica je prihvatila poziv'); return; }
   const ue = e.target.closest('[data-utkuredi]'); if (ue) { const [a, b] = ue.dataset.utkuredi.split('|'); utkUredi(a, b); return; }
   if (e.target.closest('[data-fxmodal]')) { closeModal(); return; }
   const ues = e.target.closest('[data-utkedspremi]'); if (ues) { const [a, b] = ues.dataset.utkedspremi.split('|'), l = LIGE.find((x) => x.id === a), k = l.kola.find((x) => String(x.k) === b), err = $('#utkEdErr');

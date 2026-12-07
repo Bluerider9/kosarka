@@ -1308,3 +1308,9 @@ button.card.utk-sum { background: #fff; padding: 14px; }
 .aktiv-chk { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
 .aktiv-chk input { width: 18px; height: 18px; accent-color: var(--navy); cursor: pointer; }
 .aktiv-chk.off { color: var(--muted); }
+/* računi u obitelji */
+.obt-red { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--silver-100); flex-wrap: wrap; }
+.obt-red:last-of-type { border-bottom: 0; }
+.obt-t { min-width: 0; } .obt-t .meta { word-break: break-all; text-align: left; }
+.obt-s { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btn.proto-link { border-style: dashed; opacity: .75; }
