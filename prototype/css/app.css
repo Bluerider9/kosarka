@@ -1318,3 +1318,14 @@ button.card.utk-sum { background: #fff; padding: 14px; }
 .fan-utk { display: flex; flex-direction: column; gap: 6px; }
 .fan-rez { font-size: var(--fs-md); } .fan-rez.w b { color: #1F8A4C; } .fan-rez.l b { color: var(--red); }
 button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; border: 0; cursor: pointer; text-align: left; }
+
+/* Fan kalendar */
+.fk-bar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}.fk-bar h3{margin:0;font-weight:800}
+.fk-card{padding:10px}.fk-head,.fk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.fk-head span{text-align:center;font-size:11px;font-weight:700;color:var(--muted,#6b7488);padding-bottom:4px}
+.fk-c{aspect-ratio:1;border:0;background:#f3f5f9;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 13px Montserrat,sans-serif;color:#182454;padding:0;cursor:pointer}
+.fk-c.empty{background:none;cursor:default}.fk-c.has{background:#fff;box-shadow:inset 0 0 0 1.5px #dfe4ee;font-weight:800}
+.fk-c.today{box-shadow:inset 0 0 0 2px #F0B64E}.fk-c.sel{background:#182454;color:#fff;box-shadow:none}
+.fk-t{display:flex;gap:3px;height:7px}.fk-t i,.fk-leg i{width:7px;height:7px;border-radius:50%;display:inline-block;background:#182454}
+.fk-t i.w,.fk-leg i.w{background:#2e9e5b}.fk-t i.l,.fk-leg i.l{background:#C04848}.fk-t i.n{background:#B4C0CC}.fk-c.sel .fk-t i.p{background:#F0B64E}
+.fk-leg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11px;color:#6b7488}.fk-leg span{display:flex;align-items:center;gap:5px}

@@ -78,6 +78,12 @@ scene['anketa'] = pozadina(f'<g filter="url(#b6)"><g transform="translate(235 73
 <g><circle cx="-80" cy="8" r="9" fill="{NAVY}"/><rect x="-60" y="0" width="140" height="16" rx="8" fill="#e8ecf4"/><rect x="-60" y="0" width="62" height="16" rx="8" fill="{RED}"/></g>
 <g><circle cx="-80" cy="50" r="9" fill="none" stroke="{NAVY}" stroke-width="4"/><rect x="-60" y="42" width="140" height="16" rx="8" fill="#e8ecf4"/><rect x="-60" y="42" width="34" height="16" rx="8" fill="{SILV}"/></g>
 <path d="M-70 92 l14 14 l30 -30" stroke="{RED}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'''
+# 7 rezultat: semafor s rezultatom u prvom planu, zamućena ekipa u daljini
+scene['rezultat'] = pozadina(f'<g filter="url(#b6)"><g transform="translate(235 73) scale(.65)">{ekipa(8,212,17)}</g></g>') + f'''<g transform="translate(470 215)"><ellipse cy="122" rx="130" ry="10" fill="#000" opacity=".3"/>
+<rect x="-120" y="-84" width="240" height="170" rx="20" fill="{NAVY}"/><rect x="-120" y="-84" width="240" height="36" rx="16" fill="#232f66"/><rect x="-120" y="-64" width="240" height="16" fill="#232f66"/>
+<text x="-60" y="-56" font-size="14" text-anchor="middle" font-family="Montserrat,Arial" font-weight="800" fill="{SILV}" letter-spacing="2">FALCONS</text><text x="60" y="-56" font-size="14" text-anchor="middle" font-family="Montserrat,Arial" font-weight="800" fill="{SILV}" letter-spacing="2">GOSTI</text>
+<text x="-60" y="38" font-size="68" text-anchor="middle" font-family="Montserrat,Arial" font-weight="900" fill="{GOLD}">52</text><text x="60" y="38" font-size="68" text-anchor="middle" font-family="Montserrat,Arial" font-weight="900" fill="#fff">38</text>
+<rect x="-6" y="-8" width="12" height="12" rx="3" fill="{RED}"/><rect x="-6" y="14" width="12" height="12" rx="3" fill="{RED}"/></g>'''
 for k, v in scene.items():
     open(os.path.join(OUT, k + '.svg'), 'w').write(wrap(v))
 print('ok', list(scene))
