@@ -1314,3 +1314,7 @@ button.card.utk-sum { background: #fff; padding: 14px; }
 .obt-t { min-width: 0; } .obt-t .meta { word-break: break-all; text-align: left; }
 .obt-s { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .btn.proto-link { border-style: dashed; opacity: .75; }
+/* Fan (navijač) */
+.fan-utk { display: flex; flex-direction: column; gap: 6px; }
+.fan-rez { font-size: var(--fs-md); } .fan-rez.w b { color: #1F8A4C; } .fan-rez.l b { color: var(--red); }
+button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; border: 0; cursor: pointer; text-align: left; }

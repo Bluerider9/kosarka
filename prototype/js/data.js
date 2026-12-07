@@ -72,7 +72,7 @@ const NOVOSTI = [
     anketa: { opcije: ['Dolazim', 'Ne mogu', 'Još ne znam'], brojevi: [48, 9, 14], odg: 71, visestruko: false, anonimno: false, rok: '27.11.2026.' } },
   { id: 1, pin: true, oznaka: 'Važno', grupa: 'Svi', dat: '24.11.2026.', naslov: 'Promjena termina u dvorani B ovaj petak',
     tekst: 'Zbog održavanja dvorane B trening Škole košarke u petak se održava u dvorani A, u isto vrijeme. Molimo roditelje da djecu dovedu 10 minuta ranije kako bismo stigli pripremiti teren.', citalo: 41, od: 52 },
-  { id: 2, oznaka: 'Klub', grupa: 'Svi', dat: '22.11.2026.', naslov: 'Fotografiranje ekipa — subota u 10:00',
+  { id: 2, oznaka: 'Klub', grupa: 'Svi', uloge: ['roditelj', 'igracica', 'trener', 'fan'], dat: '22.11.2026.', naslov: 'Fotografiranje ekipa — subota u 10:00',
     tekst: 'U subotu snimamo službene fotografije svih ekipa u dvorani A. Dođite u klupskim dresovima, a roditelje molimo da obavezno ponesu potpisanu privolu za fotografiju ako je još nisu predali.', citalo: 78, od: 128 },
   { id: 3, oznaka: 'Trening', grupa: 'U14', dat: '20.11.2026.', naslov: 'U14: dodatni trening četvrtkom',
     tekst: 'Do kraja prosinca U14 ima dodatni trening četvrtkom u 17:30. Dolazak je preporučen, a trener Ivan javlja detalje na treningu.', citalo: 12, od: 16 },
