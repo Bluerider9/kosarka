@@ -415,7 +415,7 @@ const velOd = (p) => { state.vel = state.vel || {}; return state.vel[p.id] || (s
 const obt = (id) => { state.obitelj = state.obitelj || { 1: { ig: { email: 'ana.horvat@example.com', st: 'aktivan' } } }; return (state.obitelj[id] = state.obitelj[id] || {}); };
 const obtRed = (naslov, o, tip, id, uloga) => { const dugme = (t) => `<button class="btn ghost sm" data-obt="${id}|${tip}">${t}</button>`;
   const stat = !o ? '<span class="meta">nije dodan</span>' : o.st === 'aktivan' ? chip('Račun aktivan', 'ok') : chip('Poziv poslan', 'warn');
-  return `<div class="obt-red"><div class="obt-t"><b>${naslov}</b>${o ? `<div class="meta">${o.email}</div>` : ''}</div><div class="obt-s">${stat}${!o ? dugme(tip === 'r2' ? 'Dodaj' : 'Pozovi') : o.st === 'aktivan' ? (uloga === 'admin' ? dugme('Promijeni e-mail') : '') : `${dugme('Pošalji ponovno')}<button class="btn ghost sm proto-link" data-obtprihvati="${id}|${tip}" title="Samo u prototipu">Prihvati (proto)</button>`}</div></div>`; };
+  return `<div class="obt-red"><div class="obt-t"><b>${naslov}</b>${o ? `<div class="meta">${o.email}</div>` : ''}</div><div class="obt-s">${stat}${!o ? dugme(tip === 'r2' ? 'Dodaj' : 'Pozovi') : o.st === 'aktivan' ? (uloga === 'admin' ? dugme('Promijeni e-mail') : '') : `${dugme('Pošalji ponovno')}<button class="proto-only btn ghost sm proto-link" data-obtprihvati="${id}|${tip}" title="Samo u prototipu">Prihvati (proto)</button>`}</div></div>`; };
 const obiteljKartica = (p, uloga) => { const o = obt(p.id), d = detalji(p);
   return `<div class="card pf-sec wide"><h4>Računi u obitelji</h4>${obtRed('Roditelj 1', { email: d.email || 'marija.horvat@example.com', st: 'aktivan' }, 'r1', p.id, uloga)}${obtRed('Roditelj 2', o.r2, 'r2', p.id, uloga)}${obtRed(p.ime.split(' ')[0], o.ig, 'ig', p.id, uloga)}
     <div class="meta" style="margin-top:8px">Svatko ima svoj e-mail i lozinku. Oba roditelja vide isto i oboje dobivaju obavijesti; igračica ima vlastiti račun uz privolu roditelja.</div></div>`; };
@@ -497,7 +497,7 @@ function scanSheet() {
   overlay(`<div class="viewfinder"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div class="laser"></div>${ic('qr', 54)}</div>
     <h2>Skeniraj QR kod</h2><p>Usmjeri kameru na QR kod koji prikazuje trener.</p>
     <button class="btn red block" data-scanok>Simuliraj skeniranje</button><button class="btn ghost block" data-fxclose>Odustani</button>
-    <small>Samo u prototipu: u pravoj aplikaciji se ovdje otvara kamera.</small>`);
+    <small class="proto-only">Samo u prototipu: u pravoj aplikaciji se ovdje otvara kamera.</small>`);
 }
 function scanResult() {
   if (state.skenirano) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ovaj trening je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`); return; }
@@ -839,7 +839,7 @@ const SCREENS = {
     body: `<a class="link back" data-go="start-login">← Imam račun, prijavi me</a>
       <form id="prijavaForm" novalidate data-step="1">
       <div class="card wiz">
-        <div class="wiz-top"><div><div class="wiz-step" id="wizStep">1/2</div><h3 id="wizTitle">Podaci o djevojčici</h3></div><button type="button" class="btn ghost sm" data-fill title="Popuni primjerom">Primjer</button></div>
+        <div class="wiz-top"><div><div class="wiz-step" id="wizStep">1/2</div><h3 id="wizTitle">Podaci o djevojčici</h3></div><button type="button" class="btn ghost sm proto-only" data-fill title="Popuni primjerom">Primjer</button></div>
         <div class="wiz-bar"><i id="wizBar" style="width:50%"></i></div>
 
         <div class="step stack" data-stepbox="1">
@@ -1676,7 +1676,7 @@ document.addEventListener('click', (e) => {
   const fdo = e.target.closest('[data-fandon]'); if (fdo) { const n = +fdo.dataset.fandon; modal(`<div class="row spread" style="margin-bottom:6px"><h2>Donacija${n ? ' ' + n + ' €' : ''}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="field"><label>Ime</label><input class="input" id="fdIme" placeholder="Ime i prezime"></div><div class="field"><label>E-mail</label><input class="input" id="fdMail" type="email" placeholder="za potvrdu donacije"></div>
     ${n ? '' : '<div class="field"><label>Iznos (€)</label><input class="input" id="fdIzn" inputmode="numeric" placeholder="npr. 30"></div>'}
-    <button class="btn red block" data-fandonok>Nastavi na plaćanje</button><small class="meta">Samo u prototipu: u pravoj aplikaciji se ovdje otvara plaćanje karticom.</small>`); return; }
+    <button class="btn red block" data-fandonok>Nastavi na plaćanje</button><small class="meta proto-only">Samo u prototipu: u pravoj aplikaciji se ovdje otvara plaćanje karticom.</small>`); return; }
   if (e.target.closest('[data-fandonok]')) { closeModal(); toastIn('Hvala na podršci! Poslat ćemo potvrdu na e-mail.'); return; }
   const fsp = e.target.closest('[data-fanspon]'); if (fsp) { modal(`<div class="row spread" style="margin-bottom:6px"><h2>${FAN_SPON[+fsp.dataset.fanspon][0]}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="field"><label>Ime / tvrtka</label><input class="input" placeholder="Naziv"></div><div class="field"><label>E-mail</label><input class="input" type="email" placeholder="za odgovor kluba"></div><div class="field"><label>Poruka (neobavezno)</label><textarea class="input" rows="3"></textarea></div>
@@ -1914,3 +1914,6 @@ document.addEventListener('change', (e) => {
 });
 
 document.addEventListener('input', (e) => { if (e.target.id === 'bazaQ') { state.bazaQ = e.target.value; const p = e.target.selectionStart; render(); const n = document.getElementById('bazaQ'); if (n) { n.focus(); n.setSelectionRange(p, p); } } });
+
+/* Magenta = vidi se samo u prototipu, u pravoj aplikaciji tog teksta/gumba nema. Poruke (toast) koje spominju prototip ili "u pravoj aplikaciji" također. */
+new MutationObserver(() => document.querySelectorAll('#toast, #toastIn').forEach((t) => t.classList.toggle('proto-t', /prototip|proto\)|sljedeći korak|pravoj aplikaciji/i.test(t.textContent)))).observe(document.body, { childList: true, subtree: true, characterData: true });

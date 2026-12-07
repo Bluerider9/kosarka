@@ -1341,3 +1341,11 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .modal.modal-dev .sheet{width:100%;max-width:100%;box-sizing:border-box;max-height:100%;overflow-y:auto;padding:16px;border-radius:18px}
 .modal.modal-dev .two{grid-template-columns:1fr 1fr;gap:8px}
 .modal.modal-dev .field{margin-bottom:6px}
+
+/* MAGENTA = samo prototip (u pravoj aplikaciji toga nema) */
+:root{--proto-m:#E5009D}
+.proto-only,.proto-link,.card.challenge .proto-link,.proto-sw span,.card.challenge .proto-sw span{color:var(--proto-m)!important}
+.btn.proto-only,.btn.proto-link,.proto-sw,.card.challenge .proto-sw{border:1px dashed var(--proto-m)!important}
+.proto-sw .btn,.proto-sw button{border-color:var(--proto-m)!important;color:var(--proto-m)}
+.toast.proto-t{background:var(--proto-m)!important;color:#fff!important}
+.card.challenge .proto-link,.card.challenge .proto-sw span{color:#FF5CD6!important}
