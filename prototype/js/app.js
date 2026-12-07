@@ -986,15 +986,17 @@ SCREENS['fan-podrska'] = () => ({ header: mHeader('Podrži klub', 'Sponzorstvo i
     <div class="meta" style="text-align:center">Pitanja? Javi se na <b>info@zkkfalcons.hr</b></div>` });
 SCREENS['fan-ormar'] = () => ({ header: mHeader('Ormar', 'Klupska roba za navijače'), tabs: tabbar('fan', FAN_TABS, 'ormar'),
   body: `<div class="card" style="background:#eef2f7;box-shadow:none"><b>Podrži klub</b><div class="meta">Naruči klupsku robu: plaća se gotovinom pri preuzimanju. Falcoini su samo za članice.</div></div>${ormarGrid()}` });
-const REG_IZBOR = [['rod', 'Roditelj', 'Upisujem svoju djevojčicu u klub.', 'Ispunjavaš obrazac u dva koraka (podaci o djevojčici, pa kontakt, grupa i privole). Kad klub potvrdi prijavu, stiže e-mail s linkom za lozinku. Imat ćeš raspored, članarinu, potvrde i Ormar.'],
-  ['igr', 'Igračica', 'Članica sam kluba i želim vlastiti račun.', 'Upisuješ ime, datum rođenja, OIB te svoj e-mail i e-mail roditelja. Roditelj mora potvrditi tvoj račun (privola do 16 godina), a tek onda stiže link za lozinku.'],
-  ['fan', 'Fan', 'Samo pratim klub.', 'Bez potvrde kluba: upisuješ ime i e-mail pa dobivaš link za prijavu. Vidiš utakmice, rezultate, novosti i Ormar (plaćanje gotovinom), ali ne i podatke o djevojčicama.']];
-function regIzborSheet(sel) { state.regIzbor = sel || null; const o = REG_IZBOR.find((x) => x[0] === sel);
-  modal(`<div class="row spread" style="margin-bottom:4px"><h2>Želim se registrirati kao</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
-  <div class="meta" style="margin-bottom:10px">Svaka osoba ima svoj račun i e-mail.</div>
-  <div class="stack" style="gap:8px">${REG_IZBOR.map(([k, n, k1]) => `<button type="button" class="card reg-opt ${k === sel ? 'on' : ''}" data-regopt="${k}"><b>${n}</b><span class="meta">${k1}</span></button>`).join('')}</div>
-  ${o ? `<div class="reg-info">${o[3]}</div>` : ''}
-  <button class="btn red block" data-regok ${o ? '' : 'disabled'}>Potvrdi odabir</button>`); }
+const REG_IZBOR = [['rod', 'Roditelj', 'Upiši svoju djevojčicu u klub. Obrazac se sastoji od dva koraka. Kad klub potvrdi prijavu, stiže e-mail s linkom za lozinku.'],
+  ['igr', 'Igračica', 'Članica si kluba i želiš vlastiti račun? Upiši podatke i nakon što roditelj potvrdi tvoj račun, stiže ti link za lozinku.'],
+  ['fan', 'Fan', 'Želiš pratiti klub? Postani naš Fan!']];
+// klizač s tri položaja: izbor pomiče pločicu; tekst ispod se mijenja bez ponovnog crtanja prozora (da se vidi animacija)
+function regIzborSheet(sel) { sel = sel || 'rod'; state.regIzbor = sel; const i = REG_IZBOR.findIndex((x) => x[0] === sel);
+  modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-lg)">Želim se registrirati kao:</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+  <div class="reg-seg" style="--i:${i}"><i class="reg-thumb"></i>${REG_IZBOR.map(([k, n]) => `<button type="button" class="${k === sel ? 'on' : ''}" data-regopt="${k}">${n}</button>`).join('')}</div>
+  <div class="reg-info" id="regInfo">${REG_IZBOR[i][2]}</div>
+  <button class="btn red block" data-regok>Potvrdi odabir</button>`); }
+function regIzborOdaberi(k) { state.regIzbor = k; const i = REG_IZBOR.findIndex((x) => x[0] === k), sg = document.querySelector('.reg-seg'); if (!sg) return;
+  sg.style.setProperty('--i', i); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.regopt === k)); document.getElementById('regInfo').textContent = REG_IZBOR[i][2]; }
 function igrRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px"><h2>Registracija igračice</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
   <p class="meta" style="text-align:left">Roditelj dobiva e-mail i mora potvrditi tvoj račun (privola roditelja do 16 godina). Ako te roditelj već upisao, račun se veže na tvoj profil.</p>
   <div class="two"><div class="field"><label>Ime</label><input class="input" id="igIme"></div><div class="field"><label>Prezime</label><input class="input" id="igPrez"></div></div>
@@ -1804,7 +1806,7 @@ document.addEventListener('click', (e) => {
   }
   const rs = e.target.closest('[data-rsvp]');
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
-  const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborSheet(rgo.dataset.regopt); return; }
+  const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
   if (e.target.closest('[data-regok]')) { const k = state.regIzbor; if (k === 'rod') { closeModal(); location.hash = 'prijava-forma'; } else if (k === 'igr') igrRegSheet(); else if (k === 'fan') fanRegSheet(); return; }
   if (e.target.closest('[data-fanreg]')) { fanRegSheet(); return; }
   if (e.target.closest('[data-igrreg]')) { igrRegSheet(); return; }
