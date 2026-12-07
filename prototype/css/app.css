@@ -1356,3 +1356,4 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .reg-seg button.on{color:#fff}
 .reg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:#182454;transform:translateX(calc(var(--i) * 100%));transition:transform .28s cubic-bezier(.4,.1,.2,1)}
 .reg-info{margin:12px 0 14px;font-size:14px;line-height:1.5;color:#182454;min-height:64px}
+.login-h { margin: 0 0 14px; font-weight: 800; font-size: var(--fs-lg, 20px); color: var(--navy); }
