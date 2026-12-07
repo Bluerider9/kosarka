@@ -818,8 +818,8 @@ const SCREENS = {
       <div class="login-card">
         <h2 class="login-h">Prijava</h2>
         <form id="loginForm" class="stack" novalidate>
-          <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" placeholder="tvoj@email.com" autocomplete="username webauthn"><small class="err"></small></div>
-          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" placeholder="Unesi lozinku" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
+          <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" autocomplete="username webauthn"><small class="err"></small></div>
+          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
           <div class="row spread"><label class="check" style="align-items:center"><input type="checkbox" name="zapamti" checked><span>Zapamti me</span></label><a class="link" data-toast="Link za novu lozinku šalje se na e-mail">Zaboravljena lozinka?</a></div>
           <button class="btn red block" type="submit">Prijavi se</button>
         </form>
@@ -1002,14 +1002,14 @@ function igrRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px
   <div class="two"><div class="field"><label>Ime</label><input class="input" id="igIme"></div><div class="field"><label>Prezime</label><input class="input" id="igPrez"></div></div>
   <div class="field"><label>Datum rođenja</label><input class="input" id="igRod" inputmode="numeric" maxlength="10" placeholder="dd.mm.gggg"></div>
   <div class="field"><label>OIB</label><input class="input" id="igOib" inputmode="numeric" maxlength="11" placeholder="11 znamenki"></div>
-  <div class="field"><label>Tvoj e-mail</label><input class="input" id="igMail" type="email" placeholder="tvoj@email.com"></div>
+  <div class="field"><label>Tvoj e-mail</label><input class="input" id="igMail" type="email"></div>
   <div class="field"><label>E-mail roditelja</label><input class="input" id="igRMail" type="email" placeholder="za potvrdu"></div>
   <div class="err" id="igErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
   <button class="btn red block" data-igrposalji>Pošalji roditelju na potvrdu</button>`); }
 function fanRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px"><h2>Postani Fan</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
   <p class="meta" style="text-align:left">Prati utakmice, rezultate i novosti ŽKK Falcons Zagreb te naruči klupsku robu. Ne trebaju ti podaci o djevojčicama ni članstvo.</p>
   <div class="field"><label>Ime</label><input class="input" id="fanIme" placeholder="Tvoje ime"></div>
-  <div class="field"><label>E-mail</label><input class="input" id="fanMail" type="email" placeholder="tvoj@email.com"></div>
+  <div class="field"><label>E-mail</label><input class="input" id="fanMail" type="email"></div>
   <label class="check"><input type="checkbox" id="fanPriv"><span>Pristajem na obradu e-maila i imena u svrhu praćenja kluba, u skladu s <a class="link" data-privacy>pravilima privatnosti</a>.</span></label>
   <div class="err" id="fanErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
   <button class="btn red block" data-fanposalji>Pošalji link za prijavu</button>`); }
