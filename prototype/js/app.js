@@ -814,15 +814,14 @@ const SCREENS = {
     body: `<div class="login">
       <div class="login-top"><img class="login-logo" src="${LOGO}" alt="ŽKK Zagreb Falcons"></div>
       <div class="login-card">
-        <div class="seg2"><button class="on" type="button">Prijava</button><button type="button" data-go="prijava-forma">Registracija</button></div>
+        <div class="seg2"><button class="on" type="button">Prijava</button><button type="button" data-go="prijava-izbor">Registracija</button></div>
         <form id="loginForm" class="stack" novalidate>
           <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" placeholder="tvoj@email.com" autocomplete="username webauthn"><small class="err"></small></div>
           <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" placeholder="Unesi lozinku" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
           <div class="row spread"><label class="check" style="align-items:center"><input type="checkbox" name="zapamti" checked><span>Ostani prijavljena</span></label><a class="link" data-toast="Link za novu lozinku šalje se na e-mail">Zaboravljena lozinka?</a></div>
           <button class="btn red block" type="submit">Prijavi se</button>
         </form>
-        <div class="noacc">Nemaš račun? <a class="link" data-go="prijava-forma">Zatraži ga ovdje</a></div>
-        <div class="noacc">Samo pratiš klub? <a class="link" data-fanreg>Postani Fan</a></div>
+        <div class="noacc">Nemaš račun? <a class="link" data-go="prijava-izbor">Registriraj se</a></div>
       </div>
       <div class="madeby">
           <span>Made by lots of <span class="cup">${ic('cup', 16)}</span> by</span>
@@ -832,6 +831,13 @@ const SCREENS = {
   }),
 
   /* ---------- JAVNA PRIJAVA ---------- */
+  'prijava-izbor': () => ({
+    header: mHeader('Registracija', `${APP_NAME} · ŽKK Falcons Zagreb`, false, false), tabs: '',
+    body: `<a class="link back" data-go="start-login">← Imam račun, prijavi me</a>
+      <h2 style="margin:6px 0 2px">Želim se registrirati kao</h2><div class="meta" style="margin-bottom:10px">Odaberi što te opisuje. Svaka osoba ima svoj račun i e-mail.</div>
+      <button class="card ormar-ulaz" data-go="prijava-forma"><div class="row spread"><div class="grow" style="text-align:left"><h3>Roditelj</h3><div class="meta">Upisujem svoju djevojčicu u klub. Nakon potvrde kluba dobivaš račun i pristup portalu.</div></div>${ic('chev', 18)}</div></button>
+      <button class="card ormar-ulaz" data-igrreg><div class="row spread"><div class="grow" style="text-align:left"><h3>Igračica</h3><div class="meta">Članica sam kluba i želim vlastiti račun. Roditelj to potvrđuje.</div></div>${ic('chev', 18)}</div></button>
+      <button class="card ormar-ulaz" data-fanreg><div class="row spread"><div class="grow" style="text-align:left"><h3>Fan</h3><div class="meta">Samo pratim klub: utakmice, rezultate, novosti i Ormar. Bez podataka o djevojčicama.</div></div>${ic('chev', 18)}</div></button>` }),
   'prijava-forma': () => ({
     header: mHeader('Prijava nove članice', `${APP_NAME} · ŽKK Falcons Zagreb`, false, false),
     tabs: '',
@@ -985,6 +991,15 @@ SCREENS['fan-podrska'] = () => ({ header: mHeader('Podrži klub', 'Sponzorstvo i
     <div class="meta" style="text-align:center">Pitanja? Javi se na <b>info@zkkfalcons.hr</b></div>` });
 SCREENS['fan-ormar'] = () => ({ header: mHeader('Ormar', 'Klupska roba za navijače'), tabs: tabbar('fan', FAN_TABS, 'ormar'),
   body: `<div class="card" style="background:#eef2f7;box-shadow:none"><b>Podrži klub</b><div class="meta">Naruči klupsku robu: plaća se gotovinom pri preuzimanju. Falcoini su samo za članice.</div></div>${ormarGrid()}` });
+function igrRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px"><h2>Registracija igračice</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+  <p class="meta" style="text-align:left">Roditelj dobiva e-mail i mora potvrditi tvoj račun (privola roditelja do 16 godina). Ako te roditelj već upisao, račun se veže na tvoj profil.</p>
+  <div class="two"><div class="field"><label>Ime</label><input class="input" id="igIme"></div><div class="field"><label>Prezime</label><input class="input" id="igPrez"></div></div>
+  <div class="field"><label>Datum rođenja</label><input class="input" id="igRod" inputmode="numeric" maxlength="10" placeholder="dd.mm.gggg"></div>
+  <div class="field"><label>OIB</label><input class="input" id="igOib" inputmode="numeric" maxlength="11" placeholder="11 znamenki"></div>
+  <div class="field"><label>Tvoj e-mail</label><input class="input" id="igMail" type="email" placeholder="tvoj@email.com"></div>
+  <div class="field"><label>E-mail roditelja</label><input class="input" id="igRMail" type="email" placeholder="za potvrdu"></div>
+  <div class="err" id="igErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
+  <button class="btn red block" data-igrposalji>Pošalji roditelju na potvrdu</button>`); }
 function fanRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px"><h2>Postani Fan</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
   <p class="meta" style="text-align:left">Prati utakmice, rezultate i novosti ŽKK Falcons Zagreb te naruči klupsku robu. Ne trebaju ti podaci o djevojčicama ni članstvo.</p>
   <div class="field"><label>Ime</label><input class="input" id="fanIme" placeholder="Tvoje ime"></div>
@@ -1785,6 +1800,11 @@ document.addEventListener('click', (e) => {
   }
   const rs = e.target.closest('[data-rsvp]');
   if (e.target.closest('[data-fanreg]')) { fanRegSheet(); return; }
+  if (e.target.closest('[data-igrreg]')) { igrRegSheet(); return; }
+  if (e.target.closest('[data-igrposalji]')) { const v = (id) => ($('#' + id).value || '').trim(), mailOk = (m) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m), er = $('#igErr');
+    const rod = v('igRod'), rm = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(rod);
+    const g = !v('igIme') || !v('igPrez') ? 'Upiši ime i prezime.' : !rm || +rm[2] < 1 || +rm[2] > 12 || +rm[1] < 1 || +rm[1] > 31 ? 'Datum rođenja upiši kao dd.mm.gggg.' : !oibOk(v('igOib')) ? 'OIB nije ispravan.' : !mailOk(v('igMail')) ? 'Upiši ispravan svoj e-mail.' : !mailOk(v('igRMail')) ? 'Upiši ispravan e-mail roditelja.' : v('igMail').toLowerCase() === v('igRMail').toLowerCase() ? 'E-mail igračice i roditelja mora biti različit (svatko ima svoj račun).' : '';
+    if (g) { er.textContent = g; return; } const rm2 = v('igRMail'); closeModal(); const t = $('#toastIn') || $('#toast'); if (t) { t.textContent = 'Poslali smo zahtjev roditelju na ' + rm2 + '. Nakon potvrde stiže link za tvoj račun.'; t.classList.add('show'); if (t.id === 'toast') t.classList.add('fixed'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3500); } return; }
   if (e.target.closest('[data-fanposalji]')) { const em = ($('#fanMail').value || '').trim(), err = $('#fanErr');
     if (!($('#fanIme').value || '').trim()) { err.textContent = 'Upiši svoje ime.'; return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Upiši ispravan e-mail.'; return; }
