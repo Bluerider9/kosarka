@@ -1282,3 +1282,9 @@ button.card.news.nov-adm:hover { transform: translateY(-2px); box-shadow: 0 8px 
 .qr-frame { width: min(240px, 78%); background: #fff; border: 8px solid #fff; border-radius: 14px; box-shadow: 0 0 0 2px var(--silver-100); }
 .qr-frame .qr-svg { display: block; width: 100%; height: auto; }
 .qr-timer { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); color: var(--navy); }
+/* igračica u dvije ekipe */
+.utk-dup { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #FDF1D8; color: #8A5A00; font-style: normal; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.utk-dup.bad { background: #F8E0E0; color: var(--red); }
+.utk-warn { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #FDF1D8; color: #6B4600; font-size: var(--fs-sm); }
+.utk-warn.bad { background: #F8E0E0; color: #8E2B2B; }
+.utk-warn small { opacity: .8; margin-top: 4px; }
