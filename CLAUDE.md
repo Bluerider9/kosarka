@@ -5,6 +5,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 ## Dogovori
 
+- **Skočni prozori (`modal()`) na mobilnim ekranima ostaju unutar okvira mobitela** (u prototipu unutar `.device`, na stvarnom mobitelu uz rubove zaslona s razmakom 12 px; klasa `.modal-dev`, sidri se uz dno, vlastiti scroll); na admin desktopu su i dalje centrirani preko stranice. Svaki novi prozor/obrazac pišemo za širinu ~360 px.
 - **Mobile-first PWA.** Roditelji, igračice i treneri koriste aplikaciju na mobitelu
   (instalirana na početni ekran). **Admin** dobiva i desktop verziju (miš, lakši upis).
 - **Stack:** PHP + MySQL na HostGatoru. Bez Composera/frameworka dok se ne dokaže da radi

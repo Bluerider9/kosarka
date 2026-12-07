@@ -95,6 +95,8 @@ function modal(html) {
   const old = document.querySelector('.modal'); if (old) old.remove();
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="sheet">${html}</div>`; document.body.appendChild(m);
+  // mobilni ekrani: prozor ostaje unutar okvira mobitela (ne preko cijelog zaslona), na admin desktopu je preko cijele stranice
+  const dev = document.querySelector('.device'); if (dev) { const r = dev.getBoundingClientRect(); m.classList.add('modal-dev'); Object.assign(m.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto', borderRadius: getComputedStyle(dev).borderRadius }); }
 }
 // publika objave: grupa (Svi / Selekcija / Škola košarke / pojedina grupa) + uloge (roditelj, igračica, trener)
 const SELEKCIJA_GRUPE = ['U12', 'U14', 'U16', 'SEN'];
