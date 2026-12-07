@@ -1329,3 +1329,9 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .fk-t{display:flex;gap:3px;height:7px}.fk-t i,.fk-leg i{width:7px;height:7px;border-radius:50%;display:inline-block;background:#182454}
 .fk-t i.w,.fk-leg i.w{background:#2e9e5b}.fk-t i.l,.fk-leg i.l{background:#C04848}.fk-t i.n{background:#B4C0CC}.fk-c.sel .fk-t i.p{background:#F0B64E}
 .fk-leg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11px;color:#6b7488}.fk-leg span{display:flex;align-items:center;gap:5px}
+
+/* Registracija: skočni izbor uloge */
+.reg-opt{display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;padding:12px 14px;border:2px solid transparent;cursor:pointer;font:inherit}
+.reg-opt b{font-weight:800}.reg-opt.on{border-color:#F0B64E;background:#fffaf0}
+.reg-info{margin:12px 0;padding:12px 14px;border-radius:12px;background:#eef1f8;border-left:4px solid #182454;font-size:13px;line-height:1.45;color:#182454}
+.btn[disabled]{opacity:.45;pointer-events:none}
