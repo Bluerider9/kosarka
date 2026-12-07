@@ -29,6 +29,7 @@ const ICON = {
   cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   coin: '<circle cx="12" cy="12" r="9"/><path d="M10 16V8h5M10 12h4"/>',
+  heart: '<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>',
   bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h3M20 18v3"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -938,7 +939,7 @@ const SCREENS = {
 };
 const RODITELJ_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'bell'], ['clanarina', 'Članarina', 'wallet'], ['potvrde', 'Potvrde', 'file']];
 /* ---------- FAN (navijač): novosti za fanove, raspored i rezultati kluba, Ormar uz plaćanje gotovinom ---------- */
-const FAN_TABS = [['pocetna', 'Početna', 'home'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'bell'], ['ormar', 'Ormar', 'bag']];
+const FAN_TABS = [['pocetna', 'Početna', 'home'], ['kalendar', 'Kalendar', 'cal'], ['podrska', 'Podrži', 'heart'], ['ormar', 'Ormar', 'bag']];
 const FAN_IME = 'Fan';
 const fanDan = (iso) => { const d = new Date(iso + 'T12:00:00'); return `${DANI_HR[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`; };
 const fanSve = () => LIGE.flatMap((l) => l.kola.map((k) => ({ l, k })));
@@ -971,7 +972,17 @@ SCREENS['fan-kalendar'] = () => {
       <div class="card fk-card"><div class="fk-head">${DANI.map((x) => `<span>${x}</span>`).join('')}</div><div class="fk-grid">${grid}</div>
         <div class="fk-leg"><span><i class="p"></i>Predstoji</span><span><i class="w"></i>Pobjeda</span><span><i class="l"></i>Poraz</span></div></div>
       <div class="section-title">${sd}. ${MJ_GEN[sm - 1]}</div>${du.map(fanUtkKartica).join('') || '<div class="meta">Nema utakmica ovaj dan.</div>'}` }; };
-SCREENS['fan-novosti'] = () => novostiScreen('fan', tabbar('fan', FAN_TABS, 'novosti'));
+SCREENS['fan-novosti'] = () => novostiScreen('fan', tabbar('fan', FAN_TABS, 'pocetna')); // novosti se otvaraju s Početne (nema svog taba)
+/* Fan: sponzorstvo i donacije (prototip: iznosi i paketi su izmišljeni; plaćanje i ugovori dolaze u pravoj aplikaciji) */
+const FAN_DON = [5, 10, 20, 50];
+const FAN_SPON = [['Prijatelj kluba', 'od 100 € / sezona', 'Naziv na popisu prijatelja kluba na web stranici.'], ['Sponzor ekipe', 'od 500 € / sezona', 'Logotip na dresu ili majici za zagrijavanje jedne ekipe i objave na društvenim mrežama.'], ['Glavni sponzor', 'po dogovoru', 'Logotip na svim dresovima, u dvorani i na aplikaciji, uz zajedničke objave.']];
+SCREENS['fan-podrska'] = () => ({ header: mHeader('Podrži klub', 'Sponzorstvo i donacije'), tabs: tabbar('fan', FAN_TABS, 'podrska'),
+  body: `<div class="card"><h3>Doniraj klubu</h3><div class="meta">Donacija ide izravno za dvorane, opremu i putovanja djevojčica. Možeš odabrati iznos ili upisati svoj.</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0">${FAN_DON.map((n) => `<button class="btn ghost sm" data-fandon="${n}">${n} €</button>`).join('')}<button class="btn ghost sm" data-fandon="0">Drugi iznos</button></div>
+    <small class="meta">Za potvrdu donacije trebat ćeš ostaviti ime i e-mail.</small></div>
+    <div class="section-title">Postani sponzor</div>
+    ${FAN_SPON.map(([n, c, o], i) => `<div class="card"><div class="row spread"><h3>${n}</h3>${chip(c, 'navy')}</div><div class="meta" style="margin:6px 0 10px">${o}</div><button class="btn ghost sm" data-fanspon="${i}">Zanima me</button></div>`).join('')}
+    <div class="meta" style="text-align:center">Pitanja? Javi se na <b>info@zkkfalcons.hr</b></div>` });
 SCREENS['fan-ormar'] = () => ({ header: mHeader('Ormar', 'Klupska roba za navijače'), tabs: tabbar('fan', FAN_TABS, 'ormar'),
   body: `<div class="card" style="background:#eef2f7;box-shadow:none"><b>Podrži klub</b><div class="meta">Naruči klupsku robu: plaća se gotovinom pri preuzimanju. Falcoini su samo za članice.</div></div>${ormarGrid()}` });
 function fanRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px"><h2>Postani Fan</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
@@ -1643,6 +1654,15 @@ document.addEventListener('click', (e) => {
   const am = e.target.closest('[data-admmj]');
   if (am) { const v = +am.dataset.admmj; if (v === 0) { state.admMj = { y: 2026, m: 10 }; state.admDan = '2026-11-24'; } else { let { y, m } = state.admMj; m += v; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.admMj = { y, m }; } render(); return; }
   const kt = e.target.closest('[data-kaltip]'); if (kt) { state.kalSkr = state.kalSkr || { tr: true }; state.kalSkr[kt.dataset.kaltip] = !state.kalSkr[kt.dataset.kaltip]; render(); return; }
+  const fdo = e.target.closest('[data-fandon]'); if (fdo) { const n = +fdo.dataset.fandon; modal(`<div class="row spread" style="margin-bottom:6px"><h2>Donacija${n ? ' ' + n + ' €' : ''}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <div class="field"><label>Ime</label><input class="input" id="fdIme" placeholder="Ime i prezime"></div><div class="field"><label>E-mail</label><input class="input" id="fdMail" type="email" placeholder="za potvrdu donacije"></div>
+    ${n ? '' : '<div class="field"><label>Iznos (€)</label><input class="input" id="fdIzn" inputmode="numeric" placeholder="npr. 30"></div>'}
+    <button class="btn red block" data-fandonok>Nastavi na plaćanje</button><small class="meta">Samo u prototipu: u pravoj aplikaciji se ovdje otvara plaćanje karticom.</small>`); return; }
+  if (e.target.closest('[data-fandonok]')) { closeModal(); toastIn('Hvala na podršci! Poslat ćemo potvrdu na e-mail.'); return; }
+  const fsp = e.target.closest('[data-fanspon]'); if (fsp) { modal(`<div class="row spread" style="margin-bottom:6px"><h2>${FAN_SPON[+fsp.dataset.fanspon][0]}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <div class="field"><label>Ime / tvrtka</label><input class="input" placeholder="Naziv"></div><div class="field"><label>E-mail</label><input class="input" type="email" placeholder="za odgovor kluba"></div><div class="field"><label>Poruka (neobavezno)</label><textarea class="input" rows="3"></textarea></div>
+    <button class="btn red block" data-fansponok>Pošalji upit</button>`); return; }
+  if (e.target.closest('[data-fansponok]')) { closeModal(); toastIn('Upit je poslan. Klub će ti se javiti.'); return; }
   const fm = e.target.closest('[data-fanmj]'); if (fm) { let { y, m } = state.fanMj || { y: 2026, m: 10 }; m += +fm.dataset.fanmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.fanMj = { y, m }; render(); return; }
   const fd = e.target.closest('[data-fandan]'); if (fd) { state.fanDan = fd.dataset.fandan; render(); return; }
   const ad = e.target.closest('[data-admdan]'); if (ad) { state.admDan = ad.dataset.admdan; render(); return; }
