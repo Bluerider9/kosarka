@@ -1288,3 +1288,9 @@ button.card.news.nov-adm:hover { transform: translateY(-2px); box-shadow: 0 8px 
 .utk-warn { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #FDF1D8; color: #6B4600; font-size: var(--fs-sm); }
 .utk-warn.bad { background: #F8E0E0; color: #8E2B2B; }
 .utk-warn small { opacity: .8; margin-top: 4px; }
+/* sažetak "Iduće utakmice" */
+button.utk-sum { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 0; }
+button.card.utk-sum { background: #fff; padding: 14px; }
+.utk-sum .utk-open { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-xs); font-weight: 700; color: var(--navy); }
+.utk-sum .rsvp-msg { margin-top: 8px; }
+.utk-sum2 { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--silver-300, #D5DCE3); }
