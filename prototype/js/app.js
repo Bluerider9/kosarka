@@ -951,7 +951,7 @@ const isoDan = (iso) => { const [y, m, d] = iso.split('-').map(Number); const wd
 const jeVikend = (iso) => { const [y, m, d] = iso.split('-').map(Number); return [0, 6].includes(new Date(y, m - 1, d).getDay()); };
 const glavnoKolo = () => { const l = LIGE.find((x) => x.id === UTAKMICA.kolo.liga); return { liga: l, kolo: l.kola.find((x) => x.k === UTAKMICA.kolo.k) }; };
 const admUtakmice = () => LIGE.flatMap((l) => l.kola.map((k) => { const glavna = UTAKMICA.kolo.liga === l.id && UTAKMICA.kolo.k === k.k;
-  return { d: k.d, vr: glavna ? UTAKMICA.vrijeme : (k.vr || '11:00'), opis: `${l.naziv} · ${k.k}. kolo · ${k.gost ? 'gostovanje kod ' : ''}${k.prot}`, rez: k.rez, kolo: (k.rez || k.d < '2026-11-26') ? k : null, glavna, nepotvrdeno: !k.rez && !glavna }; }));
+  return { d: k.d, vr: glavna ? UTAKMICA.vrijeme : (k.vr || '11:00'), opis: `${l.naziv} · ${k.k}. kolo · ${k.gost ? 'gostovanje kod ' : ''}${k.prot}`, rez: k.rez, kolo: (k.rez || k.d < '2026-11-26') ? k : null, glavna, lg: l, ko: k, nepotvrdeno: !k.rez && !glavna }; }));
 const danStavke = (y, m, d) => {
   const dt = new Date(y, m, d); const wd = (dt.getDay() + 6) % 7; const key = dKey(y, m, d); const st = [];
   (TRENINZI[wd] || []).forEach((t) => st.push({ t: 'tr', vr: t.v, label: grupaLabel(t.g), det: `${t.v}–${t.do} · ${t.d}` }));
@@ -961,6 +961,20 @@ const danStavke = (y, m, d) => {
   if (wk >= 0 && wk < IZ_PLAN_SKOLE.length && IZ_PLAN_SKOLE[wk]) { if (wd === 0) st.push({ t: 'iz', vr: '', label: `Škole: ${IZ_PLAN_SKOLE[wk].naslov}`, det: `Tjedni zadatak (škole košarke) · ${({ video: 'video zadatak', foto: 'fotografija' })[IZ_PLAN_SKOLE[wk].vrsta] || 'dolasci'}`, wk }); if (wd === 6) st.push({ t: 'iz', vr: '', label: 'Rok zadatka (škole)', det: `Rok: ${IZ_PLAN_SKOLE[wk].naslov}`, wk, rok: true }); }
   return st;
 };
+const utkModalBody = () => `<div class="row spread" style="margin-bottom:6px"><h2>Termin utakmice</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>${adminUtakmica()}`;
+const utkModalOsvjezi = () => { const b = document.getElementById('utkModalBody'); if (b) b.innerHTML = utkModalBody(); };
+function utkUredi(lid, kn) {
+  const l = LIGE.find((x) => x.id === lid), k = l && l.kola.find((x) => String(x.k) === String(kn)); if (!k) return;
+  if (UTAKMICA.kolo.liga === lid && UTAKMICA.kolo.k === k.k) { modal(`<div id="utkModalBody">${utkModalBody()}</div>`); return; }
+  const dv = utkDvorane(k.gost, k.prot), cur = k.dvorana || dv[0] || '';
+  modal(`<div class="row spread" style="margin-bottom:6px"><h2>Termin utakmice</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <div class="utk-kolo">${protLogo(k.prot)}<div><b>${k.gost ? 'Gostujemo kod' : 'Doma protiv'} ${k.prot}</b><div class="meta">${l.naziv} · ${k.k}. kolo</div></div></div>
+    <div class="two"><div class="field"><label>Datum (dd.mm.gggg)</label><input class="input" id="utkEdD" inputmode="numeric" placeholder="28.11.2026" value="${isoDat(k.d).replace(/\.$/, '')}"></div>
+    <div class="field"><label>Vrijeme (hh:mm)</label><input class="input" id="utkEdV" inputmode="numeric" placeholder="11:00" value="${k.vr || ''}"></div></div>
+    <div class="field"><label>Dvorana${k.gost ? ' (protivnika)' : ''}</label><select class="input" id="utkEdDv">${dv.map((x) => `<option ${x === cur ? 'selected' : ''}>${x}</option>`).join('') || '<option value="">— nema upisanu dvoranu (dodaj je u Protivnici)</option>'}</select></div>
+    <div class="err" id="utkEdErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
+    <button class="btn block" data-utkedspremi="${lid}|${k.k}">Spremi termin</button>`);
+}
 function adminKalendar() {
   const { y, m } = state.admMj; const sel = state.admDan; const prvi = new Date(y, m, 1); const off = (prvi.getDay() + 6) % 7; const dani = new Date(y, m + 1, 0).getDate(); const danas = dKey(2026, 10, 24);
   const cells = []; for (let i = 0; i < off; i++) cells.push(null); for (let d = 1; d <= dani; d++) cells.push(d); while (cells.length % 7) cells.push(null);
@@ -970,10 +984,11 @@ function adminKalendar() {
   const [sy, sm, sd] = sel.split('-').map(Number); const sst = danStavke(sy, sm - 1, sd); const sdt = new Date(sy, sm - 1, sd);
   const detalj = `<div class="cal-detail card"><h3>${DANI_PUNO[(sdt.getDay() + 6) % 7]}, ${sd}. ${MJ_GEN[sm - 1]}</h3>
     ${['tr', 'ut', 'iz'].map((tip) => { const l = sst.filter((x) => x.t === tip); if (!l.length) return ''; const nas = { tr: 'Treninzi', ut: 'Utakmice', iz: 'Tjedni zadatak' }[tip];
-      return `<div class="section-title small">${nas}</div>${l.map((x) => `<div class="cal-row ${x.t}"><b>${x.t === 'iz' ? x.label : x.det.split(' · ')[0]}</b><span>${x.t === 'tr' ? `${x.label} · ${x.det.split(' · ')[1]}` : x.t === 'ut' ? x.u.opis : x.det}</span>
-        ${x.t === 'ut' ? (x.u.kolo ? koloChip(x.u.kolo) : x.u.glavna ? (UTAKMICA.termin && UTAKMICA.dvorana ? chip('Potvrđeno', 'ok') : chip('Čeka potvrdu', 'warn')) : (x.u.d < '2026-11-26' ? chip('Odigrano') : chip('Nije potvrđeno', 'warn'))) : ''}
+      return `<div class="section-title small">${nas}</div>${l.map((x) => `<div class="cal-row ${x.t}" ${x.t === 'ut' ? `data-utkuredi="${x.u.lg.id}|${x.u.ko.k}" role="button" tabindex="0" title="Uredi termin"` : ''}><b>${x.t === 'iz' ? x.label : x.det.split(' · ')[0]}</b><span>${x.t === 'tr' ? `${x.label} · ${x.det.split(' · ')[1]}` : x.t === 'ut' ? x.u.opis : x.det}</span>
+        ${x.t === 'ut' ? (x.u.kolo ? koloChip(x.u.kolo) : x.u.glavna ? (UTAKMICA.termin && UTAKMICA.dvorana ? chip('Potvrđeno', 'ok') : chip('Čeka potvrdu', 'warn')) : (x.u.d < '2026-11-26' ? chip('Odigrano') : x.u.ko.potvrdeno ? chip('Potvrđeno', 'ok') : chip('Nije potvrđeno', 'warn'))) : ''}
+        ${x.t === 'ut' ? `<span class="cal-edit">${ic('edit', 16)}</span>` : ''}
         ${x.t === 'iz' ? `<button class="btn ghost sm" data-izuredi="${x.wk}">Uredi</button>` : ''}</div>`).join('')}`; }).join('') || '<div class="meta">Nema termina ovaj dan.</div>'}
-    ${sel === '2026-11-28' ? adminUtakmica() : ''}</div>`;
+    </div>`;
   return `<div class="page-head"><div><h1>Kalendar</h1><div class="sub">Utakmice, tjedni zadaci i treninzi · pritisni dan za detalje</div></div><div class="grow"></div>
       <button class="btn" data-toast="Novi termin — sljedeći korak">${ic('plus', 18)} Novi termin</button></div>
     <div class="cal-rokovi">${ic('cal', 16)}<ul>
@@ -1380,7 +1395,7 @@ document.addEventListener('submit', (e) => {
 document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.protdv) { const [id, i] = t.dataset.protdv.split('-'); PROTIVNICI.find((k) => k.id === +id).dvorane[+i] = t.value.trim(); } });
 document.addEventListener('change', (e) => { const t = e.target, d = state.utkDraft; if (!t.hasAttribute || !t.hasAttribute('data-utkdraft') || !d) return;
   const { kolo } = glavnoKolo(); d.vr = $('#utkVr').value; d.dv = $('#utkDv').value; const uw = $('#utkWarn'); if (uw) uw.innerHTML = utkWarnHtml(d.vr);
-  if (t.hasAttribute('data-utkzam')) { d.zamjena = t.checked; d.dv = utkDvorane(kolo.gost !== d.zamjena, kolo.prot)[0] || ''; render(); } });
+  if (t.hasAttribute('data-utkzam')) { d.zamjena = t.checked; d.dv = utkDvorane(kolo.gost !== d.zamjena, kolo.prot)[0] || ''; render(); utkModalOsvjezi(); } });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
   if (t.dataset.pogsort !== undefined) { state.pog[t.dataset.pogsort].sort = t.value; render(); }
   if (t.dataset.pogrup !== undefined) { state.pog[t.dataset.pogrup].grupa = t.value; render(); }
@@ -1660,12 +1675,21 @@ document.addEventListener('click', (e) => {
     toastIn(dano || vraceno ? `Spremljeno · dodijeljeno ${fmt(dano * n)} Falcoina za ${dano} ${dano === 1 ? 'igračicu' : 'igračica'}${vraceno ? `, vraćeno ${vraceno}` : ''}` : 'Dolasci spremljeni — nema promjena'); return;
   }
   const rs = e.target.closest('[data-rsvp]');
-  if (e.target.closest('[data-admutk-ponisti]')) { UTAKMICA.potvrdeno = UTAKMICA.termin = false; UTAKMICA.dvorana = false; state.utkDraft = null; render(); return; }
+  const ue = e.target.closest('[data-utkuredi]'); if (ue) { const [a, b] = ue.dataset.utkuredi.split('|'); utkUredi(a, b); return; }
+  if (e.target.closest('[data-fxmodal]')) { closeModal(); return; }
+  const ues = e.target.closest('[data-utkedspremi]'); if (ues) { const [a, b] = ues.dataset.utkedspremi.split('|'), l = LIGE.find((x) => x.id === a), k = l.kola.find((x) => String(x.k) === b), err = $('#utkEdErr');
+    const dm = /^(\d{1,2})\.(\d{1,2})\.(\d{4})\.?$/.exec($('#utkEdD').value.trim()), vr = $('#utkEdV').value.trim(), dv = $('#utkEdDv').value;
+    if (!dm || new Date(+dm[3], +dm[2] - 1, +dm[1]).getDate() !== +dm[1]) { err.textContent = 'Upiši datum u obliku dd.mm.gggg.'; return; }
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(vr)) { err.textContent = 'Upiši vrijeme u obliku hh:mm.'; return; }
+    if (!dv) { err.textContent = 'Odaberi dvoranu.'; return; }
+    k.d = `${dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`; k.vr = vr; k.dvorana = dv; k.potvrdeno = true; state.admDan = k.d; const pr = k.d.split('-').map(Number); state.admMj = { y: pr[0], m: pr[1] - 1 };
+    closeModal(); render(); toastIn('Termin je spremljen'); return; }
+  if (e.target.closest('[data-admutk-ponisti]')) { UTAKMICA.potvrdeno = UTAKMICA.termin = false; UTAKMICA.dvorana = false; state.utkDraft = null; render(); utkModalOsvjezi(); return; }
   if (e.target.closest('[data-admutk-spremi]')) { const { liga, kolo } = glavnoKolo(); const vr = $('#utkVr').value.trim(), dv = $('#utkDv').value, err = $('#utkErr'), dr = state.utkDraft;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(vr)) { err.textContent = 'Upiši vrijeme u obliku hh:mm.'; return; } if (!dv) { err.textContent = 'Odaberi dvoranu (protivnik je nema upisanu: dodaj je u Protivnici).'; return; }
     Object.assign(UTAKMICA, { natjecanje: liga.naziv, protivnik: kolo.prot, gost: kolo.gost !== !!dr.zamjena, zamjena: !!dr.zamjena, datum: isoDan(kolo.d), dat: isoDat(kolo.d), vrijeme: vr, dvorana: dv, dvoranaUnos: dv, termin: true, potvrdeno: true });
     const t = `${UTAKMICA.natjecanje}${UTAKMICA.zamjena ? ' (zamjena domaćinstva)' : UTAKMICA.gost ? ' (gostovanje)' : ''}: ${UTAKMICA.datum} u ${UTAKMICA.vrijeme}, ${UTAKMICA.dvorana}.`; notify('igracica', 'Utakmica potvrđena', t); notify('roditelj', 'Utakmica potvrđena', t); notify('trener', 'Utakmica potvrđena', t);
-    render(); toastIn('Termin i dvorana su potvrđeni'); return; }
+    closeModal(); render(); toastIn('Termin i dvorana su potvrđeni'); return; }
   const uo = e.target.closest('[data-utkotkaz]');
   if (uo) { state.utkOtkaz = uo.dataset.utkotkaz === '1'; if (state.utkOtkaz) state.utkOdg = null;
     notify('trener', state.utkOtkaz ? 'Ne stavljaj na popis: Ana Horvat' : 'Ana Horvat ipak može', state.utkOtkaz ? `Roditelj je javio da Ana Horvat ne može na utakmicu ${UTAKMICA.datum}. Ne stavljaj je na popis.` : `Roditelj je javio da Ana Horvat ipak može na utakmicu ${UTAKMICA.datum}.`);

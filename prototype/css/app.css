@@ -1294,3 +1294,13 @@ button.card.utk-sum { background: #fff; padding: 14px; }
 .utk-sum .utk-open { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-xs); font-weight: 700; color: var(--navy); }
 .utk-sum .rsvp-msg { margin-top: 8px; }
 .utk-sum2 { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--silver-300, #D5DCE3); }
+/* uređivanje termina utakmice iz kalendara */
+.cal-row[data-utkuredi] { cursor: pointer; position: relative; padding-right: 40px; }
+.cal-row[data-utkuredi]:hover { filter: brightness(.97); }
+.cal-edit { position: absolute; top: 8px; right: 10px; display: inline-flex; color: var(--navy); opacity: .7; }
+.cal-row[data-utkuredi]:hover .cal-edit { opacity: 1; }
+/* uređivanje termina utakmice iz kalendara */
+.cal-row[data-utkuredi] { cursor: pointer; position: relative; padding-right: 40px; }
+.cal-row[data-utkuredi]:hover { filter: brightness(.97); }
+.cal-edit { position: absolute; top: 8px; right: 10px; display: inline-flex; color: var(--navy); opacity: .7; }
+.cal-row[data-utkuredi]:hover .cal-edit { opacity: 1; }
