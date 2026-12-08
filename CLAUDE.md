@@ -163,7 +163,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 - **Igračica u dvije ekipe, dvije utakmice istog dana (odluka 7.12.):** nema pravila da ne smije igrati i **nema prioritetne ekipe** (razlog je nasumičan), pa sustav samo **upozorava, ne blokira** (`DRUGE_UTAKMICE`, `utkDruge()`, razmak manji od 3 h = "sukob", `UTK_RAZMAK`). **Admin** pri potvrdi termina (Kalendar → dan utakmice) vidi žutu/crvenu traku s popisom igračica koje istog dana igraju drugu utakmicu (osvježava se uživo dok upisuje vrijeme; potvrditi se može svejedno). **Trener** u kartici Utakmica vidi blok "Igraju i drugu utakmicu istog dana" i čip "igra i za U16 · 14:00" uz ime (crveno = preklapanje). **Igračica i roditelj** dobivaju uz iduću utakmicu drugu karticu "Druga utakmica istog dana" s vlastitim Dolazim / Ne dolazim (`state.utkOdg2`, `data-utk2`/`data-utkr2`) i obavijesti. Bodovi se ne mijenjaju. U prototipu: Ana i Mia (U16 u 14:00), Lana (SEN u 12:30).
 - Ispod današnjeg treninga stoji red **"Sutra"** (što se sutra očekuje: trening grupe ili "nema treninga" + prvi sljedeći).
 - **Iduća utakmica** za njezinu grupu: datum i vrijeme, uz oznake "Datum i vrijeme još nisu potvrđeni" i "Dvorana još nije potvrđena" dok admin ne potvrdi.
-- Fotografija je u traci iznad donjeg izbornika (samo početna), izvire iz zlatnog kruga i iznad okvira trake; zaglavlje je bez slike.
+- **Početna igračice nema traku s fotografijom** (maknuta 8.12. da se izbjegnu komplikacije sa slikama djevojčica); zaglavlje je bez slike. Fotografija ostaje samo na profilu, uz privolu.
 
 ## Raspored (kod igračice tab "Raspored", naslov stranice "Treninzi i utakmice")
 
