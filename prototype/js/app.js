@@ -953,7 +953,7 @@ const fanUtkKartica = (x) => { const { l, k } = x; return `<div class="card fan-
 const fanNadolazece = () => fanSve().filter((x) => !x.k.rez && x.k.d >= '2026-11-26').sort((a, b) => a.k.d.localeCompare(b.k.d));
 const fanOdigrane = () => fanSve().filter((x) => x.k.rez).sort((a, b) => b.k.d.localeCompare(a.k.d));
 SCREENS['fan-pocetna'] = () => { const n = fanNadolazece(), vijesti = novostiZa('fan').slice(0, 3);
-  return { header: mHeader(`Bok, ${fanIme()}!`, 'Hvala ti što pratiš ŽKK Falcons Zagreb'), tabs: tabbar('fan', FAN_TABS, 'pocetna'),
+  return { header: mHeader(`Bok, ${fanIme()}!`, 'Hvala ti što nas pratiš.'), tabs: tabbar('fan', FAN_TABS, 'pocetna'),
     body: `<div class="row spread"><div class="section-title">Novosti</div><button class="btn ghost sm" data-go="fan-novosti">Sve novosti ›</button></div>
       ${vijesti.map(novostCard).join('') || '<div class="card"><div class="meta">Još nema novosti.</div></div>'}
       ${n[0] ? `<div class="row spread"><div class="section-title">Iduća utakmica</div><button class="btn ghost sm" data-go="fan-kalendar">Kalendar ›</button></div>${fanUtkKartica(n[0])}` : ''}
