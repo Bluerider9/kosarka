@@ -1358,3 +1358,7 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .reg-info{margin:12px 0 14px;font-size:14px;line-height:1.5;color:#182454;min-height:108px}
 .login-h { margin: 0 0 14px; font-weight: 800; font-size: var(--fs-lg, 20px); color: var(--navy); }
 .login-h { text-align: center; }
+/* "Odgovara ti" / "Tvoja veličina" i "Novo" jedno ispod drugog (isti lijevi rub) */
+.item.mine .tile-flag { display: none; }
+.mine-badge.mine-novo { top: 30px; background: var(--gold); text-transform: uppercase; letter-spacing: .05em; }
+.item.mine .tile-flag.b2 { display: block; top: 56px; }
