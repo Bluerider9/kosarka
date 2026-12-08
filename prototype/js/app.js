@@ -941,7 +941,7 @@ const SCREENS = {
 const RODITELJ_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'bell'], ['clanarina', 'Članarina', 'wallet'], ['potvrde', 'Potvrde', 'file']];
 /* ---------- FAN (navijač): novosti za fanove, raspored i rezultati kluba, Ormar uz plaćanje gotovinom ---------- */
 const FAN_TABS = [['pocetna', 'Početna', 'home'], ['kalendar', 'Kalendar', 'cal'], ['podrska', 'Podrži', 'heart'], ['ormar', 'Ormar', 'bag']];
-const FAN_IME = 'prijatelju kluba';
+const fanIme = () => (FANOVI[0] ? FANOVI[0].ime.trim().split(/\s+/)[0] : '');  /* ime prijatelja kluba (u prototipu: zadnje registrirani) */
 const fanDan = (iso) => { const d = new Date(iso + 'T12:00:00'); return `${DANI_HR[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`; };
 const fanSve = () => LIGE.flatMap((l) => l.kola.map((k) => ({ l, k })));
 const fanGlavna = ({ l, k }) => UTAKMICA.kolo.liga === l.id && UTAKMICA.kolo.k === k.k;
@@ -953,7 +953,7 @@ const fanUtkKartica = (x) => { const { l, k } = x; return `<div class="card fan-
 const fanNadolazece = () => fanSve().filter((x) => !x.k.rez && x.k.d >= '2026-11-26').sort((a, b) => a.k.d.localeCompare(b.k.d));
 const fanOdigrane = () => fanSve().filter((x) => x.k.rez).sort((a, b) => b.k.d.localeCompare(a.k.d));
 SCREENS['fan-pocetna'] = () => { const n = fanNadolazece(), vijesti = novostiZa('fan').slice(0, 3);
-  return { header: mHeader(`Bok, ${FAN_IME}`, 'Pratiš ŽKK Falcons Zagreb'), tabs: tabbar('fan', FAN_TABS, 'pocetna'),
+  return { header: mHeader(`Bok, ${fanIme()}!`, 'Hvala ti što pratiš ŽKK Falcons Zagreb'), tabs: tabbar('fan', FAN_TABS, 'pocetna'),
     body: `<div class="row spread"><div class="section-title">Novosti</div><button class="btn ghost sm" data-go="fan-novosti">Sve novosti ›</button></div>
       ${vijesti.map(novostCard).join('') || '<div class="card"><div class="meta">Još nema novosti.</div></div>'}
       ${n[0] ? `<div class="row spread"><div class="section-title">Iduća utakmica</div><button class="btn ghost sm" data-go="fan-kalendar">Kalendar ›</button></div>${fanUtkKartica(n[0])}` : ''}
