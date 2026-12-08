@@ -39,6 +39,7 @@ const ICON = {
 const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 const LOGO = 'assets/falcons-logo.png';
 const SEKCIJA_FALCOIN = 'MyFalko'; // naziv kategorije/taba s Falcoinima (valuta ostaje "Falcoin") — mijenja se samo ovdje
+const APP_VERZIJA = '2026-12-08.1'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Oko Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1380,6 +1381,14 @@ function qrTik() { qrOstalo--; const box = $('#qrKod'); if (!box) { if (qrOstalo
   if (qrOstalo <= 0) { qrBr++; qrOstalo = QR_TRAJANJE; box.innerHTML = qrSvg(qrBr); }
   const t = $('#qrOdb'), a = $('#qrArc'); if (t) t.textContent = qrOstalo; if (a) a.style.strokeDashoffset = (1 - qrOstalo / QR_TRAJANJE) * 100.5; }
 qrTimer = setInterval(qrTik, 1000); // kod se mijenja svake sekunde-brojača, i dok trener nije na ekranu
+/* Traka "Dostupna je nova verzija": aplikacija povremeno pita poslužitelj za verzija.json; ako se verzija razlikuje od APP_VERZIJA, pokaže traku s gumbom Osvježi */
+const updTraka = () => (state.noviUpdate ? '<div class="upd-bar" role="status"><span>Dostupna je nova verzija aplikacije.</span><button type="button" data-osvjezi>Osvježi</button></div>' : '');
+function updPrikazi(da) { state.noviUpdate = da; const d = $('.device'); if (!d) return; const t = d.querySelector('.upd-bar'); if (da && !t) d.insertAdjacentHTML('afterbegin', updTraka()); else if (!da && t) t.remove(); }
+async function provjeriVerziju() { try { const r = await fetch('verzija.json?' + Date.now(), { cache: 'no-store' }); const j = await r.json(); if (j && j.verzija && j.verzija !== APP_VERZIJA) updPrikazi(true); } catch (e) { /* bez mreže: tiho preskoči */ } }
+setInterval(provjeriVerziju, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') provjeriVerziju(); });
+provjeriVerziju();
+
 function render() {
   const hash = location.hash.slice(1) || 'start-login';
   const [uloga, ...r] = hash.split('-'); const ekran = r.join('-');
@@ -1396,8 +1405,8 @@ function render() {
   stage.className = 'stage';
   const s = (SCREENS[`${uloga}-${ekran}`] || SCREENS['start-login'])();
   app.innerHTML = s.bare
-    ? `<div class="device">${s.body}<div class="toast" id="toastIn"></div></div>`
-    : `<div class="device">${s.header}<div class="app-body">${s.body}</div>${s.tabs}<div class="toast" id="toastIn"></div></div>`;
+    ? `<div class="device">${updTraka()}${s.body}<div class="toast" id="toastIn"></div></div>`
+    : `<div class="device">${updTraka()}${s.header}<div class="app-body">${s.body}</div>${s.tabs}<div class="toast" id="toastIn"></div></div>`;
   if (state.utkSheet && /^(igracica|roditelj)-/.test(hash)) utkSheet(state.utkSheet); else state.utkSheet = null;
 }
 
@@ -1607,6 +1616,8 @@ document.addEventListener('click', (e) => {
     else if (act.dataset.act === 'mail') { modal(`${mailPreview(p)}<button class="btn block" style="margin-top:14px" data-close>Zatvori</button>`); }
     return;
   }
+  if (e.target.closest('[data-osvjezi]')) { location.reload(); return; }
+  if (e.target.closest('[data-protoupd]')) { updPrikazi(!state.noviUpdate); return; }
   const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
   const dan = e.target.closest('[data-dan]'); if (dan) { state.dan = +dan.dataset.dan; render(); return; }
   if (e.target.closest('[data-scan]')) { scanSheet(); return; }

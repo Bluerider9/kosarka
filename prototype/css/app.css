@@ -1362,3 +1362,8 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .item.mine .tile-flag { display: none; }
 .mine-badge.mine-novo { top: 30px; background: var(--gold); text-transform: uppercase; letter-spacing: .05em; }
 .item.mine .tile-flag.b2 { display: block; top: 56px; }
+
+/* traka "Dostupna je nova verzija" (iznad zaglavlja u okviru mobitela) */
+.upd-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: var(--gold); color: var(--navy); font-size: var(--fs-xs); font-weight: 700; z-index: 30; }
+.upd-bar button { background: var(--navy); color: #fff; border-radius: var(--r-pill); padding: 6px 14px; font-size: var(--fs-xs); font-weight: 800; }
+.proto-upd { white-space: nowrap; flex-shrink: 0; background: transparent; border: 1px dashed currentColor; border-radius: var(--r-pill); padding: 4px 10px; font-size: 11px; font-weight: 700; margin: 0 8px; cursor: pointer; }

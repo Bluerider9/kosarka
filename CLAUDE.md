@@ -188,6 +188,12 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 - Redoslijed tabova: **Početna, Javna prijava**, Trener, Roditelj, Igračica, Admin. **Gotovi ekrani (Početna, Javna prijava) su privremeno zeleni** (`GOTOVO` u `app.js`, klasa `.gotovo`); kasnije se vraćaju na boje kluba.
 
+## Ažuriranje aplikacije (8.12.)
+
+- Aplikacija je PWA: svi korisnici dobivaju novu verziju sami (bez trgovine). Promjene na poslužitelju (PHP, baza) vrijede odmah; datoteke sučelja preuzimaju se u pozadini i prelaze na novo pri idućem otvaranju.
+- **Traka "Dostupna je nova verzija aplikacije." + gumb Osvježi** (`updTraka()`, `.upd-bar`): zlatna traka na vrhu okvira mobitela (iznad zaglavlja, i na prijavi), `Osvježi` ponovno učitava aplikaciju. Aplikacija pita poslužitelj za `verzija.json` pri otvaranju, kad se vrati u prednji plan i svakih 5 minuta (`provjeriVerziju()`); ako se `verzija` razlikuje od `APP_VERZIJA` u `app.js`, traka se pojavi. **Pri svakoj objavi povećati `APP_VERZIJA` i `prototype/verzija.json`** (isti tekst). U prototipu gumb **"Prototip: nova verzija"** (magenta, u traci) pokazuje/skriva traku.
+- Otvoreno za pravu aplikaciju: obavezno ažuriranje (poslužitelj javlja najmanju dopuštenu verziju), service worker s verzioniranim cacheom, kompatibilne promjene baze, iPhone drži staru verziju dok se aplikacija potpuno ne zatvori.
+
 ## Struktura
 
 - `prototype/` — klikabilni HTML prototip (mobitel + admin desktop), izmišljeni podaci
