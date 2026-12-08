@@ -998,7 +998,7 @@ function regIzborSheet(sel) { sel = sel || 'rod'; state.regIzbor = sel; const i 
 function regIzborOdaberi(k) { state.regIzbor = k; const i = REG_IZBOR.findIndex((x) => x[0] === k), sg = document.querySelector('.reg-seg'); if (!sg) return;
   sg.style.setProperty('--i', i); sg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.regopt === k)); document.getElementById('regInfo').textContent = REG_IZBOR[i][2]; }
 function igrRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px"><h2>Registracija igračice</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
-  <p class="meta" style="text-align:left">Roditelj dobiva e-mail i mora potvrditi tvoj račun (privola roditelja do 16 godina). Ako te roditelj već upisao, račun se veže na tvoj profil.</p>
+  <p class="meta" style="text-align:left;margin-bottom:14px">Roditelj dobiva e-mail i mora potvrditi tvoj račun (privola roditelja do 16 godina). Ako te roditelj već upisao, račun se veže na tvoj profil.</p>
   <div class="two"><div class="field"><label>Ime</label><input class="input" id="igIme"></div><div class="field"><label>Prezime</label><input class="input" id="igPrez"></div></div>
   <div class="field"><label>Datum rođenja</label><input class="input" id="igRod" inputmode="numeric" maxlength="10" placeholder="dd.mm.gggg"></div>
   <div class="field"><label>OIB</label><input class="input" id="igOib" inputmode="numeric" maxlength="11" placeholder="11 znamenki"></div>
