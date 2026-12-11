@@ -52,7 +52,7 @@ function lozSheet(mod) {
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
     <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.5'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-11.6'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -828,7 +828,7 @@ const SCREENS = {
   'start-login': () => ({
     bare: true,
     body: `<div class="login">
-      <div class="login-top"><img class="login-logo" src="${LOGO}" alt="ŽKK Zagreb Falcons"></div>
+      <div class="login-top"><img class="login-logo soko" src="assets/soko-logo-light.svg" alt="${APP_NAME}"></div>
       <div class="login-card">
         <h2 class="login-h">Prijava</h2>
         <form id="loginForm" class="stack" novalidate>

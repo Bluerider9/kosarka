@@ -1372,3 +1372,6 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .loz-pravila li::before{content:"○";margin-right:6px}
 .loz-pravila li.ok{color:#1f8a4c;font-weight:600}
 .loz-pravila li.ok::before{content:"✓"}
+
+.login-logo.soko{width:min(230px,66%);filter:none}
+.login-top:has(.login-logo.soko){padding:64px 24px 40px}

@@ -38,7 +38,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
   Na ekranima za prijavljene korisnike (zaglavlja, admin izbornik, welcome mail) u gornjem lijevom kutu stoji samo
   **emblem sokola bez pozadine i bez bijelog kvadratića**; tamnoplava krila na navy podlozi drži tanki srebrni obrub
   (CSS `drop-shadow`, kao obrub na originalnom logotipu) — `.logo-badge`.
-  **Početna (prijava) je iznimka**: središnji logo (pola veličine) na plavoj podlozi.
+  **Početna (prijava) je iznimka**: središnji logotip **SOKO** (`soko-logo-light.svg`) na plavoj podlozi (od 11.12.; klupski emblem ostaje u zaglavljima unutar aplikacije).
 - Potpis "Made by lots of ☕ by BLUE RIDER DESIGN": **tekst** (ne logotip), velika slova, razmaknuta, zlatni podvlaka; link na https://bluerider.hr.
 
 ## Poslovna pravila koja treba poštovati
