@@ -40,7 +40,19 @@ const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" f
 const LOGO = 'assets/falcons-logo.png';
 const SEKCIJA_FALCOIN = 'MyFalko'; // naziv kategorije/taba s Falcoinima (valuta ostaje "Falcoin") — mijenja se samo ovdje
 const LOZINKA_PRAVILO = 'Lozinka: najmanje 8 znakova, jedno veliko slovo, jedno malo slovo i jedan broj.';
-const APP_VERZIJA = '2026-12-11.1'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const LOZ_PRAVILA = [['8 znakova ili više', (v) => v.length >= 8], ['Jedno veliko slovo', (v) => /[A-ZČĆŽŠĐ]/.test(v)], ['Jedno malo slovo', (v) => /[a-zčćžšđ]/.test(v)], ['Jedan broj', (v) => /\d/.test(v)]];
+// prozor za postavljanje (link iz maila) ili zamjenu lozinke: pravilo se prikazuje samo ovdje
+function lozSheet(mod) {
+  const zam = mod === 'zamjena';
+  const pw = (n, l, ac) => `<div class="field"><label>${l}</label><div class="pw"><input class="input" name="${n}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div></div>`;
+  modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">${zam ? 'Promjena lozinke' : 'Postavi lozinku'}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <form id="lozForm" novalidate>${zam ? pw('stara', 'Trenutna lozinka', 'current-password') : '<p class="meta" style="text-align:left;margin-bottom:14px">Odaberi lozinku kojom ćeš se prijavljivati u aplikaciju.</p>'}
+    ${pw('nova', 'Nova lozinka', 'new-password')}
+    <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
+    ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
+    <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
+}
+const APP_VERZIJA = '2026-12-11.2'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Oko Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -86,8 +98,8 @@ function mailPreview(p) {
   return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
     <div class="mail-body"><h2>Dobrodošla u ${APP_NAME}, ${p.ime}! 🏀</h2>
     <p>Prijava za ${p.ime} ${p.prezime} je potvrđena${p.dodijeljeno ? ` i raspoređena u grupu <b>${p.dodijeljeno}</b>` : ''}. Napravili smo vam račun u klupskoj aplikaciji, gdje pratite raspored treninga, članarinu i potvrde.</p>
-    <p style="text-align:center;margin:20px 0"><span class="mail-btn">Postavi lozinku</span></p>
-    <p style="font-size:12px;color:#6b7686;text-align:center">Link vrijedi 7 dana. ${LOZINKA_PRAVILO}</p>
+    <p style="text-align:center;margin:20px 0"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
+    <p style="font-size:12px;color:#6b7686;text-align:center">Link vrijedi 7 dana.</p>
     <div class="mail-box"><b>Instaliraj ${APP_NAME} na mobitel</b>
       <div style="margin-top:10px"><b style="font-size:13px">Android (Chrome)</b>${step(1, 'Otvori link iz maila u Chromeu')}${step(2, 'Dodirni ⋮ pa <b>Instaliraj aplikaciju</b>')}</div>
       <div style="margin-top:12px"><b style="font-size:13px">iPhone (Safari)</b>${step(1, 'Otvori link u <b>Safariju</b> (ne u mail aplikaciji)')}${step(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div></div>
@@ -821,7 +833,7 @@ const SCREENS = {
         <h2 class="login-h">Prijava</h2>
         <form id="loginForm" class="stack" novalidate>
           <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" autocomplete="username webauthn"><small class="err"></small></div>
-          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small><small class="pw-rule">${LOZINKA_PRAVILO}</small></div>
+          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
           <div class="row spread"><label class="check" style="align-items:center"><input type="checkbox" name="zapamti" checked><span>Zapamti me</span></label><a class="link" data-toast="Link za novu lozinku šalje se na e-mail">Zaboravljena lozinka?</a></div>
           <button class="btn red block" type="submit">Prijavi se</button>
         </form>
@@ -1387,6 +1399,14 @@ const updTraka = () => (state.noviUpdate ? '<div class="upd-bar" role="status"><
 function updPrikazi(da) { state.noviUpdate = da; const d = $('.device'); if (!d) return; const t = d.querySelector('.upd-bar'); if (da && !t) d.insertAdjacentHTML('afterbegin', updTraka()); else if (!da && t) t.remove(); }
 async function provjeriVerziju() { try { const r = await fetch('verzija.json?' + Date.now(), { cache: 'no-store' }); const j = await r.json(); if (j && j.verzija && j.verzija !== APP_VERZIJA) updPrikazi(true); } catch (e) { /* bez mreže: tiho preskoči */ } }
 setInterval(provjeriVerziju, 5 * 60 * 1000);
+document.addEventListener('input', (e) => {
+  const f = e.target.closest && e.target.closest('#lozForm'); if (!f) return;
+  const v = f.elements.nova.value, v2 = f.elements.nova2.value;
+  const ok = LOZ_PRAVILA.map((r, i) => { const g = r[1](v); f.querySelector(`[data-lr="${i}"]`).classList.toggle('ok', g); return g; });
+  const same = !!v && v === v2; f.querySelector('[data-lr="same"]').classList.toggle('ok', same);
+  const star = !f.elements.stara || !!f.elements.stara.value;
+  f.querySelector('[data-lozspremi]').disabled = !(ok.every(Boolean) && same && star);
+});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') provjeriVerziju(); });
 provjeriVerziju();
 
@@ -1429,6 +1449,7 @@ function optSheet() {
   o.innerHTML = `<div class="m-sheet opts"><div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2><button class="btn ghost sm" data-optclose>Zatvori</button></div>
     <div class="opt-list">
       <div class="opt-row" data-toast="Moj profil — sljedeći korak"><span class="grow">Moj profil</span>${ic('chev', 18)}</div>
+      <div class="opt-row" data-loz="zamjena"><span class="grow">Promijeni lozinku</span>${ic('chev', 18)}</div>
       <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div>
       <div class="opt-row" data-toast="Upute za instalaciju — sljedeći korak"><span class="grow">Upute za instalaciju aplikacije</span>${ic('chev', 18)}</div>
       <div class="opt-row" data-privacy><span class="grow">Pravila privatnosti</span>${ic('chev', 18)}</div>
@@ -1440,6 +1461,7 @@ function optAdmin() {
   modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Opcije</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="opt-list">
       <div class="opt-row" data-toast="Moj profil — sljedeći korak"><span class="grow">Moj profil</span>${ic('chev', 18)}</div>
+      <div class="opt-row" data-loz="zamjena"><span class="grow">Promijeni lozinku</span>${ic('chev', 18)}</div>
       <div class="opt-row" data-toast="Postavke kluba: grupe, škole, sezone — sljedeći korak"><span class="grow">Postavke kluba<small>Grupe, popis škola, sezone</small></span>${ic('chev', 18)}</div>
       <div class="opt-row" data-toast="Korisnici i uloge — sljedeći korak"><span class="grow">Korisnici i uloge<small>Treneri, administratori</small></span>${ic('chev', 18)}</div>
       <div class="opt-row" data-toast="Predlošci e-mailova — sljedeći korak"><span class="grow">Predlošci e-mailova</span>${ic('chev', 18)}</div>
@@ -1567,6 +1589,8 @@ document.addEventListener('click', (e) => {
   const ob = e.target.closest('[data-optbio]');
   if (ob) { state.bio = !state.bio; ob.classList.toggle('on', state.bio); return; }
   if (e.target.closest('[data-go]')) closeModal();
+  const lz = e.target.closest('[data-loz]'); if (lz) { closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
+  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); closeModal(); const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
   const eye = e.target.closest('[data-eye]');
   if (eye) { const i = eye.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
   const bio = e.target.closest('[data-bio]');
