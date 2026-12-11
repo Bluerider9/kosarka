@@ -44,15 +44,15 @@ const LOZ_PRAVILA = [['8 znakova ili više', (v) => v.length >= 8], ['Jedno veli
 // prozor za postavljanje (link iz maila) ili zamjenu lozinke: pravilo se prikazuje samo ovdje
 function lozSheet(mod) {
   const zam = mod === 'zamjena'; state.lozMod = mod;
-  const pw = (n, l, ac) => `<div class="field"><label>${l}</label><div class="pw"><input class="input" name="${n}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div></div>`;
+  const pw = (n, l, ac) => `<div class="field" style="margin-bottom:12px"><label>${l}</label><div class="pw"><input class="input" name="${n}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div></div>`;
   modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">${zam ? 'Promjena lozinke' : 'Postavi lozinku'}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
     <form id="lozForm" novalidate>${zam ? pw('stara', 'Trenutna lozinka', 'current-password') : '<p class="meta" style="text-align:left;margin-bottom:14px">Odaberi lozinku kojom ćeš se prijavljivati u aplikaciju.</p>'}
     ${pw('nova', 'Nova lozinka', 'new-password')}
-    <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
-    <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
+    <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
+    <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.11'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-11.12'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
