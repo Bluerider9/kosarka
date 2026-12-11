@@ -52,8 +52,8 @@ function lozSheet(mod) {
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
     <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.2'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
-const APP_NAME = 'Oko Soko'; // radni naziv aplikacije — mijenja se samo ovdje
+const APP_VERZIJA = '2026-12-11.3'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
 const badge = (cls = '') => `<div class="logo-badge ${cls}"><img src="${EMBLEM}" alt="ŽKK Falcons Zagreb"></div>`;
