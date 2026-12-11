@@ -43,7 +43,7 @@ const LOZINKA_PRAVILO = 'Lozinka: najmanje 8 znakova, jedno veliko slovo, jedno 
 const LOZ_PRAVILA = [['8 znakova ili više', (v) => v.length >= 8], ['Jedno veliko slovo', (v) => /[A-ZČĆŽŠĐ]/.test(v)], ['Jedno malo slovo', (v) => /[a-zčćžšđ]/.test(v)], ['Jedan broj', (v) => /\d/.test(v)]];
 // prozor za postavljanje (link iz maila) ili zamjenu lozinke: pravilo se prikazuje samo ovdje
 function lozSheet(mod) {
-  const zam = mod === 'zamjena';
+  const zam = mod === 'zamjena'; state.lozMod = mod;
   const pw = (n, l, ac) => `<div class="field"><label>${l}</label><div class="pw"><input class="input" name="${n}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div></div>`;
   modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">${zam ? 'Promjena lozinke' : 'Postavi lozinku'}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
     <form id="lozForm" novalidate>${zam ? pw('stara', 'Trenutna lozinka', 'current-password') : '<p class="meta" style="text-align:left;margin-bottom:14px">Odaberi lozinku kojom ćeš se prijavljivati u aplikaciju.</p>'}
@@ -52,7 +52,7 @@ function lozSheet(mod) {
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
     <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.10'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-11.11'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -832,7 +832,7 @@ const SCREENS = {
       <div class="login-card">
         <h2 class="login-h">Prijava</h2>
         <form id="loginForm" class="stack" novalidate>
-          <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" autocomplete="username webauthn"><small class="err"></small></div>
+          <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" autocomplete="username webauthn" value="${state.loginEmail || ''}"><small class="err"></small></div>
           <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
           <div class="row spread"><label class="check" style="align-items:center"><input type="checkbox" name="zapamti" checked><span>Zapamti me</span></label><a class="link" data-toast="Link za novu lozinku šalje se na e-mail">Zaboravljena lozinka?</a></div>
           <button class="btn red block" type="submit">Prijavi se</button>
@@ -900,7 +900,8 @@ const SCREENS = {
         <div class="card stack"><h3>Što dalje?</h3>
         <div class="row"><span class="chip navy">1</span><div class="grow meta">Klub pregleda prijavu i dodjeljuje grupu.</div></div>
         <div class="row"><span class="chip navy">2</span><div class="grow meta">Dobit ćete e-mail s linkom za postavljanje lozinke i uputama za instalaciju aplikacije.</div></div>
-        <div class="row"><span class="chip navy">3</span><div class="grow meta">Fotografiju djevojčice dodaje klub nakon potvrde.</div></div></div>`,
+        <div class="row"><span class="chip navy">3</span><div class="grow meta">Fotografiju djevojčice dodaje klub nakon potvrde.</div></div></div>
+        <button class="btn ghost block proto-only" data-go="admin-clanovi">Prototip: sljedeći korak — admin potvrđuje prijavu</button>`,
     };
   },
 
@@ -1592,7 +1593,7 @@ document.addEventListener('click', (e) => {
   if (ob) { state.bio = !state.bio; ob.classList.toggle('on', state.bio); return; }
   if (e.target.closest('[data-go]')) closeModal();
   const lz = e.target.closest('[data-loz]'); if (lz) { closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
-  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); closeModal(); const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
+  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); closeModal(); if (state.lozMod === 'nova') { location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
   const eye = e.target.closest('[data-eye]');
   if (eye) { const i = eye.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
   const bio = e.target.closest('[data-bio]');
@@ -1625,7 +1626,7 @@ document.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const p = prijave.find((x) => x.id === +act.dataset.id);
-    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela').value; if (p.emailR2 || p.emailIgr) { const pozivi = (state.pozivi = state.pozivi || {}); pozivi[p.id] = [p.emailR2 && `drugi roditelj (${p.emailR2})`, p.emailIgr && `djevojčica (${p.emailIgr})`].filter(Boolean); } render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na <b>${p.email}</b>:${(state.pozivi && state.pozivi[p.id] || []).length ? `<br>Pozivi za vlastiti račun poslani su na: ${state.pozivi[p.id].join(' i ')}.` : ''}</div>${mailPreview(p)}<button class="btn block" style="margin-top:14px" data-close>Zatvori</button>`); }
+    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela').value; state.loginEmail = p.email; if (p.emailR2 || p.emailIgr) { const pozivi = (state.pozivi = state.pozivi || {}); pozivi[p.id] = [p.emailR2 && `drugi roditelj (${p.emailR2})`, p.emailIgr && `djevojčica (${p.emailIgr})`].filter(Boolean); } render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na <b>${p.email}</b>:${(state.pozivi && state.pozivi[p.id] || []).length ? `<br>Pozivi za vlastiti račun poslani su na: ${state.pozivi[p.id].join(' i ')}.` : ''}</div>${mailPreview(p)}<small class="proto-only" style="display:block;margin-top:10px">Prototip: klikni gumb "Postavi lozinku" u mailu — tako roditelj nastavlja.</small><button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
     else if (act.dataset.act === 'odbij') {
       const RAZLOZI = ['Duplikat prijave', 'Nepotpuni ili neispravni podaci', 'Neispravan OIB', 'Nema slobodnih mjesta u grupi', 'Izvan dobne granice', 'Roditelj je odustao'];
       modal(`<h2 style="font-size:var(--fs-xl);margin-bottom:4px">Odbij registraciju</h2><div class="meta" style="margin-bottom:14px">${p.ime} ${p.prezime} · ${p.email}</div>
