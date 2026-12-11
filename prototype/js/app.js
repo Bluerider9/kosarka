@@ -39,7 +39,8 @@ const ICON = {
 const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 const LOGO = 'assets/falcons-logo.png';
 const SEKCIJA_FALCOIN = 'MyFalko'; // naziv kategorije/taba s Falcoinima (valuta ostaje "Falcoin") — mijenja se samo ovdje
-const APP_VERZIJA = '2026-12-08.1'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const LOZINKA_PRAVILO = 'Lozinka: najmanje 8 znakova, jedno veliko slovo, jedno malo slovo i jedan broj.';
+const APP_VERZIJA = '2026-12-11.1'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Oko Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -86,7 +87,7 @@ function mailPreview(p) {
     <div class="mail-body"><h2>Dobrodošla u ${APP_NAME}, ${p.ime}! 🏀</h2>
     <p>Prijava za ${p.ime} ${p.prezime} je potvrđena${p.dodijeljeno ? ` i raspoređena u grupu <b>${p.dodijeljeno}</b>` : ''}. Napravili smo vam račun u klupskoj aplikaciji, gdje pratite raspored treninga, članarinu i potvrde.</p>
     <p style="text-align:center;margin:20px 0"><span class="mail-btn">Postavi lozinku</span></p>
-    <p style="font-size:12px;color:#6b7686;text-align:center">Link vrijedi 7 dana.</p>
+    <p style="font-size:12px;color:#6b7686;text-align:center">Link vrijedi 7 dana. ${LOZINKA_PRAVILO}</p>
     <div class="mail-box"><b>Instaliraj ${APP_NAME} na mobitel</b>
       <div style="margin-top:10px"><b style="font-size:13px">Android (Chrome)</b>${step(1, 'Otvori link iz maila u Chromeu')}${step(2, 'Dodirni ⋮ pa <b>Instaliraj aplikaciju</b>')}</div>
       <div style="margin-top:12px"><b style="font-size:13px">iPhone (Safari)</b>${step(1, 'Otvori link u <b>Safariju</b> (ne u mail aplikaciji)')}${step(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div></div>
@@ -820,7 +821,7 @@ const SCREENS = {
         <h2 class="login-h">Prijava</h2>
         <form id="loginForm" class="stack" novalidate>
           <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" autocomplete="username webauthn"><small class="err"></small></div>
-          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
+          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small><small class="pw-rule">${LOZINKA_PRAVILO}</small></div>
           <div class="row spread"><label class="check" style="align-items:center"><input type="checkbox" name="zapamti" checked><span>Zapamti me</span></label><a class="link" data-toast="Link za novu lozinku šalje se na e-mail">Zaboravljena lozinka?</a></div>
           <button class="btn red block" type="submit">Prijavi se</button>
         </form>
