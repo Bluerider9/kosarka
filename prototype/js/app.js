@@ -52,7 +52,7 @@ function lozSheet(mod) {
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
     <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.6'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-11.7'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -96,7 +96,7 @@ function field(name, label, o = {}) {
 function mailPreview(p) {
   const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
   return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
-    <div class="mail-body"><h2>Dobrodošla u ${APP_NAME}, ${p.ime}! 🏀</h2>
+    <div class="mail-body"><h2>Dobrodošli u ${APP_NAME.toUpperCase()}, digitalnu aplikaciju ŽKK Falconsa! 🏀</h2>
     <p>Prijava za ${p.ime} ${p.prezime} je potvrđena${p.dodijeljeno ? ` i raspoređena u grupu <b>${p.dodijeljeno}</b>` : ''}. Napravili smo vam račun u klupskoj aplikaciji, gdje pratite raspored treninga, članarinu i potvrde.</p>
     <p style="text-align:center;margin:20px 0"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686;text-align:center">Link vrijedi 7 dana.</p>
