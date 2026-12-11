@@ -20,7 +20,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 - Jezik sučelja: **hrvatski**. Kod i komentari mogu biti na hrvatskom ili engleskom, ali dosljedno.
 
 - **Naziv aplikacije: Soko** (odluka 11.12.; prije radni naziv Oko Soko; maskota kluba je Falko). Naziv je u `prototype/js/app.js` (`APP_NAME`), mijenja se na jednom mjestu. Još treba provjeriti je li ime slobodno (domena, trgovine aplikacija, žig).
-  Logotip: `prototype/assets/soko-logo-light.svg` (bijela slova, za tamnu podlogu) i `soko-logo-dark.svg` (navy slova, za svijetlu) — Montserrat Black u krivuljama; "O" u SOKO je oko sokola (zlatna šarenica, spušteni kapak, pogled prema K), a zadnji "O" je košarkaška lopta (zlatna, navy šavovi). Stari logotip "Oko Soko" (`oko-soko-logo-*.svg`) ostaje u assets kao arhiva, ne koristi se.
+  Logotip: `prototype/assets/soko-logo-light.svg` (bijela slova, za tamnu podlogu) i `soko-logo-dark.svg` (navy slova, za svijetlu) — Montserrat Black u krivuljama; **oba "O" u SOKO su sretne sokolove oči** (zlatna šarenica, tamna zjenica s odsjajima, donji kapak podignut u osmijeh, oba gledaju prema K); generira `migracija/logo_soko.py`. Lopta je maknuta iz logotipa (11.12.). Stari logotip "Oko Soko" (`oko-soko-logo-*.svg`) ostaje u assets kao arhiva, ne koristi se.
 
 ## Dizajn (ŽKK Falcons)
 
