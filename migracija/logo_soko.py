@@ -5,16 +5,16 @@ A = pathlib.Path(__file__).resolve().parent.parent / 'prototype' / 'assets'
 
 def eye(tx, smjer):
     # smjer +1 = pogled udesno, -1 = ulijevo; koordinate stakla O-a (središte 424,366)
-    px = 424 + 40 * smjer
+    px = 424 + 36 * smjer
     return (f'<g transform="translate({tx} 0)">'
             f'<ellipse cx="424" cy="366" rx="178" ry="196" fill="#F0B64E"/>'
-            f'<circle cx="{px}" cy="338" r="92" fill="#182454"/>'
-            f'<circle cx="{px - 26 * smjer}" cy="302" r="28" fill="#FFFFFF"/>'
-            f'<circle cx="{px + 30 * smjer}" cy="368" r="11" fill="#FFFFFF"/>')
+            f'<circle cx="{px}" cy="378" r="76" fill="#182454"/>'
+            f'<circle cx="{px - 22 * smjer}" cy="350" r="21" fill="#FFFFFF"/>')
 
-def lid(tx, fill):
-    # donji kapak podignut u osmijeh (obrazi), isti stil kao boja slova
-    return (f'<g transform="translate({tx} 0)" clip-path="url(#e1)"><path d="M230 600 L230 505 Q424 392 618 505 L618 600 Z" fill="{fill}"/></g>')
+def lid(tx, fill, smjer):
+    # gornji kapak spušten prema nosu: odlučan, ali ne ljutit pogled
+    lo, hi = (232, 300) if smjer > 0 else (300, 232)
+    return (f'<g transform="translate({tx} 0)" clip-path="url(#e1)"><polygon points="244,150 604,150 604,{hi} 244,{lo}" fill="{fill}"/></g>')
 
 for v in ('dark', 'light'):
     s = (A / f'oko-soko-logo-{v}.svg').read_text()
@@ -28,7 +28,7 @@ for v in ('dark', 'light'):
     kend = rest.index('/>', kp) + 2
     S = rest[:sp]; O = rest[sp:kp]; K = rest[kp:kend]
     O2 = O.replace('translate(3480.0 716)', 'translate(5176.0 716)')
-    body = (S + eye(3480, 1) + '</g>' + O + lid(3480, fill) + K + eye(5176, -1) + '</g>' + O2 + lid(5176, fill))
+    body = (S + eye(3480, 1) + '</g>' + O + lid(3480, fill, 1) + K + eye(5176, -1) + '</g>' + O2 + lid(5176, fill, -1))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="2780 -2 3240 736" role="img" aria-label="Soko">'
            f'<title>Soko</title>{defs}<g fill="{fill}">{body}</g></svg>')
     svg = svg.replace('</g></g>', '</g></g>')
