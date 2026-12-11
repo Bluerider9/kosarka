@@ -1375,3 +1375,7 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 
 .login-logo.soko{width:min(230px,66%);filter:none}
 .login-top:has(.login-logo.soko){padding:64px 24px 40px}
+
+.pf-av{display:inline-block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.foto-big{display:grid;place-items:center;background:var(--silver-100);border-radius:14px;overflow:hidden;min-height:220px}
+.foto-big img{display:block;width:100%;max-height:52vh;object-fit:contain}

@@ -52,7 +52,7 @@ function lozSheet(mod) {
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
     <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.8'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-11.9'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -443,7 +443,7 @@ function profilBody(p, uloga) {
   const d = detalji(p); const vl = velOd(p); const admin = uloga === 'admin', trener = uloga === 'trener', roditelj = uloga === 'roditelj';
   const natrag = { admin: ['admin-clanovi', 'Članovi'], trener: ['trener-dolasci', 'Dolasci'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
   const hero = `${natrag ? `<a class="link back pf-back" data-go="${natrag[0]}">← ${natrag[1]}</a>` : ''}
-    <div class="card pf-hero">${av(p, 'xl')}${(admin || uloga === 'igracica') ? `<div class="foto-act"><label class="btn ghost sm">${ic('image', 16)} ${fotoIgr(p) ? 'Promijeni fotografiju' : 'Dodaj fotografiju'}<input type="file" accept="image/*" hidden data-fotoigr="${p.id}"></label>${state.fotoIgr && state.fotoIgr[p.id] ? `<button class="btn ghost sm" data-fotoukloni="${p.id}">Ukloni</button>` : ''}</div>` : ''}<h2>${p.ime}</h2>
+    <div class="card pf-hero">${(fotoIgr(p) || admin || uloga === 'igracica') ? `<div class="pf-av" data-fotoview="${p.id}" data-fotoul="${uloga}" role="button" aria-label="Fotografija">${av(p, 'xl')}</div>` : av(p, 'xl')}<h2>${p.ime}</h2>
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${p.grupe.map((x) => chip(x, 'navy')).join('')}</div>
       <div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)}</div></div>
     <div class="pf-stats"><div class="card"><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div class="card"><b>${d.treninga}</b><span>Treninga</span></div><div class="card">${clan(p.clanarina)}<span>Članarina</span></div></div>`;
@@ -1556,7 +1556,7 @@ document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset)
 const citajSliku = (f, cb) => { if (!f) return; const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f); };
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.dataset && t.dataset.fotoigr) citajSliku(t.files[0], (u) => { state.fotoIgr = state.fotoIgr || {}; state.fotoIgr[t.dataset.fotoigr] = u; render(); toastIn('Fotografija spremljena'); });
+  if (t.dataset && t.dataset.fotoigr) citajSliku(t.files[0], (u) => { state.fotoIgr = state.fotoIgr || {}; state.fotoIgr[t.dataset.fotoigr] = u; closeModal(); render(); toastIn('Fotografija spremljena'); });
   if (t.dataset && t.dataset.protlogo) citajSliku(t.files[0], (u) => { PROTIVNICI.find((k) => k.id === +t.dataset.protlogo).logo = u; render(); toastIn('Logotip spremljen'); });
   if (t.dataset && t.dataset.protnovilogo !== undefined) citajSliku(t.files[0], (u) => { state.protNoviLogo = u; const pv = $('#protPrev'); if (pv) pv.innerHTML = `<img class="prot-logo lg" src="${u}">`; });
 });
@@ -1669,7 +1669,15 @@ document.addEventListener('click', (e) => {
   const bt = e.target.closest('[data-bazatab]'); if (bt) { state.bazaTab = bt.dataset.bazatab; state.bazaQ = ''; render(); return; }
   if (e.target.closest('[data-bazacsv]')) { const t = BAZA.find((x) => x[0] === (state.bazaTab || 'igracice')) || BAZA[0]; const csv = [t[2], ...t[3]()].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = t[0] + '.csv'; a.click(); toastIn('Preuzeta tablica ' + t[1]); return; }
-  const fu = e.target.closest('[data-fotoukloni]'); if (fu) { delete state.fotoIgr[fu.dataset.fotoukloni]; render(); return; }
+  const fv = e.target.closest('[data-fotoview]');
+  if (fv) {
+    const q = PLAYERS.find((x) => String(x.id) === fv.dataset.fotoview); const moze = fv.dataset.fotoul === 'admin' || fv.dataset.fotoul === 'igracica'; const ima = !!fotoIgr(q);
+    modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${q.ime}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+      <div class="foto-big">${ima ? `<img src="${fotoIgr(q)}" alt="${q.ime}">` : av(q, 'xl')}</div>
+      ${moze ? `<div class="foto-act" style="margin-top:14px"><label class="btn block">${ic('image', 18)} ${ima ? 'Promijeni fotografiju' : 'Dodaj fotografiju'}<input type="file" accept="image/*" hidden data-fotoigr="${q.id}"></label></div>${state.fotoIgr && state.fotoIgr[q.id] ? `<button class="btn ghost block" style="margin-top:8px" data-fotoukloni="${q.id}">Ukloni fotografiju</button>` : ''}` : ''}`);
+    return;
+  }
+  const fu = e.target.closest('[data-fotoukloni]'); if (fu) { delete state.fotoIgr[fu.dataset.fotoukloni]; closeModal(); render(); return; }
   const pu = e.target.closest('[data-protukloni]'); if (pu) { PROTIVNICI.find((k) => k.id === +pu.dataset.protukloni).logo = null; render(); return; }
   if (e.target.closest('[data-protnovi]')) { state.protNoviLogo = null; modal(`<h3>Novi klub</h3><div class="field"><label>Naziv kluba</label><input class="input" id="protNaziv" placeholder="ŽKK …"></div><div class="field"><label>Grad</label><input class="input" id="protGrad"></div>
     <div class="field"><label>Dvorane (do 3)</label>${[0, 1, 2].map((i) => `<input class="input protdvn" placeholder="Dvorana ${i + 1}" style="margin-bottom:6px">`).join('')}</div>
