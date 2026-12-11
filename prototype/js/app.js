@@ -52,7 +52,7 @@ function lozSheet(mod) {
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
     <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.7'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-11.8'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -443,7 +443,7 @@ function profilBody(p, uloga) {
   const d = detalji(p); const vl = velOd(p); const admin = uloga === 'admin', trener = uloga === 'trener', roditelj = uloga === 'roditelj';
   const natrag = { admin: ['admin-clanovi', 'Članovi'], trener: ['trener-dolasci', 'Dolasci'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
   const hero = `${natrag ? `<a class="link back pf-back" data-go="${natrag[0]}">← ${natrag[1]}</a>` : ''}
-    <div class="card pf-hero">${av(p, 'xl')}${admin ? `<div class="foto-act"><label class="btn ghost sm">${ic('image', 16)} ${fotoIgr(p) ? 'Promijeni fotografiju' : 'Dodaj fotografiju'}<input type="file" accept="image/*" hidden data-fotoigr="${p.id}"></label>${state.fotoIgr && state.fotoIgr[p.id] ? `<button class="btn ghost sm" data-fotoukloni="${p.id}">Ukloni</button>` : ''}</div>` : ''}<h2>${p.ime}</h2>
+    <div class="card pf-hero">${av(p, 'xl')}${(admin || uloga === 'igracica') ? `<div class="foto-act"><label class="btn ghost sm">${ic('image', 16)} ${fotoIgr(p) ? 'Promijeni fotografiju' : 'Dodaj fotografiju'}<input type="file" accept="image/*" hidden data-fotoigr="${p.id}"></label>${state.fotoIgr && state.fotoIgr[p.id] ? `<button class="btn ghost sm" data-fotoukloni="${p.id}">Ukloni</button>` : ''}</div>` : ''}<h2>${p.ime}</h2>
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${p.grupe.map((x) => chip(x, 'navy')).join('')}</div>
       <div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)}</div></div>
     <div class="pf-stats"><div class="card"><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div class="card"><b>${d.treninga}</b><span>Treninga</span></div><div class="card">${clan(p.clanarina)}<span>Članarina</span></div></div>`;
