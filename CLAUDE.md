@@ -214,6 +214,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 ## Fotografije igračica i logotipi protivnika (admin)
 
+- **Fotografije igračica su uvijek kvadratne (11.12.):** pri učitavanju se uzima **sredina slike** (središnji kvadrat, 600 × 600 px JPEG, `kvadratSlika()`), a avatar u krugu prikazuje tu sredinu (`object-fit: cover`, bez pomaka i zumiranja); povećani prikaz je isto kvadrat. Uzorak `primjer-igracica-kvadrat.png` je izrezan iz gornjeg dijela originala (lice u sredini kruga). Savjet u pravoj aplikaciji: lice neka bude u sredini kadra.
 - **Fotografija igračice:** admin na profilu igračice (gumb "Dodaj / Promijeni fotografiju", "Ukloni") učitava sliku s računala ili mobitela (`accept=image/*`); prikazuje se svugdje gdje je avatar. U prototipu se slika drži samo u memoriji; prava aplikacija: upload na poslužitelj (veličina, format, smanjivanje). Privola za fotografiju pamti se uz igračicu.
 - **Protivnici (admin izbornik):** popis klubova (naziv, grad) s karticom po klubu: "Učitaj / Promijeni logotip", "Ukloni", i "Novi klub" (naziv, grad, logotip). Dok logotipa nema, prikazuju se inicijali. Logotip se vidi uz utakmicu (blok s terminom: "protiv ŽKK …") i u popisu utakmica igračice. Utakmica je povezana s kolom lige (`UTAKMICA.kolo`).
 

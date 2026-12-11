@@ -52,12 +52,12 @@ function lozSheet(mod) {
     ${pw('nova2', 'Ponovi novu lozinku', 'new-password')}
     <button class="btn block" style="margin-top:14px" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-11.9'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-11.10'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
 const badge = (cls = '') => `<div class="logo-badge ${cls}"><img src="${EMBLEM}" alt="ŽKK Falcons Zagreb"></div>`;
-const FOTO = 'assets/primjer-igracica.png'; // u pravoj aplikaciji: fotografija svake igračice
+const FOTO = 'assets/primjer-igracica-kvadrat.png'; // u pravoj aplikaciji: fotografija svake igračice
 const fotoIgr = (p) => (typeof state !== 'undefined' && state.fotoIgr && state.fotoIgr[p.id]) || (p.foto ? FOTO : null);
 const av = (p, cls = '') => fotoIgr(p)
   ? `<div class="avatar ${cls} photo"><img src="${fotoIgr(p)}" alt="${p.ime}"></div>`
@@ -1553,10 +1553,12 @@ document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset)
   if (t.dataset.kolodat) { const k = f(t.dataset.kolodat), m = /^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec(t.value.trim()); if (!m || !utkDanIz(t.value)) { toastIn('Upiši datum u obliku dd.mm.gggg'); render(); return; } k.d = `${m[3]}-${m[2]}-${m[1]}`; render(); if (!jeVikend(k.d)) toastIn('Pažnja: to nije subota ni nedjelja'); }
   if (t.dataset.koloprot) { f(t.dataset.koloprot).prot = t.value; render(); }
   if (t.dataset.kologost) { f(t.dataset.kologost).gost = t.value === '1'; render(); } });
+// fotografije igračica su uvijek kvadratne: uzima se sredina slike (600 × 600), u krugu se vidi samo sredina
+const kvadratSlika = (url, cb) => { const im = new Image(); im.onload = () => { const m = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 600; c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 600, 600); cb(c.toDataURL('image/jpeg', 0.9)); }; im.onerror = () => cb(url); im.src = url; };
 const citajSliku = (f, cb) => { if (!f) return; const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f); };
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.dataset && t.dataset.fotoigr) citajSliku(t.files[0], (u) => { state.fotoIgr = state.fotoIgr || {}; state.fotoIgr[t.dataset.fotoigr] = u; closeModal(); render(); toastIn('Fotografija spremljena'); });
+  if (t.dataset && t.dataset.fotoigr) citajSliku(t.files[0], (u0) => kvadratSlika(u0, (u) => { state.fotoIgr = state.fotoIgr || {}; state.fotoIgr[t.dataset.fotoigr] = u; closeModal(); render(); toastIn('Fotografija spremljena'); }));
   if (t.dataset && t.dataset.protlogo) citajSliku(t.files[0], (u) => { PROTIVNICI.find((k) => k.id === +t.dataset.protlogo).logo = u; render(); toastIn('Logotip spremljen'); });
   if (t.dataset && t.dataset.protnovilogo !== undefined) citajSliku(t.files[0], (u) => { state.protNoviLogo = u; const pv = $('#protPrev'); if (pv) pv.innerHTML = `<img class="prot-logo lg" src="${u}">`; });
 });
