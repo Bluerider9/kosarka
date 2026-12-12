@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-12.8'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.1'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -189,13 +189,13 @@ function newPostSheet() {
 function privacySheet() {
   modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">Pravila privatnosti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="policy">
-      <div class="meta">Nacrt teksta — prije puštanja u rad treba ga provjeriti i dopuniti (npr. podaci o kontaktu i službeniku za zaštitu podataka, ako je potreban).</div>
-      <h4>Tko obrađuje podatke</h4><p>Voditelj obrade je ŽKK Falcons Zagreb (adresa, OIB i kontakt kluba — dopuniti).</p>
-      <h4>Koje podatke prikupljamo</h4><p>Ime i prezime, datum rođenja, OIB, adresa i mjesto djevojčice; ime, mobitel i e-mail roditelja/skrbnika; podatke o grupi, dolascima na treninge i članarini; fotografiju, ako je dana privola.</p>
+      <div class="meta">Nacrt teksta, složen prema klupskoj GDPR privoli — prije puštanja u rad pravno provjeriti i dopuniti rokove čuvanja.</div>
+      <h4>Tko obrađuje podatke</h4><p>Voditelj obrade je Ženski košarkaški klub Falcons Zagreb, Drage Gervisa 32, 10 090 Zagreb, OIB 15228794007, <a class="link" href="mailto:info@zkkfalcons.hr">info@zkkfalcons.hr</a>, www.zkkfalcons.hr.</p>
+      <h4>Koje podatke prikupljamo</h4><p>Podatke koje klub kao udruga mora voditi prema Zakonu o udrugama: ime i prezime, OIB, datum rođenja, prebivalište odnosno boravište, datum početka i prestanka članstva, e-mail i broj mobitela. Uz to: grupa, dolasci na treninge i utakmice, članarina, veličine odjeće te fotografije i video materijali, ako je dana privola.</p>
       <h4>Zašto ih obrađujemo</h4><p>Za članstvo u klubu: raspored u grupe i treninge, evidenciju dolazaka, naplatu i evidenciju članarine, izdavanje potvrda o članstvu te komunikaciju s roditeljima.</p>
       <h4>Tko ima pristup</h4><p>Samo ovlaštene osobe kluba (uprava i treneri, u opsegu potrebnom za njihov posao). Podaci se ne prodaju niti ustupaju trećim stranama, osim kad to nalaže zakon.</p>
-      <h4>Koliko dugo čuvamo</h4><p>Dok traje članstvo, te nakon toga onoliko koliko propisi zahtijevaju (dopuniti rokove).</p>
-      <h4>Vaša prava</h4><p>Imate pravo na pristup, ispravak i brisanje podataka, ograničenje obrade, prigovor te povlačenje privole u bilo kojem trenutku. Zahtjev pošaljite klubu na e-mail (dopuniti). Imate i pravo prigovora Agenciji za zaštitu osobnih podataka (AZOP).</p>
+      <h4>Koliko dugo čuvamo</h4><p>Dok traje članstvo, te nakon toga onoliko koliko propisi zahtijevaju (dopuniti rokove). Videozapisi i fotografije predani za tjedne zadatke brišu se nakon 14 dana.</p>
+      <h4>Vaša prava</h4><p>Imate pravo na pristup, ispravak i brisanje podataka, ograničenje obrade, prigovor te povlačenje privole u bilo kojem trenutku. Imate i pravo na prenosivost podataka. Zahtjev pošaljite klubu na info@zkkfalcons.hr. Imate i pravo podnošenja prigovora klubu i nadzornom tijelu, Agenciji za zaštitu osobnih podataka (AZOP).</p>
     </div>
     <button class="btn block" style="margin-top:14px" data-close>Razumijem</button>`);
 }
@@ -878,8 +878,8 @@ const SCREENS = {
           ${field('majica', 'Veličina majice za nošenje', { opts: MAJICE, empty: 'Odaberi veličinu' })}
           <div class="meta">Dječje veličine označene su visinom u cm. Ako ste između dvije, odaberite veću.</div>
           <div class="sub-title">Privole</div>
-          <label class="check"><input type="checkbox" name="privola"><span>Kao roditelj/skrbnik djevojčice dajem privolu za obradu njezinih i mojih osobnih podataka (ime, OIB, adresa, kontakt) u svrhu članstva u klubu, u skladu s <a class="link" data-privacy>pravilima privatnosti</a>.</span></label><small class="err" data-err="privola"></small>
-          <label class="check"><input type="checkbox" name="fotoPrivola"><span>Kao roditelj/skrbnik dopuštam korištenje fotografije djevojčice unutar klupske aplikacije.</span></label><small class="err" data-err="fotoPrivola"></small>
+          <label class="check"><input type="checkbox" name="privola"><span>Kao roditelj/skrbnik djevojčice suglasan sam da ŽKK Falcons Zagreb obrađuje njezine i moje osobne podatke koje klub kao udruga mora voditi (ime i prezime, OIB, datum rođenja, prebivalište, e-mail, mobitel, datum početka i prestanka članstva), u skladu sa Zakonom o udrugama, Općom uredbom (EU) o zaštiti podataka i <a class="link" data-privacy>pravilima privatnosti</a>, u kojima su opisana i moja prava (pristup, ispravak, prenosivost, brisanje, povlačenje privole).</span></label><small class="err" data-err="privola"></small>
+          <label class="check"><input type="checkbox" name="fotoPrivola"><span>Kao roditelj/skrbnik dopuštam objavu fotografija i video materijala djevojčice na službenim internet i društvenim stranicama kluba te korištenje njezine fotografije unutar klupske aplikacije.</span></label><small class="err" data-err="fotoPrivola"></small>
           <div class="meta">Privolu možete povući u svakom trenutku obraćanjem klubu.</div>
         </div>
 
