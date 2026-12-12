@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.9'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.10'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -110,17 +110,27 @@ function mailPreview(p) {
   if (p.postojeci) return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body"><h2>${p.ime} je dodana na vaš račun 🏀</h2><p>Klub je potvrdio prijavu za djevojčicu <b>${p.ime} ${p.prezime}</b>${p.dodijeljeno ? `, raspoređenu u grupu <b>${p.dodijeljeno}</b>` : ''}. Prijavite se postojećom lozinkom: u aplikaciji sada vidite oba profila.</p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
-  const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
-  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
-    <div class="mail-body"><h2>Dobrodošli u ${APP_NAME.toUpperCase()}, digitalnu aplikaciju ŽKK Falconsa! 🏀</h2>
-    <p>${p.tip === 'igr' ? `Tvoj je račun igračice spreman${p.dodijeljeno ? `, raspoređena si u grupu <b>${p.dodijeljeno}</b>` : ''}. U klupskoj aplikaciji pratiš raspored treninga, dolaske i Falcoine.` : p.tip === 'r2' ? `Vaš je račun povezan s profilom djevojčice ${p.ime} ${p.prezime}. U klupskoj aplikaciji pratite raspored treninga, članarinu i potvrde, jednako kao i drugi roditelj.` : `Prijava za ${p.ime} ${p.prezime} je potvrđena${p.dodijeljeno ? ` i raspoređena u grupu <b>${p.dodijeljeno}</b>` : ''}. Napravili smo vam račun u klupskoj aplikaciji, gdje pratite raspored treninga, članarinu i potvrde.`}</p>
-    <p style="text-align:center;margin:20px 0"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
+  const glava = `<div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>`;
+  return `<div class="mail">${glava}
+    <div class="mail-body"><h2>${p.tip === 'igr' ? 'Tvoj je račun spreman ✅' : 'Prijava je potvrđena ✅'}</h2>
+    <p>${p.tip === 'igr' ? `Klub je potvrdio tvoj zahtjev${p.dodijeljeno ? `, raspoređena si u grupu <b>${p.dodijeljeno}</b>` : ''}. Postavi lozinku i prijavi se u klupsku aplikaciju.` : p.tip === 'r2' ? `Klub je povezao vaš račun s profilom djevojčice <b>${p.ime} ${p.prezime}</b>. Postavite lozinku i prijavite se u klupsku aplikaciju.` : `Prijava za <b>${p.ime} ${p.prezime}</b> je potvrđena${p.dodijeljeno ? ` i raspoređena u grupu <b>${p.dodijeljeno}</b>` : ''}. Napravili smo vam račun u klupskoj aplikaciji Soko. Još samo postavite lozinku.`}</p>
+    <p style="text-align:center;margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686;text-align:center">Link vrijedi 7 dana.</p>
+    <p style="font-size:13px;margin-top:16px">Čim postavite lozinku, šaljemo vam upute za instalaciju aplikacije na mobitel.</p>
+    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
+}
+function dobrodoslicaMail(p) {
+  const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
+  const pismo = !p.tip && !p.postojeci;
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body"><h2>Dobrodošli u Falcons obitelj! 🏀</h2>
+    <p>Lozinka je postavljena i vaš je račun spreman. Da ${APP_NAME} imate uvijek pri ruci, instalirajte ga na početni zaslon mobitela.</p>
     <div class="mail-box"><b>Instaliraj ${APP_NAME} na mobitel</b>
-      <div style="margin-top:10px"><b style="font-size:13px">Android (Chrome)</b>${step(1, 'Otvori link iz maila u Chromeu')}${step(2, 'Dodirni ⋮ pa <b>Instaliraj aplikaciju</b>')}</div>
-      <div style="margin-top:12px"><b style="font-size:13px">iPhone (Safari)</b>${step(1, 'Otvori link u <b>Safariju</b> (ne u mail aplikaciji)')}${step(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div></div>
-    ${p.tip || p.postojeci ? '' : `<a class="mail-att" href="assets/Falcons_Welcome_Letter.pdf" target="_blank" rel="noopener"><span class="mail-att-ic">PDF</span><span class="grow"><b>Falcons_Welcome_Letter.pdf</b><small>Pozdravno pismo predsjednika kluba · 238 KB</small></span></a>`}
-    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovaraj na njega. Za sva pitanja piši na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
+      <div style="margin-top:10px"><b style="font-size:13px">Android (Chrome)</b>${step(1, 'Otvori Soko u Chromeu')}${step(2, 'Dodirni ⋮ pa <b>Instaliraj aplikaciju</b>')}</div>
+      <div style="margin-top:12px"><b style="font-size:13px">iPhone (Safari)</b>${step(1, 'Otvori Soko u <b>Safariju</b> (ne u mail aplikaciji)')}${step(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div></div>
+    <p style="text-align:center;margin:20px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori Soko</span></p>
+    ${pismo ? `<p style="font-size:13px;margin-top:14px">U privitku je pozdravno pismo predsjednika kluba.</p><a class="mail-att" href="assets/Falcons_Welcome_Letter.pdf" target="_blank" rel="noopener"><span class="mail-att-ic">PDF</span><span class="grow"><b>Falcons_Welcome_Letter.pdf</b><small>Pozdravno pismo predsjednika kluba · 238 KB</small></span></a>` : ''}
+    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function modal(html) {
   const old = document.querySelector('.modal'); if (old) old.remove();
@@ -1715,7 +1725,7 @@ document.addEventListener('click', (e) => {
   if (ob) { state.bio = !state.bio; ob.classList.toggle('on', state.bio); return; }
   if (e.target.closest('[data-go]')) closeModal();
   const lz = e.target.closest('[data-loz]'); if (lz) { closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
-  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); const nvEl = document.querySelector('#lozForm [name=nova]'); if (state.lozMod === 'nova' && nvEl && state.loginEmail) (state.lozinke = state.lozinke || {})[state.loginEmail.toLowerCase()] = nvEl.value; closeModal(); if (state.lozMod === 'nova') { location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
+  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); const nvEl = document.querySelector('#lozForm [name=nova]'); if (state.lozMod === 'nova' && nvEl && state.loginEmail) (state.lozinke = state.lozinke || {})[state.loginEmail.toLowerCase()] = nvEl.value; closeModal(); if (state.lozMod === 'nova') { location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); const pm = prijave.find((x) => (x.email || '').toLowerCase() === (state.loginEmail || '').toLowerCase() && x.status === 'odobreno'); if (pm) setTimeout(() => modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže čim roditelj postavi lozinku.</div>${dobrodoslicaMail(pm)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
   const eye = e.target.closest('[data-eye]');
   if (eye) { const i = eye.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
   const bio = e.target.closest('[data-bio]');
