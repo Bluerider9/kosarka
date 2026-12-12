@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.4'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.5'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -104,8 +104,7 @@ function primljenoMail(p) {
       ${step(1, 'Klub pregledava prijavu' + (dr ? '.' : ' i dodjeljuje grupu.'))}
       ${step(2, p.postojeci ? `Djevojčica se dodaje na vaš postojeći račun, a obavijest stiže e-mailom. Lozinka ostaje ista.` : 'Nakon potvrde stiže novi e-mail s linkom za postavljanje lozinke i uputama za instalaciju aplikacije.')}
       ${step(3, 'Prijavom u aplikaciju vidite raspored treninga, obavijesti i profil djevojčice.')}</div>
-    <p style="font-size:13px;margin-top:14px">Prijava je poslana s adrese <b>${p.email}</b>. Ako to niste bili vi, ne trebate ništa poduzeti.</p>
-    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ako imate pitanja, odgovorite na ovaj mail.<br>ŽKK Falcons Zagreb</p></div></div>`;
+    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ako imate pitanja ili niste vi podnijeli ovu prijavu, odgovorite na ovaj mail.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function mailPreview(p) {
   if (p.postojeci) return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
