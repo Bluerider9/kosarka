@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-12.3'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-12.4'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -428,17 +428,16 @@ const velOd = (p) => { state.vel = state.vel || {}; return state.vel[p.id] || (s
 /* ---------- računi u obitelji: drugi roditelj i igračica ---------- */
 const obt = (id) => { state.obitelj = state.obitelj || { 1: { ig: { email: 'ana.horvat@example.com', st: 'aktivan' } } }; return (state.obitelj[id] = state.obitelj[id] || {}); };
 const obtRed = (naslov, o, tip, id, uloga) => { const dugme = (t) => `<button class="btn ghost sm" data-obt="${id}|${tip}">${t}</button>`;
-  const stat = !o ? '<span class="meta">nije dodan</span>' : o.st === 'aktivan' ? chip('Račun aktivan', 'ok') : chip('Poziv poslan', 'warn');
-  return `<div class="obt-red"><div class="obt-t"><b>${naslov}</b>${o ? `<div class="meta">${o.email}</div>` : ''}</div><div class="obt-s">${stat}${!o ? dugme(tip === 'r2' ? 'Dodaj' : 'Pozovi') : o.st === 'aktivan' ? (uloga === 'admin' ? dugme('Promijeni e-mail') : '') : `${dugme('Pošalji ponovno')}<button class="proto-only btn ghost sm proto-link" data-obtprihvati="${id}|${tip}" title="Samo u prototipu">Prihvati (proto)</button>`}</div></div>`; };
+  const stat = !o ? '<span class="meta">još se nije registrirao/la</span>' : chip('Račun aktivan', 'ok');
+  return `<div class="obt-red"><div class="obt-t"><b>${naslov}</b>${o ? `<div class="meta">${o.email}</div>` : ''}</div><div class="obt-s">${stat}${o && uloga === 'admin' ? dugme('Promijeni e-mail') : ''}</div></div>`; };
 const obiteljKartica = (p, uloga) => { const o = obt(p.id), d = detalji(p);
   return `<div class="card pf-sec wide"><h4>Računi u obitelji</h4>${obtRed('Roditelj 1', { email: d.email || 'marija.horvat@example.com', st: 'aktivan' }, 'r1', p.id, uloga)}${obtRed('Roditelj 2', o.r2, 'r2', p.id, uloga)}${obtRed(p.ime.split(' ')[0], o.ig, 'ig', p.id, uloga)}
-    <div class="meta" style="margin-top:8px">Svatko ima svoj e-mail i lozinku. Oba roditelja vide isto i oboje dobivaju obavijesti; igračica ima vlastiti račun uz privolu roditelja.</div></div>`; };
-function obtSheet(id, tip) { const p = PLAYERS.find((x) => x.id === +id), ig = tip === 'ig', cur = (obt(p.id)[tip] || {}).email || '';
-  modal(`<div class="row spread" style="margin-bottom:6px"><h2>${ig ? 'Pozovi igračicu' : 'Dodaj drugog roditelja'}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
-    <p class="meta" style="text-align:left">${ig ? `${p.ime.split(' ')[0]} dobiva link na svoj e-mail, postavlja lozinku i ima vlastiti račun u aplikaciji. Ne treba upisivati OIB ni datum rođenja.` : `Drugi roditelj dobiva link, postavlja lozinku i automatski se povezuje s ${p.ime.split(' ')[0]}. Ne treba ponovno upisivati OIB ni adresu.`}</p>
-    <div class="field"><label>${ig ? 'E-mail igračice' : 'E-mail drugog roditelja'}</label><input class="input" id="obtMail" type="email" placeholder="ime@email.com" value="${cur}"></div>
+    <div class="meta" style="margin-top:8px">Svatko se registrira sam i ima svoj e-mail i lozinku. Oba roditelja vide isto i oboje dobivaju obavijesti.</div></div>`; };
+function obtSheet(id, tip) { const p = PLAYERS.find((x) => x.id === +id), cur = (obt(p.id)[tip] || {}).email || '';
+  modal(`<div class="row spread" style="margin-bottom:6px"><h2>Promijeni e-mail</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <div class="field"><label>E-mail</label><input class="input" id="obtMail" type="email" value="${cur}"></div>
     <div class="err" id="obtErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
-    <button class="btn block" data-obtposalji="${p.id}|${tip}">Pošalji poziv</button>`); }
+    <button class="btn block" data-obtposalji="${p.id}|${tip}">Spremi</button>`); }
 function profilBody(p, uloga) {
   const d = detalji(p); const vl = velOd(p); const admin = uloga === 'admin', trener = uloga === 'trener', roditelj = uloga === 'roditelj';
   const natrag = { admin: ['admin-clanovi', 'Članovi'], trener: ['trener-dolasci', 'Dolasci'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
@@ -464,7 +463,7 @@ function profilBody(p, uloga) {
   const potvrde = (admin || roditelj) ? `<div class="card pf-sec"><h4>Potvrde i privole</h4>${kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`)}${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')}
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
   const akcije = admin ? `<div class="pf-actions"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">Uredi podatke</button><button class="btn ghost" data-toast="Učitavanje fotografije — sljedeći korak">${ic('upload', 18)} Fotografija</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div>` : '';
-  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${falco}${clanarina}${kontakt}${(admin || roditelj) ? obiteljKartica(p, uloga) : ''}${potvrde}</div>${akcije}`;
+  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${falco}${clanarina}${kontakt}${admin ? obiteljKartica(p, uloga) : ''}${potvrde}</div>${akcije}`;
 }
 const profilIgr = () => PLAYERS.find((x) => x.id === state.profil) || PLAYERS[0];
 /* ---------- NOVOSTI ---------- */
@@ -870,7 +869,7 @@ const SCREENS = {
         <div class="step stack" data-stepbox="3" hidden>
           <div class="sub-title">Kontakt roditelja</div>
           ${field('mob', 'Mobitel', { type: 'tel' })}${field('email', 'E-mail roditelja', { type: 'email' })}
-          <div class="meta">Na ovu adresu stiže potvrda prijave i poziv za vaš račun u aplikaciji. Drugi roditelj i djevojčica mogu se registrirati sami, ili ih možete pozvati kasnije iz aplikacije.</div>
+          <div class="meta">Na ovu adresu stiže potvrda prijave i link za postavljanje lozinke.</div>
           <div class="sub-title">Grupa</div>
           ${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
           <div class="meta">Ako se prijavljujete u selekciju, trener određuje u koju točno spada.</div>
@@ -1688,7 +1687,7 @@ document.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const p = prijave.find((x) => x.id === +act.dataset.id);
-    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; if (p.emailR2 || p.emailIgr) { const pozivi = (state.pozivi = state.pozivi || {}); pozivi[p.id] = [p.emailR2 && `drugi roditelj (${p.emailR2})`, p.emailIgr && `djevojčica (${p.emailIgr})`].filter(Boolean); } render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na <b>${p.email}</b>:${(state.pozivi && state.pozivi[p.id] || []).length ? `<br>Pozivi za vlastiti račun poslani su na: ${state.pozivi[p.id].join(' i ')}.` : ''}</div>${mailPreview(p)}<small class="proto-only" style="display:block;margin-top:10px">Prototip: klikni gumb "Postavi lozinku" u mailu — tako roditelj nastavlja.</small><button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
+    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na <b>${p.email}</b>:</div>${mailPreview(p)}<small class="proto-only" style="display:block;margin-top:10px">Prototip: klikni gumb "Postavi lozinku" u mailu — tako roditelj nastavlja.</small><button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
     else if (act.dataset.act === 'odbij') {
       const RAZLOZI = ['Duplikat prijave', 'Nepotpuni ili neispravni podaci', 'Neispravan OIB', 'Nema slobodnih mjesta u grupi', 'Izvan dobne granice', 'Roditelj je odustao'];
       modal(`<h2 style="font-size:var(--fs-xl);margin-bottom:4px">Odbij registraciju</h2><div class="meta" style="margin-bottom:14px">${p.ime} ${p.prezime} · ${p.email}</div>
@@ -1932,8 +1931,7 @@ document.addEventListener('click', (e) => {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Upiši ispravan e-mail.'; return; }
     const sve = [(detalji(PLAYERS.find((x) => x.id === +a)).email || '').toLowerCase(), (o.r2 && b !== 'r2' ? o.r2.email : ''), (o.ig && b !== 'ig' ? o.ig.email : '')];
     if (sve.includes(em)) { err.textContent = 'Ovaj e-mail već koristi druga osoba u obitelji. Svatko treba svoju adresu.'; return; }
-    o[b] = { email: em, st: 'poziv' }; closeModal(); render(); toastIn(`Poziv je poslan na ${em}`); return; }
-  const obh = e.target.closest('[data-obtprihvati]'); if (obh) { const [a, b] = obh.dataset.obtprihvati.split('|'); obt(+a)[b].st = 'aktivan'; render(); toastIn(b === 'r2' ? 'Drugi roditelj je prihvatio poziv' : 'Igračica je prihvatila poziv'); return; }
+    o[b] = { email: em, st: 'aktivan' }; closeModal(); render(); toastIn(`E-mail je promijenjen na ${em}`); return; }
   const ue = e.target.closest('[data-utkuredi]'); if (ue) { const [a, b] = ue.dataset.utkuredi.split('|'); utkUredi(a, b); return; }
   if (e.target.closest('[data-fxmodal]')) { closeModal(); return; }
   const ues = e.target.closest('[data-utkedspremi]'); if (ues) { const [a, b] = ues.dataset.utkedspremi.split('|'), l = LIGE.find((x) => x.id === a), k = l.kola.find((x) => String(x.k) === b), err = $('#utkEdErr');
