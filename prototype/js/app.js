@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.5'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.6'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -104,12 +104,12 @@ function primljenoMail(p) {
       ${step(1, 'Klub pregledava prijavu' + (dr ? '.' : ' i dodjeljuje grupu.'))}
       ${step(2, p.postojeci ? `Djevojčica se dodaje na vaš postojeći račun, a obavijest stiže e-mailom. Lozinka ostaje ista.` : 'Nakon potvrde stiže novi e-mail s linkom za postavljanje lozinke i uputama za instalaciju aplikacije.')}
       ${step(3, 'Prijavom u aplikaciju vidite raspored treninga, obavijesti i profil djevojčice.')}</div>
-    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ako imate pitanja ili niste vi podnijeli ovu prijavu, odgovorite na ovaj mail.<br>ŽKK Falcons Zagreb</p></div></div>`;
+    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja, kao i ako niste vi podnijeli ovu prijavu, pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function mailPreview(p) {
   if (p.postojeci) return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
     <div class="mail-body"><h2>${p.ime} je dodana na vaš račun 🏀</h2><p>Klub je potvrdio prijavu za djevojčicu <b>${p.ime} ${p.prezime}</b>${p.dodijeljeno ? `, raspoređenu u grupu <b>${p.dodijeljeno}</b>` : ''}. Prijavite se postojećom lozinkom: u aplikaciji sada vidite oba profila.</p>
-    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ako imate pitanja, odgovorite na ovaj mail.<br>ŽKK Falcons Zagreb</p></div></div>`;
+    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
   const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
   return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
     <div class="mail-body"><h2>Dobrodošli u ${APP_NAME.toUpperCase()}, digitalnu aplikaciju ŽKK Falconsa! 🏀</h2>
@@ -119,7 +119,7 @@ function mailPreview(p) {
     <div class="mail-box"><b>Instaliraj ${APP_NAME} na mobitel</b>
       <div style="margin-top:10px"><b style="font-size:13px">Android (Chrome)</b>${step(1, 'Otvori link iz maila u Chromeu')}${step(2, 'Dodirni ⋮ pa <b>Instaliraj aplikaciju</b>')}</div>
       <div style="margin-top:12px"><b style="font-size:13px">iPhone (Safari)</b>${step(1, 'Otvori link u <b>Safariju</b> (ne u mail aplikaciji)')}${step(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div></div>
-    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ako imaš pitanja, odgovori na ovaj mail.<br>ŽKK Falcons Zagreb</p></div></div>`;
+    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovaraj na njega. Za sva pitanja piši na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function modal(html) {
   const old = document.querySelector('.modal'); if (old) old.remove();
