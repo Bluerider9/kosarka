@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-12.2'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-12.3'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -870,11 +870,7 @@ const SCREENS = {
         <div class="step stack" data-stepbox="3" hidden>
           <div class="sub-title">Kontakt roditelja</div>
           ${field('mob', 'Mobitel', { type: 'tel' })}${field('email', 'E-mail roditelja', { type: 'email' })}
-          <div class="meta">Na ovu adresu stiže potvrda prijave i poziv za vaš račun u aplikaciji.</div>
-          ${field('emailR2', 'E-mail drugog roditelja (neobavezno)', { type: 'email', ph: 'neobavezno' })}
-          <div class="meta">Nakon potvrde prijave i drugi roditelj dobiva poziv za vlastiti račun.</div>
-          ${field('emailIgr', 'E-mail djevojčice (neobavezno)', { type: 'email', ph: 'neobavezno' })}
-          <div class="meta">Nakon potvrde prijave djevojčica dobiva poziv za vlastiti račun, uz vašu privolu. Svaka osoba treba svoju adresu. Pozive možete poslati i kasnije iz aplikacije.</div>
+          <div class="meta">Na ovu adresu stiže potvrda prijave i poziv za vaš račun u aplikaciji. Drugi roditelj i djevojčica mogu se registrirati sami, ili ih možete pozvati kasnije iz aplikacije.</div>
           <div class="sub-title">Grupa</div>
           ${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
           <div class="meta">Ako se prijavljujete u selekciju, trener određuje u koju točno spada.</div>
@@ -1680,7 +1676,7 @@ document.addEventListener('click', (e) => {
     modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">${p.ime} ${p.prezime}</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
       ${p.dup && p.status === 'ceka' ? '<div class="alert">⚠ OIB se podudara s postojećom prijavom/članicom. Provjeri prije potvrde.</div>' : ''}
       <div class="kvs">${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}${red('Adresa', `${p.adresa}, ${p.pbr} ${p.mjesto}`)}
-      ${red('Mobitel', p.mob)}${red('E-mail roditelja', p.email)}${red('E-mail drugog roditelja', p.emailR2 ? p.emailR2 : 'nije upisan')}${red('E-mail djevojčice', p.emailIgr ? p.emailIgr : 'nije upisan')}${red('Zatražena grupa', p.grupa)}${red('Veličina majice', p.majica)}${red('Privola za fotografiju', p.foto ? 'Da' : 'Ne')}</div>
+      ${red('Mobitel', p.mob)}${red('E-mail roditelja', p.email)}${red('Zatražena grupa', p.grupa)}${red('Veličina majice', p.majica)}${red('Privola za fotografiju', p.foto ? 'Da' : 'Ne')}</div>
       ${p.status === 'ceka' ? `<div class="field" style="margin-top:16px"><label>Dodijeli grupu</label><select class="input" id="dodjela">${GRUPE_DODJELA.map((g) => `<option ${g === (p.grupa === 'Selekcija' ? 'U14' : p.grupa) ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
       <div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i pošalji welcome mail</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>`
       : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}
