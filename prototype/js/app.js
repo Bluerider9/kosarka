@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.8'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.9'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -96,7 +96,7 @@ function field(name, label, o = {}) {
 function primljenoMail(p) {
   const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
   const dr = p.tip === 'r2';
-  return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Zaprimili smo prijavu za ${p.ime} ${p.prezime}</div>
     <h2>Zaprimili smo vašu prijavu 🏀</h2>
     <p>Hvala što ${dr ? 'ste se javili kao roditelj' : 'ste prijavili'} djevojčicu <b>${p.ime} ${p.prezime}</b> u ŽKK Falcons Zagreb. Ovo je samo potvrda da je prijava stigla, a pristupni link za aplikaciju stiže u idućem e-mailu.</p>
@@ -107,11 +107,11 @@ function primljenoMail(p) {
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja, kao i ako niste vi podnijeli ovu prijavu, pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function mailPreview(p) {
-  if (p.postojeci) return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
+  if (p.postojeci) return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body"><h2>${p.ime} je dodana na vaš račun 🏀</h2><p>Klub je potvrdio prijavu za djevojčicu <b>${p.ime} ${p.prezime}</b>${p.dodijeljeno ? `, raspoređenu u grupu <b>${p.dodijeljeno}</b>` : ''}. Prijavite se postojećom lozinkom: u aplikaciji sada vidite oba profila.</p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
   const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
-  return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body"><h2>Dobrodošli u ${APP_NAME.toUpperCase()}, digitalnu aplikaciju ŽKK Falconsa! 🏀</h2>
     <p>${p.tip === 'igr' ? `Tvoj je račun igračice spreman${p.dodijeljeno ? `, raspoređena si u grupu <b>${p.dodijeljeno}</b>` : ''}. U klupskoj aplikaciji pratiš raspored treninga, dolaske i Falcoine.` : p.tip === 'r2' ? `Vaš je račun povezan s profilom djevojčice ${p.ime} ${p.prezime}. U klupskoj aplikaciji pratite raspored treninga, članarinu i potvrde, jednako kao i drugi roditelj.` : `Prijava za ${p.ime} ${p.prezime} je potvrđena${p.dodijeljeno ? ` i raspoređena u grupu <b>${p.dodijeljeno}</b>` : ''}. Napravili smo vam račun u klupskoj aplikaciji, gdje pratite raspored treninga, članarinu i potvrde.`}</p>
     <p style="text-align:center;margin:20px 0"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
