@@ -1382,3 +1382,9 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 
 .login-msg{background:#fdeeee;border:1px solid #f0c6c6;color:#7a1f1f;border-radius:10px;padding:10px 12px;font-size:var(--fs-sm);line-height:1.4}
 .login-msg[hidden]{display:none}
+
+.mail-att { display:flex; align-items:center; gap:12px; margin-top:16px; padding:10px 12px; border:1px solid var(--silver-300,#d5dce4); border-radius:10px; text-decoration:none; color:inherit; background:#fff; }
+.mail-att .grow { flex:1; min-width:0; }
+.mail-att b { display:block; font-size:13px; }
+.mail-att small { display:block; font-size:11px; color:#6b7686; }
+.mail-att-ic { flex:0 0 38px; height:38px; border-radius:8px; background:#C04848; color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; }

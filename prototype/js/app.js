@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.6'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.7'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -119,6 +119,7 @@ function mailPreview(p) {
     <div class="mail-box"><b>Instaliraj ${APP_NAME} na mobitel</b>
       <div style="margin-top:10px"><b style="font-size:13px">Android (Chrome)</b>${step(1, 'Otvori link iz maila u Chromeu')}${step(2, 'Dodirni ⋮ pa <b>Instaliraj aplikaciju</b>')}</div>
       <div style="margin-top:12px"><b style="font-size:13px">iPhone (Safari)</b>${step(1, 'Otvori link u <b>Safariju</b> (ne u mail aplikaciji)')}${step(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div></div>
+    ${p.tip || p.postojeci ? '' : `<a class="mail-att" href="assets/Falcons_Welcome_Letter.pdf" target="_blank" rel="noopener"><span class="mail-att-ic">PDF</span><span class="grow"><b>Falcons_Welcome_Letter.pdf</b><small>Pozdravno pismo predsjednika kluba · 238 KB</small></span></a>`}
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovaraj na njega. Za sva pitanja piši na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function modal(html) {
