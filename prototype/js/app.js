@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.2'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.3'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -94,6 +94,9 @@ function field(name, label, o = {}) {
   return `<div class="field" data-field="${name}"><label>${label}</label>${input}<small class="err"></small></div>`;
 }
 function mailPreview(p) {
+  if (p.postojeci) return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
+    <div class="mail-body"><h2>${p.ime} je dodana na vaš račun 🏀</h2><p>Klub je potvrdio prijavu za djevojčicu <b>${p.ime} ${p.prezime}</b>${p.dodijeljeno ? `, raspoređenu u grupu <b>${p.dodijeljeno}</b>` : ''}. Prijavite se postojećom lozinkom: u aplikaciji sada vidite oba profila.</p>
+    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ako imate pitanja, odgovorite na ovaj mail.<br>ŽKK Falcons Zagreb</p></div></div>`;
   const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
   return `<div class="mail"><div class="mail-head">${badge('lg')}<b>${APP_NAME.toUpperCase()} · ŽKK FALCONS ZAGREB</b></div>
     <div class="mail-body"><h2>Dobrodošli u ${APP_NAME.toUpperCase()}, digitalnu aplikaciju ŽKK Falconsa! 🏀</h2>
@@ -872,6 +875,7 @@ const SCREENS = {
           <div class="sub-title">Kontakt roditelja</div>
           ${field('mob', 'Mobitel', { type: 'tel' })}${field('email', 'E-mail roditelja', { type: 'email' })}
           <div class="meta">Na ovu adresu stiže potvrda prijave i link za postavljanje lozinke.</div>
+          <small class="proto-only" style="display:block">Prototip: e-mail loncar.tia@example.com već ima račun (drugo dijete).</small>
           <div class="sub-title">Grupa</div>
           ${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
           <div class="meta">Ako se prijavljujete u selekciju, trener određuje u koju točno spada.</div>
@@ -913,7 +917,12 @@ const SCREENS = {
     return {
       header: mHeader('Prijava poslana', 'Hvala!', false, false),
       tabs: '',
-      body: p.tip === 'igr' ? `<div class="card stack" style="text-align:center;padding:28px 20px"><div style="font-size:42px">✅</div><h2 style="font-size:var(--fs-xl)">${p.status === 'roditelj' ? 'Zahtjev je poslan roditelju' : 'Zahtjev je poslan klubu'}</h2>
+      body: p.postojeci ? `<div class="card stack" style="text-align:center;padding:28px 20px"><div style="font-size:42px">✅</div><h2 style="font-size:var(--fs-xl)">Primili smo prijavu</h2>
+        <div class="meta">Potvrdu šaljemo na <b style="color:var(--text)">${p.email}</b>.</div></div>
+        <div class="card stack"><h3>Što dalje?</h3>
+        <div class="row"><span class="chip navy">1</span><div class="grow meta">Klub pregledava prijavu i dodjeljuje grupu.</div></div>
+        <div class="row"><span class="chip navy">2</span><div class="grow meta">Djevojčica ${p.ime} dodaje se na tvoj postojeći račun. Prijavljuješ se istom lozinkom, nova ti ne treba.</div></div></div>
+        <button class="btn ghost block proto-only" data-go="admin-clanovi">Prototip: sljedeći korak — admin potvrđuje prijavu</button>` : p.tip === 'igr' ? `<div class="card stack" style="text-align:center;padding:28px 20px"><div style="font-size:42px">✅</div><h2 style="font-size:var(--fs-xl)">${p.status === 'roditelj' ? 'Zahtjev je poslan roditelju' : 'Zahtjev je poslan klubu'}</h2>
         <div class="meta">${p.status === 'roditelj' ? `Poslali smo ga na: <b style="color:var(--text)">${p.roditelji.map(maskMail).join(', ')}</b>.` : `Javit ćemo se na <b style="color:var(--text)">${p.email}</b>.`}</div></div>
         <div class="card stack"><h3>Što dalje?</h3>
         ${p.status === 'roditelj' ? `<div class="row"><span class="chip navy">1</span><div class="grow meta">${p.roditelji.length > 1 ? 'Jedan od roditelja potvrđuje' : 'Roditelj potvrđuje'} tvoj račun iz e-maila.</div></div>` : ''}
@@ -1301,7 +1310,7 @@ const regTraka = () => {
   const l = prijave.filter((p) => p.status === 'ceka');
   if (!l.length) return '';
   return `<div class="reg-traka"><div class="row spread"><b>Nove registracije <span class="chip warn">${l.length}</span></b><button class="btn ghost sm" data-go="prijava-forma">Otvori javni obrazac</button></div>
-    <div class="reg-list">${l.map((p) => `<button type="button" class="reg-kartica" data-open="${p.id}">${av(p, 'sm')}<div class="grow"><b>${p.ime} ${p.prezime}</b><small>${p.grupa} · ${p.rod.slice(0, 4)}. · ${p.dat}</small></div>${p.tip === 'r2' ? chip('Drugi roditelj', 'warn') : p.tip === 'igr' ? chip(p.mlada ? 'Igračica · roditelj potvrdio' : 'Igračica 18+', 'warn') : p.dup ? chip('Moguća dvostruka', 'danger') : ''}<span class="meta">Pregledaj ›</span></button>`).join('')}</div></div>`;
+    <div class="reg-list">${l.map((p) => `<button type="button" class="reg-kartica" data-open="${p.id}">${av(p, 'sm')}<div class="grow"><b>${p.ime} ${p.prezime}</b><small>${p.grupa} · ${p.rod.slice(0, 4)}. · ${p.dat}</small></div>${p.tip === 'r2' ? chip('Drugi roditelj', 'warn') : p.postojeci ? chip('Postojeći roditelj', 'warn') : p.tip === 'igr' ? chip(p.mlada ? 'Igračica · roditelj potvrdio' : 'Igračica 18+', 'warn') : p.dup ? chip('Moguća dvostruka', 'danger') : ''}<span class="meta">Pregledaj ›</span></button>`).join('')}</div></div>`;
 };
 /* generička naslovnica novosti (po oznaci) — kasnije se može zamijeniti pravom fotografijom */
 const NOV_SLIKA = { 'Važno': 'termin', 'Klub': 'fotografiranje', 'Trening': 'trening', 'Članarina': 'clanarina', 'Škola košarke': 'skola', 'Anketa': 'anketa', 'Rezultat': 'rezultat' }; // izvor: migracija/novosti_naslovnice.py
@@ -1565,6 +1574,12 @@ function validate(form, step) {
   return ok ? d : null;
 }
 // korak 1/3: ako se ime, prezime, datum rođenja i OIB podudaraju s već upisanom djevojčicom, ne otvara se nova prijava nego prozor za drugog roditelja
+const postojeciRoditelj = (mail) => { const m = (mail || '').trim().toLowerCase(); return m ? prijave.find((x) => x.status === 'odobreno' && x.tip !== 'igr' && (x.email || '').toLowerCase() === m) : null; };
+function drugoDijeteSheet() {
+  modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Ovaj e-mail već ima račun</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+  <p class="meta" style="text-align:left;margin-bottom:14px">E-mail koji si upisao već je u klubu. Upisuješ li <b style="color:var(--text)">drugo dijete</b>? Tada prijavu povezujemo s tvojim postojećim računom: adresu i mobitel preuzimamo s računa, a novu lozinku ne trebaš postavljati.</p>
+  <div class="stack"><button class="btn block" data-drugodok>Da, upisujem drugo dijete</button><button class="btn ghost block" data-drugone>Ne, promijenit ću e-mail</button></div>`);
+}
 function poznataDjevojcica(d) {
   const n = (x) => (x || '').trim().toLowerCase();
   const t = prijave.find((x) => !x.tip && x.status === 'odobreno' && x.oib === d.oib && n(x.ime) === n(d.ime) && n(x.prezime) === n(d.prezime) && x.rod === datIso(d.rod));
@@ -1627,8 +1642,11 @@ document.addEventListener('submit', (e) => {
   if (e.target.id !== 'prijavaForm') return; e.preventDefault();
   const cs = +e.target.dataset.step; if (cs < 3) { if (validate(e.target, cs)) { if (cs === 1 && poznataDjevojcica(readForm(e.target))) return; goStep(e.target, cs + 1); } return; }
   const d = validate(e.target); if (!d) { if (!validate(e.target, 1)) { goStep(e.target, 1); return; } if (!validate(e.target, 2)) { goStep(e.target, 2); return; } const b = e.target.querySelector('.bad, .err:not(:empty)'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const pr = postojeciRoditelj(d.email), em = (d.email || '').trim().toLowerCase();
+  if (pr && state.drugoDijete !== em) { drugoDijeteSheet(); return; }
+  const post = pr && state.drugoDijete === em; state.drugoDijete = null;
   const dup = prijave.some((p) => p.oib === d.oib); // u pravoj aplikaciji: i provjera protiv postojećih članica
-  const p = { id: Date.now(), dat: '24.11.2026.', ...d, rod: datIso(d.rod), foto: false, status: 'ceka', dup };
+  const p = { id: Date.now(), dat: '24.11.2026.', ...d, rod: datIso(d.rod), foto: false, status: 'ceka', dup, ...(post ? { postojeci: true, adresa: pr.adresa, pbr: pr.pbr, mjesto: pr.mjesto, mob: pr.mob } : {}) };
   prijave.unshift(p); state.zadnja = p; location.hash = 'prijava-poslano';
 });
 document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.protdv) { const [id, i] = t.dataset.protdv.split('-'); PROTIVNICI.find((k) => k.id === +id).dvorane[+i] = t.value.trim(); } });
@@ -1692,6 +1710,8 @@ document.addEventListener('click', (e) => {
     else location.hash = 'roditelj-pocetna';
     return;
   }
+  if (e.target.closest('[data-drugodok]')) { const f = $('#prijavaForm'); state.drugoDijete = (f.elements.email.value || '').trim().toLowerCase(); closeModal(); f.requestSubmit(); return; }
+  if (e.target.closest('[data-drugone]')) { closeModal(); const i = $('#prijavaForm [name=email]'); if (i) { i.focus(); i.select(); } return; }
   if (e.target.closest('[data-fill2]')) { const f = $('#prijavaForm'), t = prijave.find((x) => !x.tip && x.status === 'odobreno'); ['ime', 'prezime', 'oib'].forEach((k) => (f.elements[k].value = t[k])); f.elements.rod.value = t.rod.split('-').reverse().join('.'); return; }
   if (e.target.closest('[data-r2posalji]')) { r2Posalji(); return; }
   if (e.target.closest('[data-fill]')) {
@@ -1713,11 +1733,12 @@ document.addEventListener('click', (e) => {
       ${p.status === 'ceka' ? `<div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i veži na profil</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>` : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}
       <div class="meta" style="margin-top:12px">Prvi roditelj ne mora potvrđivati. Provjeri da je osoba doista roditelj/skrbnik.</div>`); return; }
     modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">${p.ime} ${p.prezime}</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
+      ${p.postojeci ? '<div class="alert">Roditelj već ima račun: adresa i mobitel preuzeti su s njegova računa. Potvrda dodaje djevojčicu na taj račun, bez novog maila za lozinku.</div>' : ''}
       ${p.dup && p.status === 'ceka' ? '<div class="alert">⚠ OIB se podudara s postojećom prijavom/članicom. Provjeri prije potvrde.</div>' : ''}
       <div class="kvs">${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}${red('Adresa', `${p.adresa}, ${p.pbr} ${p.mjesto}`)}
       ${red('Mobitel', p.mob)}${red('E-mail roditelja', p.email)}${red('Zatražena grupa', p.grupa)}${red('Veličina majice', p.majica)}${red('Privola za fotografiju', p.foto ? 'Da' : 'Ne')}</div>
       ${p.status === 'ceka' ? `<div class="field" style="margin-top:16px"><label>Dodijeli grupu</label><select class="input" id="dodjela">${GRUPE_DODJELA.map((g) => `<option ${g === (p.grupa === 'Selekcija' ? 'U14' : p.grupa) ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
-      <div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i pošalji welcome mail</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>`
+      <div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">${p.postojeci ? 'Potvrdi i dodaj na račun' : 'Potvrdi i pošalji welcome mail'}</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>`
       : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}
       <div class="meta" style="margin-top:12px">Fotografiju igračice dodaješ na njenom profilu nakon potvrde.</div>`);
     return;
