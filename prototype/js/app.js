@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.1'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.2'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -191,7 +191,7 @@ function privacySheet() {
     <div class="policy">
       <div class="meta">Nacrt teksta, složen prema klupskoj GDPR privoli — prije puštanja u rad pravno provjeriti i dopuniti rokove čuvanja.</div>
       <h4>Tko obrađuje podatke</h4><p>Voditelj obrade je Ženski košarkaški klub Falcons Zagreb, Drage Gervisa 32, 10 090 Zagreb, OIB 15228794007, <a class="link" href="mailto:info@zkkfalcons.hr">info@zkkfalcons.hr</a>, www.zkkfalcons.hr.</p>
-      <h4>Koje podatke prikupljamo</h4><p>Podatke koje klub kao udruga mora voditi prema Zakonu o udrugama: ime i prezime, OIB, datum rođenja, prebivalište odnosno boravište, datum početka i prestanka članstva, e-mail i broj mobitela. Uz to: grupa, dolasci na treninge i utakmice, članarina, veličine odjeće te fotografije i video materijali, ako je dana privola.</p>
+      <h4>Koje podatke prikupljamo</h4><p>Podatke koje klub kao udruga mora voditi prema Zakonu o udrugama: ime i prezime, OIB, spol (u ženskom klubu upisuje se automatski), datum rođenja, prebivalište odnosno boravište, datum početka i prestanka članstva, e-mail i broj mobitela. Uz to: grupa, dolasci na treninge i utakmice, članarina, veličine odjeće te fotografije i video materijali, ako je dana privola.</p>
       <h4>Zašto ih obrađujemo</h4><p>Za članstvo u klubu: raspored u grupe i treninge, evidenciju dolazaka, naplatu i evidenciju članarine, izdavanje potvrda o članstvu te komunikaciju s roditeljima.</p>
       <h4>Tko ima pristup</h4><p>Samo ovlaštene osobe kluba (uprava i treneri, u opsegu potrebnom za njihov posao). Podaci se ne prodaju niti ustupaju trećim stranama, osim kad to nalaže zakon.</p>
       <h4>Koliko dugo čuvamo</h4><p>Dok traje članstvo, te nakon toga onoliko koliko propisi zahtijevaju (dopuniti rokove). Videozapisi i fotografije predani za tjedne zadatke brišu se nakon 14 dana.</p>
