@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-12.4'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-12.5'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1011,8 +1011,8 @@ SCREENS['fan-podrska'] = () => ({ header: mHeader('Podrži klub', 'Sponzorstvo i
     <div class="meta" style="text-align:center">Pitanja? Javi se na <b>info@zkkfalcons.hr</b></div>` });
 SCREENS['fan-ormar'] = () => ({ header: mHeader('Ormar', 'Klupska roba za navijače'), tabs: tabbar('fan', FAN_TABS, 'ormar'),
   body: `<div class="card" style="background:#eef2f7;box-shadow:none"><b>Podrži klub</b><div class="meta">Naruči klupsku robu: plaća se gotovinom pri preuzimanju. Falcoini su samo za članice.</div></div>${ormarGrid()}` });
-const REG_IZBOR = [['rod', 'Roditelj', 'Upiši svoju djevojčicu u klub. Obrazac se sastoji od dva koraka. Kad klub potvrdi prijavu, stiže e-mail s linkom za lozinku.'],
-  ['igr', 'Igračica', 'Članica si kluba i želiš vlastiti račun? Upiši podatke i nakon što roditelj potvrdi tvoj račun, stiže ti link za lozinku.'],
+const REG_IZBOR = [['rod', 'Roditelj', 'Upiši svoju djevojčicu u klub. Obrazac se sastoji od tri koraka. Kad klub potvrdi prijavu, stiže e-mail s linkom za lozinku.'],
+  ['igr', 'Igračica', 'Članica si kluba i želiš vlastiti račun? Upiši podatke. Ako imaš manje od 18 godina, prvo potvrđuje roditelj, a zatim klub; od 18 godina odlučuje samo klub. Nakon toga stiže ti link za lozinku.'],
   ['fan', 'Prijatelj', 'Želiš pratiti klub? Postani prijatelj kluba!']];
 // klizač s tri položaja: izbor pomiče pločicu; tekst ispod se mijenja bez ponovnog crtanja prozora (da se vidi animacija)
 function regIzborSheet(sel) { sel = sel || 'rod'; state.regIzbor = sel; const i = REG_IZBOR.findIndex((x) => x[0] === sel);
