@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-12.7'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-12.8'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -834,10 +834,11 @@ const SCREENS = {
           <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" autocomplete="username webauthn" value="${state.loginEmail || ''}"><small class="err"></small></div>
           <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
           <div class="row spread"><label class="check" style="align-items:center"><input type="checkbox" name="zapamti" checked><span>Zapamti me</span></label><a class="link" data-toast="Link za novu lozinku šalje se na e-mail">Zaboravljena lozinka?</a></div>
+          <div class="login-msg" id="loginMsg" hidden></div>
           <button class="btn red block" type="submit">Prijavi se</button>
         </form>
         <div class="noacc">Nemaš račun? <a class="link" data-regizbor>Registriraj se</a></div>
-        <small class="proto-only" style="display:block;margin-top:10px;text-align:center">Prototip: za ekran statusa probaj e-mail roditelj.saric@example.com (čeka klub)</small>
+        <small class="proto-only" style="display:block;margin-top:10px;text-align:center">Prototip: za ekran statusa probaj e-mail roditelj.saric@example.com (čeka klub). Za pogrešnu lozinku upiši "kriva" (ili bilo što, ako si lozinku postavio kroz mail).</small>
       </div>
       <div class="madeby">
           <span>Made by lots of <span class="cup">${ic('cup', 16)}</span> by</span>
@@ -1515,6 +1516,25 @@ function optAdmin() {
       <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
     </div>`);
 }
+// prijava: 5 pogrešnih lozinki = hlađenje 20 minuta (po e-mailu; poruka je ista bez obzira postoji li račun)
+const LOGIN_POKUSAJA = 5, LOGIN_HLADENJE = 20 * 60 * 1000;
+function loginMsg(html, proto) { const m = $('#loginMsg'); if (!m) return; m.hidden = !html; m.innerHTML = html || ''; clearInterval(state.lockT); }
+function loginLockUi(info) {
+  const m = $('#loginMsg'); if (!m) return; m.hidden = false;
+  const tik = () => { const r = info.do - Date.now(); if (r <= 0) { clearInterval(state.lockT); m.hidden = true; return; }
+    m.innerHTML = `Previše pogrešnih pokušaja. Zbog sigurnosti prijava je privremeno blokirana. Pokušaj ponovno za <b>${String(Math.floor(r / 60000)).padStart(2, '0')}:${String(Math.floor(r / 1000) % 60).padStart(2, '0')}</b>. <a class="link proto-only" data-lockclear>Prototip: odblokiraj</a>`; };
+  clearInterval(state.lockT); tik(); state.lockT = setInterval(tik, 1000);
+}
+function loginProvjera(em, lozinka) {
+  const z = (state.zakl = state.zakl || {}), info = z[em] || (z[em] = { n: 0, do: 0 });
+  if (info.do > Date.now()) { loginLockUi(info); return; }
+  const tocna = state.lozinke && state.lozinke[em]; // u prototipu: postavljena lozinka ili bilo koja osim "kriva"
+  if (tocna ? lozinka !== tocna : lozinka === 'kriva') {
+    info.n++;
+    if (info.n >= LOGIN_POKUSAJA) { info.n = 0; info.do = Date.now() + LOGIN_HLADENJE; loginLockUi(info); return; }
+    loginMsg(`E-mail ili lozinka nisu ispravni.${info.n >= 3 ? ` Preostalo pokušaja: <b>${LOGIN_POKUSAJA - info.n}</b>.` : ''}`); return; }
+  info.n = 0; loginMsg(''); bioSheet();
+}
 function showErr(form, name, msg) {
   const f = form.querySelector(`[data-field="${name}"]`);
   if (f) { f.querySelector('.input').classList.toggle('bad', !!msg); f.querySelector('.err').textContent = msg || ''; }
@@ -1601,7 +1621,7 @@ document.addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.target; const d = readForm(f); let ok = true;
     showErr(f, 'email', d.email ? '' : 'Upiši e-mail'); showErr(f, 'lozinka', d.lozinka ? '' : 'Upiši lozinku');
     if (!d.email || !d.lozinka) ok = false;
-    if (ok) { const em = d.email.toLowerCase(), moje = prijave.filter((x) => (x.email || '').toLowerCase() === em); if (moje.length && !moje.some((x) => x.status === 'odobreno')) { state.statusId = moje[0].id; location.hash = 'start-status'; return; } bioSheet(); } // u pravoj aplikaciji: uloga dolazi iz računa; prijedlog se nudi samo ako uređaj to podržava
+    if (ok) { const em = d.email.toLowerCase(), moje = prijave.filter((x) => (x.email || '').toLowerCase() === em); if (moje.length && !moje.some((x) => x.status === 'odobreno')) { state.statusId = moje[0].id; location.hash = 'start-status'; return; } loginProvjera(em, d.lozinka); } // u pravoj aplikaciji: uloga dolazi iz računa; prijedlog se nudi samo ako uređaj to podržava
     return;
   }
   if (e.target.id !== 'prijavaForm') return; e.preventDefault();
@@ -1652,6 +1672,7 @@ document.addEventListener('wheel', (e) => { const b = e.target.closest && e.targ
 document.addEventListener('click', (e) => {
   const ln = e.target.closest('[data-lepnav]'); if (ln) { const [k, dd] = ln.dataset.lepnav.split('|'); const b = document.querySelector(`.lepeza[data-lep="${k}"]`); if (b) lepPostavi(b, (state.lep[k] || 0) + +dd); return; }
   const lc = e.target.closest('.lep-card'); if (lc) { const [k, ix] = lc.dataset.lepi.split('|'); if (+ix !== (state.lep[k] || 0)) { e.preventDefault(); lepPostavi(lc.parentNode, +ix); return; } }
+  if (e.target.closest('[data-lockclear]')) { state.zakl = {}; loginMsg(''); toastIn('Blokada je uklonjena (samo u prototipu)'); return; }
   const nx = e.target.closest('[data-next]'); if (nx) { const f = nx.closest('form'), cur = +f.dataset.step; if (validate(f, cur)) { if (cur === 1 && poznataDjevojcica(readForm(f))) return; goStep(f, cur + 1); } else { const b = f.querySelector('.bad'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
   const pv = e.target.closest('[data-prev]'); if (pv) { const f = pv.closest('form'); goStep(f, Math.max(1, +f.dataset.step - 1)); return; }
   if (e.target.closest('[data-privacy]')) { e.preventDefault(); privacySheet(); return; }
@@ -1662,7 +1683,7 @@ document.addEventListener('click', (e) => {
   if (ob) { state.bio = !state.bio; ob.classList.toggle('on', state.bio); return; }
   if (e.target.closest('[data-go]')) closeModal();
   const lz = e.target.closest('[data-loz]'); if (lz) { closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
-  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); closeModal(); if (state.lozMod === 'nova') { location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
+  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); const nvEl = document.querySelector('#lozForm [name=nova]'); if (state.lozMod === 'nova' && nvEl && state.loginEmail) (state.lozinke = state.lozinke || {})[state.loginEmail.toLowerCase()] = nvEl.value; closeModal(); if (state.lozMod === 'nova') { location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
   const eye = e.target.closest('[data-eye]');
   if (eye) { const i = eye.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
   const bio = e.target.closest('[data-bio]');
