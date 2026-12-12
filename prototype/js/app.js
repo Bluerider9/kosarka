@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-12.5'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-12.7'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -837,6 +837,7 @@ const SCREENS = {
           <button class="btn red block" type="submit">Prijavi se</button>
         </form>
         <div class="noacc">Nemaš račun? <a class="link" data-regizbor>Registriraj se</a></div>
+        <small class="proto-only" style="display:block;margin-top:10px;text-align:center">Prototip: za ekran statusa probaj e-mail roditelj.saric@example.com (čeka klub)</small>
       </div>
       <div class="madeby">
           <span>Made by lots of <span class="cup">${ic('cup', 16)}</span> by</span>
@@ -888,6 +889,24 @@ const SCREENS = {
         </div>
       </div></form><div style="height:6px"></div>`,
   }),
+  'start-status': () => {
+    const p = prijave.find((x) => x.id === state.statusId) || prijave[0];
+    let ikona = '⏳', naslov, tekst, gumbi = '', kor = '';
+    const st = (n, t) => `<div class="row"><span class="chip navy">${n}</span><div class="grow meta">${t}</div></div>`;
+    if (p.status === 'roditelj') { naslov = 'Čekamo potvrdu roditelja'; tekst = `Poslali smo e-mail na <b style="color:var(--text)">${p.roditelji.map(maskMail).join(', ')}</b>. Kad roditelj potvrdi, zahtjev stiže klubu.`;
+      kor = st(1, 'Roditelj potvrđuje tvoj račun iz e-maila.') + st(2, 'Klub provjerava zahtjev.') + st(3, `Stiže e-mail s linkom za lozinku na ${p.email}.`);
+      gumbi = `<button class="btn red block" data-toast="Poslali smo podsjetnik roditelju">Pošalji roditelju ponovno</button><button class="btn ghost block proto-only" data-igrrodok="${p.id}">Prototip: roditelj je potvrdio e-mailom</button>`; }
+    else if (p.status === 'odbijeno') { ikona = '✖️'; naslov = 'Prijava nije prihvaćena'; tekst = `Prijava za ${p.ime} ${p.prezime} nije prihvaćena.`;
+      kor = `<div class="alert" style="background:#fdeeee;border-color:#f0c6c6;color:#7a1f1f"><b>Razlog:</b> ${p.razlog || 'klub nije naveo razlog.'}</div><div class="meta" style="text-align:left">Možeš ispraviti podatke i poslati novu prijavu ili se javiti klubu odgovorom na e-mail.</div>`;
+      gumbi = '<button class="btn red block" data-regizbor>Pošalji novu prijavu</button>'; }
+    else { naslov = 'Prijava čeka potvrdu kluba'; tekst = p.tip === 'r2' ? `Klub provjerava tvoj zahtjev za povezivanje s profilom djevojčice ${p.ime}.` : p.tip === 'igr' ? 'Klub provjerava tvoj zahtjev za račun igračice.' : `Klub pregledava prijavu za ${p.ime} ${p.prezime} i dodjeljuje grupu.`;
+      kor = st(1, 'Klub provjerava prijavu.') + st(2, `Stiže e-mail s linkom za postavljanje lozinke na ${p.email}.`);
+      gumbi = '<button class="btn ghost block proto-only" data-go="admin-clanovi">Prototip: sljedeći korak — admin potvrđuje</button>'; }
+    return { header: mHeader('Status prijave', `${APP_NAME} · ŽKK Falcons Zagreb`, false, false), tabs: '',
+      body: `<a class="link back" data-go="start-login">← Natrag na prijavu</a>
+        <div class="card stack" style="text-align:center;padding:28px 20px"><div style="font-size:42px">${ikona}</div><h2 style="font-size:var(--fs-xl)">${naslov}</h2><div class="meta">${tekst}</div><div class="meta">Još se ne možeš prijaviti u aplikaciju.</div></div>
+        <div class="card stack"><h3>${p.status === 'odbijeno' ? 'Što dalje?' : 'Kako teče prijava'}</h3>${kor}</div>${gumbi}`, };
+  },
   'prijava-poslano': () => {
     const p = state.zadnja || SAMPLE;
     return {
@@ -1582,7 +1601,7 @@ document.addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.target; const d = readForm(f); let ok = true;
     showErr(f, 'email', d.email ? '' : 'Upiši e-mail'); showErr(f, 'lozinka', d.lozinka ? '' : 'Upiši lozinku');
     if (!d.email || !d.lozinka) ok = false;
-    if (ok) bioSheet(); // u pravoj aplikaciji: uloga dolazi iz računa; prijedlog se nudi samo ako uređaj to podržava
+    if (ok) { const em = d.email.toLowerCase(), moje = prijave.filter((x) => (x.email || '').toLowerCase() === em); if (moje.length && !moje.some((x) => x.status === 'odobreno')) { state.statusId = moje[0].id; location.hash = 'start-status'; return; } bioSheet(); } // u pravoj aplikaciji: uloga dolazi iz računa; prijedlog se nudi samo ako uređaj to podržava
     return;
   }
   if (e.target.id !== 'prijavaForm') return; e.preventDefault();
