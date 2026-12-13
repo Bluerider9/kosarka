@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.27'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.28'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -146,7 +146,7 @@ function pozivDoMail() {
     <h2>Dobro došli u ${APP_NAME} app!</h2>
     <p>Lozinka za vaš ${APP_NAME} račun je postavljena. Ako to niste bili vi, odmah nam se javite na <b>info@zkkfalcons.hr</b>.</p>
     ${h('Što vas očekuje u ' + APP_NAME + ' app-u')}
-    <p style="margin:0">📅 Raspored treninga i utakmica, na kojima jednim dodirom označavate dolazak<br>💳 Sve vezano uz članarine<br>📄 Potvrde: o treniranju, liječničke, ispričnice (kada su potrebne)<br>🪙 MyFalko: skupljanje Falcoina za aktivnosti (dolasci, tjedni zadaci) i zamjena za klupske proizvode (roditelj prati, igračica skuplja)<br>📣 Novosti<br>🤝 Popis privilegija naših sponzora<br>🛍️ Klupski webshop Ormar</p>
+    <div style="text-align:left"><div style="display:flex;gap:10px;margin-bottom:6px"><span>📅</span><span>Raspored treninga i utakmica, na kojima jednim dodirom označavate dolazak</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>💳</span><span>Sve vezano uz članarine</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📄</span><span>Potvrde: o treniranju, liječničke, ispričnice (kada su potrebne)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🪙</span><span>MyFalko: skupljanje Falcoina za aktivnosti (dolasci, tjedni zadaci) i zamjena za klupske proizvode (roditelj prati, igračica skuplja)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📣</span><span>Novosti</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🤝</span><span>Popis privilegija naših sponzora</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🛍️</span><span>Klupski webshop Ormar</span></div></div>
     ${h('Provjerite podatke 👀')}
     <p style="margin:0">Podatke smo prenijeli iz Relaga, ali četiri oka vide više od dva. Zavirite u profil svog djeteta pa nam javite ako nešto ne štima.</p>
     ${h('Pozovite svoje 🏀')}
