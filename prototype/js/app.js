@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.11'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.12'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -104,12 +104,12 @@ function primljenoMail(p) {
       ${step(1, 'Klub pregledava prijavu' + (dr ? '.' : ' i dodjeljuje grupu.'))}
       ${step(2, p.postojeci ? `Djevojčica se dodaje na vaš postojeći račun, a obavijest stiže e-mailom. Lozinka ostaje ista.` : 'Nakon potvrde stiže novi e-mail s linkom za postavljanje lozinke.')}
       ${step(3, 'Prijavom u aplikaciju vidite raspored treninga, obavijesti i profil djevojčice.')}</div>
-    ${p.postojeci ? '' : `<div class="mail-box"><b>Dok čekate: dodajte ${APP_NAME} na mobitel</b>
-      <p style="font-size:13px;margin:8px 0 6px">Otvorite ${APP_NAME} u pregledniku na mobitelu, pa ga dodajte na početni zaslon da ga imate pri ruci kao i svaku drugu aplikaciju.</p>
+    ${p.postojeci ? '' : `<div class="mail-box"><b>Dok čekate: pratite prijavu i dodajte ${APP_NAME} na mobitel</b>
+      <p style="font-size:13px;margin:8px 0 6px">Gumb ispod otvara status vaše prijave. Na istom ekranu su i upute za dodavanje aplikacije na početni zaslon, da je imate pri ruci kao i svaku drugu aplikaciju.</p>
       <div style="margin-top:8px"><b style="font-size:13px">Android</b>${step(1, `Otvorite ${APP_NAME} u Chromeu ili drugom pregledniku (npr. Samsung Internet)`)}${step(2, 'U izborniku ⋮ odaberite <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>')}</div>
       <div style="margin-top:10px"><b style="font-size:13px">iPhone</b>${step(1, `Otvorite ${APP_NAME} u <b>Safariju</b> (ne u mail aplikaciji)`)}${step(2, 'Dodirnite gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div>
-      <p style="text-align:center;margin:14px 0 2px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
-      <p style="font-size:12px;color:#6b7686;margin:6px 0 0;text-align:center">Prijava je moguća tek nakon potvrde kluba.</p></div>`}
+      <p style="text-align:center;margin:14px 0 2px"><span class="mail-btn" data-statusmail="${p.id || ''}" style="cursor:pointer">Status prijave i instalacija</span></p>
+      <p style="font-size:12px;color:#6b7686;margin:6px 0 0;text-align:center">Link otvara status vaše prijave i upute za instalaciju. Prijava u aplikaciju moguća je tek nakon potvrde kluba.</p></div>`}
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja, kao i ako niste vi podnijeli ovu prijavu, pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function mailPreview(p) {
@@ -946,7 +946,9 @@ const SCREENS = {
     return { header: mHeader('Status prijave', `${APP_NAME} · ŽKK Falcons Zagreb`, false, false), tabs: '',
       body: `<a class="link back" data-go="start-login">← Natrag na prijavu</a>
         <div class="card stack" style="text-align:center;padding:28px 20px"><div style="font-size:42px">${ikona}</div><h2 style="font-size:var(--fs-xl)">${naslov}</h2><div class="meta">${tekst}</div><div class="meta">Još se ne možeš prijaviti u aplikaciju.</div></div>
-        <div class="card stack"><h3>${p.status === 'odbijeno' ? 'Što dalje?' : 'Kako teče prijava'}</h3>${kor}</div>${gumbi}`, };
+        <div class="card stack"><h3>${p.status === 'odbijeno' ? 'Što dalje?' : 'Kako teče prijava'}</h3>${kor}</div>${p.status === 'odbijeno' || p.postojeci ? '' : `<div class="card stack"><h3>Dodaj ${APP_NAME} na mobitel</h3><div class="meta">Dodaj aplikaciju na početni zaslon da je imaš pri ruci čim klub potvrdi prijavu.</div>
+          <b style="font-size:13px">Android</b>${st(1, 'Otvori ovu stranicu u Chromeu ili drugom pregledniku (npr. Samsung Internet)')}${st(2, 'U izborniku ⋮ odaberi <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>')}
+          <b style="font-size:13px">iPhone</b>${st(1, 'Otvori ovu stranicu u <b>Safariju</b> (ne u mail aplikaciji)')}${st(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div>`}${gumbi}`, };
   },
   'prijava-poslano': () => {
     const p = state.zadnja || SAMPLE;
@@ -1746,6 +1748,7 @@ document.addEventListener('click', (e) => {
     else location.hash = 'roditelj-pocetna';
     return;
   }
+  const sm = e.target.closest('[data-statusmail]'); if (sm) { const id = sm.dataset.statusmail; if (id) state.statusId = isNaN(+id) ? id : +id; closeModal(); location.hash = 'start-status'; return; }
   if (e.target.closest('[data-primljeno]')) { modal(`<div class="meta" style="margin-bottom:10px">Ovaj e-mail roditelj dobiva odmah nakon slanja prijave:</div>${primljenoMail(state.zadnja || SAMPLE)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   if (e.target.closest('[data-drugodok]')) { const f = $('#prijavaForm'); state.drugoDijete = (f.elements.email.value || '').trim().toLowerCase(); closeModal(); f.requestSubmit(); return; }
   if (e.target.closest('[data-drugone]')) { closeModal(); const i = $('#prijavaForm [name=email]'); if (i) { i.focus(); i.select(); } return; }
