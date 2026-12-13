@@ -81,7 +81,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.50'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.51'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -167,7 +167,7 @@ function fanMail(ime) {
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Hvala što nas pratiš!</div>
     <h2>⭐ Hvala što nas pratiš! ⭐</h2>
     <p>Bok${ime ? ', <b>' + ime + '</b>' : ''}! Tvoj ${APP_NAME} račun prijatelja kluba je spreman.</p>
-    <p>Prati novosti i rezultate ŽKK Falcons Zagreb, pogledaj kalendar utakmica, podrži klub donacijom i naruči nešto iz klupskog Ormara.</p>
+    <p>Prati novosti i rezultate ŽKK Falcons Zagreb, pogledaj kalendar utakmica, podrži klub donacijom i/ili naruči nešto iz klupskog Ormara.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-go="fan-pocetna" style="cursor:pointer">Prijavi se u ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 1 sat)</p>
     <p style="font-size:13px;margin-top:14px">Ako ovaj zahtjev nije došao od tebe, zanemari ovaj e-mail.</p>
