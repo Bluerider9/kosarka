@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.28'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.29'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -140,18 +140,18 @@ function dobrodoslicaMail(p) {
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
 function pozivDoMail() {
-  const h = (t) => `<h3 style="margin:22px 0 6px;font-size:16px">${t}</h3>`;
+  const h = (t) => `<h3 style="margin:22px 0 6px;font-size:16px;text-align:center">${t}</h3>`;
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Dobro došli u ${APP_NAME} app!</div>
     <h2>Dobro došli u ${APP_NAME} app!</h2>
-    <p>Lozinka za vaš ${APP_NAME} račun je postavljena. Ako to niste bili vi, odmah nam se javite na <b>info@zkkfalcons.hr</b>.</p>
-    ${h('Što vas očekuje u ' + APP_NAME + ' app-u')}
-    <div style="text-align:left"><div style="display:flex;gap:10px;margin-bottom:6px"><span>📅</span><span>Raspored treninga i utakmica, na kojima jednim dodirom označavate dolazak</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>💳</span><span>Sve vezano uz članarine</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📄</span><span>Potvrde: o treniranju, liječničke, ispričnice (kada su potrebne)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🪙</span><span>MyFalko: skupljanje Falcoina za aktivnosti (dolasci, tjedni zadaci) i zamjena za klupske proizvode (roditelj prati, igračica skuplja)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📣</span><span>Novosti</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🤝</span><span>Popis privilegija naših sponzora</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🛍️</span><span>Klupski webshop Ormar</span></div></div>
+    <div style="text-align:left"><p>Lozinka za vaš ${APP_NAME} račun je postavljena. Ako to niste bili vi, odmah nam se javite na <b>info@zkkfalcons.hr</b>.</p>
     ${h('Provjerite podatke 👀')}
     <p style="margin:0">Podatke smo prenijeli iz Relaga, ali četiri oka vide više od dva. Zavirite u profil svog djeteta pa nam javite ako nešto ne štima.</p>
+    ${h('Što vas očekuje u ' + APP_NAME + ' app-u')}
+    <div style="text-align:left"><div style="display:flex;gap:10px;margin-bottom:6px"><span>📅</span><span>Raspored treninga i utakmica, na kojima jednim dodirom označavate dolazak</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>💳</span><span>Sve vezano uz članarine</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📄</span><span>Potvrde: o treniranju, liječničke, ispričnice (kada su potrebne)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🪙</span><span>MyFalko: skupljanje Falcoina za aktivnosti (dolasci, tjedni zadaci) i zamjena za klupske proizvode (roditelj prati, igračica skuplja)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📣</span><span>Novosti</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🤝</span><span>Popis privilegija naših sponzora</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🛍️</span><span>Klupski webshop Ormar</span></div></div>
     ${h('Pozovite svoje 🏀')}
     <p style="margin:0 0 8px">SOKO je najbolji kad je cijela obitelj u njemu! Pošaljite link igračici i drugom roditelju (supruzi ili suprugu) jer svatko ima svoj račun:</p>
-    <p style="margin:0">🏀 igračica se registrira kao <b>Igračica</b><br>👨‍👩‍👧 drugi roditelj kao <b>Roditelj</b>, uz podatke djevojčice (ime, prezime, datum rođenja i OIB)</p>
+    <p style="margin:0">🏀 igračica se registrira kao <b>Igračica</b><br>👨‍👩‍👧 drugi roditelj kao <b>Roditelj</b>, uz podatke djevojčice (ime, prezime, datum rođenja i OIB)</p></div>
     <p style="margin:24px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
