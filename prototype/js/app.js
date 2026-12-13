@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.17'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.18'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -124,14 +124,9 @@ function dobrodoslicaMail(p) {
   const uvod = ig
     ? `Lozinka je postavljena i tvoj je račun spreman. Drago nam je što si dio ŽKK Falcons Zagreb${p.dodijeljeno ? `, u grupi <b>${p.dodijeljeno}</b>` : ''}.`
     : `Lozinka je postavljena i račun je spreman. Veselimo se što <b>${p.ime}</b> od sada trenira i raste s nama u ŽKK Falcons Zagreb${p.dodijeljeno ? `, u grupi <b>${p.dodijeljeno}</b>` : ''}.`;
-  const sto = ig
-    ? 'U aplikaciji vidiš raspored treninga i utakmica, javljaš dolazak, skupljaš Falcoine i pratiš novosti kluba.'
-    : `U aplikaciji pratite raspored treninga i utakmica, javljate dolazak, vidite novosti kluba i članarinu, a ${p.ime} skuplja Falcoine za dolaske.`;
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body"><h2>${naslov}</h2>
     <p>${uvod}</p>
-    <p>${sto}</p>
-    <p style="text-align:center;margin:20px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     ${pismo ? `<div style="margin:22px 0 4px;padding:18px 16px;border:1px solid #dde3ea;border-radius:12px;background:#f7f8fb;text-align:left;font-size:13px;line-height:1.55">
       <div style="text-align:center;font-weight:800;color:#C04848;letter-spacing:.5px">#zbognjih</div>
       <p style="text-align:center;font-weight:700;margin:8px 0 12px">Mi smo otvorili klub zbog njih.<br>A Vama veliko HVALA što vjerujete u nas!</p>
@@ -141,7 +136,7 @@ function dobrodoslicaMail(p) {
       <p style="margin:0 0 8px">Hvala Vam na ukazanom povjerenju!</p>
       <p style="margin:0 0 12px">U nadi da ćemo ostaviti trag u njihovom odrastanju, šaljemo Vam sportski pozdrav.</p>
       <p style="margin:0"><b>Mislav Kokotović</b><br>Predsjednik ŽKK Falcons Zagreb</p></div>` : ''}
-    <p style="font-size:13px;margin-top:14px">Vidimo se na treningu! 💪<br><b>ŽKK Falcons Zagreb</b></p>
+    <p style="text-align:center;margin:22px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
 function modal(html) {
