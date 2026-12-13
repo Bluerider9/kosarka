@@ -81,7 +81,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.46'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.47'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -161,7 +161,7 @@ function odbijenoMail(p) {
 function dobrodoslicaMail(p) {
   const pismo = !p.tip && !p.postojeci;
   const ig = p.tip === 'igr';
-  const naslov = ig ? 'Dobrodošla u Falcons obitelj! 🏀' : `${p.ime} je dio Falcons obitelji! 🏀`;
+  const naslov = ig ? '🏀 Dobrodošla u Falcons obitelji! 🏀' : `🏀 ${p.ime} je dio Falcons obitelji! 🏀`;
   const uvod = ig
     ? `Lozinka je postavljena i tvoj je račun spreman. Drago nam je što si dio ŽKK Falcons Zagreb${p.dodijeljeno ? `, u grupi <b>${p.dodijeljeno}</b>` : ''}.`
     : `Lozinka je postavljena i račun je spreman. Veselimo se što <b>${p.ime}</b> od sada trenira i raste s nama u ŽKK Falcons Zagreb${p.dodijeljeno ? `, u grupi <b>${p.dodijeljeno}</b>` : ''}.`;
