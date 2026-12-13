@@ -26,6 +26,7 @@ const ICON = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 5.24A9.1 9.1 0 0 1 12 5c6 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><path d="M2 2l20 20"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   coin: '<circle cx="12" cy="12" r="9"/><path d="M10 16V8h5M10 12h4"/>',
@@ -61,7 +62,7 @@ function zabSheet() {
 }
 function lozSheet(mod) {
   const zam = mod === 'zamjena'; state.lozMod = mod;
-  const pw = (n, l, ac) => `<div class="field" style="margin-bottom:12px"><label>${l}</label><div class="pw"><input class="input" name="${n}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div></div>`;
+  const pw = (n, l, ac) => `<div class="field" style="margin-bottom:12px"><label>${l}</label><div class="pw"><input class="input" name="${n}" type="password" autocomplete="${ac}"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eyeoff', 20)}</button></div></div>`;
   modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">${zam ? 'Promjena lozinke' : 'Postavi lozinku'}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
     <form id="lozForm" novalidate>${zam ? pw('stara', 'Trenutna lozinka', 'current-password') : '<p class="meta" style="text-align:left;margin-bottom:14px">Odaberi lozinku kojom ćeš se prijavljivati u aplikaciju.</p>'}
     ${pw('nova', 'Nova lozinka', 'new-password')}
@@ -69,7 +70,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.42'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.43'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -948,7 +949,7 @@ const SCREENS = {
         <h2 class="login-h">Prijava</h2>
         <form id="loginForm" class="stack" novalidate>
           <div class="field" data-field="email"><label>E-mail</label><input class="input" name="email" type="email" autocomplete="username webauthn" value="${state.loginEmail || ''}"><small class="err"></small></div>
-          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div><small class="err"></small></div>
+          <div class="field" data-field="lozinka"><label>Lozinka</label><div class="pw"><input class="input" name="lozinka" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eyeoff', 20)}</button></div><small class="err"></small></div>
           <div class="row spread"><label class="check" style="align-items:center"><input type="checkbox" name="zapamti" checked><span>Zapamti me</span></label><a class="link" data-zab>Zaboravljena lozinka?</a></div>
           <div class="login-msg" id="loginMsg" hidden></div>
           <button class="btn red block" type="submit">Prijavi se</button>
@@ -1829,7 +1830,7 @@ document.addEventListener('click', (e) => {
   const lz = e.target.closest('[data-loz]'); if (lz) { state.pozvan = !!lz.dataset.pozvan; state.zabReset = !!lz.dataset.zab; closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
   if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); const nvEl = document.querySelector('#lozForm [name=nova]'); if (state.lozMod === 'nova' && nvEl && state.loginEmail) (state.lozinke = state.lozinke || {})[state.loginEmail.toLowerCase()] = nvEl.value; closeModal(); if (state.lozMod === 'nova') { if (location.hash === '#start-login') render(); else location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); const pm = prijave.find((x) => (x.email || '').toLowerCase() === (state.loginEmail || '').toLowerCase() && x.status === 'odobreno'); if (state.zabReset) { state.zabReset = false; } else if (state.pozvan) { state.pozvan = false; setTimeout(() => modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže čim pozvani roditelj postavi lozinku.</div>${pozivDoMail()}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); } else if (pm) setTimeout(() => modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže čim roditelj postavi lozinku.</div>${dobrodoslicaMail(pm)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
   const eye = e.target.closest('[data-eye]');
-  if (eye) { const i = eye.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
+  if (eye) { const i = eye.parentElement.querySelector('input'); const vidi = i.type === 'password'; i.type = vidi ? 'text' : 'password'; const sv = eye.querySelector('svg'); eye.innerHTML = ic(vidi ? 'eye' : 'eyeoff', sv ? +sv.getAttribute('width') || 20 : 20); eye.setAttribute('aria-label', vidi ? 'Sakrij lozinku' : 'Prikaži lozinku'); return; }
   const bio = e.target.closest('[data-bio]');
   if (bio) {
     if (bio.dataset.bio === 'yes') { const t = $('#toastIn'); t.textContent = 'Brza prijava uključena (u pravoj aplikaciji: potvrda otiskom/Face ID-jem)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); setTimeout(() => (location.hash = 'roditelj-pocetna'), 1100); }
