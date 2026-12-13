@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.15'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.16'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -132,7 +132,15 @@ function dobrodoslicaMail(p) {
     <p>${uvod}</p>
     <p>${sto}</p>
     <p style="text-align:center;margin:20px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
-    ${pismo ? `<p style="font-size:13px;margin-top:14px">U privitku je pozdravno pismo predsjednika kluba.</p><a class="mail-att" href="assets/Falcons_Welcome_Letter.pdf" target="_blank" rel="noopener"><span class="mail-att-ic">PDF</span><span class="grow"><b>Falcons_Welcome_Letter.pdf</b><small>Pozdravno pismo predsjednika kluba · 238 KB</small></span></a>` : ''}
+    ${pismo ? `<div style="margin:22px 0 4px;padding:18px 16px;border:1px solid #dde3ea;border-radius:12px;background:#f7f8fb;text-align:left;font-size:13px;line-height:1.55">
+      <div style="text-align:center;font-weight:800;color:#C04848;letter-spacing:.5px">#zbognjih</div>
+      <p style="text-align:center;font-weight:700;margin:8px 0 12px">Mi smo otvorili klub zbog njih.<br>A Vama veliko HVALA što vjerujete u nas!</p>
+      <p style="margin:0 0 8px"><b>Dragi roditelji,</b></p>
+      <p style="margin:0 0 8px">Iznimno nam je drago poželjeti Vam dobrodošlicu u našu Falcons obitelj.</p>
+      <p style="margin:0 0 8px">Popunjavanjem upisnice pristali ste da vaše dijete bude članom ženskog košarkaškog kluba Falcons Zagreb. Samim time njihova košarkaška pustolovina tek počinje, a ono što ćemo im svakako pružiti na tom putu jest puno smijeha, suza radosnica, novih prijateljstava i putovanja.</p>
+      <p style="margin:0 0 8px">Hvala Vam na ukazanom povjerenju!</p>
+      <p style="margin:0 0 12px">U nadi da ćemo ostaviti trag u njihovom odrastanju, šaljemo Vam sportski pozdrav.</p>
+      <p style="margin:0"><b>Mislav Kokotović</b><br>Predsjednik ŽKK Falcons Zagreb</p></div>` : ''}
     <p style="font-size:13px;margin-top:14px">Vidimo se na treningu! 💪<br><b>ŽKK Falcons Zagreb</b></p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
