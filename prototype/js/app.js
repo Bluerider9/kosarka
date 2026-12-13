@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.56'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.57'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -242,6 +242,10 @@ function fanMail(ime) {
     <p>Bok${ime ? ', <b>' + ime + '</b>' : ''}! Tvoj ${APP_NAME} račun prijatelja kluba je spreman.</p>
     <p>Prati novosti i rezultate ŽKK Falcons Zagreb, pogledaj kalendar utakmica, podrži klub donacijom i/ili naruči nešto iz klupskog Ormara.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
+    <div style="border-top:1px solid #e3e8f0;margin:22px 0 0;padding-top:18px"><h3 style="margin:0 0 8px;font-size:16px">Dodaj ${APP_NAME} na svoj mobitel</h3>
+    <p style="font-size:13px;margin:0 0 10px">Da ti aplikacija bude pri ruci, dodaj je na početni zaslon.</p>
+    <p style="font-size:13px;margin:0 0 6px"><b>Android</b><br>Otvori aplikaciju u Chromeu ili drugom pregledniku (npr. Samsung Internet), u izborniku ⋮ odaberi <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>.</p>
+    <p style="font-size:13px;margin:0"><b>iPhone</b><br>Otvori aplikaciju u <b>Safariju</b>, dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>.</p></div>
     <p style="font-size:13px;margin-top:14px">Ako registracija nije tvoja, javi nam se na <b>info@zkkfalcons.hr</b>.</p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
