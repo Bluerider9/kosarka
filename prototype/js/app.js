@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.37'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.38'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -106,8 +106,11 @@ function primljenoMail(p) {
 }
 function mailPreview(p) {
   if (p.postojeci) return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
-    <div class="mail-body"><h2>${p.ime} je dodana na vaš račun 🏀</h2><p>Klub je potvrdio prijavu za djevojčicu <b>${p.ime} ${p.prezime}</b>${p.dodijeljeno ? `, raspoređenu u grupu <b>${p.dodijeljeno}</b>` : ''}. Prijavite se postojećom lozinkom: u aplikaciji sada vidite oba profila.</p>
-    <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+    <div class="mail-body" style="text-align:center"><h2>${p.ime} je dodana na vaš račun 🏀</h2>
+    <p>Klub je potvrdio prijavu za djevojčicu <b>${p.ime} ${p.prezime}</b>${p.dodijeljeno ? `, raspoređenu u grupu <b>${p.dodijeljeno}</b>` : ''}.</p>
+    <p>Prijavite se postojećom lozinkom: u aplikaciji sada vidite oba profila.</p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
   const glava = `<div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>`;
   const ig = p.tip === 'igr';
   return `<div class="mail">${glava}
