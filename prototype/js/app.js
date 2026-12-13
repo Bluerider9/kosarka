@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.20'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.21'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -147,6 +147,10 @@ function pozivMail() {
     <p>Vaš račun je spreman, a podaci o djetetu preneseni.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 30 dana)</p>
+    <div style="border-top:1px solid #e3e8f0;margin:22px 0 0;padding-top:18px"><h3 style="margin:0 0 8px;font-size:16px">Dodajte ${APP_NAME} na svoj mobitel</h3>
+    <p style="font-size:13px;margin:0 0 10px">Nakon što postavite lozinku, dodajte aplikaciju na početni zaslon da je imate pri ruci.</p>
+    <p style="font-size:13px;margin:0 0 6px"><b>Android</b><br>Otvorite aplikaciju u Chromeu ili drugom pregledniku (npr. Samsung Internet), u izborniku ⋮ odaberite <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>.</p>
+    <p style="font-size:13px;margin:0"><b>iPhone</b><br>Otvorite aplikaciju u <b>Safariju</b>, dodirnite gumb Dijeli pa <b>Dodaj na početni zaslon</b>.</p></div>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
 const POZ_GRUPE = ['U12', 'U14', 'U16', 'SEN', 'Škola'];
