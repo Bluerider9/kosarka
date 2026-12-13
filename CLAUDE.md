@@ -5,6 +5,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 ## Dogovori
 
+- **Prijava i registracija očišćene od magente (13.12.):** iz prijave, registracije (roditelj, igračica, Fan), statusa prijave i pregleda mailova uklonjeni su svi magenta gumbi, napomene i prečaci (Primjer, Već u klubu, odblokiraj, "pogledaj mail", "sljedeći korak", podsjetnici). Mailovi se i dalje prikazuju u tijeku, ali stanja koja su ovisila o tim gumbima (npr. potvrda roditelja igračici mlađoj od 18, istek roka, podsjetnici) u prototipu se više ne mogu okinuti; u pravoj aplikaciji ih pokreću e-mail linkovi i vrijeme.
 - **Magenta = samo prototip (8.12.):** sve što stoji samo u prototipu, a u pravoj aplikaciji ga neće biti, obojeno je **magentom** (`--proto-m`, klasa `.proto-only`): napomene "Samo u prototipu…", gumbi "Primjer" u obrascu i "Prihvati (proto)", prekidači i linkovi "Prototip: …" na kartici tjednog zadatka, te poruke (toast) koje spominju prototip, "sljedeći korak" ili "u pravoj aplikaciji" (automatski, `proto-t`). Svaki novi prototipni element dobiva `.proto-only`.
 - **Skočni prozori (`modal()`) na mobilnim ekranima ostaju unutar okvira mobitela** (u prototipu unutar `.device`, na stvarnom mobitelu uz rubove zaslona s razmakom 12 px; klasa `.modal-dev`, sidri se uz dno, vlastiti scroll); na admin desktopu su i dalje centrirani preko stranice. Svaki novi prozor/obrazac pišemo za širinu ~360 px.
 - **Mobile-first PWA.** Roditelji, igračice i treneri koriste aplikaciju na mobitelu
