@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.39'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.40'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -118,6 +118,15 @@ function mailPreview(p) {
     <p>${ig ? `Tvoj račun u ${APP_NAME} app-u je kreiran te je vrijeme da postaviš svoju lozinku.` : `Vaš račun u ${APP_NAME} app-u je kreiran te je vrijeme da postavite svoju lozinku.`}</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 7 dana)</p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+function odbijenoMail(p) {
+  const ig = p.tip === 'igr';
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><h2>${ig ? 'Tvoja' : 'Vaša'} prijava je odbijena!</h2>
+    <p style="margin:0 0 6px"><b>Razlog odbijanja:</b></p>
+    <div style="background:#fdeeee;border:1px solid #f0c6c6;color:#7a1f1f;border-radius:8px;padding:12px 14px;margin:0 0 18px">${p.razlog}</div>
+    <p>${ig ? 'Ako misliš da ovaj razlog nije u redu, javi nam se prvo na' : 'Ukoliko mislite da ovaj razlog nije u redu, javite nam se prvo na'} <b>info@zkkfalcons.hr</b></p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
 function dobrodoslicaMail(p) {
@@ -1855,7 +1864,7 @@ document.addEventListener('click', (e) => {
       const r = ($('#razlogTxt').value || '').trim();
       if (!r) { toastIn('Odaberi ili upiši razlog odbijanja'); $('#razlogTxt').focus(); return; }
       p.status = 'odbijeno'; p.razlog = r; const mail = $('#razlogMail').checked; render(); closeModal();
-      toastIn(mail ? `Registracija odbijena, razlog poslan na ${p.email}` : 'Registracija odbijena');
+      if (mail) modal(`<div class="meta" style="margin-bottom:10px">Registracija odbijena. Ovaj e-mail je poslan na <b>${p.email}</b>:</div>${odbijenoMail(p)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); else toastIn('Registracija odbijena');
     }
     else if (act.dataset.act === 'mail') { modal(`${mailPreview(p)}<button class="btn block" style="margin-top:14px" data-close>Zatvori</button>`); }
     return;
