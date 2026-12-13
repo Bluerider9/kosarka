@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.38'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.39'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -71,7 +71,7 @@ const GRUPE_DODJELA = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke – OŠ 1', 
 const prijave = [
   { id: 101, dat: '24.11.2026.', ime: 'Dora', prezime: 'Šarić', rod: '2014-03-18', adresa: 'Ulica primjera 12', pbr: '10000', mjesto: 'Zagreb', oib: '54321098766', mob: '091 234 5678', email: 'roditelj.saric@example.com', emailR2: 'otac.saric@example.com', emailIgr: 'dora.saric@example.com', grupa: 'Selekcija', majica: '152', foto: true, status: 'ceka' },
   { id: 102, dat: '23.11.2026.', ime: 'Ema', prezime: 'Kovač', rod: '2016-09-02', adresa: 'Trg primjera 3', pbr: '10020', mjesto: 'Zagreb', oib: '87654321011', mob: '098 111 2233', email: 'kovac.ema.mama@example.com', grupa: 'Škola košarke – OŠ 1', majica: '128', foto: false, status: 'ceka', dup: true },
-  { id: 100, dat: '20.11.2026.', ime: 'Tia', prezime: 'Lončar', rod: '2013-06-11', adresa: 'Cesta primjera 7', pbr: '10010', mjesto: 'Zagreb', oib: '11111111119', mob: '095 555 1212', email: 'loncar.tia@example.com', grupa: 'Selekcija', majica: '164', foto: true, status: 'odobreno', dodijeljeno: 'U14' },
+  { id: 100, dat: '20.11.2026.', ime: 'Tia', prezime: 'Lončar', rod: '2013-06-11', adresa: 'Cesta primjera 7', pbr: '10010', mjesto: 'Zagreb', oib: '11111111119', mob: '095 555 1212', email: 'loncar.tia@example.com', rod2email: 'loncar.marko@example.com', grupa: 'Selekcija', majica: '164', foto: true, status: 'odobreno', dodijeljeno: 'U14' },
 ];
 const pending = () => prijave.filter((p) => p.status === 'ceka').length;
 const STATUS_P = { roditelj: ['Čeka roditelja', 'navy'], ceka: ['Čeka potvrdu', 'warn'], odobreno: ['Odobreno', 'ok'], odbijeno: ['Odbijeno', 'danger'] };
@@ -1655,6 +1655,13 @@ function validate(form, step) {
   return ok ? d : null;
 }
 // korak 1/3: ako se ime, prezime, datum rođenja i OIB podudaraju s već upisanom djevojčicom, ne otvara se nova prijava nego prozor za drugog roditelja
+// Primatelji maila "X je dodana na račun": roditelj 1 i, ako već ima račun, roditelj 2 (bilo koje dijete na računu).
+const obiteljMailovi = (p) => {
+  const m = (p.email || '').trim().toLowerCase(), dj = prijave.filter((x) => x.status === 'odobreno' && x.tip !== 'igr' && x.tip !== 'r2' && (x.email || '').toLowerCase() === m);
+  const r2 = [];
+  dj.forEach((d) => { if (d.rod2email) r2.push(d.rod2email); prijave.filter((x) => x.tip === 'r2' && x.status === 'odobreno' && x.veza === d.id).forEach((x) => r2.push(x.email)); });
+  return [...new Set([p.email, ...r2].filter(Boolean))];
+};
 const postojeciRoditelj = (mail) => { const m = (mail || '').trim().toLowerCase(); return m ? prijave.find((x) => x.status === 'odobreno' && x.tip !== 'igr' && (x.email || '').toLowerCase() === m) : null; };
 function drugoDijeteSheet() {
   modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Ovaj e-mail već ima račun</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
@@ -1820,7 +1827,7 @@ document.addEventListener('click', (e) => {
       ${p.status === 'ceka' ? `<div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i veži na profil</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>` : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}
       <div class="meta" style="margin-top:12px">Prvi roditelj ne mora potvrđivati. Provjeri da je osoba doista roditelj/skrbnik.</div>`); return; }
     modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">${p.ime} ${p.prezime}</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
-      ${p.postojeci ? '<div class="alert">Roditelj već ima račun: adresa i mobitel preuzeti su s njegova računa. Potvrda dodaje djevojčicu na taj račun, bez novog maila za lozinku.</div>' : ''}
+      ${p.postojeci ? '<div class="alert">Roditelj već ima račun: adresa i mobitel preuzeti su s njegova računa. Potvrda dodaje djevojčicu na taj račun, bez novog maila za lozinku. Obavijest stiže oba roditelja ako su oba već u aplikaciji.</div>' : ''}
       ${p.dup && p.status === 'ceka' ? '<div class="alert">⚠ OIB se podudara s postojećom prijavom/članicom. Provjeri prije potvrde.</div>' : ''}
       <div class="kvs">${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}${red('Adresa', `${p.adresa}, ${p.pbr} ${p.mjesto}`)}
       ${red('Mobitel', p.mob)}${red('E-mail roditelja', p.email)}${red('Zatražena grupa', p.grupa)}${red('Veličina majice', p.majica)}${red('Privola za fotografiju', p.foto ? 'Da' : 'Ne')}</div>
@@ -1835,7 +1842,7 @@ document.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const p = prijave.find((x) => x.id === +act.dataset.id);
-    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na <b>${p.email}</b>:</div>${mailPreview(p)}<small class="proto-only" style="display:block;margin-top:10px">Prototip: klikni gumb "Postavi lozinku" u mailu — tako roditelj nastavlja.</small><button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
+    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na ${p.postojeci ? obiteljMailovi(p).map((e) => `<b>${e}</b>`).join(' i ') : `<b>${p.email}</b>`}:</div>${mailPreview(p)}<small class="proto-only" style="display:block;margin-top:10px">Prototip: klikni gumb "Postavi lozinku" u mailu — tako roditelj nastavlja.</small><button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
     else if (act.dataset.act === 'odbij') {
       const RAZLOZI = ['Duplikat prijave', 'Nepotpuni ili neispravni podaci', 'Neispravan OIB', 'Nema slobodnih mjesta u grupi', 'Izvan dobne granice', 'Roditelj je odustao'];
       modal(`<h2 style="font-size:var(--fs-xl);margin-bottom:4px">Odbij registraciju</h2><div class="meta" style="margin-bottom:14px">${p.ime} ${p.prezime} · ${p.email}</div>
