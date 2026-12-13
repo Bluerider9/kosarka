@@ -81,7 +81,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.49'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.50'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -160,6 +160,17 @@ function roditeljIgrMail(p) {
     <p style="margin:0 0 8px"><span class="mail-btn" data-igrrodno="${p.id}" style="cursor:pointer;background:#fff;color:#C04848;border:2px solid #C04848">Odbij</span></p>
     <p style="font-size:12px;color:#6b7686">(zahtjev vrijedi 7 dana)</p>
     <p style="font-size:13px;margin-top:14px">Potvrdite li, zahtjev stiže klubu na odobrenje. Ako ne prepoznajete zahtjev, odbijte ga.</p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+function fanMail(ime) {
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Hvala što nas pratiš!</div>
+    <h2>⭐ Hvala što nas pratiš! ⭐</h2>
+    <p>Bok${ime ? ', <b>' + ime + '</b>' : ''}! Tvoj ${APP_NAME} račun prijatelja kluba je spreman.</p>
+    <p>Prati novosti i rezultate ŽKK Falcons Zagreb, pogledaj kalendar utakmica, podrži klub donacijom i naruči nešto iz klupskog Ormara.</p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-go="fan-pocetna" style="cursor:pointer">Prijavi se u ${APP_NAME}</span></p>
+    <p style="font-size:12px;color:#6b7686">(link vrijedi 1 sat)</p>
+    <p style="font-size:13px;margin-top:14px">Ako ovaj zahtjev nije došao od tebe, zanemari ovaj e-mail.</p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
 function odbijenoMail(p) {
@@ -2145,7 +2156,7 @@ document.addEventListener('click', (e) => {
     if (!($('#fanIme').value || '').trim()) { err.textContent = 'Upiši svoje ime.'; return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Upiši ispravan e-mail.'; return; }
     if (!$('#fanPriv').checked) { err.textContent = 'Privola je obavezna.'; return; }
-    FANOVI.unshift({ id: FANOVI.length + 1, ime: $('#fanIme').value.trim(), email: em, dat: '24.11.2026.' }); closeModal(); location.hash = 'fan-pocetna'; toastIn('Dobrodošao! Poslali smo link za prijavu na ' + em); return; }
+    const imeFan = $('#fanIme').value.trim(); FANOVI.unshift({ id: FANOVI.length + 1, ime: imeFan, email: em, dat: '24.11.2026.' }); closeModal(); modal(`<div class="stack" style="text-align:center"><div style="font-size:42px">📨</div><h2 style="font-size:var(--fs-xl)">Provjeri e-mail</h2><p class="meta">Poslali smo link za prijavu na <b>${em}</b>.</p></div><div class="meta proto-only" style="margin:14px 0 10px">Prototip: ovaj e-mail stiže odmah nakon registracije.</div>${fanMail(imeFan)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   const obO = e.target.closest('[data-obt]'); if (obO) { const [a, b] = obO.dataset.obt.split('|'); obtSheet(a, b); return; }
   const obp = e.target.closest('[data-obtposalji]'); if (obp) { const [a, b] = obp.dataset.obtposalji.split('|'), em = ($('#obtMail').value || '').trim().toLowerCase(), err = $('#obtErr'), o = obt(+a);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Upiši ispravan e-mail.'; return; }
