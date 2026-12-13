@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.22'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.23'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -142,8 +142,8 @@ function dobrodoslicaMail(p) {
 function pozivDoMail() {
   const h = (t) => `<h3 style="margin:22px 0 6px;font-size:16px">${t}</h3>`;
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
-    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Lozinka je postavljena</div>
-    <h2>Lozinka je postavljena ✅</h2>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Dobro došli u ${APP_NAME} app!</div>
+    <h2>Dobro došli u ${APP_NAME} app!</h2>
     <p>Lozinka za vaš ${APP_NAME} račun je postavljena. Ako to niste bili vi, odmah nam se javite na <b>info@zkkfalcons.hr</b>.</p>
     ${h('Što vas čeka u aplikaciji')}
     <p style="margin:0">Raspored treninga i utakmica te javljanje dolaska<br>Novosti kluba<br>Članarina i podaci djeteta</p>
