@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.55'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.56'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -214,6 +214,25 @@ function fanPotvrdaMail(ime, em) {
     <p style="margin:22px 0 8px"><span class="mail-btn" data-fanpotvrdi="${em}" style="cursor:pointer">Potvrdi e-mail</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 24 sata)</p>
     <p style="font-size:13px;margin-top:14px">Ako registracija nije tvoja, zanemari ovaj e-mail.</p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+function fanPodsjetnikMail(ime, em) {
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Tvoj ${APP_NAME} račun čeka potvrdu e-maila</div>
+    <h2>⏳ Još samo potvrdi e-mail ⏳</h2>
+    <p>Bok${ime ? ', <b>' + ime + '</b>' : ''}! Prošlo je nekoliko dana, a tvoj ${APP_NAME} račun prijatelja kluba još čeka potvrdu e-maila.</p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-fanpotvrdi="${em}" style="cursor:pointer">Potvrdi e-mail</span></p>
+    <p style="font-size:12px;color:#6b7686">(link vrijedi još 4 dana)</p>
+    <p style="font-size:13px;margin-top:14px">Ako ne potvrdiš, račun ćemo za 4 dana obrisati. Ako registracija nije tvoja, zanemari ovaj e-mail.</p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+function fanIstekloMail(ime) {
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Tvoja ${APP_NAME} registracija je istekla</div>
+    <h2>🗑️ Registracija je istekla 🗑️</h2>
+    <p>Bok${ime ? ', <b>' + ime + '</b>' : ''}! Nismo dobili potvrdu e-maila u 7 dana, pa smo nepotvrđeni račun prijatelja kluba obrisali, zajedno sa svim podacima koje si upisao.</p>
+    <p>Ako i dalje želiš pratiti klub, možeš se ponovno registrirati kad god želiš.</p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Registriraj se ponovno</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
 function fanMail(ime) {
@@ -2217,7 +2236,9 @@ document.addEventListener('click', (e) => {
     if (!($('#fanIme').value || '').trim()) { err.textContent = 'Upiši svoje ime.'; return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Upiši ispravan e-mail.'; return; }
     if (!$('#fanPriv').checked) { err.textContent = 'Privola je obavezna.'; return; }
-    const imeFan = $('#fanIme').value.trim(); FANOVI.unshift({ id: FANOVI.length + 1, ime: imeFan, email: em, dat: '24.11.2026.' }); (state.lozinke = state.lozinke || {})[em.toLowerCase()] = $('#fanForm').elements.nova.value; state.loginEmail = em; FANOVI[0].potvrdjen = false; state.fanIme = imeFan; closeModal(); modal(`<div class="stack" style="text-align:center"><div style="font-size:42px">📨</div><h2 style="font-size:var(--fs-xl)">Potvrdi e-mail</h2><p class="meta">Poslali smo link na <b>${em}</b>. Klikni na njega da dovršiš registraciju.</p></div><div class="meta proto-only" style="margin:14px 0 10px">Prototip: ovaj e-mail stiže odmah nakon registracije. Klikni "Potvrdi e-mail" u njemu.</div>${fanPotvrdaMail(imeFan, em)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
+    const imeFan = $('#fanIme').value.trim(); FANOVI.unshift({ id: FANOVI.length + 1, ime: imeFan, email: em, dat: '24.11.2026.' }); (state.lozinke = state.lozinke || {})[em.toLowerCase()] = $('#fanForm').elements.nova.value; state.loginEmail = em; FANOVI[0].potvrdjen = false; state.fanIme = imeFan; closeModal(); modal(`<div class="stack" style="text-align:center"><div style="font-size:42px">📨</div><h2 style="font-size:var(--fs-xl)">Potvrdi e-mail</h2><p class="meta">Poslali smo link na <b>${em}</b>. Klikni na njega da dovršiš registraciju.</p></div><div class="meta proto-only" style="margin:14px 0 10px">Prototip: ovaj e-mail stiže odmah nakon registracije. Klikni "Potvrdi e-mail" u njemu.</div>${fanPotvrdaMail(imeFan, em)}<button class="btn ghost block proto-only" style="margin-top:14px" data-fanpods="${imeFan}|${em}">Prototip: podsjetnik nakon 3 dana</button><button class="btn ghost block proto-only" style="margin-top:8px" data-fanistek="${imeFan}">Prototip: račun obrisan nakon 7 dana</button><button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
+  const fpd = e.target.closest('[data-fanpods]'); if (fpd) { const [im, em] = fpd.dataset.fanpods.split('|'); modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže 3 dana nakon registracije ako e-mail nije potvrđen. Jedan podsjetnik.</div>${fanPodsjetnikMail(im, em)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
+  const fpi = e.target.closest('[data-fanistek]'); if (fpi) { modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže 7 dana nakon registracije; nepotvrđeni račun se briše.</div>${fanIstekloMail(fpi.dataset.fanistek)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   if (e.target.closest('[data-fanponovo]')) { toastIn('Poslali smo novi link za potvrdu e-maila'); return; }
   const fpt = e.target.closest('[data-fanpotvrdi]'); if (fpt) { const f = FANOVI.find((x) => x.email === fpt.dataset.fanpotvrdi); if (f) f.potvrdjen = true; closeModal(); location.hash = 'fan-pocetna'; toastIn('E-mail je potvrđen. Dobrodošli!'); setTimeout(() => modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže čim Fan potvrdi e-mail.</div>${fanMail(f ? f.ime : '')}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 700); return; }
   const obO = e.target.closest('[data-obt]'); if (obO) { const [a, b] = obO.dataset.obt.split('|'); obtSheet(a, b); return; }
