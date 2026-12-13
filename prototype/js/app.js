@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.19'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.20'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -141,10 +141,10 @@ function dobrodoslicaMail(p) {
 }
 function pozivMail() {
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
-    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Prelazimo na ${APP_NAME}: postavite lozinku</div>
-    <h2>Prelazimo na ${APP_NAME}! 🏀</h2>
-    <p>ŽKK Falcons prelazi na novu klupsku aplikaciju <b>${APP_NAME}</b>, koja zamjenjuje Relago.</p>
-    <p>Vaš je račun već spreman, a podaci o vašem djetetu preneseni. Postavite lozinku kako biste se prijavili.</p>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Prelazimo na ${APP_NAME} app!</div>
+    <h2>Prelazimo na ${APP_NAME} app!</h2>
+    <p>ŽKK Falcons od sada ima novu klupsku aplikaciju <b>${APP_NAME}</b>, koja zamjenjuje Relago i E-portal kluba.</p>
+    <p>Vaš račun je spreman, a podaci o djetetu preneseni.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 30 dana)</p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
