@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.18'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.19'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -138,6 +138,27 @@ function dobrodoslicaMail(p) {
       <p style="margin:0"><b>Mislav Kokotović</b><br>Predsjednik ŽKK Falcons Zagreb</p></div>` : ''}
     <p style="text-align:center;margin:22px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+function pozivMail() {
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Prelazimo na ${APP_NAME}: postavite lozinku</div>
+    <h2>Prelazimo na ${APP_NAME}! 🏀</h2>
+    <p>ŽKK Falcons prelazi na novu klupsku aplikaciju <b>${APP_NAME}</b>, koja zamjenjuje Relago.</p>
+    <p>Vaš je račun već spreman, a podaci o vašem djetetu preneseni. Postavite lozinku kako biste se prijavili.</p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
+    <p style="font-size:12px;color:#6b7686">(link vrijedi 30 dana)</p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+const POZ_GRUPE = ['U12', 'U14', 'U16', 'SEN', 'Škola'];
+function pozBroj() { const g = state.pozG || POZ_GRUPE; return new Set(PLAYERS.filter((p) => p.grupe.some((x) => g.some((y) => x.startsWith(y)))).map((p) => p.roditelj)).size; }
+function pozSheet() {
+  const g = state.pozG || (state.pozG = [...POZ_GRUPE]);
+  modal(`<div class="stack"><div class="row"><h2 class="grow" style="font-size:var(--fs-lg)">Pošalji pozive roditeljima</h2><button class="btn ghost sm" data-close>✕</button></div>
+    <div class="meta">Roditelji koji su do sada bili u Relagu dobivaju e-mail s linkom za postavljanje lozinke. Odaberite grupe.</div>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${POZ_GRUPE.map((x) => `<label class="chip ${g.includes(x) ? 'on' : ''}" style="cursor:pointer"><input type="checkbox" class="pozg" value="${x}" ${g.includes(x) ? 'checked' : ''} hidden>${x}</label>`).join('')}</div>
+    <div class="meta" id="pozN"><b>${pozBroj()}</b> roditelja će dobiti poziv</div>
+    <button class="btn ghost block" data-pozmail>Pogledaj mail</button>
+    <button class="btn red block" data-pozposlji>Pošalji pozive</button></div>`);
 }
 function modal(html) {
   const old = document.querySelector('.modal'); if (old) old.remove();
@@ -1383,6 +1404,7 @@ const ADMIN = {
         <div class="row">${chip('52 spareno', 'ok')}${chip('3 za pregled', 'warn')}${chip('1 nije članarina')}</div>
         <button class="btn ghost" data-go="admin-clanarine">Otvori članarine</button></div></div>`,
   clanovi: () => `<div class="page-head"><div><h1>Članovi</h1><div class="sub">${128 - PLAYERS.filter((p) => p.neaktivna).length} aktivnih${PLAYERS.some((p) => p.neaktivna) ? ` · ${PLAYERS.filter((p) => p.neaktivna).length} neaktivnih` : ''}</div></div><div class="grow"></div>
+      <button class="btn ghost" data-pozivi>Pošalji pozive</button>
       <button class="btn" data-toast="Obrazac za novu članicu — sljedeći korak">${ic('plus', 18)} Nova članica</button></div>
     ${regTraka()}
     <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži po imenu…" value="${state.clQ || ''}"></label>
@@ -1710,6 +1732,7 @@ document.addEventListener('change', (e) => { const t = e.target, file = t.files 
 document.addEventListener('change', (e) => { const f = e.target.closest && e.target.closest('#novostForm, #anketaForm'); if (!f) return;
   const g = f.querySelector('[name=grupa]').value, u = [...f.querySelectorAll('[name=uloga]:checked')].map((x) => x.value), i = $('#novPubInfo'), er = $('#novUlogeErr');
   if (er) er.textContent = ''; if (i) i.textContent = u.length ? `Objavu će vidjeti oko ${novOd(g, u)} osoba (${novGrupaOpis(g)}).` : ''; });
+document.addEventListener('change', (e) => { const c = e.target; if (c.classList && c.classList.contains('pozg')) { state.pozG = [...document.querySelectorAll('.pozg:checked')].map((x) => x.value); c.closest('label').classList.toggle('on', c.checked); const n = $('#pozN'); if (n) n.innerHTML = `<b>${pozBroj()}</b> roditelja će dobiti poziv`; } });
 document.addEventListener('change', (e) => { if (e.target.id === 'vidFile') { const n = $('#vidName'); if (n && e.target.files[0]) n.textContent = e.target.files[0].name; } });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return; let key;
   if (t.dataset.rez) { const [kk, f] = t.dataset.rez.split('|'), { k } = keloKolo(kk); key = kk; k[f] = t.value === '' ? undefined : Math.max(0, parseInt(t.value, 10) || 0); k.rez = k.nasi !== undefined && k.njihovi !== undefined ? k.nasi + ' : ' + k.njihovi : undefined; }
@@ -1743,6 +1766,9 @@ document.addEventListener('click', (e) => {
     else location.hash = 'roditelj-pocetna';
     return;
   }
+  if (e.target.closest('[data-pozivi]')) { pozSheet(); return; }
+  if (e.target.closest('[data-pozmail]')) { modal(`<div class="meta" style="margin-bottom:10px">Ovaj e-mail dobivaju postojeći roditelji:</div>${pozivMail()}<button class="btn ghost block" style="margin-top:14px" data-pozivi>Natrag</button>`); return; }
+  if (e.target.closest('[data-pozposlji]')) { const n = pozBroj(); closeModal(); toastIn(`Pozivi su poslani: ${n} roditelja`); return; }
   const sm = e.target.closest('[data-statusmail]'); if (sm) { const id = sm.dataset.statusmail; if (id) state.statusId = isNaN(+id) ? id : +id; closeModal(); location.hash = 'start-status'; return; }
   if (e.target.closest('[data-primljeno]')) { modal(`<div class="meta" style="margin-bottom:10px">Ovaj e-mail roditelj dobiva odmah nakon slanja prijave:</div>${primljenoMail(state.zadnja || SAMPLE)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   if (e.target.closest('[data-drugodok]')) { const f = $('#prijavaForm'); state.drugoDijete = (f.elements.email.value || '').trim().toLowerCase(); closeModal(); f.requestSubmit(); return; }
