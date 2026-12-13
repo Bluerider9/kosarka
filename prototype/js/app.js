@@ -81,7 +81,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.48'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.49'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -154,7 +154,7 @@ function roditeljIgrMail(p) {
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: ${p.ime} želi vlastiti ${APP_NAME} račun</div>
     <h2>🏀 ${p.ime} želi vlastiti račun 🏀</h2>
     <p><b>${p.ime} ${p.prezime}</b> zatražila je vlastiti račun u ${APP_NAME} app-u.</p>
-    <p>Sa svojim računom sama javlja dolaske, prati raspored i skuplja Falcoine u MyFalku. Vi i dalje vidite sve i dobivate sve obavijesti.</p>
+    <p>Sa svojim računom sama javlja dolaske, prati raspored i sudjeluje u tjednim zadacima, skuplja Falcoine u MyFalku, te izabire želje iz klupskog Ormara. Vi i dalje vidite sve i dobivate sve obavijesti.</p>
     <p style="font-size:13px;color:#6b7686">E-mail za njezin račun: <b>${p.email}</b></p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-igrrodok="${p.id}" style="cursor:pointer">Potvrdi zahtjev</span></p>
     <p style="margin:0 0 8px"><span class="mail-btn" data-igrrodno="${p.id}" style="cursor:pointer;background:#fff;color:#C04848;border:2px solid #C04848">Odbij</span></p>
