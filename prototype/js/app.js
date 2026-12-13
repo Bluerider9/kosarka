@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.57'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.58'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1661,6 +1661,7 @@ const ADMIN = {
 
 /* ---------- usmjeravanje i prikaz ---------- */
 const ROLES = [['start', 'Početna'], ['prijava', 'Javna prijava'], ['trener', 'Trener'], ['roditelj', 'Roditelj'], ['igracica', 'Igračica'], ['fan', 'Prijatelj kluba'], ['admin', 'Admin (desktop)']];
+const SKRIVENO = ['start', 'prijava']; // gotovo (13.12.): Početna i Javna prijava skrivene iz prototipne trake; ekrani i kod ostaju (odjava, linkovi iz mailova)
 const GOTOVO = ['start', 'prijava']; // gotovi ekrani: zeleni tabovi u prototipnoj traci (privremeno)
 const DEFAULT_SCREEN = { start: 'login', trener: 'danas', roditelj: 'pocetna', igracica: 'pocetna', fan: 'pocetna', prijava: 'forma', admin: 'pregled' };
 const state = { dan: TODAY, bio: false, citanoPo: {}, zelje: [(ORMAR.find((a) => a.ime.startsWith('Ruksak')) || {}).id].filter(Boolean), izPrikl: false, izPriklIduci: false, zadFaza: 'aktivan', izTjedan: null, mfTab: 'izazov', admMj: { y: 2026, m: 10 }, admDan: '2026-11-24', skenirano: false, qrTip: 'trening' };
@@ -1701,10 +1702,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 provjeriVerziju();
 
 function render() {
-  const hash = location.hash.slice(1) || 'start-login';
+  const hash = location.hash.slice(1) || 'trener-danas';
   const [uloga, ...r] = hash.split('-'); const ekran = r.join('-');
   const app = $('#app'); const stage = $('#stage');
-  $('#roleSeg').innerHTML = ROLES.map(([id, l]) => `<button class="${id === uloga ? 'on' : ''} ${GOTOVO.includes(id) ? 'gotovo' : ''}" data-go="${id}-${DEFAULT_SCREEN[id]}">${l}</button>`).join('');
+  $('#roleSeg').innerHTML = ROLES.filter(([id]) => !SKRIVENO.includes(id)).map(([id, l]) => `<button class="${id === uloga ? 'on' : ''} ${GOTOVO.includes(id) ? 'gotovo' : ''}" data-go="${id}-${DEFAULT_SCREEN[id]}">${l}</button>`).join('');
   if (uloga === 'admin') {
     stage.className = 'stage admin-stage';
     const a = ekran in ADMIN ? ekran : 'pregled';

@@ -192,7 +192,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 ## Prototipna traka
 
-- Redoslijed tabova: **Početna, Javna prijava**, Trener, Roditelj, Igračica, Admin. **Gotovi ekrani (Početna, Javna prijava) su privremeno zeleni** (`GOTOVO` u `app.js`, klasa `.gotovo`); kasnije se vraćaju na boje kluba.
+- Tabovi: **Trener, Roditelj, Igračica, Prijatelj kluba, Admin**. **Početna i Javna prijava skrivene su iz trake (13.12., `SKRIVENO` u `app.js`) jer su gotove**; ekrani i kod ostaju (odjava, linkovi iz mailova), a prototip se otvara na ekranu trenera.
 
 ## Ažuriranje aplikacije (8.12.)
 
