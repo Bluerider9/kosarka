@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.34'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.35'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -154,7 +154,7 @@ function pozivDoMail() {
     <p style="margin:0 0 8px">🏀 <b>Igračice</b> skupljaju Falcoine u MyFalku, javljaju dolaske, prate raspored i imaju pristup klupskom Ormaru</p>
     <p style="margin:0 0 8px">📋 <b>Treneri</b> objavljuju obavijesti, označavaju dolaske na treninge i upisuju rezultate</p>
     <p style="margin:0 0 14px">⭐ <b>Prijatelji kluba</b> prate novosti i rezultate kluba, doniraju i imaju pristup klupskom Ormaru</p>
-    <p style="margin:0">📲 Pozovite i ostale da instaliraju ${APP_NAME}! Bake i djedovi neka ovaj put budu <b>Prijatelji kluba</b>: napokon mogu navijati iz fotelje, a rezultat znaju prije susjeda. 🛋️</p></div>
+    <p style="margin:0">📲 ${APP_NAME} je za sve, zato pozovite sve da nam se pridruže, svatko u svojoj ulozi. Bake i djedovi neka ovaj put budu <b>Prijatelji kluba</b>: napokon mogu navijati iz fotelje. 🛋️</p></div>
     <p style="margin:24px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
