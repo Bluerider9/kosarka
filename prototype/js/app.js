@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.21'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.22'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -139,13 +139,28 @@ function dobrodoslicaMail(p) {
     <p style="text-align:center;margin:22px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
+function pozivDoMail() {
+  const h = (t) => `<h3 style="margin:22px 0 6px;font-size:16px">${t}</h3>`;
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Lozinka je postavljena</div>
+    <h2>Lozinka je postavljena ✅</h2>
+    <p>Lozinka za vaš ${APP_NAME} račun je postavljena. Ako to niste bili vi, odmah nam se javite na <b>info@zkkfalcons.hr</b>.</p>
+    ${h('Što vas čeka u aplikaciji')}
+    <p style="margin:0">Raspored treninga i utakmica te javljanje dolaska<br>Novosti kluba<br>Članarina i podaci djeteta</p>
+    ${h('Provjerite podatke')}
+    <p style="margin:0">Podaci o djetetu preneseni su iz Relaga. Ako nešto ne štima, javite nam.</p>
+    ${h('Pozovite svoje')}
+    <p style="margin:0">Igračica i drugi roditelj (supruga ili suprug) imaju svoj vlastiti račun. Pošaljite im link na aplikaciju: igračica se registrira kao <b>Igračica</b>, a drugi roditelj kao <b>Roditelj</b> uz podatke djevojčice (ime, prezime, datum rođenja i OIB).</p>
+    <p style="margin:24px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
 function pozivMail() {
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Prelazimo na ${APP_NAME} app!</div>
     <h2>Prelazimo na ${APP_NAME} app!</h2>
     <p>ŽKK Falcons od sada ima novu klupsku aplikaciju <b>${APP_NAME}</b>, koja zamjenjuje Relago i E-portal kluba.</p>
     <p>Vaš račun je spreman, a podaci o djetetu preneseni.</p>
-    <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" data-pozvan="1" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 30 dana)</p>
     <div style="border-top:1px solid #e3e8f0;margin:22px 0 0;padding-top:18px"><h3 style="margin:0 0 8px;font-size:16px">Dodajte ${APP_NAME} na svoj mobitel</h3>
     <p style="font-size:13px;margin:0 0 10px">Nakon što postavite lozinku, dodajte aplikaciju na početni zaslon da je imate pri ruci.</p>
@@ -1760,8 +1775,8 @@ document.addEventListener('click', (e) => {
   const ob = e.target.closest('[data-optbio]');
   if (ob) { state.bio = !state.bio; ob.classList.toggle('on', state.bio); return; }
   if (e.target.closest('[data-go]')) closeModal();
-  const lz = e.target.closest('[data-loz]'); if (lz) { closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
-  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); const nvEl = document.querySelector('#lozForm [name=nova]'); if (state.lozMod === 'nova' && nvEl && state.loginEmail) (state.lozinke = state.lozinke || {})[state.loginEmail.toLowerCase()] = nvEl.value; closeModal(); if (state.lozMod === 'nova') { location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); const pm = prijave.find((x) => (x.email || '').toLowerCase() === (state.loginEmail || '').toLowerCase() && x.status === 'odobreno'); if (pm) setTimeout(() => modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže čim roditelj postavi lozinku.</div>${dobrodoslicaMail(pm)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
+  const lz = e.target.closest('[data-loz]'); if (lz) { state.pozvan = !!lz.dataset.pozvan; closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
+  if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); const nvEl = document.querySelector('#lozForm [name=nova]'); if (state.lozMod === 'nova' && nvEl && state.loginEmail) (state.lozinke = state.lozinke || {})[state.loginEmail.toLowerCase()] = nvEl.value; closeModal(); if (state.lozMod === 'nova') { location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); const pm = prijave.find((x) => (x.email || '').toLowerCase() === (state.loginEmail || '').toLowerCase() && x.status === 'odobreno'); if (state.pozvan) { state.pozvan = false; setTimeout(() => modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže čim pozvani roditelj postavi lozinku.</div>${pozivDoMail()}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); } else if (pm) setTimeout(() => modal(`<div class="meta proto-only" style="margin-bottom:10px">Prototip: ovaj e-mail stiže čim roditelj postavi lozinku.</div>${dobrodoslicaMail(pm)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); return; } const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena (u prototipu se ne sprema)'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
   const eye = e.target.closest('[data-eye]');
   if (eye) { const i = eye.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; return; }
   const bio = e.target.closest('[data-bio]');
