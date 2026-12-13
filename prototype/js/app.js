@@ -52,7 +52,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.10'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.11'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'Soko'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -99,11 +99,17 @@ function primljenoMail(p) {
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Zaprimili smo prijavu za ${p.ime} ${p.prezime}</div>
     <h2>Zaprimili smo vašu prijavu 🏀</h2>
-    <p>Hvala što ${dr ? 'ste se javili kao roditelj' : 'ste prijavili'} djevojčicu <b>${p.ime} ${p.prezime}</b> u ŽKK Falcons Zagreb. Ovo je samo potvrda da je prijava stigla, a pristupni link za aplikaciju stiže u idućem e-mailu.</p>
+    <p>Hvala što ${dr ? 'ste se javili kao roditelj' : 'ste prijavili'} djevojčicu <b>${p.ime} ${p.prezime}</b> u ŽKK Falcons Zagreb. Ovo je samo potvrda da je prijava stigla, a link za postavljanje lozinke stiže nakon što klub potvrdi prijavu.</p>
     <div class="mail-box"><b>Što dalje?</b>
       ${step(1, 'Klub pregledava prijavu' + (dr ? '.' : ' i dodjeljuje grupu.'))}
-      ${step(2, p.postojeci ? `Djevojčica se dodaje na vaš postojeći račun, a obavijest stiže e-mailom. Lozinka ostaje ista.` : 'Nakon potvrde stiže novi e-mail s linkom za postavljanje lozinke i uputama za instalaciju aplikacije.')}
+      ${step(2, p.postojeci ? `Djevojčica se dodaje na vaš postojeći račun, a obavijest stiže e-mailom. Lozinka ostaje ista.` : 'Nakon potvrde stiže novi e-mail s linkom za postavljanje lozinke.')}
       ${step(3, 'Prijavom u aplikaciju vidite raspored treninga, obavijesti i profil djevojčice.')}</div>
+    ${p.postojeci ? '' : `<div class="mail-box"><b>Dok čekate: dodajte ${APP_NAME} na mobitel</b>
+      <p style="font-size:13px;margin:8px 0 6px">Otvorite ${APP_NAME} u pregledniku na mobitelu, pa ga dodajte na početni zaslon da ga imate pri ruci kao i svaku drugu aplikaciju.</p>
+      <div style="margin-top:8px"><b style="font-size:13px">Android</b>${step(1, `Otvorite ${APP_NAME} u Chromeu ili drugom pregledniku (npr. Samsung Internet)`)}${step(2, 'U izborniku ⋮ odaberite <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>')}</div>
+      <div style="margin-top:10px"><b style="font-size:13px">iPhone</b>${step(1, `Otvorite ${APP_NAME} u <b>Safariju</b> (ne u mail aplikaciji)`)}${step(2, 'Dodirnite gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div>
+      <p style="text-align:center;margin:14px 0 2px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
+      <p style="font-size:12px;color:#6b7686;margin:6px 0 0;text-align:center">Prijava je moguća tek nakon potvrde kluba.</p></div>`}
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja, kao i ako niste vi podnijeli ovu prijavu, pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function mailPreview(p) {
@@ -116,20 +122,26 @@ function mailPreview(p) {
     <p>${p.tip === 'igr' ? `Klub je potvrdio tvoj zahtjev${p.dodijeljeno ? `, raspoređena si u grupu <b>${p.dodijeljeno}</b>` : ''}. Postavi lozinku i prijavi se u klupsku aplikaciju.` : p.tip === 'r2' ? `Klub je povezao vaš račun s profilom djevojčice <b>${p.ime} ${p.prezime}</b>. Postavite lozinku i prijavite se u klupsku aplikaciju.` : `Prijava za <b>${p.ime} ${p.prezime}</b> je potvrđena${p.dodijeljeno ? ` i raspoređena u grupu <b>${p.dodijeljeno}</b>` : ''}. Napravili smo vam račun u klupskoj aplikaciji Soko. Još samo postavite lozinku.`}</p>
     <p style="text-align:center;margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686;text-align:center">Link vrijedi 7 dana.</p>
-    <p style="font-size:13px;margin-top:16px">Čim postavite lozinku, šaljemo vam upute za instalaciju aplikacije na mobitel.</p>
+    <p style="font-size:13px;margin-top:16px">Čim postavite lozinku, stiže vam još jedan e-mail: dobrodošlica u Falcons obitelj.</p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function dobrodoslicaMail(p) {
-  const step = (n, t) => `<div style="display:flex;gap:10px;margin:6px 0"><b style="flex:0 0 22px;height:22px;border-radius:50%;background:#182454;color:#fff;font-size:12px;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
   const pismo = !p.tip && !p.postojeci;
+  const ig = p.tip === 'igr';
+  const naslov = ig ? 'Dobrodošla u Falcons obitelj! 🏀' : `${p.ime} je dio Falcons obitelji! 🏀`;
+  const uvod = ig
+    ? `Lozinka je postavljena i tvoj je račun spreman. Drago nam je što si dio ŽKK Falcons Zagreb${p.dodijeljeno ? `, u grupi <b>${p.dodijeljeno}</b>` : ''}.`
+    : `Lozinka je postavljena i račun je spreman. Veselimo se što <b>${p.ime}</b> od sada trenira i raste s nama u ŽKK Falcons Zagreb${p.dodijeljeno ? `, u grupi <b>${p.dodijeljeno}</b>` : ''}.`;
+  const sto = ig
+    ? 'U aplikaciji vidiš raspored treninga i utakmica, javljaš dolazak, skupljaš Falcoine i pratiš novosti kluba.'
+    : `U aplikaciji pratite raspored treninga i utakmica, javljate dolazak, vidite novosti kluba i članarinu, a ${p.ime} skuplja Falcoine za dolaske.`;
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
-    <div class="mail-body"><h2>Dobrodošli u Falcons obitelj! 🏀</h2>
-    <p>Lozinka je postavljena i vaš je račun spreman. Da ${APP_NAME} imate uvijek pri ruci, instalirajte ga na početni zaslon mobitela.</p>
-    <div class="mail-box"><b>Instaliraj ${APP_NAME} na mobitel</b>
-      <div style="margin-top:10px"><b style="font-size:13px">Android (Chrome)</b>${step(1, 'Otvori Soko u Chromeu')}${step(2, 'Dodirni ⋮ pa <b>Instaliraj aplikaciju</b>')}</div>
-      <div style="margin-top:12px"><b style="font-size:13px">iPhone (Safari)</b>${step(1, 'Otvori Soko u <b>Safariju</b> (ne u mail aplikaciji)')}${step(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div></div>
-    <p style="text-align:center;margin:20px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori Soko</span></p>
+    <div class="mail-body"><h2>${naslov}</h2>
+    <p>${uvod}</p>
+    <p>${sto}</p>
+    <p style="text-align:center;margin:20px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     ${pismo ? `<p style="font-size:13px;margin-top:14px">U privitku je pozdravno pismo predsjednika kluba.</p><a class="mail-att" href="assets/Falcons_Welcome_Letter.pdf" target="_blank" rel="noopener"><span class="mail-att-ic">PDF</span><span class="grow"><b>Falcons_Welcome_Letter.pdf</b><small>Pozdravno pismo predsjednika kluba · 238 KB</small></span></a>` : ''}
+    <p style="font-size:13px;margin-top:14px">Vidimo se na treningu! 💪<br><b>ŽKK Falcons Zagreb</b></p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega. Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.<br>ŽKK Falcons Zagreb</p></div></div>`;
 }
 function modal(html) {
