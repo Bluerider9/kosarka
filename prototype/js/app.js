@@ -46,7 +46,7 @@ const LOZ_PRAVILA = [['8 znakova ili više', (v) => v.length >= 8], ['Jedno veli
 function zaboravljenaMail() {
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Postavite novu lozinku za ${APP_NAME}</div>
-    <h2>Zaboravili ste lozinku? 🔑</h2>
+    <h2>🔑 Zaboravili ste lozinku? 🔑</h2>
     <p>Primili smo zahtjev za novu lozinku za vaš ${APP_NAME} račun. Bez brige, postavite novu u nekoliko sekundi.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" data-zab="1" style="cursor:pointer">Postavi novu lozinku</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 1 sat)</p>
@@ -64,7 +64,7 @@ function lozPromijenjenaMail() {
   const d = new Date(), z = (n) => String(n).padStart(2, '0');
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Lozinka za ${APP_NAME} je promijenjena</div>
-    <h2>Lozinka je promijenjena 🔒</h2>
+    <h2>🔒 Lozinka je promijenjena 🔒</h2>
     <p>Lozinka za vaš ${APP_NAME} račun promijenjena je ${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}. u ${z(d.getHours())}:${z(d.getMinutes())}.</p>
     <p>Ako ste to bili vi, ne trebate ništa poduzeti.</p>
     <p style="background:#fdeeee;border:1px solid #f0c6c6;color:#7a1f1f;border-radius:8px;padding:12px 14px;margin:18px 0 0">Ako niste vi, odmah nam se javite na <b>info@zkkfalcons.hr</b>.</p>
@@ -81,7 +81,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.45'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.46'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -126,7 +126,7 @@ function primljenoMail(p) {
   const dr = p.tip === 'r2';
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Zaprimili smo prijavu za ${p.ime} ${p.prezime}</div>
-    <h2>Zaprimili smo vašu prijavu u ŽKK Falcons! 🏀</h2>
+    <h2>🏀 Zaprimili smo vašu prijavu u ŽKK Falcons! 🏀</h2>
     <p>Hvala što ${dr ? 'ste se javili kao roditelj' : 'ste prijavili'} djevojčicu <b>${p.ime} ${p.prezime}</b> u ŽKK Falcons.</p>
     ${p.postojeci ? `<p>Klub pregledava prijavu. Djevojčica se dodaje na vaš postojeći račun, a obavijest stiže e-mailom. Lozinka ostaje ista.</p>` : `<p>Molimo vas pričekajte potvrdu kluba kako biste postavili svoju lozinku.</p>
     <p><b>Dok čekate, instalirajte ${APP_NAME} klupsku aplikaciju na svoj uređaj.</b></p>
@@ -135,7 +135,7 @@ function primljenoMail(p) {
 }
 function mailPreview(p) {
   if (p.postojeci) return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
-    <div class="mail-body" style="text-align:center"><h2>${p.ime} je dodana na vaš račun 🏀</h2>
+    <div class="mail-body" style="text-align:center"><h2>🏀 ${p.ime} je dodana na vaš račun 🏀</h2>
     <p>Klub je potvrdio prijavu za djevojčicu <b>${p.ime} ${p.prezime}</b>${p.dodijeljeno ? `, raspoređenu u grupu <b>${p.dodijeljeno}</b>` : ''}.</p>
     <p>Prijavite se postojećom lozinkom: u aplikaciji sada vidite oba profila.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
@@ -143,7 +143,7 @@ function mailPreview(p) {
   const glava = `<div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>`;
   const ig = p.tip === 'igr';
   return `<div class="mail">${glava}
-    <div class="mail-body" style="text-align:center"><h2>Prijava je potvrđena ✅</h2>
+    <div class="mail-body" style="text-align:center"><h2>✅ Prijava je potvrđena ✅</h2>
     <p>${ig ? `Tvoj račun u ${APP_NAME} app-u je kreiran te je vrijeme da postaviš svoju lozinku.` : `Vaš račun u ${APP_NAME} app-u je kreiran te je vrijeme da postavite svoju lozinku.`}</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova" style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi 7 dana)</p>
@@ -183,7 +183,7 @@ function dobrodoslicaMail(p) {
 function podsjetnikMail(poz) {
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Vaš ${APP_NAME} račun čeka lozinku</div>
-    <h2>Vaš ${APP_NAME} račun čeka lozinku ⏳</h2>
+    <h2>⏳ Vaš ${APP_NAME} račun čeka lozinku ⏳</h2>
     <p>Prošlo je nekoliko dana, a lozinka još nije postavljena. Postavite je u nekoliko sekundi i uđite u aplikaciju.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-loz="nova"${poz ? ' data-pozvan="1"' : ''} style="cursor:pointer">Postavi lozinku</span></p>
     <p style="font-size:12px;color:#6b7686">(link vrijedi još ${poz ? 27 : 4} dana)</p>
