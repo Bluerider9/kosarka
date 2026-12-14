@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.92'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.93'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -371,6 +371,7 @@ function novOd(g, uloge) { if (!uloge.includes('roditelj') && !uloge.includes('i
 const ANKETA_DANAS = '24.11.2026.'; // "današnji dan" u prototipu
 const datKljuc = (d) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(d || ''); return m ? m[3] + m[2] + m[1] : ''; };
 const anketaRok = (dana) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec(ANKETA_DANAS), t = new Date(+m[3], +m[2] - 1, +m[1] + dana); return `${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()}.`; }; // rok = objava + trajanje (dan, 2 dana, tjedan dana)
+const anketaIshod = (n, i) => { if (!anketaZatvorena(n)) return ''; const br = anketaBrojevi(n), mx = Math.max(...br); return mx > 0 && br[i] === mx ? ' win' : ' lose'; }; // nakon isteka: pobjednik (najviše glasova) u boji, ostalo sivo
 const anketaZatvorena = (n) => !!n.anketa.rok && datKljuc(n.anketa.rok) < datKljuc(ANKETA_DANAS);
 const glasKljuc = (n, ul) => `${n.id}|${ul}`;
 const mojGlas = (n, ul = uloga()) => (state.glasovi && state.glasovi[glasKljuc(n, ul)]) || [];
@@ -379,9 +380,9 @@ const anketaBrojevi = (n) => n.anketa.opcije.map((_, i) => (n.anketa.brojevi[i] 
 const anketaOdg = (n) => n.anketa.odg + glasaci(n).length;
 const anketaRokTekst = (a) => (a.rok ? (anketaZatvorena({ anketa: a }) ? `rok istekao ${a.rok}` : `do ${a.rok}`) : 'bez roka');
 function anketaHtml(n, ul = uloga()) {
-  const a = n.anketa, moj = mojGlas(n, ul), zat = anketaZatvorena(n), br = anketaBrojevi(n), odg = Math.max(1, anketaOdg(n)), vidi = ul === 'trener' || moj.length > 0; // rezultat: roditelj i igračica tek nakon vlastitog glasa, trener (i admin) uvijek
+  const a = n.anketa, moj = mojGlas(n, ul), zat = anketaZatvorena(n), br = anketaBrojevi(n), odg = Math.max(1, anketaOdg(n)), vidi = ul === 'trener' || moj.length > 0 || zat; // rezultat: roditelj i igračica tek nakon vlastitog glasa, trener (i admin) uvijek
   return `<div class="news-poll poll" data-poll="${n.id}"><div class="meta poll-info">${a.visestruko ? 'Možeš odabrati više odgovora' : 'Odaberi jedan odgovor'} · ${a.anonimno ? 'anonimno' : 'vidi se tko je odgovorio'} · ${anketaRokTekst(a)}</div>
-    ${a.opcije.map((o, i) => `<button type="button" class="poll-opt ${moj.includes(i) ? 'on' : ''}" data-pollvote="${n.id}|${i}" ${zat ? 'disabled' : ''}>${vidi ? `<i style="width:${Math.round(br[i] / odg * 100)}%"></i>` : ''}<span class="po-t">${moj.includes(i) ? '✓ ' : ''}${o}</span>${vidi ? `<b>${Math.round(br[i] / odg * 100)}%</b>` : ''}</button>`).join('')}
+    ${a.opcije.map((o, i) => `<button type="button" class="poll-opt ${moj.includes(i) ? 'on' : ''}${anketaIshod(n, i)}" data-pollvote="${n.id}|${i}" ${zat ? 'disabled' : ''}>${vidi ? `<i style="width:${Math.round(br[i] / odg * 100)}%"></i>` : ''}<span class="po-t">${moj.includes(i) ? '✓ ' : ''}${o}</span>${vidi ? `<b>${Math.round(br[i] / odg * 100)}%</b>` : ''}</button>`).join('')}
     <div class="meta poll-foot">${zat ? 'Anketa je zatvorena. ' : moj.length ? 'Odgovor je spremljen, možeš ga promijeniti. ' : ''}Odgovorilo ${anketaOdg(n)} od ${n.od}</div></div>`;
 }
 const GLAS_IME = { roditelj: 'Roditelj (Ana H.)', igracica: 'Ana H.', trener: 'Trener Ivan' };
@@ -391,7 +392,7 @@ function anketaAdmin(n) {
   return `<div class="poll admin-poll" style="margin-top:14px"><h3 style="font-size:var(--fs-md);margin-bottom:6px">Rezultati ankete</h3>
     <div class="meta">${a.visestruko ? 'Više odgovora' : 'Jedan odgovor'} · ${a.anonimno ? 'anonimno' : 's imenima'} · ${anketaRokTekst(a)}${zat ? ' · zatvorena' : ''}</div>
     ${a.opcije.map((o, i) => { const imena = glasaci(n).filter((k) => state.glasovi[k].includes(i)).map((k) => GLAS_IME[k.split('|')[1]]).concat(IMENA_ANKETA.slice(i * 3, i * 3 + 3));
-      return `<div class="poll-res"><div class="poll-opt ro"><i style="width:${Math.round(br[i] / odg * 100)}%"></i><span class="po-t">${o}</span><b>${br[i]} (${Math.round(br[i] / odg * 100)}%)</b></div>${a.anonimno ? '' : `<small class="meta">${imena.slice(0, 5).join(', ')}${br[i] > 5 ? ` + još ${br[i] - 5}` : ''}</small>`}</div>`; }).join('')}
+      return `<div class="poll-res"><div class="poll-opt ro${anketaIshod(n, i)}"><i style="width:${Math.round(br[i] / odg * 100)}%"></i><span class="po-t">${o}</span><b>${br[i]} (${Math.round(br[i] / odg * 100)}%)</b></div>${a.anonimno ? '' : `<small class="meta">${imena.slice(0, 5).join(', ')}${br[i] > 5 ? ` + još ${br[i] - 5}` : ''}</small>`}</div>`; }).join('')}
     <div class="row spread" style="margin-top:10px"><b>Odgovorilo ${anketaOdg(n)} / ${n.od}</b>${zat ? '' : `<button class="btn ghost sm" data-pollpodsjeti="${n.id}">Podsjeti one koji nisu odgovorili</button>`}</div></div>`;
 }
 function pollSheet() {
