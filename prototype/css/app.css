@@ -1392,3 +1392,6 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .mail-head { justify-content: space-between; }
 .mail-head .mail-logo { height: 26px; width: auto; display: block; }
 .mail-head .mail-pw { font-size: 11px; letter-spacing: .04em; color: var(--silver-300, #B4C0CC); text-align: right; }
+
+.cal-dots i.zd { background: #3aa675; } .cal-leg i.zd { background: #3aa675; } .cal-row.zd { background: #e6f5ec; }
+.baza.posl td .input { padding: 6px 8px; font-size: 13px; min-width: 120px; } .baza.posl td:nth-child(2) .input { min-width: 360px; }
