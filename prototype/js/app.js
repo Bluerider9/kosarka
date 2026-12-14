@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.72'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.73'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -197,7 +197,7 @@ function roditeljIgrMail(p) {
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: ${p.ime} želi vlastiti ${APP_NAME} račun</div>
     <h2>🏀 ${p.ime} želi vlastiti račun 🏀</h2>
     <p><b>${p.ime} ${p.prezime}</b> zatražila je vlastiti račun u ${APP_NAME} app-u.</p>
-    <p>Sa svojim računom sama javlja dolaske, prati raspored i sudjeluje u tjednim zadacima, skuplja Falcoine u MyFalku, te izabire želje iz klupskog Ormara. Vi i dalje vidite sve i dobivate sve obavijesti.</p>
+    <p>Sa svojim računom sama javlja dolaske, prati raspored i sudjeluje u tjednim izazovima, skuplja Falcoine u MyFalku, te izabire želje iz klupskog Ormara. Vi i dalje vidite sve i dobivate sve obavijesti.</p>
     <p style="font-size:13px;color:#6b7686">E-mail za njezin račun: <b>${p.email}</b></p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-igrrodok="${p.id}" style="cursor:pointer">Potvrdi zahtjev</span></p>
     <p style="margin:0 0 8px"><span class="mail-btn" data-igrrodno="${p.id}" style="cursor:pointer;background:#fff;color:#C04848;border:2px solid #C04848">Odbij</span></p>
@@ -298,7 +298,7 @@ function pozivDoMail() {
     ${h('Provjerite podatke 👀')}
     <p style="margin:0">Podatke smo prenijeli iz Relaga, ali četiri oka vide više od dva. Zavirite u profil svog djeteta pa nam javite ako nešto ne štima.</p>
     ${h('Što vas očekuje u ' + APP_NAME + ' app-u')}
-    <div style="text-align:left"><div style="display:flex;gap:10px;margin-bottom:6px"><span>📅</span><span>Raspored treninga i utakmica, na kojima jednim dodirom označavate dolazak</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>💳</span><span>Sve vezano uz članarine</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📄</span><span>Potvrde: o treniranju, liječničke, ispričnice (kada su potrebne)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🪙</span><span>MyFalko: skupljanje Falcoina za aktivnosti (dolasci, tjedni zadaci) i zamjena za klupske proizvode (roditelj prati, igračica skuplja)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📣</span><span>Novosti</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🤝</span><span>Popis privilegija naših sponzora</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🛍️</span><span>Klupski webshop Ormar</span></div></div>
+    <div style="text-align:left"><div style="display:flex;gap:10px;margin-bottom:6px"><span>📅</span><span>Raspored treninga i utakmica, na kojima jednim dodirom označavate dolazak</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>💳</span><span>Sve vezano uz članarine</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📄</span><span>Potvrde: o treniranju, liječničke, ispričnice (kada su potrebne)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🪙</span><span>MyFalko: skupljanje Falcoina za aktivnosti (dolasci, tjedni izazovi) i zamjena za klupske proizvode (roditelj prati, igračica skuplja)</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>📣</span><span>Novosti</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🤝</span><span>Popis privilegija naših sponzora</span></div><div style="display:flex;gap:10px;margin-bottom:6px"><span>🛍️</span><span>Klupski webshop Ormar</span></div></div>
     ${h('Kome je ' + APP_NAME + ' namijenjen 🏀')}
     <p style="margin:0 0 8px">👨‍👩‍👧 <b>Roditelji</b> prate sve vezano uz klub i svoje djevojčice te imaju pristup klupskom Ormaru</p>
     <p style="margin:0 0 8px">🏀 <b>Igračice</b> skupljaju Falcoine u MyFalku, javljaju dolaske, prate raspored i imaju pristup klupskom Ormaru</p>
@@ -422,7 +422,7 @@ function privacySheet() {
       <h4>Koje podatke prikupljamo</h4><p>Podatke koje klub kao udruga mora voditi prema Zakonu o udrugama: ime i prezime, OIB, spol (u ženskom klubu upisuje se automatski), datum rođenja, prebivalište odnosno boravište, datum početka i prestanka članstva, e-mail i broj mobitela. Uz to: grupa, dolasci na treninge i utakmice, članarina, veličine odjeće te fotografije i video materijali, ako je dana privola.</p>
       <h4>Zašto ih obrađujemo</h4><p>Za članstvo u klubu: raspored u grupe i treninge, evidenciju dolazaka, naplatu i evidenciju članarine, izdavanje potvrda o članstvu te komunikaciju s roditeljima.</p>
       <h4>Tko ima pristup</h4><p>Samo ovlaštene osobe kluba (uprava i treneri, u opsegu potrebnom za njihov posao). Podaci se ne prodaju niti ustupaju trećim stranama, osim kad to nalaže zakon.</p>
-      <h4>Koliko dugo čuvamo</h4><p>Dok traje članstvo, te nakon toga onoliko koliko propisi zahtijevaju (dopuniti rokove). Videozapisi i fotografije predani za tjedne zadatke brišu se nakon 14 dana.</p>
+      <h4>Koliko dugo čuvamo</h4><p>Dok traje članstvo, te nakon toga onoliko koliko propisi zahtijevaju (dopuniti rokove). Videozapisi i fotografije predani za tjedne izazove brišu se nakon 14 dana.</p>
       <h4>Vaša prava</h4><p>Imate pravo na pristup, ispravak i brisanje podataka, ograničenje obrade, prigovor te povlačenje privole u bilo kojem trenutku. Imate i pravo na prenosivost podataka. Zahtjev pošaljite klubu na info@zkkfalcons.hr. Imate i pravo podnošenja prigovora klubu i nadzornom tijelu, Agenciji za zaštitu osobnih podataka (AZOP).</p>
     </div>
     <button class="btn block" style="margin-top:14px" data-close>Razumijem</button>`);
@@ -432,8 +432,8 @@ const closeModal = () => { const m = document.querySelector('.modal'); if (m) m.
 /* ---------- obavijesti (zvono) ---------- */
 const OBAVIJESTI = {
   igracica: [{ naslov: 'Falcoini za dolazak', tekst: 'Dobila si +1,00 Falcoin za dolazak na trening U14 (20.11.).', vr: '20.11. 19:05', nova: false }],
-  roditelj: [{ naslov: 'Ana je ispunila tjedni zadatak', tekst: 'Trener je odobrio video. Ana je osvojila 2,00 FLC.', vr: '8.11. 18:00', nova: false, rad: { datoteka: 'sut_ana.mp4', tip: 'video', naslov: 'Snimi svoj šut', nagrada: 2, ok: true, dani: 18 } }], trener: [],
-  admin: [{ naslov: 'Tjedni zadatak', tekst: 'Planiraj tjedni zadatak za idući tjedan najkasnije do nedjelje u 12:00.', vr: 'Danas 08:00', nova: true }, { naslov: 'Nove registracije', tekst: '2 nove registracije čekaju potvrdu.', vr: '23.11. 18:40', nova: true }],
+  roditelj: [{ naslov: 'Ana je ispunila tjedni izazov', tekst: 'Trener je odobrio video. Ana je osvojila 2,00 FLC.', vr: '8.11. 18:00', nova: false, rad: { datoteka: 'sut_ana.mp4', tip: 'video', naslov: 'Snimi svoj šut', nagrada: 2, ok: true, dani: 18 } }], trener: [],
+  admin: [{ naslov: 'Tjedni izazov', tekst: 'Planiraj tjedni izazov za idući tjedan najkasnije do nedjelje u 12:00.', vr: 'Danas 08:00', nova: true }, { naslov: 'Nove registracije', tekst: '2 nove registracije čekaju potvrdu.', vr: '23.11. 18:40', nova: true }],
 };
 const uloga = () => location.hash.slice(1).split('-')[0];
 const notify = (za, naslov, tekst, narudzba, rad) => OBAVIJESTI[za].unshift({ naslov, tekst, vr: 'Upravo sada', nova: true, narudzba, rad });
@@ -769,8 +769,8 @@ function scanResult() {
   overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div>
     <p>U14 · OŠ Ante Kovačića · 17:30<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`);
 }
-const notifyRodZadatak = (n, v) => notify('roditelj', 'Ana je ispunila tjedni zadatak', `${jeRad(IZAZOV) ? `Trener je odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}. ` : ''}Ana je osvojila ${fmt(n)} ${FLC}.`, null, jeRad(IZAZOV) && v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, nagrada: n, ok: true } : null);
-const notifyRodNeuspjeh = (v) => notify('roditelj', 'Ana nije ispunila tjedni zadatak', `Trener nije odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}, pa je zadatak zaključan do idućeg tjedna.`, null, v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, ok: false } : null);
+const notifyRodZadatak = (n, v) => notify('roditelj', 'Ana je ispunila tjedni izazov', `${jeRad(IZAZOV) ? `Trener je odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}. ` : ''}Ana je osvojila ${fmt(n)} ${FLC}.`, null, jeRad(IZAZOV) && v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, nagrada: n, ok: true } : null);
+const notifyRodNeuspjeh = (v) => notify('roditelj', 'Ana nije ispunila tjedni izazov', `Trener nije odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}, pa je izazov zaključan do idućeg tjedna.`, null, v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, ok: false } : null);
 const cekaRoditelja = () => NARUDZBE.map((n, i) => ({ n, i })).filter(({ n }) => n.st === 'čeka roditelja');
 function narudzbaKartica({ n, i }, rod) {
   const a = ORMAR.find((x) => x.ime === n.artikl);
@@ -825,7 +825,7 @@ let IZ_PLAN = [];
 const IZ_PLAN_SKOLE = [{ nagrada: 1.5, prikljuci: true, vrsta: 'foto', naslov: 'Slikaj se sa svojom loptom', opis: 'Pošalji fotografiju sebe s loptom.', cilj: 3, odradeno: 0, do: 'nedjelje 29.11. u 12:00' }, null, { nagrada: 1.0, prikljuci: true, vrsta: 'dolasci', naslov: 'Tjedan bez izostanka', opis: 'Dođi na sve treninge ovaj tjedan.', cilj: 2, odradeno: 0, do: 'nedjelje 13.12. u 12:00' }, null, null, null];
 const IZ_PUBLIKE = [['selekcija', 'Selekcija'], ['skole', 'Škole košarke']];
 const izPlan = () => (state.izPubl === 'skole' ? IZ_PLAN_SKOLE : IZ_PLAN);
-const VRSTE_ZADATKA = { dolasci: 'Dolasci na treninge', video: 'Video zadatak', foto: 'Fotografija' };
+const VRSTE_ZADATKA = { dolasci: 'Dolasci na treninge', video: 'Video izazov', foto: 'Fotografija' };
 const jeRad = (z) => z.vrsta === 'video' || z.vrsta === 'foto';
 const MAPE_STARE = [
   { naziv: 'Tjedni - 16.11 - 22.11', radovi: [{ igr: 'Ana Horvat', datoteka: 'dres_ana.jpg', st: 'odobreno', tip: 'foto', dani: 9 }, { igr: 'Lea Kovač', datoteka: 'dres_lea.jpg', st: 'odobreno', tip: 'foto', dani: 9 }, { igr: 'Ema Jurić', datoteka: 'dres_ema.heic', st: 'odbijeno', tip: 'foto', dani: 9 }] },
@@ -897,49 +897,49 @@ const prosliTekst = (st, n) => st === 'uspješno' ? `Prošli tjedan je bio <b>us
 const ovajTjedanRez = () => (!state.izPrikl ? 'nije sudjelovala' : (jeRad(IZAZOV) ? (state.video && state.video.st === 'odobreno') : IZAZOV.odradeno >= IZAZOV.cilj) ? 'uspješno' : 'neuspješno');
 function zadatakPovijestSheet() {
   const sud = ZADACI_POVIJEST.filter((x) => x.st !== 'nije sudjelovala').length, usp = ZADACI_POVIJEST.filter((x) => x.st === 'uspješno').length;
-  overlay(`<h2>Povijest zadataka</h2><div class="meta">Sudjelovala u ${sud} od ${ZADACI_POVIJEST.length} tjedana · uspješno ${usp}</div>
+  overlay(`<h2>Povijest izazova</h2><div class="meta">Sudjelovala u ${sud} od ${ZADACI_POVIJEST.length} tjedana · uspješno ${usp}</div>
     <div class="zh-list">${ZADACI_POVIJEST.map((x) => `<div class="zh-row"><div class="grow"><b>${x.naslov}</b><div class="meta">${x.tjedan}</div></div><div class="zh-r">${rezChip(x.st)}${x.st === 'uspješno' ? `<small>+${fmt(x.nagrada)} ${FLC}</small>` : ''}</div></div>`).join('')}</div>
     <button class="btn block" data-fxclose>Zatvori</button>`);
 }
 function izazovKartica() {
-  const z = IZAZOV; const faza = state.zadFaza; const sat = `<button type="button" class="zhist-btn" data-zhist aria-label="Povijest zadataka">${ic('clock', 18)}</button>`;
-  const nagr = `<div class="row" style="gap:8px;margin-right:34px">${fc(z.nagrada, 16)}${sat}</div>`; const zq = '<button type="button" class="fc-help zq" data-zhelp aria-label="Što je tjedni zadatak?">?</button>';
+  const z = IZAZOV; const faza = state.zadFaza; const sat = `<button type="button" class="zhist-btn" data-zhist aria-label="Povijest izazova">${ic('clock', 18)}</button>`;
+  const nagr = `<div class="row" style="gap:8px;margin-right:34px">${fc(z.nagrada, 16)}${sat}</div>`; const zq = '<button type="button" class="fc-help zq" data-zhelp aria-label="Što je tjedni izazov?">?</button>';
   const proto = (k, t) => `<button type="button" class="proto-link" data-zfaza="${k}">Prototip: ${t}</button>`;
-  if (faza === 'cekanje') {  // nedjelja 12:01 → ponedjeljak 00:01: zadatak je završen, novi još nije otkriven, priključivanje je otvoreno
+  if (faza === 'cekanje') {  // nedjelja 12:01 → ponedjeljak 00:01: izazov je završen, novi još nije otkriven, priključivanje je otvoreno
     const prosli = ovajTjedanRez();
-    return `<div class="card challenge mystery">${zq}<div class="row spread"><div><h3>Tjedni zadatak</h3><div class="meta">${IZ_RASPON[1]} · otkriva se u ponedjeljak u 00:01</div></div><span style="margin-right:34px">${sat}</span></div>
+    return `<div class="card challenge mystery">${zq}<div class="row spread"><div><h3>Tjedni izazov</h3><div class="meta">${IZ_RASPON[1]} · otkriva se u ponedjeljak u 00:01</div></div><span style="margin-right:34px">${sat}</span></div>
       <div class="prosli ${prosli}">${prosliTekst(prosli, prosli === 'uspješno' ? z.nagrada : 0)}</div>
-      ${state.izPriklIduci ? `<div class="joined" style="margin-top:12px">${ic('check', 14)} Priključena — zadatak se otkriva u ponedjeljak u 00:01</div>` : `<div class="join-note">Priključivanje je otvoreno. Priključi se već sada pa u ponedjeljak u 00:01 odmah vidiš zadatak.</div><button class="btn red block" style="margin-top:10px" data-izprikl2>Priključi se idućem zadatku</button>`}
+      ${state.izPriklIduci ? `<div class="joined" style="margin-top:12px">${ic('check', 14)} Priključena — izazov se otkriva u ponedjeljak u 00:01</div>` : `<div class="join-note">Priključivanje je otvoreno. Priključi se već sada pa u ponedjeljak u 00:01 odmah vidiš izazov.</div><button class="btn red block" style="margin-top:10px" data-izprikl2>Priključi se idućem izazovu</button>`}
       ${proto('aktivan', 'vrati na utorak')}</div>`;
   }
-  const head = `<div class="row spread"><div><h3>Tjedni zadatak</h3><div class="meta">${IZ_RASPON[0]}</div></div>${nagr}</div><h3 style="margin-top:20px;text-align:center">${z.naslov}</h3><div class="meta" style="margin-top:4px;text-align:center">${z.opis}</div>`;
+  const head = `<div class="row spread"><div><h3>Tjedni izazov</h3><div class="meta">${IZ_RASPON[0]}</div></div>${nagr}</div><h3 style="margin-top:20px;text-align:center">${z.naslov}</h3><div class="meta" style="margin-top:4px;text-align:center">${z.opis}</div>`;
   const pc = (g, v, t, on) => `<button type="button" class="pp-chip${on ? ' on' : ''}" data-zproto="${g}:${v}">${t}</button>`;
   const stV = state.video ? state.video.st : 'nista';
   const prek = state.izPrikl ? `<div class="proto-sw"><div><span>Prototip · vrsta</span>${pc('vrsta', 'dolasci', 'Dolasci', z.vrsta === 'dolasci')}${pc('vrsta', 'video', 'Video', z.vrsta === 'video')}${pc('vrsta', 'foto', 'Foto', z.vrsta === 'foto')}</div>${z.vrsta !== 'dolasci' ? `<div><span>Prototip · ishod</span>${pc('ishod', 'nista', 'Nije poslano', stV === 'nista')}${pc('ishod', 'čeka', 'Čeka', stV === 'čeka')}${pc('ishod', 'odobreno', 'Odobreno', stV === 'odobreno')}${pc('ishod', 'odbijeno', 'Odbijeno', stV === 'odbijeno')}</div>` : ''}</div>` : '';
   const kraj = prek + proto('cekanje', 'pogledaj nedjelju 12:01');
-  if (z.prikljuci && !state.izPrikl) return `<div class="card challenge mystery">${zq}<div class="row spread"><div><h3>Tjedni zadatak</h3><div class="meta">${IZ_RASPON[0]}</div></div><span style="margin-right:34px">${sat}</span></div>
-    <button class="btn red block" style="margin-top:10px" data-izprikl>Priključi se i otkrij zadatak</button>${kraj}</div>`;
+  if (z.prikljuci && !state.izPrikl) return `<div class="card challenge mystery">${zq}<div class="row spread"><div><h3>Tjedni izazov</h3><div class="meta">${IZ_RASPON[0]}</div></div><span style="margin-right:34px">${sat}</span></div>
+    <button class="btn red block" style="margin-top:10px" data-izprikl>Priključi se i otkrij izazov</button>${kraj}</div>`;
   if (jeRad(z)) {
     const v = state.video; const foto = z.vrsta === 'foto';
     const dno = !v ? `<button class="btn red block" style="margin-top:12px" data-vidopen>${ic(foto ? 'image' : 'upload', 18)} ${foto ? 'Slikaj ili dodaj fotografiju' : 'Snimi ili dodaj video'}</button>`
-      : v.st === 'čeka' ? `<div class="vid-state wait"><span class="vs-t">${ic('check', 16)} ${foto ? 'Fotografija poslana' : 'Video poslan'}: ${v.datoteka}</span><small>Čeka odobrenje trenera. Zadatak je ispunjen tek kad ga trener potvrdi.</small></div>`
+      : v.st === 'čeka' ? `<div class="vid-state wait"><span class="vs-t">${ic('check', 16)} ${foto ? 'Fotografija poslana' : 'Video poslan'}: ${v.datoteka}</span><small>Čeka odobrenje trenera. Izazov je ispunjen tek kad ga trener potvrdi.</small></div>`
       : v.st === 'odobreno' ? `<div class="vid-state ok"><span class="vs-t">${ic('check', 16)} Čestitam! Osvojila si ${fmt(z.nagrada)} ${FLC}-a</span></div>`
-      : `<div class="vid-state no"><span class="vs-t">${ic('lock', 16)} Zadatak je zaključan</span><small>Trener ${foto ? 'fotografiju' : 'video'} nije odobrio, pa se zadatak ovaj tjedan više ne može ispuniti. Novi zadatak stiže u ponedjeljak u 00:01.</small></div>`;
+      : `<div class="vid-state no"><span class="vs-t">${ic('lock', 16)} Izazov je zaključan</span><small>Trener ${foto ? 'fotografiju' : 'video'} nije odobrio, pa se izazov ovaj tjedan više ne može ispuniti. Novi izazov stiže u ponedjeljak u 00:01.</small></div>`;
     return `<div class="card challenge">${zq}${head}${dno}${kraj}</div>`;
   }
   const gotovo = z.odradeno >= z.cilj;
   return `<div class="card challenge">${zq}${head}
     <div class="streak-dots">${Array.from({ length: z.cilj }, (_, i) => `<span class="${i < z.odradeno ? 'on' : ''}">${i < z.odradeno ? '✓' : i + 1}</span>`).join('')}</div>
-    <div class="meta" style="margin-top:8px;text-align:center">${gotovo ? 'Zadatak ispunjen — nagrada je tvoja!' : `${z.odradeno} od ${z.cilj} · još ${z.cilj - z.odradeno} do nagrade`}</div>${kraj}</div>`;
+    <div class="meta" style="margin-top:8px;text-align:center">${gotovo ? 'Izazov ispunjen — nagrada je tvoja!' : `${z.odradeno} od ${z.cilj} · još ${z.cilj - z.odradeno} do nagrade`}</div>${kraj}</div>`;
 }
 const izazovPodsjetnik = () => { const fali = IZ_PUBLIKE.filter(([k]) => !(k === 'skole' ? IZ_PLAN_SKOLE : IZ_PLAN)[1]); if (!fali.length) return '';
-  return `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Tjedni zadatak za idući tjedan (30.11.–6.12.) još nije planiran: ${fali.map(([, t]) => t).join(', ')}</b><div>Planiraj ga najkasnije u <b>nedjelju 29.11. do 12:00</b> (za 5 dana), kad se objavljuje i raspored.</div></div><button class="btn sm" data-izuredi="1" data-izp="${fali[0][0]}">Planiraj zadatak</button></div>`; };
+  return `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Tjedni izazov za idući tjedan (30.11.–6.12.) još nije planiran: ${fali.map(([, t]) => t).join(', ')}</b><div>Planiraj ga najkasnije u <b>nedjelju 29.11. do 12:00</b> (za 5 dana), kad se objavljuje i raspored.</div></div><button class="btn sm" data-izuredi="1" data-izp="${fali[0][0]}">Planiraj izazov</button></div>`; };
 function videoSheet() {
   const foto = IZAZOV.vrsta === 'foto';
   overlay(`<div style="display:flex;justify-content:center">${coinSvg(48)}</div><h2>${IZAZOV.naslov}</h2><p>${IZAZOV.opis}</p>
     <label class="btn ghost block vid-pick">${ic(foto ? 'image' : 'upload', 18)} <span id="vidName">${foto ? 'Odaberi ili slikaj fotografiju' : 'Odaberi ili snimi video'}</span><input type="file" id="vidFile" accept="${foto ? 'image/*' : 'video/*'}" capture="environment" hidden></label>
     <button class="btn red block" data-vidsend>${foto ? 'Pošalji fotografiju' : 'Pošalji video'}</button><button class="btn ghost block" data-fxclose>Odustani</button>
-    <small>${foto ? 'Fotografiju' : 'Video'} vidi samo trener. Nakon slanja čeka se odobrenje trenera: kad ${foto ? 'je' : 'ga'} potvrdi, zadatak je ispunjen i dobivaš nagradu; ako ${foto ? 'je' : 'ga'} odbije, zadatak se zaključava. (Prototip: datoteka se ne učitava stvarno.)</small>`);
+    <small>${foto ? 'Fotografiju' : 'Video'} vidi samo trener. Nakon slanja čeka se odobrenje trenera: kad ${foto ? 'je' : 'ga'} potvrdi, izazov je ispunjen i dobivaš nagradu; ako ${foto ? 'je' : 'ga'} odbije, izazov se zaključava. (Prototip: datoteka se ne učitava stvarno.)</small>`);
 }
 function ormarVelStrip() { const vl = velOd(PLAYERS[0]); const nema = !vl.majica || !vl.noga;
   return `<div class="card row spread ormar-vel ${nema ? 'missing' : ''}"><div class="grow"><div class="meta">${uloga() === 'roditelj' ? 'Veličine: Ana' : 'Moje veličine'}</div><div class="ov-vals"><span>Majica <b class="${vl.majica ? '' : 'vel-empty'}">${vl.majica || '??'}</b></span><span>Noga <b class="${vl.noga ? '' : 'vel-empty'}">${vl.noga || '??'}</b></span></div></div>
@@ -1342,7 +1342,7 @@ const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored',
 
 /* ---------- ADMIN (desktop) ---------- */
 const novihNarudzbi = () => NARUDZBE.filter((n) => n.st === 'čeka').length;
-const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'bell'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni zadaci', 'check'], ['ormar', 'Webshop', 'bag'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder'], ['clanarine', 'Članarine', 'wallet']];
+const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'bell'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder'], ['clanarine', 'Članarine', 'wallet']];
 const memberRows = (q = '', g = 'Sve') => PLAYERS.filter((p) =>
   (g === 'Sve' || p.grupe.some((x) => x.startsWith(g))) && p.ime.toLowerCase().includes(q.toLowerCase()))
   .map((p) => `<tr class="click" data-profil="${p.id}"><td><div class="who">${av(p, 'sm')}${p.ime}</div></td><td>${p.god}.</td>
@@ -1430,8 +1430,8 @@ const danStavke = (y, m, d) => {
   (TRENINZI[wd] || []).forEach((t) => st.push({ t: 'tr', vr: t.v, label: grupaLabel(t.g), det: `${t.v}–${t.do} · ${t.d}` }));
   admUtakmice().filter((u) => u.d === key).forEach((u) => st.push({ t: 'ut', vr: u.vr, label: 'Utakmica', det: `${u.vr} · ${u.opis}`, u }));
   const wk = Math.floor((dt - new Date(2026, 10, 23)) / 604800000);
-  if (wk >= 0 && wk < IZ_PLAN.length && IZ_PLAN[wk]) { if (wd === 0) st.push({ t: 'iz', vr: '', label: IZ_PLAN[wk].naslov, det: `Tjedni zadatak · ${({ video: 'video zadatak', foto: 'fotografija' })[IZ_PLAN[wk].vrsta] || 'dolasci'}`, wk }); if (wd === 6) st.push({ t: 'iz', vr: '', label: 'Rok zadatka', det: `Rok: ${IZ_PLAN[wk].naslov}`, wk, rok: true }); }
-  if (wk >= 0 && wk < IZ_PLAN_SKOLE.length && IZ_PLAN_SKOLE[wk]) { if (wd === 0) st.push({ t: 'iz', vr: '', label: `Škole: ${IZ_PLAN_SKOLE[wk].naslov}`, det: `Tjedni zadatak (škole košarke) · ${({ video: 'video zadatak', foto: 'fotografija' })[IZ_PLAN_SKOLE[wk].vrsta] || 'dolasci'}`, wk }); if (wd === 6) st.push({ t: 'iz', vr: '', label: 'Rok zadatka (škole)', det: `Rok: ${IZ_PLAN_SKOLE[wk].naslov}`, wk, rok: true }); }
+  if (wk >= 0 && wk < IZ_PLAN.length && IZ_PLAN[wk]) { if (wd === 0) st.push({ t: 'iz', vr: '', label: IZ_PLAN[wk].naslov, det: `Tjedni izazov · ${({ video: 'video izazov', foto: 'fotografija' })[IZ_PLAN[wk].vrsta] || 'dolasci'}`, wk }); if (wd === 6) st.push({ t: 'iz', vr: '', label: 'Rok izazova', det: `Rok: ${IZ_PLAN[wk].naslov}`, wk, rok: true }); }
+  if (wk >= 0 && wk < IZ_PLAN_SKOLE.length && IZ_PLAN_SKOLE[wk]) { if (wd === 0) st.push({ t: 'iz', vr: '', label: `Škole: ${IZ_PLAN_SKOLE[wk].naslov}`, det: `Tjedni izazov (škole košarke) · ${({ video: 'video izazov', foto: 'fotografija' })[IZ_PLAN_SKOLE[wk].vrsta] || 'dolasci'}`, wk }); if (wd === 6) st.push({ t: 'iz', vr: '', label: 'Rok izazova (škole)', det: `Rok: ${IZ_PLAN_SKOLE[wk].naslov}`, wk, rok: true }); }
   return st;
 };
 // JEDINI prozor za iduću utakmicu (14.12.): datum, protivnik, doma/gost, zamjena domaćinstva, vrijeme, dvorana + potvrda termina i obavijest. Otvara se iz Lige (olovka) i iz Kalendara (klik na utakmicu).
@@ -1466,22 +1466,22 @@ function adminKalendar() {
     return `<button type="button" class="cal-cell ${key === danas ? 'today' : ''} ${key === sel ? 'sel' : ''} ${key < danas ? 'past' : ''} ${wd > 4 ? 'we' : ''}" data-admdan="${key}"><span class="cal-d">${d}</span><span class="cal-dots">${tipovi.map((t) => `<i class="${t}"></i>`).join('')}</span></button>`; }).join('');
   const [sy, sm, sd] = sel.split('-').map(Number); const sst = danStavke(sy, sm - 1, sd); const sdt = new Date(sy, sm - 1, sd);
   const detalj = `<div class="cal-detail card"><h3>${DANI_PUNO[(sdt.getDay() + 6) % 7]}, ${sd}. ${MJ_GEN[sm - 1]}</h3>
-    ${['tr', 'ut', 'iz'].map((tip) => { const l = sst.filter((x) => x.t === tip); if (!l.length) return ''; const nas = { tr: 'Treninzi', ut: 'Utakmice', iz: 'Tjedni zadatak' }[tip];
+    ${['tr', 'ut', 'iz'].map((tip) => { const l = sst.filter((x) => x.t === tip); if (!l.length) return ''; const nas = { tr: 'Treninzi', ut: 'Utakmice', iz: 'Tjedni izazov' }[tip];
       return `<div class="section-title small">${nas}</div>${l.map((x) => `<div class="cal-row ${x.t}" ${x.t === 'ut' ? `data-utkuredi="${x.u.lg.id}|${x.u.ko.k}" role="button" tabindex="0" title="Uredi termin"` : ''}><b>${x.t === 'iz' ? x.label : x.det.split(' · ')[0]}</b><span>${x.t === 'tr' ? `${x.label} · ${x.det.split(' · ')[1]}` : x.t === 'ut' ? x.u.opis : x.det}</span>
         ${x.t === 'ut' ? (x.u.kolo ? koloChip(x.u.kolo) : x.u.glavna ? (UTAKMICA.termin && UTAKMICA.dvorana ? chip('Potvrđeno', 'ok') : chip('Čeka potvrdu', 'warn')) : (x.u.d < '2026-11-26' ? chip('Odigrano') : x.u.ko.potvrdeno ? chip('Potvrđeno', 'ok') : chip('Nije potvrđeno', 'warn'))) : ''}
         ${x.t === 'ut' ? `<span class="cal-edit">${ic('edit', 16)}</span>` : ''}
         ${x.t === 'iz' ? `<button class="btn ghost sm" data-izuredi="${x.wk}">Uredi</button>` : ''}</div>`).join('')}`; }).join('') || '<div class="meta">Nema termina ovaj dan.</div>'}
     </div>`;
-  return `<div class="page-head"><div><h1>Kalendar</h1><div class="sub">Utakmice, tjedni zadaci i treninzi · pritisni dan za detalje</div></div><div class="grow"></div>
+  return `<div class="page-head"><div><h1>Kalendar</h1><div class="sub">Utakmice, tjedni izazovi i treninzi · pritisni dan za detalje</div></div><div class="grow"></div>
       <button class="btn" data-toast="Novi termin — sljedeći korak">${ic('plus', 18)} Novi termin</button></div>
     <div class="cal-rokovi">${ic('cal', 16)}<ul>
       <li><b>Subota:</b> objavi raspored treninga za idući tjedan</li>
-      <li><b>Nedjelja do 12:00:</b> zatvara se tjedni zadatak, a idući mora biti planiran</li>
-      <li><b>Ponedjeljak 00:01:</b> otvara se novi tjedni zadatak</li></ul></div>
+      <li><b>Nedjelja do 12:00:</b> zatvara se tjedni izazov, a idući mora biti planiran</li>
+      <li><b>Ponedjeljak 00:01:</b> otvara se novi tjedni izazov</li></ul></div>
     <div class="cal-bar"><button class="btn ghost sm" data-admmj="-1" aria-label="Prethodni mjesec">‹</button><h2>${MJESECI[m]} ${y}.</h2><button class="btn ghost sm" data-admmj="1" aria-label="Sljedeći mjesec">›</button>
       <button class="btn ghost sm" data-admmj="0">Danas</button></div>
     <div class="cal-wrap"><div class="cal-main"><div class="cal-head">${DANI.map((d) => `<div>${d}</div>`).join('')}</div><div class="cal-grid">${grid}</div>
-      <div class="cal-legs">${[['ut', 'Utakmice'], ['iz', 'Tjedni zadaci'], ['tr', 'Treninzi']].map(([t, l]) => `<button type="button" class="cal-leg ${(state.kalSkr || { tr: true })[t] ? 'off' : ''}" data-kaltip="${t}"><i class="${t}"></i>${l}</button>`).join('')}</div></div>${detalj}</div>`;
+      <div class="cal-legs">${[['ut', 'Utakmice'], ['iz', 'Tjedni izazovi'], ['tr', 'Treninzi']].map(([t, l]) => `<button type="button" class="cal-leg ${(state.kalSkr || { tr: true })[t] ? 'off' : ''}" data-kaltip="${t}"><i class="${t}"></i>${l}</button>`).join('')}</div></div>${detalj}</div>`;
 }
 const utkDvorane = (gost, prot) => { if (!gost) return UTK_DVORANE; const k = PROTIVNICI.find((x) => x.naziv === prot); return k ? k.dvorane.filter(Boolean) : []; };
 /* ---------- Pogled (admin): kartice / popis / tablica + polja, sortiranje, grupiranje ---------- */
@@ -1578,7 +1578,7 @@ const BAZA = [
   ['narudzbe', 'Narudžbe', ['datum', 'igracica', 'artikl', 'velicina', 'cijena', 'flc', 'gotovina', 'status'], () => NARUDZBE.map((n) => [n.dat, n.igr, n.artikl, n.velicina, n.cijena, n.f, n.gotovina, n.st])],
   ['novosti', 'Novosti', ['id', 'datum', 'naslov', 'oznaka', 'publika', 'procitalo', 'od'], () => NOVOSTI.map((n) => [n.id, n.dat, n.naslov, n.oznaka, n.grupa, n.citalo, n.od])],
   ['fanovi', 'Prijatelji kluba', ['id', 'ime', 'email', 'registriran'], () => FANOVI.map((f) => [f.id, f.ime, f.email, f.dat])],
-  ['zadaci', 'Tjedni zadaci', ['tjedan', 'publika', 'vrsta', 'naslov', 'nagrada_flc'], () => IZ_PUBLIKE.flatMap(([k, pl]) => (k === 'skole' ? IZ_PLAN_SKOLE : IZ_PLAN).map((z, i) => z && [IZ_TJEDNI[i][0], pl, z.vrsta, z.naslov, z.nagrada]).filter(Boolean))],
+  ['zadaci', 'Tjedni izazovi', ['tjedan', 'publika', 'vrsta', 'naslov', 'nagrada_flc'], () => IZ_PUBLIKE.flatMap(([k, pl]) => (k === 'skole' ? IZ_PLAN_SKOLE : IZ_PLAN).map((z, i) => z && [IZ_TJEDNI[i][0], pl, z.vrsta, z.naslov, z.nagrada]).filter(Boolean))],
 ];
 const bazaVal = (v) => (typeof v === 'number' && !Number.isInteger(v) ? fmt(v) : v ?? '');
 function bazaScreen() {
@@ -1645,9 +1645,9 @@ const ADMIN = {
         { id: 'grupe', label: 'Grupe', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'roditelj', label: 'Roditelj', val: (p) => p.roditelj },
         { id: 'clan', label: 'Članarina', val: (p) => CLANARINA[p.clanarina].label, html: (p) => clan(p.clanarina) }] })}`,
   profil: () => profilBody(profilIgr(), 'admin'),
-  zadatak: () => `<div class="page-head"><div><h1>Tjedni zadaci</h1><div class="sub">Planiranje zadataka i odobravanje videa i fotografija</div></div></div>${izazovPodsjetnik()}
+  zadatak: () => `<div class="page-head"><div><h1>Tjedni izazovi</h1><div class="sub">Planiranje izazova i odobravanje videa i fotografija</div></div></div>${izazovPodsjetnik()}
     <div class="pf-grid">
-      <div class="card pf-sec wide"><h4>Planer tjednih zadataka</h4>
+      <div class="card pf-sec wide"><h4>Planer tjednih izazova</h4>
         <div class="pub-tabs">${IZ_PUBLIKE.map(([k, t]) => `<button type="button" class="pp-chip pub${(state.izPubl || 'selekcija') === k ? ' on' : ''}" data-izpubl="${k}">${t}</button>`).join('')}</div>
         <div class="plan-list">${IZ_TJEDNI.map(([t], i) => { const z = izPlan()[i]; return `<div class="plan-row ${state.izTjedan === i ? 'sel' : ''} ${i === 0 ? 'now' : ''}"><div class="plan-wk"><b>${t}</b><span>${i === 0 ? 'ovaj tjedan' : i === 1 ? 'idući tjedan' : ''}</span></div>
           <div class="grow">${z ? `<b>${z.naslov}</b><div class="meta">${z.vrsta === 'dolasci' ? `Dolasci na ${z.cilj} treninga` : VRSTE_ZADATKA[z.vrsta]} ${i === 0 && z.prikljuci && state.izPubl !== 'skole' ? ` · priključeno ${9 + (state.izPrikl ? 1 : 0)} igračica` : ''}</div>` : '<span class="meta">Nije planirano</span>'}</div>
@@ -1655,14 +1655,14 @@ const ADMIN = {
           <button class="btn ghost sm" data-izuredi="${i}">${z ? 'Uredi' : 'Dodaj'}</button></div>`; }).join('')}</div>
         ${(() => { const i = state.izTjedan; if (i === undefined || i === null) return '<div class="meta" style="margin-top:10px">Odaberi tjedan za planiranje (Dodaj / Uredi).</div>'; const z = izPlan()[i] || { vrsta: 'dolasci', naslov: '', opis: '', cilj: 3 };
           return `<div class="plan-form"><h4 style="margin:0">Tjedan ${IZ_TJEDNI[i][0]} · ${state.izPubl === 'skole' ? 'Škole košarke' : 'Selekcija'}</h4>
-        <div class="field"><label>Vrsta</label><select class="input" id="izVrsta"><option value="dolasci" ${z.vrsta === 'dolasci' ? 'selected' : ''}>Dolasci na treninge</option><option value="video" ${z.vrsta === 'video' ? 'selected' : ''}>Video zadatak (igračica šalje video)</option><option value="foto" ${z.vrsta === 'foto' ? 'selected' : ''}>Fotografija (igračica šalje fotografiju)</option></select></div>
+        <div class="field"><label>Vrsta</label><select class="input" id="izVrsta"><option value="dolasci" ${z.vrsta === 'dolasci' ? 'selected' : ''}>Dolasci na treninge</option><option value="video" ${z.vrsta === 'video' ? 'selected' : ''}>Video izazov (igračica šalje video)</option><option value="foto" ${z.vrsta === 'foto' ? 'selected' : ''}>Fotografija (igračica šalje fotografiju)</option></select></div>
         <div class="field"><label>Naslov</label><input class="input" id="izNaslov" value="${z.naslov}" placeholder="npr. Snimi kako zabijaš tricu"></div>
-        <div class="field"><label>Opis zadatka</label><input class="input" id="izOpis" value="${z.opis}"></div>
+        <div class="field"><label>Opis izazova</label><input class="input" id="izOpis" value="${z.opis}"></div>
         <div class="field"><label>Broj treninga (za dolaske)</label><input class="input" id="izCilj" type="number" min="1" max="7" value="${z.cilj}"></div>
-        <div class="field"><label>Nagrada za ovaj zadatak (FLC)</label><input class="input" id="izNagrada" type="number" min="0" step="0.01" inputmode="decimal" value="${(z.nagrada ?? 3).toFixed(2)}"></div>
-        <label class="izsame"><input type="checkbox" id="izObje"> <span>Isti zadatak za <b>Selekciju i Škole košarke</b> (spremi u oba plana)</span></label>
-        <div class="meta">Nagrada se upisuje za svaki zadatak posebno. Zadatak se otkriva priključenim igračicama u <b>ponedjeljak u 00:01</b> i traje do <b>nedjelje u 12:00</b>. Priključivanje se otvara u nedjelju u 12:01 (prije otkrivanja novog zadatka).</div>
-        <div class="row" style="gap:10px"><button class="btn grow" data-izspremi="${i}">Spremi zadatak</button>${izPlan()[i] && i > 0 ? `<button class="btn ghost" data-izbrisi="${i}">Obriši</button>` : ''}</div></div>`; })()}</div>
+        <div class="field"><label>Nagrada za ovaj izazov (FLC)</label><input class="input" id="izNagrada" type="number" min="0" step="0.01" inputmode="decimal" value="${(z.nagrada ?? 3).toFixed(2)}"></div>
+        <label class="izsame"><input type="checkbox" id="izObje"> <span>Isti izazov za <b>Selekciju i Škole košarke</b> (spremi u oba plana)</span></label>
+        <div class="meta">Nagrada se upisuje za svaki izazov posebno. Izazov se otkriva priključenim igračicama u <b>ponedjeljak u 00:01</b> i traje do <b>nedjelje u 12:00</b>. Priključivanje se otvara u nedjelju u 12:01 (prije otkrivanja novog izazova).</div>
+        <div class="row" style="gap:10px"><button class="btn grow" data-izspremi="${i}">Spremi izazov</button>${izPlan()[i] && i > 0 ? `<button class="btn ghost" data-izbrisi="${i}">Obriši</button>` : ''}</div></div>`; })()}</div>
       <div class="card pf-sec"><h4>Predani radovi (video i fotografije)</h4>${radoviMape()}</div>
     </div>`,
   falcoini: () => `<div class="page-head"><div><h1>${SEKCIJA_FALCOIN}</h1><div class="sub">Pravila bodovanja i ljestvica</div></div></div>
@@ -2080,7 +2080,7 @@ document.addEventListener('click', (e) => {
   const us = e.target.closest('[data-utksheet]'); if (us) { utkSheet(us.dataset.utksheet); return; }
   if (e.target.closest('[data-utksheetx]')) { state.utkSheet = null; closeOverlay(); return; }
   if (e.target.closest('[data-fxclose]')) { closeOverlay(); render(); return; }
-  if (e.target.closest('[data-izprikl]')) { state.izPrikl = true; IZAZOV.odradeno = 0; render(); toastIn('Priključila si se zadatku'); notify('trener', 'Tjedni zadatak', 'Ana Horvat se priključila zadatku: ' + IZAZOV.naslov); return; }
+  if (e.target.closest('[data-izprikl]')) { state.izPrikl = true; IZAZOV.odradeno = 0; render(); toastIn('Priključila si se izazovu'); notify('trener', 'Tjedni izazov', 'Ana Horvat se priključila izazovu: ' + IZAZOV.naslov); return; }
   if (e.target.closest('[data-zhist]')) { zadatakPovijestSheet(); return; }
   const zp = e.target.closest('[data-zproto]'); if (zp) {
     const [g, v] = zp.dataset.zproto.split(':');
@@ -2092,9 +2092,9 @@ document.addEventListener('click', (e) => {
     if (g === 'ishod' && v === 'odbijeno') notifyRodNeuspjeh(state.video);
     render(); return; }
   const zf = e.target.closest('[data-zfaza]'); if (zf) { state.zadFaza = zf.dataset.zfaza;
-    if (state.zadFaza === 'cekanje' && !state.notifPrikl) { state.notifPrikl = true; notify('igracica', 'Novi tjedni zadatak kreće uskoro!', `Priključi se i ti u ${SEKCIJA_FALCOIN} appu.`); }
+    if (state.zadFaza === 'cekanje' && !state.notifPrikl) { state.notifPrikl = true; notify('igracica', 'Novi tjedni izazov kreće uskoro!', `Priključi se i ti u ${SEKCIJA_FALCOIN} appu.`); }
     render(); return; }
-  if (e.target.closest('[data-izprikl2]')) { state.izPriklIduci = true; render(); toastIn('Priključena si idućem zadatku'); return; }
+  if (e.target.closest('[data-izprikl2]')) { state.izPriklIduci = true; render(); toastIn('Priključena si idućem izazovu'); return; }
   const bt = e.target.closest('[data-bazatab]'); if (bt) { state.bazaTab = bt.dataset.bazatab; state.bazaQ = ''; render(); return; }
   if (e.target.closest('[data-bazacsv]')) { const t = BAZA.find((x) => x[0] === (state.bazaTab || 'clanovi')) || BAZA[0]; const csv = [t[2], ...t[3]()].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = t[0] + '.csv'; a.click(); toastIn('Preuzeta tablica ' + t[1]); return; }
@@ -2153,15 +2153,15 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-vidopen]')) { videoSheet(); return; }
   if (e.target.closest('[data-vidsend]')) { const f = $('#vidFile') && $('#vidFile').files[0]; const v = { igr: 'Ana Horvat', datoteka: f ? f.name : (IZAZOV.vrsta === 'foto' ? 'dres_ana.jpg' : 'trica_ana.mp4'), st: 'čeka', ana: true, tip: IZAZOV.vrsta };
     if (state.video) VIDEA.splice(VIDEA.indexOf(state.video), 1); VIDEA.unshift(v); state.video = v; closeOverlay(); render(); toastIn(IZAZOV.vrsta === 'foto' ? 'Fotografija poslana treneru' : 'Video poslan treneru');
-    notify('admin', 'Novi rad za zadatak', `Ana Horvat: ${v.datoteka}`); notify('trener', 'Novi rad za zadatak', `Ana Horvat je poslala ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}: ${IZAZOV.naslov}`); return; }
+    notify('admin', 'Novi rad za izazov', `Ana Horvat: ${v.datoteka}`); notify('trener', 'Novi rad za izazov', `Ana Horvat je poslala ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}: ${IZAZOV.naslov}`); return; }
   const mp = e.target.closest('[data-mapa]'); if (mp) { const k = +mp.dataset.mapa; state.admMapa = state.admMapa === k ? -1 : k; render(); return; }
   const vsk = e.target.closest('[data-vidskini]'); if (vsk) { const [mi, ri] = vsk.dataset.vidskini.split(':'); const f = mapeSve()[+mi]; toastIn(ri === 'sve' ? `Preuzimanje mape "${f.naziv}" (ZIP) — u prototipu se ne preuzima` : `Preuzimanje: ${f.radovi[+ri].datoteka} — u prototipu se ne preuzima`); return; }
   const vb = e.target.closest('[data-vidbrisi]'); if (vb) { const [mi, ri] = vb.dataset.vidbrisi.split(':'); mapeSve()[+mi].radovi.splice(+ri, 1); toastIn('Rad je obrisan iz mape'); render(); return; }
   const vk = e.target.closest('[data-vidok],[data-vidno]');
   if (vk) { const ok = vk.dataset.vidok !== undefined; const v = VIDEA[+(ok ? vk.dataset.vidok : vk.dataset.vidno)]; v.st = ok ? 'odobreno' : 'odbijeno';
     const pl = PLAYERS.find((p) => p.ime === v.igr);
-    if (ok && pl) { const n = IZAZOV.nagrada; FALCOINI[pl.id] = r2(FALCOINI[pl.id] + n); if (pl.id === IGR_ID) { FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Tjedni zadatak: ${IZAZOV.naslov}`, iznos: n }); notify('igracica', 'Zadatak odobren', `Dobila si +${fmt(n)} ${FLC} za tjedni zadatak.`); notifyRodZadatak(n, v); } }
-    else if (v.ana) { notify('igracica', 'Rad nije prihvaćen', 'Trener nije odobrio rad, pa je zadatak zaključan do idućeg tjedna.'); notifyRodNeuspjeh(v); }
+    if (ok && pl) { const n = IZAZOV.nagrada; FALCOINI[pl.id] = r2(FALCOINI[pl.id] + n); if (pl.id === IGR_ID) { FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Tjedni izazov: ${IZAZOV.naslov}`, iznos: n }); notify('igracica', 'Izazov odobren', `Dobila si +${fmt(n)} ${FLC} za tjedni izazov.`); notifyRodZadatak(n, v); } }
+    else if (v.ana) { notify('igracica', 'Rad nije prihvaćen', 'Trener nije odobrio rad, pa je izazov zaključan do idućeg tjedna.'); notifyRodNeuspjeh(v); }
     render(); return; }
   const am = e.target.closest('[data-admmj]');
   if (am) { const v = +am.dataset.admmj; if (v === 0) { state.admMj = { y: 2026, m: 10 }; state.admDan = '2026-11-24'; } else { let { y, m } = state.admMj; m += v; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.admMj = { y, m }; } render(); return; }
@@ -2185,14 +2185,14 @@ document.addEventListener('click', (e) => {
   if (isp) { const i = +isp.dataset.izspremi; const naslov = $('#izNaslov').value.trim(); if (!naslov) { toastIn('Upiši naslov izazova'); return; }
     const z = { vrsta: $('#izVrsta').value, naslov, opis: $('#izOpis').value.trim(), cilj: Math.max(1, Math.min(7, +$('#izCilj').value || 3)), prikljuci: true, nagrada: r2(Math.max(0, +$('#izNagrada').value || 0)), odradeno: 0, do: `nedjelje ${IZ_TJEDNI[i][1]} u 12:00` };
     if ($('#izObje') && $('#izObje').checked) { IZ_PLAN_SKOLE[i] = { ...z }; if (state.izPubl === 'skole') { IZ_PLAN[i] = { ...z }; if (i === 0) { Object.assign(IZAZOV, z); state.video = null; state.izPrikl = false; } } }
-    if (i === 0 && state.izPubl === 'skole') IZ_PLAN_SKOLE[0] = z; else if (i === 0) { Object.assign(IZAZOV, z); state.video = null; state.izPrikl = false; notify('igracica', 'Novi tjedni zadatak', 'Priključi se i otkrij što te čeka.'); notify('roditelj', 'Novi tjedni zadatak', 'Za tvoju igračicu je objavljen novi tjedni zadatak.'); } else izPlan()[i] = z;
-    toastIn(i === 0 ? 'Zadatak je objavljen' : 'Zadatak je planiran'); render(); return; }
+    if (i === 0 && state.izPubl === 'skole') IZ_PLAN_SKOLE[0] = z; else if (i === 0) { Object.assign(IZAZOV, z); state.video = null; state.izPrikl = false; notify('igracica', 'Novi tjedni izazov', 'Priključi se i otkrij što te čeka.'); notify('roditelj', 'Novi tjedni izazov', 'Za tvoju igračicu je objavljen novi tjedni izazov.'); } else izPlan()[i] = z;
+    toastIn(i === 0 ? 'Izazov je objavljen' : 'Izazov je planiran'); render(); return; }
   const ib = e.target.closest('[data-izbrisi]'); if (ib) { izPlan()[+ib.dataset.izbrisi] = null; state.izTjedan = null; render(); return; }
-  if (e.target.closest('[data-zhelp]')) { overlay(`<h2>Što je tjedni zadatak?</h2>
+  if (e.target.closest('[data-zhelp]')) { overlay(`<h2>Što je tjedni izazov?</h2>
     <p>Svaki tjedan, od <b>ponedjeljka u 00:01 do nedjelje u 12:00</b>, klub igračicama zadaje jedan izazov.</p>
-    <p>Priključiti se možeš od nedjelje u 12:01 za idući tjedan, a zadatak se priključenima otkriva u ponedjeljak u 00:01. <b>Zadatak je tajna.</b> Naziv, opis i nagrada vide se tek kad se priključiš. Napredak se računa od trenutka priključivanja.</p>
-    <p>Za ispunjen zadatak dobivaš <b>dodatne Falcoine</b>, a iznos ovisi o težini zadatka.</p>
-    <p>Ako je zadatak video ili fotografija, nakon uploada treba ga odobriti tvoj trener ili trenerica kako bi zadatak bio u potpunosti izvršen.</p>
+    <p>Priključiti se možeš od nedjelje u 12:01 za idući tjedan, a izazov se priključenima otkriva u ponedjeljak u 00:01. <b>Izazov je tajna.</b> Naziv, opis i nagrada vide se tek kad se priključiš. Napredak se računa od trenutka priključivanja.</p>
+    <p>Za ispunjen izazov dobivaš <b>dodatne Falcoine</b>, a iznos ovisi o težini izazova.</p>
+    <p>Ako je izazov video ili fotografija, nakon uploada treba ga odobriti tvoj trener ili trenerica kako bi izazov bio u potpunosti izvršen.</p>
     <p>Video ili fotografiju možeš poslati <b>samo jednom tjedno</b>, zato pažljivo odaberi što šalješ.</p>
     <button class="btn block" data-fxclose>Razumijem</button>`); return; }
   if (e.target.closest('[data-flchelp]')) { overlay(`<div style="display:flex;justify-content:center">${coinSvg(56)}</div><h2>Što je FLC?</h2>
@@ -2225,7 +2225,7 @@ document.addEventListener('click', (e) => {
     closeOverlay(); render(); toastIn('Poslano roditelju na odobrenje'); return; }
   const nr = e.target.closest('[data-notrad]');
   if (nr) { const r = (OBAVIJESTI[uloga()] || [])[+nr.dataset.notrad].rad; const foto = r.tip === 'foto';
-    overlay(`${r.ok ? `<div style="display:flex;justify-content:center">${coinSvg(48)}</div><h2>Zadatak ispunjen!</h2><div class="meta" style="text-align:center">${r.naslov} · Ana je osvojila ${fmt(r.nagrada)} ${FLC}</div>` : `<h2>Zadatak nije ispunjen</h2><div class="meta" style="text-align:center">${r.naslov} · trener nije odobrio ${foto ? 'fotografiju' : 'video'}</div>`}
+    overlay(`${r.ok ? `<div style="display:flex;justify-content:center">${coinSvg(48)}</div><h2>Izazov ispunjen!</h2><div class="meta" style="text-align:center">${r.naslov} · Ana je osvojila ${fmt(r.nagrada)} ${FLC}</div>` : `<h2>Izazov nije ispunjen</h2><div class="meta" style="text-align:center">${r.naslov} · trener nije odobrio ${foto ? 'fotografiju' : 'video'}</div>`}
       <button class="btn red block" data-roddl="${r.datoteka}" data-dani="${r.dani || 0}" data-tip="${r.tip}">${ic('download', 18)} Preuzmi ${foto ? 'fotografiju' : 'video'}</button><button class="btn ghost block" data-fxclose>Zatvori</button>`); return; }
   const rdl = e.target.closest('[data-roddl]'); if (rdl && +rdl.dataset.dani > 14) { const foto = rdl.dataset.tip === 'foto';
     overlay(`<h2>Datoteka je izbrisana</h2><p style="text-align:center">${foto ? 'Ova fotografija je izbrisana' : 'Ovaj video je izbrisan'} iz Arhive nakon isteka 14 dana od uploada.</p><button class="btn block" data-fxclose>Razumijem</button>`); return; }
