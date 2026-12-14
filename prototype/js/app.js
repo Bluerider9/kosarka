@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.79'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.80'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1693,7 +1693,7 @@ const ADMIN = {
     ${regTraka()}
     <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži po imenu…" value="${state.clQ || ''}"></label>
       <div class="filters" id="filters">${['Sve', 'U12', 'U14', 'U16', 'SEN', 'Škola'].map((f) => `<span class="chip ${(state.clG || 'Sve') === f ? 'on' : ''}" data-f="${f}">${f}</span>`).join('')}</div></div>
-    ${pogled('clanovi', { lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
+    ${pogled('clanovi', { lepeza: false, samoTablica: true, lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
       rows: PLAYERS.filter((p) => !p.neaktivna && ((state.clG || 'Sve') === 'Sve' || p.grupe.some((x) => x.startsWith(state.clG))) && p.ime.toLowerCase().includes((state.clQ || '').toLowerCase())),
       cols: [{ id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
         { id: 'grupe', label: 'Trening grupa', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'roditelj', label: 'Roditelj', val: (p) => p.roditelj },
