@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.76'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.77'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1439,7 +1439,7 @@ let POSLOVI = [
 ];
 const poslovDan = (p) => (p.rep ? DANI_PUNO[p.dan] : isoDat(p.d));
 // Tjedna checklista (Kalendar): zadaci osoblja iz Baze za tjedan odabranog dana; kvačica po zadatku i datumu (`state.posDone`)
-const posTreneri = () => KLUB_OSOBLJE.filter((o) => o.status === 'aktivan' && /trener|voditelj/i.test(o.uloga));
+const posTreneri = () => KLUB_OSOBLJE.filter((o) => o.status === 'aktivan' && (o.prava || []).includes('trener'));
 const posInic = (ime) => { const r = ime.trim().split(/\s+/); return (r[0][0] + (r.length > 1 ? r[r.length - 1][0] : '')).toUpperCase(); };
 const posTrenerKey = (p, key, i) => `${p.id}|${key}|t${i}`;
 const posGotov = (p, key) => { const dn = state.posDone || {}; return p.za === 'trener' ? posTreneri().every((_, i) => dn[posTrenerKey(p, key, i)]) : !!dn[`${p.id}|${key}`]; };
@@ -1580,7 +1580,7 @@ function klubScreen() {
       cols: [{ id: 'naziv', label: 'Dvorana', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'vrsta', label: 'Vrsta', val: (r) => r.vrsta, html: (r) => chip(r.vrsta, 'navy') }, { id: 'adresa', label: 'Adresa', val: (r) => r.adresa },
         { id: 'cijena', label: 'Cijena najma / sat', val: (r) => r.cijena }, { id: 'kontakt', label: 'Kontakt dvorane', val: (r) => r.kontakt }] })
     : t === 'osoblje' ? pogled('klub-osoblje', { lepeza: false, samoTablica: true, lnaslov: 'Osoblje', title: 'ime', empty: 'Nema osoblja.', lav: (r) => `<span class="lep-ini">${ini(r.ime)}</span>`, lsub: (r) => r.uloga, lchip: (r) => chip(r.status, r.status === 'aktivan' ? 'ok' : 'warn'), rows: KLUB_OSOBLJE,
-      cols: [{ id: 'ime', label: 'Ime', val: (r) => r.ime, html: (r) => `<div class="who"><span class="lep-ini sm">${ini(r.ime)}</span><b>${r.ime}</b></div>` }, { id: 'uloga', label: 'Uloga', val: (r) => r.uloga }, { id: 'grupe', label: 'Grupe', val: (r) => r.grupe.join(', ') || '—', html: (r) => r.grupe.map((x) => chip(x, 'navy')).join(' ') || '—' },
+      cols: [{ id: 'ime', label: 'Ime', val: (r) => r.ime, html: (r) => `<div class="who"><span class="lep-ini sm">${ini(r.ime)}</span><b>${r.ime}</b></div>` }, { id: 'uloga', label: 'Funkcija u klubu', val: (r) => r.uloga }, { id: 'prava', label: 'Uloga u aplikaciji', val: (r) => (r.prava || []).join(', '), html: (r) => `<span class="osb-prava">${[['admin', 'Admin'], ['trener', 'Trener']].map(([k, l]) => `<label class="osb-ul ${(r.prava || []).includes(k) ? 'on' : ''}"><input type="checkbox" data-osbul="${KLUB_OSOBLJE.indexOf(r)}|${k}" ${(r.prava || []).includes(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</span>` }, { id: 'grupe', label: 'Grupe', val: (r) => r.grupe.join(', ') || '—', html: (r) => r.grupe.map((x) => chip(x, 'navy')).join(' ') || '—' },
         { id: 'kontakt', label: 'Kontakt', val: (r) => r.kontakt }, { id: 'status', label: 'Status', val: (r) => r.status, html: (r) => chip(r.status, r.status === 'aktivan' ? 'ok' : 'warn') }] })
     : pogled('klub-inventar', { lepeza: false, samoTablica: true, lnaslov: 'Inventar', title: 'naziv', empty: 'Nema stavki.', rows: KLUB_INVENTAR, lsub: (r) => invUk(r) + ' kom ukupno', lchip: (r) => chip(...STANJE_INV[r.stanje]),
       cols: [{ id: 'naziv', label: 'Stavka', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'kat', label: 'Kategorija', val: (r) => r.kat, html: (r) => chip(r.kat, 'navy') },
@@ -2472,3 +2472,6 @@ document.addEventListener('change', (e) => {
 document.addEventListener('change', (e) => { const el = e.target.closest && e.target.closest('[data-pzdone]'); if (!el) return; state.posDone = state.posDone || {}; state.posDone[el.dataset.pzdone] = el.checked; render(); });
 
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pztr]'); if (!b) return; state.posDone = state.posDone || {}; const k = b.dataset.pztr; state.posDone[k] = !state.posDone[k]; render(); });
+
+document.addEventListener('change', (e) => { const el = e.target.closest && e.target.closest('[data-osbul]'); if (!el) return; const [i, k] = el.dataset.osbul.split('|'); const o = KLUB_OSOBLJE[+i]; o.prava = (o.prava || []).filter((x) => x !== k); if (el.checked) o.prava.push(k);
+  toastIn(`${o.ime}: ${o.prava.length ? o.prava.map((x) => ({ admin: 'Admin', trener: 'Trener' })[x]).join(' + ') : 'bez pristupa aplikaciji'}`); render(); });
