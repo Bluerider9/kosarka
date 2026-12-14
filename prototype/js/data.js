@@ -111,7 +111,7 @@ const NARUDZBE = [
 
 // Klub (admin): osoblje i inventar — IZMIŠLJENI PODACI za prototip
 const KLUB_OSOBLJE = [
-  { ime: 'Mislav', uloga: 'Predsjednik i glavni trener', grupe: ['SEN'], kontakt: 'mislav@zkkfalcons.hr', status: 'aktivan' },
+  { ime: 'Mislav Kokotović', uloga: 'Predsjednik i glavni trener', grupe: ['SEN'], kontakt: 'mislav@zkkfalcons.hr', status: 'aktivan' },
   { ime: 'Ivan Petrović', uloga: 'Trener', grupe: ['U12', 'U14'], kontakt: 'ivan.petrovic@zkkfalcons.hr', status: 'aktivan' },
   { ime: 'Maja Šimić', uloga: 'Trenerica', grupe: ['U16', 'SEN'], kontakt: 'maja.simic@zkkfalcons.hr', status: 'aktivan' },
   { ime: 'Luka Barić', uloga: 'Voditelj škole košarke', grupe: ['Škola košarke'], kontakt: 'luka.baric@zkkfalcons.hr', status: 'aktivan' },

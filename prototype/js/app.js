@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.75'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.76'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1439,18 +1439,25 @@ let POSLOVI = [
 ];
 const poslovDan = (p) => (p.rep ? DANI_PUNO[p.dan] : isoDat(p.d));
 // Tjedna checklista (Kalendar): zadaci osoblja iz Baze za tjedan odabranog dana; kvačica po zadatku i datumu (`state.posDone`)
+const posTreneri = () => KLUB_OSOBLJE.filter((o) => o.status === 'aktivan' && /trener|voditelj/i.test(o.uloga));
+const posInic = (ime) => { const r = ime.trim().split(/\s+/); return (r[0][0] + (r.length > 1 ? r[r.length - 1][0] : '')).toUpperCase(); };
+const posTrenerKey = (p, key, i) => `${p.id}|${key}|t${i}`;
+const posGotov = (p, key) => { const dn = state.posDone || {}; return p.za === 'trener' ? posTreneri().every((_, i) => dn[posTrenerKey(p, key, i)]) : !!dn[`${p.id}|${key}`]; };
 const tjednaChecklista = (sel, danas, fil) => {
   const [y, m, d] = sel.split('-').map(Number); const dt = new Date(y, m - 1, d); const mon = new Date(y, m - 1, d - ((dt.getDay() + 6) % 7));
   const dani = [0, 1, 2, 3, 4, 5, 6].map((i) => { const x = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i); const key = dKey(x.getFullYear(), x.getMonth(), x.getDate());
     return { i, key, dat: `${x.getDate()}.${x.getMonth() + 1}.`, l: POSLOVI.filter((p) => (fil === 'sve' || p.za === 'oba' || p.za === fil) && (p.rep ? p.dan === i : p.d === key)) }; });
   const done = state.posDone || (state.posDone = {}); const sve = dani.flatMap((x) => x.l.map((p) => ({ p, key: x.key })));
-  const gotovo = sve.filter((x) => done[`${x.p.id}|${x.key}`]).length; const pct = sve.length ? Math.round((gotovo / sve.length) * 100) : 0;
-  const kasni = sve.filter((x) => x.key < danas && !done[`${x.p.id}|${x.key}`]).length;
+  const gotovo = sve.filter((x) => posGotov(x.p, x.key)).length; const pct = sve.length ? Math.round((gotovo / sve.length) * 100) : 0;
+  const kasni = sve.filter((x) => x.key < danas && !posGotov(x.p, x.key)).length;
+  const treneri = posTreneri(); const imaTr = sve.some((x) => x.p.za !== 'admin');
   return `<div class="card posl-check"><div class="row spread"><div><h3>Tjedna checklista</h3><div class="meta">${mon.getDate()}.${mon.getMonth() + 1}. – ${new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6).getDate()}.${new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6).getMonth() + 1}. · tjedan odabranog dana · zadaci iz Baze → Tjedni zadaci</div></div>
     <div class="posl-fil">${[['sve', 'Svi'], ['admin', 'Admin'], ['trener', 'Trener']].map(([k, l]) => `<button type="button" class="${fil === k ? 'on' : ''}" data-pzfil="${k}">${l}</button>`).join('')}</div></div>
     <div class="posl-prog"><div class="bar"><i style="width:${pct}%"></i></div><span>${gotovo} od ${sve.length} odrađeno${kasni ? ` · <b class="kasni">${kasni} kasni</b>` : ''}</span></div>
-    ${sve.length ? dani.filter((x) => x.l.length).map((x) => `<div class="posl-dan ${x.key === danas ? 'today' : ''}"><div class="pd-h">${DANI_PUNO[x.i]} <small>${x.dat}</small></div>${x.l.map((p) => { const k = `${p.id}|${x.key}`; const ok = !!done[k]; const ks = !ok && x.key < danas;
-      return `<label class="posl-it ${ok ? 'ok' : ''} ${ks ? 'late' : ''}"><input type="checkbox" data-pzdone="${k}" ${ok ? 'checked' : ''}><span class="grow">${p.naziv}${p.rep ? '' : ' <small>(jednokratno)</small>'}</span>${chip(POSLOVI_ZA[p.za], p.za === 'trener' ? '' : 'warn')}</label>`; }).join('')}</div>`).join('') : '<div class="meta">Nema zadataka za ovaj tjedan. Dodaj ih u Bazi → Tjedni zadaci.</div>'}</div>`;
+    ${imaTr ? '<div class="meta proto-only" style="margin-bottom:6px">Prototip: klik na inicijale trenera simulira da je trener izvršio zadatak (u pravoj aplikaciji trener kvači sam u svojoj aplikaciji).</div>' : ''}
+    ${sve.length ? dani.filter((x) => x.l.length).map((x) => `<div class="posl-dan ${x.key === danas ? 'today' : ''}"><div class="pd-h">${DANI_PUNO[x.i]} <small>${x.dat}</small></div>${x.l.map((p) => { const k = `${p.id}|${x.key}`; const ok = posGotov(p, x.key); const ks = !ok && x.key < danas; const trZa = p.za !== 'admin';
+      const bdg = trZa ? `<span class="posl-tr">${treneri.map((t, i) => { const tk = posTrenerKey(p, x.key, i); const dn = !!done[tk]; return `<button type="button" class="posl-av ${dn ? 'on' : ''}" data-pztr="${tk}" title="${t.ime} · ${dn ? 'izvršeno' : 'nije izvršeno'}">${posInic(t.ime)}</button>`; }).join('')}</span>` : '';
+      return `<div class="posl-it ${ok ? 'ok' : ''} ${ks ? 'late' : ''}"><label class="posl-lbl"><input type="checkbox" data-pzdone="${k}" ${ok ? 'checked' : ''} ${p.za === 'trener' ? 'disabled' : ''}><span class="grow">${p.naziv}${p.rep ? '' : ' <small>(jednokratno)</small>'}</span></label>${bdg}${chip(POSLOVI_ZA[p.za], p.za === 'trener' ? '' : 'warn')}</div>`; }).join('')}</div>`).join('') : '<div class="meta">Nema zadataka za ovaj tjedan. Dodaj ih u Bazi → Tjedni zadaci.</div>'}</div>`;
 };
 const danStavke = (y, m, d) => {
   const dt = new Date(y, m, d); const wd = (dt.getDay() + 6) % 7; const key = dKey(y, m, d); const st = [];
@@ -2463,3 +2470,5 @@ document.addEventListener('change', (e) => {
 });
 
 document.addEventListener('change', (e) => { const el = e.target.closest && e.target.closest('[data-pzdone]'); if (!el) return; state.posDone = state.posDone || {}; state.posDone[el.dataset.pzdone] = el.checked; render(); });
+
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pztr]'); if (!b) return; state.posDone = state.posDone || {}; const k = b.dataset.pztr; state.posDone[k] = !state.posDone[k]; render(); });
