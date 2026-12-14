@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.90'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.91'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -370,6 +370,7 @@ function novOd(g, uloge) { if (!uloge.includes('roditelj') && !uloge.includes('i
 /* ---------- ankete (objava s pitanjem i odgovorima) ---------- */
 const ANKETA_DANAS = '24.11.2026.'; // "današnji dan" u prototipu
 const datKljuc = (d) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(d || ''); return m ? m[3] + m[2] + m[1] : ''; };
+const anketaRok = (dana) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec(ANKETA_DANAS), t = new Date(+m[3], +m[2] - 1, +m[1] + dana); return `${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()}.`; }; // rok = objava + trajanje (dan, 2 dana, tjedan dana)
 const anketaZatvorena = (n) => !!n.anketa.rok && datKljuc(n.anketa.rok) < datKljuc(ANKETA_DANAS);
 const glasKljuc = (n, ul) => `${n.id}|${ul}`;
 const mojGlas = (n, ul = uloga()) => (state.glasovi && state.glasovi[glasKljuc(n, ul)]) || [];
@@ -403,7 +404,7 @@ function pollSheet() {
       ${field('grupa', 'Grupa', { opts: novGrupeSve() })}
       <div class="field"><label>Tko dobiva anketu</label><div class="nov-uloge">${NOV_ULOGE.map(([k, l]) => `<label class="check"><input type="checkbox" name="uloga" value="${k}" ${k === 'fan' ? '' : 'checked'}><span>${l}</span></label>`).join('')}</div>
         <small class="err" id="novUlogeErr"></small><small class="meta" id="novPubInfo"></small></div>
-      ${field('rok', 'Rok za odgovor (neobavezno)', { ph: 'dd.mm.gggg', extra: 'inputmode="numeric"' })}
+      <div class="field"><label>Trajanje ankete</label><select class="input" name="trajanje"><option value="1">Dan</option><option value="2" selected>2 dana</option><option value="7">Tjedan dana</option></select><small class="meta">Anketa se sama zatvara po isteku; ranije se ne zatvara.</small></div>
       <label class="check"><input type="checkbox" name="visestruko"><span>Dopusti više odgovora</span></label>
       <label class="check"><input type="checkbox" name="anonimno"><span>Anonimno (admin ne vidi tko je što odgovorio)</span></label>
       <label class="check"><input type="checkbox" name="pin"><span>Prikvači na vrh</span></label>
@@ -2028,12 +2029,11 @@ document.addEventListener('submit', (e) => {
     showErr(f, 'naslov', d.naslov ? '' : 'Obavezno polje'); if (!d.naslov) ok = false;
     const opcije = [...f.querySelectorAll('[name=opcija]')].map((x) => x.value.trim()).filter(Boolean), er = $('#pollErr');
     if (opcije.length < 2) { er.textContent = 'Upiši barem dva odgovora'; ok = false; } else if (new Set(opcije.map((x) => x.toLowerCase())).size !== opcije.length) { er.textContent = 'Odgovori se ne smiju ponavljati'; ok = false; } else er.textContent = '';
-    const dan = d.rok ? utkDanIz(d.rok) : null; showErr(f, 'rok', d.rok && !dan ? 'Upiši datum u obliku dd.mm.gggg' : ''); if (d.rok && !dan) ok = false;
     if (!ok) return;
     const uloge = [...f.querySelectorAll('[name=uloga]:checked')].map((x) => x.value);
     if (!uloge.length) { $('#novUlogeErr').textContent = 'Odaberi barem jednu skupinu'; return; }
     NOVOSTI.unshift({ id: Date.now(), pin: !!d.pin, oznaka: 'Anketa', grupa: d.grupa, uloge, dat: ANKETA_DANAS, naslov: d.naslov, tekst: d.tekst || '', citalo: 0, od: novOd(d.grupa, uloge),
-      anketa: { opcije, brojevi: opcije.map(() => 0), odg: 0, visestruko: !!d.visestruko, anonimno: !!d.anonimno, rok: d.rok ? d.rok.replace(/\.?$/, '.') : '' } });
+      anketa: { opcije, brojevi: opcije.map(() => 0), odg: 0, visestruko: !!d.visestruko, anonimno: !!d.anonimno, rok: anketaRok(+d.trajanje || 2) } });
     novPush(NOVOSTI[0]); closeModal(); render(); toastIn('Anketa objavljena, push obavijest je poslana'); return;
   }
   if (e.target.id === 'novostForm') {
