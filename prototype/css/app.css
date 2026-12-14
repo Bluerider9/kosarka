@@ -1078,7 +1078,8 @@ table.baza.liga .input { padding: 6px 8px; font-size: var(--fs-xs); min-width: 1
 .seg button.on { background: var(--navy); color: #fff; }
 .pog-sel { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 700; color: #6b7a8c; }
 .pog-sel select { border: 1px solid var(--silver-100); border-radius: 10px; padding: 6px 8px; font: 600 var(--fs-sm) Montserrat, sans-serif; color: var(--navy); background: #fff; }
-.pog-fields { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; }
+.pog-fields { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pog-bar { margin-bottom: 14px; }
 .pog-fields .chip { cursor: pointer; border: 0; }
 .pog-fields .chip:not(.on) { opacity: .45; text-decoration: line-through; }
 .pog-cards, .kolo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 14px; }
