@@ -1438,3 +1438,7 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .poll-opt.win { border-color: var(--gold, #F0B64E); box-shadow: 0 0 0 2px rgba(240,182,78,.4); font-weight: 700; }
 .poll-opt.win i { background: rgba(240,182,78,.55); }
 .poll-opt.lose { filter: grayscale(1); opacity: .6; }
+
+/* kalendar trenera */
+.fk-t i.t-tr,.fk-leg i.t-tr{background:#182454}.fk-t i.t-ut,.fk-leg i.t-ut{background:#C04848}.fk-t i.t-dg,.fk-leg i.t-dg{background:#F0B64E}.fk-t i.t-zd,.fk-leg i.t-zd{background:#3aa675}.fk-c.sel .fk-t i.t-tr{background:#fff}
+.fk-leg{flex-wrap:wrap;gap:4px 12px}

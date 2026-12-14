@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.96'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.97'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -950,7 +950,7 @@ function izazovKartica() {
     <div class="streak-dots">${Array.from({ length: z.cilj }, (_, i) => `<span class="${i < z.odradeno ? 'on' : ''}">${i < z.odradeno ? '✓' : i + 1}</span>`).join('')}</div>
     <div class="meta" style="margin-top:8px;text-align:center">${gotovo ? 'Izazov ispunjen — nagrada je tvoja!' : `${z.odradeno} od ${z.cilj} · još ${z.cilj - z.odradeno} do nagrade`}</div>${kraj}</div>`;
 }
-const dgIzmjeneAlert = () => DG_IZMJENE.map((q) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Izmjena događaja</b><div>${q.tekst}</div></div><button class="btn ghost sm" data-dgizm="${q.id}">Pregledano</button></div>`).join('');
+const dgIzmjeneAlert = () => DG_IZMJENE.map((q) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>${q.naslov || 'Izmjena događaja'}</b><div>${q.tekst}</div></div><button class="btn ghost sm" data-dgizm="${q.id}">Pregledano</button></div>`).join('');
 const izazovPodsjetnik = () => { const fali = IZ_PUBLIKE.filter(([k]) => !(k === 'skole' ? IZ_PLAN_SKOLE : IZ_PLAN)[1]); if (!fali.length) return '';
   return `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Tjedni izazov za idući tjedan (30.11.–6.12.) još nije planiran: ${fali.map(([, t]) => t).join(', ')}</b><div>Planiraj ga najkasnije u <b>nedjelju 29.11. do 12:00</b> (za 5 dana), kad se objavljuje i raspored.</div></div><button class="btn sm" data-izuredi="1" data-izp="${fali[0][0]}">Planiraj izazov</button></div>`; };
 function videoSheet() {
@@ -973,7 +973,7 @@ function ormarGrid() {
       <button class="btn ${ima ? 'red' : 'ghost'} sm block" data-redeem="${a.id}">Izaberi</button></div>`; }).join('')}</div>`;
 }
 /* ---------- TRENER ---------- */
-const TRENER_TABS = [['danas', 'Danas', 'home'], ['dolasci', 'Dolasci', 'check'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'bell'], ['profil', 'Profil', 'user']];
+const TRENER_TABS = [['danas', 'Danas', 'home'], ['dolasci', 'Dolasci', 'check'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'bell'], ['profil', 'Profil', 'user']];
 const najavljeno = (p) => p.id === IGR_ID && state.rsvp === 'ne';
 const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
 const attSeg = (p) => { const s = att[p.id] ? (kasn[p.id] ? 'kasni' : 'da') : 'ne';
@@ -1039,7 +1039,7 @@ const SCREENS = {
   },
   'trener-raspored': () => ({
     header: mHeader('Raspored', 'Tjedan 23. – 29. 11.'),
-    tabs: tabbar('trener', TRENER_TABS, 'raspored'),
+    tabs: tabbar('trener', TRENER_TABS, 'kalendar'),
     body: rasporedScreen(['U12', 'U14']),
   }),
   'trener-profil': () => ({
@@ -1296,6 +1296,31 @@ SCREENS['fan-kalendar'] = () => {
       <div class="card fk-card"><div class="fk-head">${DANI.map((x) => `<span>${x}</span>`).join('')}</div><div class="fk-grid">${grid}</div>
         <div class="fk-leg"><span><i class="p"></i>Predstoji</span><span><i class="w"></i>Pobjeda</span><span><i class="l"></i>Poraz</span></div></div>
       <div class="section-title">${sd}. ${MJ_GEN[sm - 1]}</div>${du.map(fanUtkKartica).join('') || '<div class="meta">Nema utakmica ovaj dan.</div>'}` }; };
+/* Kalendar trenera (14.12.): mjesečni kalendar — treninzi njegovih grupa, utakmice, događaji za trenere i zadaci; trener dodaje i uređuje svoje događaje */
+const TR_GRUPE = ['U12', 'U14'], TR_IME = 'Ivan Petrović';
+function trStavke(y, m, d) {
+  const wd = (new Date(y, m, d).getDay() + 6) % 7, key = dKey(y, m, d), st = [];
+  (TRENINZI[wd] || []).filter((t) => TR_GRUPE.includes(t.g)).forEach((t) => st.push({ t: 'tr', vr: t.v, label: grupaLabel(t.g), det: `${t.v}–${t.do} · ${t.d}` }));
+  admUtakmice().filter((u) => u.d === key).forEach((u) => st.push({ t: 'ut', vr: u.vr, label: 'Utakmica', det: `${u.vr} · ${u.opis}` }));
+  DOGADAJI.filter((x) => x.d === key && ((x.autor && x.autor.ime === TR_IME) || x.v !== 'dg' || (x.pub || []).includes('treneri'))).forEach((x) => st.push({ t: 'dg', vr: x.vr, label: x.naziv, det: `${x.vr}${x.do ? '–' + x.do : ''}${x.mjesto ? ' · ' + x.mjesto : ''}`, dg: x }));
+  POSLOVI.filter((p) => p.za !== 'admin' && (p.rep ? p.dan === wd : p.d === key)).forEach((p) => st.push({ t: 'zd', vr: '', label: p.naziv, det: 'Zadatak' }));
+  return st.sort((a, b) => (a.vr || '99').localeCompare(b.vr || '99'));
+}
+SCREENS['trener-kalendar'] = () => {
+  const { y, m } = state.trMj || (state.trMj = { y: 2026, m: 10 }), sel = state.trDan || (state.trDan = '2026-11-24');
+  const off = (new Date(y, m, 1).getDay() + 6) % 7, dani = new Date(y, m + 1, 0).getDate(), danas = dKey(2026, 10, 24), cells = [];
+  for (let i = 0; i < off; i++) cells.push(null); for (let d = 1; d <= dani; d++) cells.push(d); while (cells.length % 7) cells.push(null);
+  const grid = cells.map((d) => { if (!d) return '<i class="fk-c empty"></i>'; const key = dKey(y, m, d), t = [...new Set(trStavke(y, m, d).map((x) => x.t))];
+    return `<button type="button" class="fk-c ${key === danas ? 'today' : ''} ${key === sel ? 'sel' : ''} ${t.length ? 'has' : ''}" data-trdan="${key}"><span>${d}</span><span class="fk-t">${t.map((x) => `<i class="t-${x}"></i>`).join('')}</span></button>`; }).join('');
+  const [sy, sm, sd] = sel.split('-').map(Number), du = trStavke(sy, sm - 1, sd);
+  const red = (x) => `<div class="cal-row ${x.t}"><b>${x.vr || (x.t === 'zd' ? '' : '')}</b><span>${x.t === 'tr' ? `${x.label} · ${x.det.split(' · ')[1]}` : x.t === 'dg' ? x.label + (x.dg.opis ? ` <small>· ${x.dg.opis}</small>` : '') : x.t === 'ut' ? x.det.split(' · ').slice(1).join(' · ') : x.label}</span>${x.t === 'dg' ? chip(({ tr: 'Trening', ut: 'Utakmica', dg: 'Događaj' })[x.dg.v], x.dg.v === 'dg' ? '' : 'navy') + (x.dg.autor && x.dg.autor.ime === TR_IME ? `<button class="btn ghost sm" data-dgedit="${x.dg.id}" aria-label="Uredi događaj">${ic('edit', 16)}</button><button class="btn ghost sm" data-dgdel="${x.dg.id}" aria-label="Obriši događaj">${ic('trash', 16)}</button>` : '') : x.t === 'zd' ? chip('Zadatak', 'warn') : ''}</div>`;
+  return { header: mHeader('Kalendar', 'Treninzi, utakmice i događaji'), tabs: tabbar('trener', TRENER_TABS, 'kalendar'),
+    body: `<div class="fk-bar"><button class="btn ghost sm" data-trmj="-1" aria-label="Prethodni mjesec">‹</button><h3>${MJESECI[m]} ${y}.</h3><button class="btn ghost sm" data-trmj="1" aria-label="Sljedeći mjesec">›</button></div>
+      <div class="card fk-card"><div class="fk-head">${DANI.map((x) => `<span>${x}</span>`).join('')}</div><div class="fk-grid">${grid}</div>
+        <div class="fk-leg"><span><i class="t-tr"></i>Trening</span><span><i class="t-ut"></i>Utakmica</span><span><i class="t-dg"></i>Događaj</span><span><i class="t-zd"></i>Zadatak</span></div></div>
+      <div class="row spread" style="margin-top:6px"><div class="section-title" style="margin:0">${sd}. ${MJ_GEN[sm - 1]}</div><button class="btn sm" data-dgsheet>${ic('plus', 16)} Novi događaj</button></div>
+      <div class="list" style="margin-top:8px">${du.map(red).join('') || '<div class="meta">Nema ničega ovaj dan.</div>'}</div>
+      <button class="btn ghost block" style="margin-top:12px" data-go="trener-raspored">Tjedni raspored treninga</button>` }; };
 SCREENS['fan-novosti'] = () => novostiScreen('fan', tabbar('fan', FAN_TABS, 'pocetna')); // novosti se otvaraju s Početne (nema svog taba)
 /* Fan: sponzorstvo i donacije (prototip: iznosi i paketi su izmišljeni; plaćanje i ugovori dolaze u pravoj aplikaciji) */
 const FAN_DON = [5, 10, 20, 50];
@@ -1520,7 +1545,7 @@ let DG_IZMJENE = []; /* izmjene događaja koje nije napravio admin: admin ih vid
 const DG_VRSTE = [['tr', 'Trening'], ['ut', 'Utakmica'], ['dg', 'Događaj'], ['zd', 'Zadatak']];
 const DG_PUBLIKA = [['roditelji', 'Roditelji'], ['igracice', 'Igračice'], ['treneri', 'Treneri'], ['fanovi', 'Prijatelji kluba']];
 const dgTreneri = () => KLUB_OSOBLJE.filter((o) => (o.prava || []).includes('trener') && o.status === 'aktivan').map((o) => o.ime);
-function dgNovi(dat) { return { v: 'tr', d: dat ? isoDat(dat) : '', vr: '18:00', do: '19:30', naziv: '', mjesto: DVORANE_KLUB[0], grupa: GROUPS[0].ime, trener: dgTreneri()[0] || '', prot: PROTIVNICI[0] ? PROTIVNICI[0].naziv : '', gost: false, za: 'admin', pub: ['roditelji', 'igracice', 'treneri'], opis: '', obav: true }; }
+function dgNovi(dat) { return { v: 'tr', d: dat ? isoDat(dat) : '', vr: '18:00', do: '19:30', naziv: '', mjesto: DVORANE_KLUB[0], grupa: GROUPS[0].ime, trener: (uloga() === 'trener' ? 'Ivan Petrović' : dgTreneri()[0]) || '', prot: PROTIVNICI[0] ? PROTIVNICI[0].naziv : '', gost: false, za: 'admin', pub: ['roditelji', 'igracice', 'treneri'], opis: '', obav: true }; }
 function dgTijelo() {
   const e = state.dg, v = e.v, sel = (k, opts, val) => `<select class="input" data-dg="${k}">${opts.map((o) => { const [a, b] = Array.isArray(o) ? o : [o, o]; return `<option value="${a}" ${String(a) === String(val) ? 'selected' : ''}>${b}</option>`; }).join('')}</select>`;
   const vrijeme = v === 'zd' ? '' : `<div class="two"><div class="field"><label>${v === 'ut' ? 'Vrijeme (hh:mm)' : 'Od (hh:mm)'}</label><input class="input" data-dg="vr" inputmode="numeric" placeholder="18:00" value="${e.vr}"></div>${v === 'ut' ? '<div></div>' : `<div class="field"><label>Do (hh:mm)</label><input class="input" data-dg="do" inputmode="numeric" placeholder="19:30" value="${e.do}"></div>`}</div>`;
@@ -1537,11 +1562,11 @@ function dgTijelo() {
     <div class="field"><label>Za koga</label>${sel('za', Object.entries(POSLOVI_ZA), e.za)}</div>`;
   const opis = v === 'zd' ? '' : `<div class="field"><label>Napomena (neobavezno)</label><textarea class="input" rows="2" data-dg="opis">${e.opis}</textarea></div>`;
   const obavTxt = { tr: 'Obavijesti igračice grupe, roditelje i trenera', ut: 'Obavijesti igračice momčadi, roditelje i trenere', dg: 'Pošalji obavijest odabranima (push i zvono)' }[v];
-  const ur = !!e.id, ox = ur ? DOGADAJI.find((x) => x.id === e.id) : null, tuđi = ur && ox && ox.autor && ox.autor.uloga !== 'admin';
+  const jeTr = uloga() === 'trener', ur = !!e.id, ox = ur ? DOGADAJI.find((x) => x.id === e.id) : null, tuđi = !jeTr && ur && ox && ox.autor && ox.autor.uloga !== 'admin';
   return `<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${ur ? 'Uredi događaj' : 'Novi događaj'}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
     ${ur ? `<div class="meta" style="margin-bottom:8px">Autor: <b>${ox && ox.autor ? ox.autor.ime : 'Admin'}</b> · mijenjati ga mogu autor i admin.</div>` : ''}
     ${tuđi ? `<div class="proto-only" style="margin-bottom:8px">Samo u prototipu: tko mijenja <select class="input" data-dg="kao" style="display:inline;width:auto"><option value="admin" ${e.kao === 'admin' ? 'selected' : ''}>Admin</option><option value="autor" ${e.kao === 'autor' ? 'selected' : ''}>Autor (${ox.autor.ime})</option></select></div>` : ''}
-    ${ur ? '' : `<div class="dg-seg" role="tablist">${DG_VRSTE.map(([k, l]) => `<button type="button" class="${v === k ? 'on' : ''}" data-dgv="${k}">${l}</button>`).join('')}</div>`}
+    ${ur ? '' : `<div class="dg-seg" role="tablist">${DG_VRSTE.filter(([k]) => !(uloga() === 'trener' && k === 'zd')).map(([k, l]) => `<button type="button" class="${v === k ? 'on' : ''}" data-dgv="${k}">${l}</button>`).join('')}</div>`}
     <div class="field" style="margin-top:12px"><label>Datum (dd.mm.gggg)</label><input class="input" data-dg="d" inputmode="numeric" placeholder="dd.mm.gggg" value="${e.d}"></div>
     ${vrijeme}${polja}${opis}
     ${v === 'zd' ? '<div class="meta">Zadatak se pojavljuje u Kalendaru i tjednoj checklisti samo taj dan (jednokratno).</div>' : `<label class="opt-row"><input type="checkbox" data-dg="obav" ${e.obav ? 'checked' : ''}> <span class="grow">${obavTxt}</span></label>`}
@@ -1549,7 +1574,7 @@ function dgTijelo() {
     <div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" data-fxmodal>Odustani</button><button class="btn grow" data-dgok>${ur ? 'Spremi izmjene' : 'Dodaj u kalendar'}</button></div>`;
 }
 function dgUredi(id) { const x = DOGADAJI.find((q) => q.id === id); if (!x) return; state.dg = Object.assign(dgNovi(), x.e, { id: x.id, kao: 'admin', obav: true }); modal(`<div id="dgBody">${dgTijelo()}</div>`); }
-function dgSheet() { state.dg = dgNovi(state.admDan); modal(`<div id="dgBody">${dgTijelo()}</div>`); }
+function dgSheet() { state.dg = dgNovi(uloga() === 'trener' ? state.trDan : state.admDan); modal(`<div id="dgBody">${dgTijelo()}</div>`); }
 const dgOsvjezi = () => { const b = document.getElementById('dgBody'); if (b) b.innerHTML = dgTijelo(); };
 function dgSpremi() {
   const e = state.dg, err = $('#dgErr'), dm = utkDanIz(e.d); if (!dm) { err.textContent = 'Upiši datum u obliku dd.mm.gggg.'; return; }
@@ -1562,14 +1587,16 @@ function dgSpremi() {
     const naziv = e.v === 'tr' ? `Dodatni trening · ${e.grupa}` : (e.naziv.trim() || 'Prijateljska utakmica') + (e.v === 'ut' ? ` · ${e.gost ? 'gostovanje kod ' : 'protiv '}${e.prot}` : '');
     const zapis = { id: e.id || Date.now(), v: e.v, d: key, vr: e.vr.trim(), do: e.v === 'ut' ? '' : e.do.trim(), naziv, mjesto: e.mjesto, opis: e.opis.trim(), grupa: e.grupa, pub: e.pub.slice(), e: { v: e.v, d: e.d, vr: e.vr, do: e.do, naziv: e.naziv, mjesto: e.mjesto, opis: e.opis, grupa: e.grupa, trener: e.trener, prot: e.prot, gost: e.gost, pub: e.pub.slice() } };
     const stari = e.id ? DOGADAJI.find((x) => x.id === e.id) : null;
-    zapis.autor = stari ? stari.autor : { ime: 'Admin', uloga: 'admin' };
+    zapis.autor = stari ? stari.autor : uloga() === 'trener' ? { ime: 'Ivan Petrović', uloga: 'trener' } : { ime: 'Admin', uloga: 'admin' };
+    if (uloga() === 'trener') e.kao = 'autor';
     if (stari) DOGADAJI[DOGADAJI.indexOf(stari)] = zapis; else DOGADAJI.push(zapis);
+    if (!stari && zapis.autor.uloga === 'trener') { const tx = `${zapis.autor.ime} je dodao događaj „${naziv}” (${isoDan(key)} u ${e.vr.trim()}).`; DG_IZMJENE.unshift({ id: Date.now() + 1, tekst: tx, naslov: 'Novi događaj trenera' }); notify('admin', 'Novi događaj trenera', tx); }
     if (stari && e.kao === 'autor' && zapis.autor.uloga !== 'admin') { const tx = `${zapis.autor.ime} je izmijenio događaj „${naziv}” (${isoDan(key)} u ${e.vr.trim()}).`; DG_IZMJENE.unshift({ id: Date.now(), tekst: tx }); notify('admin', 'Izmjena događaja', tx); }
     if (stari && e.kao !== 'autor' && zapis.autor.uloga === 'trener' && !e.obav) notify('trener', 'Admin je izmijenio vaš događaj', `„${naziv}”: ${isoDan(key)} u ${e.vr.trim()}${e.mjesto ? ', ' + e.mjesto : ''}.`);
     if (e.obav) { const t = `${naziv}: ${isoDan(key)} u ${e.vr.trim()}${e.mjesto ? ', ' + e.mjesto : ''}.`; const n = stari ? 'Promjena događaja' : e.v === 'tr' ? 'Dodatni trening' : e.v === 'ut' ? 'Nova utakmica' : 'Novi događaj';
       if (e.v !== 'dg') { notify('igracica', n, t); notify('roditelj', n, t); notify('trener', n, t); } else { if (e.pub.includes('igracice')) notify('igracica', n, t); if (e.pub.includes('roditelji')) notify('roditelj', n, t); if (e.pub.includes('treneri')) notify('trener', n, t); } }
   }
-  state.admDan = key; state.admMj = { y: +m[3], m: +m[2] - 1 }; state.dg = null; closeModal(); render(); toastIn(e.v === 'zd' ? 'Zadatak je dodan u kalendar' : e.id ? 'Izmjene su spremljene' : 'Događaj je dodan u kalendar');
+  state.admDan = key; state.admMj = { y: +m[3], m: +m[2] - 1 }; state.trDan = key; state.trMj = { y: +m[3], m: +m[2] - 1 }; state.dg = null; closeModal(); render(); toastIn(e.v === 'zd' ? 'Zadatak je dodan u kalendar' : e.id ? 'Izmjene su spremljene' : 'Događaj je dodan u kalendar');
 }
 const ueOsvjezi = () => { const b = document.getElementById('ueBody'); if (b) b.innerHTML = ueTijelo(); };
 function adminKalendar() {
@@ -2343,6 +2370,8 @@ document.addEventListener('click', (e) => {
     <button class="btn red block" data-fansponok>Pošalji upit</button>`); return; }
   if (e.target.closest('[data-fansponok]')) { closeModal(); toastIn('Upit je poslan. Klub će ti se javiti.'); return; }
   const fm = e.target.closest('[data-fanmj]'); if (fm) { let { y, m } = state.fanMj || { y: 2026, m: 10 }; m += +fm.dataset.fanmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.fanMj = { y, m }; render(); return; }
+  const tm = e.target.closest('[data-trmj]'); if (tm) { let { y, m } = state.trMj || { y: 2026, m: 10 }; m += +tm.dataset.trmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.trMj = { y, m }; render(); return; }
+  const td = e.target.closest('[data-trdan]'); if (td) { state.trDan = td.dataset.trdan; render(); return; }
   const fd = e.target.closest('[data-fandan]'); if (fd) { state.fanDan = fd.dataset.fandan; render(); return; }
   const ad = e.target.closest('[data-admdan]'); if (ad) { state.admDan = ad.dataset.admdan; render(); return; }
   const ipb = e.target.closest('[data-izpubl]'); if (ipb) { state.izPubl = ipb.dataset.izpubl; state.izTjedan = null; render(); return; }
