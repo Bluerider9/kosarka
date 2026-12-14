@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.89'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.90'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -350,18 +350,21 @@ function modal(html) {
 }
 // publika objave: grupa (Svi / Selekcija / Škola košarke / pojedina grupa) + uloge (roditelj, igračica, trener)
 const SELEKCIJA_GRUPE = ['U12', 'U14', 'U16', 'SEN'];
-const NOV_GRUPE = ['Svi', 'Selekcija', 'Škola košarke', ...SELEKCIJA_GRUPE];
+const NOV_MOM = 'Momčad: '; // momčadi su na istoj listi publike kao i trening grupe (npr. odgoda treninga zahvaća više trening grupa jedne momčadi)
+const novGrupeSve = () => ['Svi', 'Selekcija', 'Škola košarke', ...SELEKCIJA_GRUPE, ...MOMCADI.map((m) => NOV_MOM + m.naziv)];
 const NOV_ULOGE = [['roditelj', 'Roditelji'], ['igracica', 'Igračice'], ['trener', 'Treneri'], ['fan', 'Prijatelji kluba']];
 const NOV_GRUPE_ULOGE = { fan: [], roditelj: ['U14', 'Škola košarke'], igracica: ['U14'], trener: ['U12', 'U14'] }; // u prototipu: grupe prijavljene osobe
 const novGrupaOpis = (g) => ({ Svi: 'Sve grupe', Selekcija: 'Selekcija (U12–SEN)', 'Škola košarke': 'Škole košarke' }[g] || g);
-const novGrupaPogodi = (g, grupe) => g === 'Svi' || (g === 'Selekcija' ? grupe.some((x) => SELEKCIJA_GRUPE.includes(x)) : grupe.includes(g));
+const NOV_MOMC_ULOGE = { fan: [], get roditelj() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, get igracica() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, trener: ['u12', 'u13'] }; // u prototipu: momčadi prijavljene osobe (djevojčica po godištu, trener iz Osoblja)
+const novGrupaPogodi = (g, grupe, mom = []) => g === 'Svi' || (g.startsWith(NOV_MOM) ? mom.includes((MOMCADI.find((m) => NOV_MOM + m.naziv === g) || {}).id) : false) || (g === 'Selekcija' ? grupe.some((x) => SELEKCIJA_GRUPE.includes(x)) : grupe.includes(g));
 const novUloge = (n) => n.uloge || ['roditelj', 'igracica', 'trener'];
 const novPublika = (n) => `${novGrupaOpis(n.grupa)} · ${novUloge(n).length === 3 && !novUloge(n).includes('fan') ? 'roditelji, igračice, treneri' : NOV_ULOGE.filter(([k]) => novUloge(n).includes(k)).map(([, l]) => l.toLowerCase()).join(', ')}`;
 /* Push obavijest za novost: dobivaju je SVI u klubu kojima je objava namijenjena (Svi = svi; objava za određenu grupu ili skupinu = samo oni). Šalje se pri objavi, ne pri ispravku. */
-const novPrimatelji = (n) => novUloge(n).filter((r) => (r === 'fan' ? n.grupa === 'Svi' : novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[r] || [])));
+const novPrimatelji = (n) => novUloge(n).filter((r) => (r === 'fan' ? n.grupa === 'Svi' : novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[r] || [], NOV_MOMC_ULOGE[r] || [])));
 const novPush = (n) => { const naslov = n.oznaka === 'Anketa' ? 'Nova anketa' : n.oznaka === 'Rezultat' ? 'Novi rezultat' : 'Nova novost'; novPrimatelji(n).forEach((r) => { OBAVIJESTI[r] = OBAVIJESTI[r] || []; notify(r, naslov, n.naslov); }); };
 function novOd(g, uloge) { if (!uloge.includes('roditelj') && !uloge.includes('igracica')) return uloge.includes('trener') ? 3 : 0;
-  const base = g === 'Svi' ? 128 : g === 'Selekcija' ? GROUPS.filter((x) => SELEKCIJA_GRUPE.includes(x.ime)).reduce((a, x) => a + x.cl, 0) : (GROUPS.find((x) => x.ime === g) || { cl: 0 }).cl;
+  const mm = MOMCADI.find((m) => NOV_MOM + m.naziv === g);
+  const base = mm ? PLAYERS.filter((p) => !p.neaktivna && smijeIgrati(p).includes(mm)).length : g === 'Svi' ? 128 : g === 'Selekcija' ? GROUPS.filter((x) => SELEKCIJA_GRUPE.includes(x.ime)).reduce((a, x) => a + x.cl, 0) : (GROUPS.find((x) => x.ime === g) || { cl: 0 }).cl;
   return base + (uloge.includes('trener') ? 3 : 0); }
 
 /* ---------- ankete (objava s pitanjem i odgovorima) ---------- */
@@ -397,7 +400,7 @@ function pollSheet() {
       <div class="field" data-field="tekst"><label>Dodatni opis (neobavezno)</label><textarea class="input" name="tekst" rows="2"></textarea></div>
       <div class="field"><label>Odgovori (2 do 6)</label><div class="poll-opts" id="pollOpts"><input class="input" name="opcija" placeholder="Odgovor 1"><input class="input" name="opcija" placeholder="Odgovor 2"></div>
         <button type="button" class="btn ghost sm" data-pollopt style="margin-top:8px">${ic('plus', 16)} Dodaj odgovor</button><small class="err" id="pollErr"></small></div>
-      ${field('grupa', 'Grupa', { opts: NOV_GRUPE })}
+      ${field('grupa', 'Grupa', { opts: novGrupeSve() })}
       <div class="field"><label>Tko dobiva anketu</label><div class="nov-uloge">${NOV_ULOGE.map(([k, l]) => `<label class="check"><input type="checkbox" name="uloga" value="${k}" ${k === 'fan' ? '' : 'checked'}><span>${l}</span></label>`).join('')}</div>
         <small class="err" id="novUlogeErr"></small><small class="meta" id="novPubInfo"></small></div>
       ${field('rok', 'Rok za odgovor (neobavezno)', { ph: 'dd.mm.gggg', extra: 'inputmode="numeric"' })}
@@ -413,7 +416,7 @@ function newPostSheet() {
     <form id="novostForm" class="stack" novalidate>
       ${field('naslov', 'Naslov')}
       <div class="field" data-field="tekst"><label>Tekst</label><textarea class="input" name="tekst" rows="5"></textarea><small class="err"></small></div>
-      <div class="two">${field('grupa', 'Grupa', { opts: NOV_GRUPE })}${field('oznaka', 'Oznaka', { opts: Object.keys(OZNAKE).filter((k) => k !== 'Anketa') })}</div>
+      <div class="two">${field('grupa', 'Grupa', { opts: novGrupeSve() })}${field('oznaka', 'Oznaka', { opts: Object.keys(OZNAKE).filter((k) => k !== 'Anketa') })}</div>
       <div class="field"><label>Tko dobiva objavu</label><div class="nov-uloge">${NOV_ULOGE.map(([k, l]) => `<label class="check"><input type="checkbox" name="uloga" value="${k}" ${k === 'fan' ? '' : 'checked'}><span>${l}</span></label>`).join('')}</div>
         <small class="err" id="novUlogeErr"></small><small class="meta" id="novPubInfo"></small></div>
       <div class="field"><label>Fotografija (neobavezno)</label>
@@ -732,7 +735,7 @@ function profilBody(p, uloga) {
 const profilIgr = () => PLAYERS.find((x) => x.id === state.profil) || PLAYERS[0];
 /* ---------- NOVOSTI ---------- */
 const OZNAKE = { 'Rezultat': 'ok', 'Važno': 'danger', 'Klub': 'navy', 'Trening': 'ok', 'Članarina': 'warn', 'Škola košarke': 'navy', 'Anketa': 'ok' };
-const novostiRoditelj = (ul = 'roditelj') => NOVOSTI.filter((n) => novUloge(n).includes(ul) && novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[ul] || []))
+const novostiRoditelj = (ul = 'roditelj') => NOVOSTI.filter((n) => novUloge(n).includes(ul) && novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[ul] || [], NOV_MOMC_ULOGE[ul] || []))
   .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
 // Novosti vide svi: roditelj, igračica (grupa U14 + Svi) i trener (njegove grupe + Svi); pročitano se pamti po ulozi
 const novostiZa = (ul = uloga()) => novostiRoditelj(ul);
