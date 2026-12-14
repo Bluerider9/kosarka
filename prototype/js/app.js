@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.69'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.70'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -707,7 +707,7 @@ function profilBody(p, uloga) {
     ${admin ? `<button class="btn ghost block" data-toast="Povijest uplata — sljedeći korak">Povijest uplata</button>` : ''}</div>` : '';
   const nat = smijeIgrati(p), igra = igraLige(p);
   const natjTijelo = p.grupe.includes('Škola košarke') ? kv('Utakmice', 'škola košarke: bez natjecanja')
-    : `${admin ? kv('Smije igrati', nat.map((x) => chip(x.naziv)).join(' ') || '—') : ''}${kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}${admin && !igra.length ? '<div class="meta" style="margin-top:6px">Nije na popisu ni jednog natjecanja. Popis se učitava u Klub → Natjecanja.</div>' : ''}`;
+    : `${admin ? kv('Smije igrati', nat.map((x) => chip(x.naziv)).join(' ') || '—') : ''}${kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}${admin && p.hks ? kv('HKS iskaznica', p.hks) : ''}${admin && p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''}${admin && !igra.length ? '<div class="meta" style="margin-top:6px">Nije na popisu ni jednog natjecanja. Popis se učitava u Klub → Natjecanja.</div>' : ''}`;
   const natj = `<div class="card pf-sec"><h4>Natjecanja</h4>${natjTijelo}</div>`;
   const falco = trener ? '' : `<div class="card pf-sec"><h4>Falcoini</h4>${kv('Stanje', fc(FALCOINI[p.id] || 0))}</div>`;
   const kontakt = (admin || trener) ? `<div class="card pf-sec"><h4>Roditelj / kontakt</h4>${kv('Ime', p.roditelj)}${kv('Mobitel', d.mob)}${admin ? kv('E-mail', d.email) : ''}</div>` : '';
@@ -1383,11 +1383,18 @@ const kolo_PRED = '2026-11-26'; // prototipni "danas": kolo na ili nakon tog dat
 const popisNorm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function popisProvjeri(l, tekst) {
   const idx = new Map(); PLAYERS.forEach((p) => { const n = popisNorm(p.ime), pr = n.split(' '); idx.set(n, p); idx.set([...pr.slice(-1), ...pr.slice(0, -1)].join(' '), p); idx.set([...pr.slice(1), pr[0]].join(' '), p); });
-  const sast = ligaSastav(l), red = [], vidjeno = new Set();
-  tekst.split(/\r?\n/).forEach((ln) => { const cells = ln.split(/[;\t,|]/).map((c) => popisNorm(c.replace(/^\s*\d+[.)]?\s+/, ''))).filter(Boolean); if (!cells.length || !/[a-z]/.test(cells.join(''))) return; if (cells.join(' ').split(' ').every((w) => /^(redni|br|rb|broj|ime|prezime|i|igracica|igracice|godiste|datum|rodenja|oib|popis|klub|natjecanje|liga|\d+)$/.test(w))) return; // zaglavlje
-    const kand = [...cells, ...cells.slice(0, -1).map((c, i) => c + ' ' + cells[i + 1]), popisNorm(ln.replace(/^\s*\d+[.)]?\s+/, ''))]; let p = null; for (const c of kand) { if (idx.has(c)) { p = idx.get(c); break; } }
-    if (!p) { red.push({ st: 'nema', txt: ln.trim().slice(0, 60) }); return; } if (vidjeno.has(p.id)) return; vidjeno.add(p.id);
-    red.push({ p, st: p.grupe.includes('Škola košarke') ? 'skola' : smijeIgrati(p).includes(sast) ? 'ok' : 'godiste' }); });
+  const sast = ligaSastav(l), red = [], vidjeno = new Set(); let zad = null, pend = '';
+  // zaglavlje i naslov (npr. "POPIS JUNIORKI", "Broj registracijske iskaznice HKS", "u natjecateljskoj sezoni 2026/27") ne smiju postati redovi
+  const naslov = /(popis|registracijsk|iskaznic|redni|lijecnick|pregled|natjecatelj|sezon|pravo igranja|klub|datum|rodenja|ime i prezime|^br$|^hks$)/;
+  tekst.split(/\r?\n/).forEach((ln) => {
+    const dat = ln.match(/\b\d{1,2}\.\s?\d{1,2}\.\s?\d{4}/g) || [], hks = (ln.match(/(?:^|[\s;\t,|])(\d{4,6})(?=$|[\s;\t,|])/) || [])[1];
+    const cells = ln.split(/[;\t,|]/).map((c) => popisNorm(c.replace(/^\s*\d+[.)]?\s+/, ''))).filter((c) => /[a-z]/.test(c));
+    if (!cells.length) { if (hks) pend = hks; if (zad && dat[0]) { if (!zad.rod) zad.rod = dat[0].replace(/\s/g, ''); else if (!zad.lij) zad.lij = dat[0].replace(/\s/g, ''); } return; } // redovi bez imena (npr. "45326" ili datum u zasebnom retku) dopunjuju zadnju igračicu
+    if (naslov.test(popisNorm(ln))) return;
+    const kand = [...cells, ...cells.slice(0, -1).map((c, i) => c + ' ' + cells[i + 1]), popisNorm(ln.replace(/^\s*\d+[.)]?\s+/, '').replace(/\d/g, ''))]; let p = null; for (const c of kand) { if (idx.has(c)) { p = idx.get(c); break; } }
+    if (!p) { if (cells.join(' ').split(' ').length <= 4) red.push({ st: 'nema', txt: ln.trim().slice(0, 60) }); zad = null; return; } if (vidjeno.has(p.id)) { zad = null; return; } vidjeno.add(p.id);
+    zad = { p, hks: hks || pend, rod: dat[0] ? dat[0].replace(/\s/g, '') : '', lij: dat[1] ? dat[1].replace(/\s/g, '') : '' }; pend = ''; red.push(zad); });
+  red.forEach((x) => { if (!x.p) return; const g = x.rod ? +x.rod.split('.')[2] : null; x.st = x.p.grupe.includes('Škola košarke') ? 'skola' : g && g !== x.p.god ? 'razlika' : smijeIgrati(x.p).includes(sast) ? 'ok' : 'godiste'; });
   return red; }
 function popisTijelo() { const e = state.popis, l = LIGE.find((x) => x.id === e.lid), sast = ligaSastav(l), tr = l.popis || [], r = e.red;
   const nm = (id) => (PLAYERS.find((p) => p.id === id) || {}).ime || '?';
@@ -1395,10 +1402,10 @@ function popisTijelo() { const e = state.popis, l = LIGE.find((x) => x.id === e.
     <div class="meta" style="margin-bottom:8px">Sastav: <b>${sast ? sast.naziv : '—'}</b>${sast ? ' · smije igrati ' + rasponTxt(sast) + ' (sezona ' + SEZONA_NAT + ')' : ''}. Učitani popis zamjenjuje postojeći.</div>
     ${tr.length ? `<div class="card" style="box-shadow:none;border:1px solid var(--silver-100);padding:10px;margin-bottom:10px"><b>Trenutni popis (${tr.length})</b><div class="meta" style="margin-top:4px">${tr.map(nm).join(', ')}</div><button class="btn ghost sm" style="margin-top:8px" data-popis-prazni>Isprazni popis</button></div>` : ''}
     <div class="field"><label>Datoteka (CSV ili TXT, jedno ime po retku)</label><input class="input" type="file" accept=".csv,.txt,.tsv,text/plain,text/csv" data-popisfile></div>
-    <div class="field"><label>ili zalijepi imena (ime i prezime, jedno po retku)</label><textarea class="input" id="popisTxt" rows="6" style="min-height:120px" placeholder="Ana Horvat&#10;Mia Kovač">${e.tekst || ''}</textarea></div>
+    <div class="field"><label>Zalijepi popis (npr. tablica iz Worda: redni broj, HKS iskaznica, ime i prezime, datum rođenja)</label><textarea class="input" id="popisTxt" rows="6" style="min-height:120px" placeholder="Kopiraj tablicu iz Worda ili Excela i zalijepi je ovdje (ili jedno ime po retku)">${e.tekst || ''}</textarea></div>
     <button class="btn block" data-popis-prov>Provjeri popis</button>
-    ${r ? `<div style="margin-top:12px"><div class="row" style="gap:8px;flex-wrap:wrap">${chip(r.filter((x) => x.st === 'ok').length + ' će biti upisano', 'ok')}${r.some((x) => x.st === 'godiste' || x.st === 'skola') ? chip(r.filter((x) => x.st === 'godiste' || x.st === 'skola').length + ' ne smije', 'warn') : ''}${r.some((x) => x.st === 'nema') ? chip(r.filter((x) => x.st === 'nema').length + ' nije pronađeno', 'dan') : ''}</div>
-      <table class="tbl" style="margin-top:8px"><tbody>${r.map((x) => `<tr><td>${x.p ? x.p.ime : x.txt}</td><td>${x.st === 'ok' ? chip('Na popisu', 'ok') : x.st === 'godiste' ? chip('Godište ' + x.p.god + '. ne dopušta', 'warn') : x.st === 'skola' ? chip('Škola košarke', 'warn') : chip('Nije u klubu / drugačije ime', 'dan')}</td></tr>`).join('')}</tbody></table>
+    ${r ? `<div style="margin-top:12px"><div class="row" style="gap:8px;flex-wrap:wrap">${chip(r.filter((x) => x.st === 'ok').length + ' će biti upisano', 'ok')}${r.some((x) => ['godiste', 'skola', 'razlika'].includes(x.st)) ? chip(r.filter((x) => ['godiste', 'skola', 'razlika'].includes(x.st)).length + ' ne ulazi', 'warn') : ''}${r.some((x) => x.st === 'nema') ? chip(r.filter((x) => x.st === 'nema').length + ' nije pronađeno', 'dan') : ''}</div>
+      <table class="tbl" style="margin-top:8px"><thead><tr><th>Igračica</th><th>HKS</th><th>Rođena</th><th></th></tr></thead><tbody>${r.map((x) => `<tr><td>${x.p ? x.p.ime : x.txt}</td><td>${x.hks || '—'}</td><td>${x.rod || '—'}</td><td>${x.st === 'ok' ? chip('Na popisu', 'ok') : x.st === 'godiste' ? chip('Godište ' + x.p.god + '. ne dopušta', 'warn') : x.st === 'razlika' ? chip('Datum ne odgovara (u klubu ' + x.p.god + '.)', 'warn') : x.st === 'skola' ? chip('Škola košarke', 'warn') : chip('Nije u klubu / drugačije ime', 'dan')}</td></tr>`).join('')}</tbody></table>
       <button class="btn block" style="margin-top:12px" data-popis-spremi ${r.some((x) => x.st === 'ok') ? '' : 'disabled'}>Spremi popis (${r.filter((x) => x.st === 'ok').length} igračica)</button></div>` : ''}`; }
 const popisOsvjezi = () => { const b = document.getElementById('popisBody'); if (b) b.innerHTML = popisTijelo(); };
 function popisSheet(lid) { state.popis = { lid, tekst: '', red: null }; modal(`<div id="popisBody">${popisTijelo()}</div>`); }
@@ -2117,7 +2124,7 @@ document.addEventListener('click', (e) => {
   const sd = e.target.closest('[data-strdel]'); if (sd) { const [key, i] = sd.dataset.strdel.split('|'); keloKolo(key).k.strijelci.splice(+i, 1); render(); strSheet(key); return; }
   const po = e.target.closest('[data-popis]'); if (po) { popisSheet(po.dataset.popis); return; }
   if (e.target.closest('[data-popis-prov]') && state.popis) { const l = LIGE.find((x) => x.id === state.popis.lid); state.popis.tekst = $('#popisTxt').value; state.popis.red = popisProvjeri(l, state.popis.tekst); popisOsvjezi(); return; }
-  if (e.target.closest('[data-popis-spremi]') && state.popis && state.popis.red) { const l = LIGE.find((x) => x.id === state.popis.lid), ids = state.popis.red.filter((x) => x.st === 'ok').map((x) => x.p.id); l.popis = ids; state.popis = null; closeModal(); render(); toastIn(`Popis spremljen: ${ids.length} igračica (${l.naziv})`); return; }
+  if (e.target.closest('[data-popis-spremi]') && state.popis && state.popis.red) { const l = LIGE.find((x) => x.id === state.popis.lid), ok = state.popis.red.filter((x) => x.st === 'ok'), ids = ok.map((x) => x.p.id); ok.forEach((x) => { if (x.hks) x.p.hks = x.hks; if (x.lij) x.p.lijecnicki = x.lij; }); l.popis = ids; state.popis = null; closeModal(); render(); toastIn(`Popis spremljen: ${ids.length} igračica (${l.naziv})`); return; }
   if (e.target.closest('[data-popis-prazni]') && state.popis) { const l = LIGE.find((x) => x.id === state.popis.lid); l.popis = []; state.popis.tekst = $('#popisTxt').value; popisOsvjezi(); render(); return; }
   const ke = e.target.closest('[data-koloedit]'); if (ke) { const [a, b] = ke.dataset.koloedit.split('-'); utkUredi(a, b); return; }
   if (e.target.closest('[data-uepon]')) { const e2 = state.ue, l = LIGE.find((x) => x.id === e2.lid), k = l.kola.find((x) => x.k === e2.kn); if (koloGlavno(e2.lid, k)) { UTAKMICA.potvrdeno = UTAKMICA.termin = false; UTAKMICA.dvorana = false; } k.potvrdeno = false; render(); ueOsvjezi(); toastIn('Potvrda termina je poništena'); return; }
@@ -2401,5 +2408,5 @@ document.addEventListener('input', (e) => { if (e.target.id === 'bazaQ') { state
 new MutationObserver(() => document.querySelectorAll('#toast, #toastIn').forEach((t) => t.classList.toggle('proto-t', /prototip|proto\)|sljedeći korak|pravoj aplikaciji/i.test(t.textContent)))).observe(document.body, { childList: true, subtree: true, characterData: true });
 
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || t.dataset.popisfile === undefined || !state.popis || !t.files[0]) return; const f = t.files[0];
-  if (/\.xlsx?$/i.test(f.name)) { toastIn('Excel datoteku spremi kao CSV (Datoteka → Spremi kao → CSV) ili zalijepi imena'); t.value = ''; return; }
+  if (/\.(xlsx?|docx?|pdf|odt)$/i.test(f.name)) { toastIn('Word, Excel i PDF se ovdje ne čitaju: otvori popis, označi tablicu, kopiraj je i zalijepi u polje ispod'); t.value = ''; return; }
   const rd = new FileReader(); rd.onload = () => { const l = LIGE.find((x) => x.id === state.popis.lid); state.popis.tekst = String(rd.result); state.popis.red = popisProvjeri(l, state.popis.tekst); popisOsvjezi(); }; rd.readAsText(f); });
