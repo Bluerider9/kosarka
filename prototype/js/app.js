@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.80'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.81'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1538,13 +1538,13 @@ function lepezaHtml(items, naslov, key) {
     return `<div class="lep-card ${it.attr ? 'click' : ''} ${a > 2 ? 'far' : ''} ${a === 0 ? 'main' : ''}" data-lepi="${key}|${i}" ${it.attr || ''} style="--d:${d};--a:${a}">${it.av || ''}<b>${it.t}</b>${it.s ? `<small>${it.s}</small>` : ''}${it.chip || ''}</div>`; }).join('')}</div><button type="button" class="lep-nav r" data-lepnav="${key}|1" aria-label="Sljedeća">›</button></div></div>`;
 }
 function pogled(key, cfg) {
-  const st = pogSt(key, cfg); if (cfg.samoTablica) { st.v = 'tablica'; st.sort = ''; st.grupa = ''; st.skriveno = []; }
+  const st = pogSt(key, cfg); if (cfg.samoTablica) { st.v = 'tablica'; st.sort = ''; st.grupa = ''; st.skriveno = []; } if (cfg.bezPrikaza) st.v = 'tablica';
   const cols = cfg.cols, vis = cols.filter((c) => !st.skriveno.includes(c.id)), tit = cols.find((c) => c.id === cfg.title) || cols[0];
   let rows = cfg.rows.slice();
   const sc = cols.find((c) => c.id === st.sort);
   if (sc) rows.sort((a, b) => { const x = sc.val(a), y = sc.val(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'hr')) * st.dir; });
   const gc = cols.find((c) => c.id === st.grupa);
-  const grupe = gc ? [...new Set(rows.map((r) => String(gc.val(r))))].map((g) => [g, rows.filter((r) => String(gc.val(r)) === g)]) : [['', rows]];
+  const grupe = gc ? [...new Set(rows.map((r) => String(gc.val(r))))].sort((x, y) => x.localeCompare(y, 'hr', { numeric: true })).map((g) => [g, rows.filter((r) => String(gc.val(r)) === g)]) : [['', rows]];
   const cell = (c, r) => (c.html ? c.html(r) : bazaVal(c.val(r)));
   const at = (r) => (cfg.attr ? cfg.attr(r) : '');
   const prikaz = (rs) => {
@@ -1555,7 +1555,7 @@ function pogled(key, cfg) {
   };
   const lep = cfg.lepeza === false ? '' : lepezaHtml(rows.map((r) => { const o = vis.find((c) => c !== tit); return { attr: at(r), av: cfg.lav ? cfg.lav(r) : '', t: bazaVal(tit.val(r)), s: cfg.lsub ? cfg.lsub(r) : (o ? bazaVal(o.val(r)) : ''), chip: cfg.lchip ? cfg.lchip(r) : '' }; }), cfg.lnaslov, key);
   if (cfg.samoTablica) return `${lep}${prikaz(rows)}`;
-  return `${lep}<div class="pog-bar"><div class="seg" role="tablist" ${cfg.samoKartice ? 'hidden' : ''}>${[['tablica', 'Tablica'], ['popis', 'Popis'], ['kartice', 'Kartice']].map(([v, t]) => `<button type="button" class="${st.v === v ? 'on' : ''}" data-pogv="${key}|${v}">${t}</button>`).join('')}</div>
+  return `${lep}<div class="pog-bar"><div class="seg" role="tablist" ${cfg.samoKartice || cfg.bezPrikaza ? 'hidden' : ''}>${[['tablica', 'Tablica'], ['popis', 'Popis'], ['kartice', 'Kartice']].map(([v, t]) => `<button type="button" class="${st.v === v ? 'on' : ''}" data-pogv="${key}|${v}">${t}</button>`).join('')}</div>
     <label class="pog-sel">Sortiraj<select data-pogsort="${key}"><option value="">—</option>${cols.map((c) => `<option value="${c.id}" ${st.sort === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select></label>
     ${st.sort ? `<button type="button" class="btn ghost sm" data-pogdir="${key}">${st.dir > 0 ? '↑ uzlazno' : '↓ silazno'}</button>` : ''}
     <label class="pog-sel">Grupiraj<select data-pogrup="${key}"><option value="">Bez grupiranja</option>${cols.filter((c) => c !== tit).map((c) => `<option value="${c.id}" ${st.grupa === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select></label></div>
@@ -1693,7 +1693,7 @@ const ADMIN = {
     ${regTraka()}
     <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži po imenu…" value="${state.clQ || ''}"></label>
       <div class="filters" id="filters">${['Sve', 'U12', 'U14', 'U16', 'SEN', 'Škola'].map((f) => `<span class="chip ${(state.clG || 'Sve') === f ? 'on' : ''}" data-f="${f}">${f}</span>`).join('')}</div></div>
-    ${pogled('clanovi', { lepeza: false, samoTablica: true, lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
+    ${pogled('clanovi', { lepeza: false, bezPrikaza: true, lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
       rows: PLAYERS.filter((p) => !p.neaktivna && ((state.clG || 'Sve') === 'Sve' || p.grupe.some((x) => x.startsWith(state.clG))) && p.ime.toLowerCase().includes((state.clQ || '').toLowerCase())),
       cols: [{ id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
         { id: 'grupe', label: 'Trening grupa', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'roditelj', label: 'Roditelj', val: (p) => p.roditelj },
