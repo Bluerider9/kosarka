@@ -1421,3 +1421,15 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .cdot-tip em { font-style: normal; opacity: .7; }
 .cdot:hover .cdot-tip, .cdot:focus .cdot-tip { display: block; }
 .cal-plus { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Novi događaj */
+.dg-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #eef1f8; border-radius: 14px; padding: 4px; }
+.dg-seg button { border: 0; background: none; padding: 10px 4px; border-radius: 10px; font: 800 13px Montserrat, sans-serif; color: var(--navy); cursor: pointer; }
+.dg-seg button.on { background: var(--navy); color: #fff; }
+.dg-pub { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-cb { cursor: pointer; } .chip-cb input { display: none; }
+.chip-cb span { display: inline-block; padding: 7px 12px; border-radius: 999px; background: #eef1f8; font: 700 12px Montserrat, sans-serif; color: var(--navy); opacity: .55; }
+.chip-cb input:checked + span { background: var(--navy); color: #fff; opacity: 1; }
+.cal-dots i.dg { background: var(--navy); } .cal-leg i.dg { background: var(--navy); } .cal-row.dg { background: #e8ebf6; }
+.cal-cell.sel .cal-dots i.dg { background: #fff; }
+#dgBody .field, #dgBody .two { margin-top: 10px; } #dgBody .opt-row { margin-top: 12px; }
