@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.63'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.64'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1523,11 +1523,14 @@ function klubScreen() {
 function ligeTijelo() {
   const l = LIGE.find((x) => x.id === (state.ligaTab || LIGE[0].id)) || LIGE[0];
   return `<div class="baza-tabs" role="tablist">${LIGE.map((x) => `<button type="button" role="tab" class="${x.id === l.id ? 'on' : ''}" data-ligatab="${x.id}">${x.naziv}<span>${x.kola.length}</span></button>`).join('')}</div>
-    <div class="kolo-grid">${l.kola.map((k) => `<div class="card kolo-card"><div class="kolo-h"><span class="kolo-n">${k.k}. kolo</span><span data-kolochip="${l.id}-${k.k}">${koloChip(k)}</span>${k.zamjena ? chip('Zamjena domaćinstva', 'warn') : ''}<button class="btn ghost sm" data-kolouk="${l.id}-${k.k}" aria-label="Ukloni kolo">${ic('trash', 16)}</button></div>
-      <div class="kolo-vs">${protLogo(k.prot)}<b>${k.gost ? 'Gostujemo kod' : 'Doma protiv'} ${k.prot}</b></div>
-      <div class="field"><label>Datum (dd.mm.gggg) · ${isoDan(k.d).split(' ')[0]}${jeVikend(k.d) ? '' : ' <span class="chip warn">nije vikend</span>'}</label><input class="input" data-kolodat="${l.id}-${k.k}" inputmode="numeric" value="${isoDat(k.d)}"></div>
-      <div class="two"><div class="field"><label>Protivnik</label><select class="input" data-koloprot="${l.id}-${k.k}">${PROTIVNICI.map((p) => `<option ${p.naziv === k.prot ? 'selected' : ''}>${p.naziv}</option>`).join('')}</select></div>
-      <div class="field"><label>Igra se</label><select class="input" data-kologost="${l.id}-${k.k}"><option value="0" ${!k.gost ? 'selected' : ''}>Doma</option><option value="1" ${k.gost ? 'selected' : ''}>Gostujemo</option></select></div></div>${rezUnos(l, k)}</div>`).join('') || '<div class="meta">Još nema kola. Dodaj prvo kolo.</div>'}</div>`;
+    ${pogled('klub-lige-' + l.id, { lepeza: false, samoTablica: true, lnaslov: 'Kola', title: 'k', empty: 'Još nema kola. Dodaj prvo kolo.', rows: l.kola, lsub: (k) => k.prot,
+      cols: [{ id: 'k', label: 'Kolo', val: (k) => k.k, html: (k) => `<b>${k.k}. kolo</b>${k.zamjena ? '<div>' + chip('Zamjena domaćinstva', 'warn') + '</div>' : ''}` },
+        { id: 'd', label: 'Datum (dd.mm.gggg)', val: (k) => k.d, html: (k) => `<input class="input" data-kolodat="${l.id}-${k.k}" inputmode="numeric" value="${isoDat(k.d)}" style="min-width:110px"><div class="meta">${isoDan(k.d).split(' ')[0]}${jeVikend(k.d) ? '' : ' <span class="chip warn">nije vikend</span>'}</div>` },
+        { id: 'prot', label: 'Protivnik', val: (k) => k.prot, html: (k) => `<div class="who">${protLogo(k.prot)}<select class="input" style="min-width:130px" data-koloprot="${l.id}-${k.k}">${PROTIVNICI.map((p) => `<option ${p.naziv === k.prot ? 'selected' : ''}>${p.naziv}</option>`).join('')}</select></div>` },
+        { id: 'gost', label: 'Igra se', val: (k) => (k.gost ? 1 : 0), html: (k) => `<select class="input" style="min-width:110px" data-kologost="${l.id}-${k.k}"><option value="0" ${!k.gost ? 'selected' : ''}>Doma</option><option value="1" ${k.gost ? 'selected' : ''}>Gostujemo</option></select>` },
+        { id: 'st', label: 'Status', val: (k) => k.rez || '', html: (k) => `<span data-kolochip="${l.id}-${k.k}">${koloChip(k)}</span>` },
+        { id: 'rez', label: 'Rezultat i strijelci', val: () => '', html: (k) => rezUnos(l, k) },
+        { id: 'akc', label: '', val: () => '', html: (k) => `<button class="btn ghost sm" data-kolouk="${l.id}-${k.k}" aria-label="Ukloni kolo">${ic('trash', 16)}</button>` }] })}`;
 }
 function adminUtakmica() {
   const u = UTAKMICA, { liga, kolo } = glavnoKolo();
@@ -1595,10 +1598,10 @@ const ADMIN = {
   lige: () => { state.klubTab = 'lige'; return klubScreen(); },
   klub: () => klubScreen(),
   protivnici: () => { state.klubTab = 'protivnici'; return klubScreen(); },
-  __protTijelo: () => `${lepezaHtml(PROTIVNICI.map((k) => ({ av: protLogo(k.naziv, 'lg'), t: k.naziv, s: k.grad + ' · ' + (k.dvorane || []).filter(Boolean).length + ' dvorana' })), 'Klubovi', 'prot')}
-    <div class="prot-grid">${PROTIVNICI.map((k) => `<div class="card prot-card">${protLogo(k.naziv, 'lg')}<b>${k.naziv}</b><div class="meta">${k.grad}</div>
-      <div class="prot-dv"><span>Dvorane (do 3)</span>${[0, 1, 2].map((i) => `<input class="input" data-protdv="${k.id}-${i}" placeholder="Dvorana ${i + 1}" value="${(k.dvorane && k.dvorane[i]) || ''}">`).join('')}</div>
-      <label class="btn ghost sm">${ic('upload', 16)} ${k.logo ? 'Promijeni logotip' : 'Učitaj logotip'}<input type="file" accept="image/*" hidden data-protlogo="${k.id}"></label>${k.logo ? `<button class="btn ghost sm" data-protukloni="${k.id}">Ukloni</button>` : ''}</div>`).join('')}</div>`,
+  __protTijelo: () => pogled('klub-protivnici', { lepeza: false, samoTablica: true, lnaslov: 'Klubovi', title: 'naziv', empty: 'Nema klubova.', rows: PROTIVNICI, lsub: (k) => k.grad,
+    cols: [{ id: 'naziv', label: 'Klub', val: (k) => k.naziv, html: (k) => `<div class="who">${protLogo(k.naziv, 'lg')}<b>${k.naziv}</b></div>` }, { id: 'grad', label: 'Grad', val: (k) => k.grad },
+      ...[0, 1, 2].map((i) => ({ id: 'dv' + i, label: 'Dvorana ' + (i + 1), val: (k) => (k.dvorane && k.dvorane[i]) || '', html: (k) => `<input class="input" data-protdv="${k.id}-${i}" placeholder="Dvorana ${i + 1}" value="${(k.dvorane && k.dvorane[i]) || ''}" style="min-width:140px">` })),
+      { id: 'logo', label: 'Logotip', val: (k) => (k.logo ? 1 : 0), html: (k) => `<div class="row" style="gap:6px"><label class="btn ghost sm">${ic('upload', 16)} ${k.logo ? 'Promijeni' : 'Učitaj'}<input type="file" accept="image/*" hidden data-protlogo="${k.id}"></label>${k.logo ? `<button class="btn ghost sm" data-protukloni="${k.id}">Ukloni</button>` : ''}</div>` }] }),
   prijave: () => ADMIN.clanovi(),
   pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div></div>${izazovPodsjetnik()}
     <div class="stats">
