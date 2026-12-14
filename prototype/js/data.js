@@ -111,12 +111,12 @@ const NARUDZBE = [
 
 // Klub (admin): osoblje i inventar — IZMIŠLJENI PODACI za prototip
 const KLUB_OSOBLJE = [
-  { ime: 'Mislav Kokotović', prava: ['admin', 'trener'], uloga: 'Predsjednik i glavni trener', grupe: ['SEN'], kontakt: 'mislav@zkkfalcons.hr', status: 'aktivan' },
-  { ime: 'Ivan Petrović', prava: ['trener'], uloga: 'Trener', grupe: ['U12', 'U14'], kontakt: 'ivan.petrovic@zkkfalcons.hr', status: 'aktivan' },
-  { ime: 'Maja Šimić', prava: ['trener'], uloga: 'Trenerica', grupe: ['U16', 'SEN'], kontakt: 'maja.simic@zkkfalcons.hr', status: 'aktivan' },
-  { ime: 'Luka Barić', prava: ['trener'], uloga: 'Voditelj škole košarke', grupe: ['Škola košarke'], kontakt: 'luka.baric@zkkfalcons.hr', status: 'aktivan' },
-  { ime: 'Petra Horvat', prava: ['admin'], uloga: 'Tajnica / blagajna', grupe: [], kontakt: 'tajnistvo@zkkfalcons.hr', status: 'aktivan' },
-  { ime: 'Dino Kralj', prava: ['trener'], uloga: 'Pomoćni trener', grupe: ['U14'], kontakt: 'dino.kralj@zkkfalcons.hr', status: 'na pauzi' },
+  { ime: 'Mislav Kokotović', sastavi: ['sen'], prava: ['admin', 'trener'], uloga: 'Predsjednik i glavni trener', grupe: ['SEN'], kontakt: 'mislav@zkkfalcons.hr', status: 'aktivan' },
+  { ime: 'Ivan Petrović', sastavi: ['u12', 'u13'], prava: ['trener'], uloga: 'Trener', grupe: ['U12', 'U14'], kontakt: 'ivan.petrovic@zkkfalcons.hr', status: 'aktivan' },
+  { ime: 'Maja Šimić', sastavi: ['jun', 'kad'], prava: ['trener'], uloga: 'Trenerica', grupe: ['U16', 'SEN'], kontakt: 'maja.simic@zkkfalcons.hr', status: 'aktivan' },
+  { ime: 'Luka Barić', sastavi: [], prava: ['trener'], uloga: 'Voditelj škole košarke', grupe: ['Škola košarke'], kontakt: 'luka.baric@zkkfalcons.hr', status: 'aktivan' },
+  { ime: 'Petra Horvat', sastavi: [], prava: ['admin'], uloga: 'Tajnica / blagajna', grupe: [], kontakt: 'tajnistvo@zkkfalcons.hr', status: 'aktivan' },
+  { ime: 'Dino Kralj', sastavi: ['pre'], prava: ['trener'], uloga: 'Pomoćni trener', grupe: ['U14'], kontakt: 'dino.kralj@zkkfalcons.hr', status: 'na pauzi' },
 ];
 // kol = količina po prostoru (Skladište + dvorane kluba); ukupno se računa
 const KLUB_INVENTAR = [

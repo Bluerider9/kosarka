@@ -1405,3 +1405,5 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .posl-tr { display: flex; gap: 4px; } .posl-av { width: 28px; height: 28px; border-radius: 50%; border: 0; font: 800 10px Montserrat, sans-serif; background: #dde1ea; color: #8a92a8; cursor: pointer; } .posl-av.on { background: var(--navy); color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--gold); }
 
 .osb-prava { display: flex; gap: 6px; } .osb-ul { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid #d9dde8; font-size: 12px; font-weight: 600; cursor: pointer; background: #fff; } .osb-ul.on { background: var(--navy); border-color: var(--navy); color: #fff; } .osb-ul input { accent-color: var(--gold); width: 14px; height: 14px; }
+
+.osb-izbor { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
