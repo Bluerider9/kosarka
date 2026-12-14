@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.83'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.84'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -656,6 +656,8 @@ const MOMCADI = [
   { id: 'u12', naziv: 'U12', lige: ['U12 liga'], star: gd(11), mlad: null },
   { id: 'u11', naziv: 'U11', lige: ['U11 liga'], star: gd(10), mlad: null },
 ];
+/* matična momčad = najmlađa momčad u kojoj smije igrati po godištu (škole: —) */
+const matMomcad = (p) => { const m = smijeIgrati(p); return m.length ? m[m.length - 1].naziv : '—'; };
 const smijeIgrati = (p) => p.grupe.includes('Škola košarke') ? [] : MOMCADI.filter((s) => (s.star == null || p.god >= s.star) && (s.mlad == null || p.god <= s.mlad));
 // SMIJE igrati = izračunato iz godišta; IGRA = samo ako je na popisu natjecanja koji admin učita (Klub → Natjecanja → "Učitaj popis igračica", `l.popis` = ids). Ništa se ne upisuje automatski.
 const ligaMomcad = (l) => MOMCADI.find((s) => s.lige.includes(l.naziv));
@@ -1695,7 +1697,7 @@ const ADMIN = {
     ${pogled('clanovi', { lepeza: false, bezPrikaza: true, lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
       rows: PLAYERS.filter((p) => !p.neaktivna && p.ime.toLowerCase().includes((state.clQ || '').toLowerCase())),
       cols: [{ id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
-        { id: 'grupe', label: 'Trening grupa', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'roditelj', label: 'Roditelj', val: (p) => p.roditelj },
+        { id: 'grupe', label: 'Trening grupa', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'momcad', label: 'Momčad', val: (p) => matMomcad(p), html: (p) => matMomcad(p) === '—' ? '—' : chip(matMomcad(p), 'navy') }, { id: 'roditelj', label: 'Roditelj', val: (p) => p.roditelj },
         { id: 'clan', label: 'Članarina', val: (p) => CLANARINA[p.clanarina].label, html: (p) => clan(p.clanarina) }] })}`,
   profil: () => profilBody(profilIgr(), 'admin'),
   zadatak: () => `<div class="page-head"><div><h1>Tjedni izazovi</h1><div class="sub">Planiranje izazova i odobravanje videa i fotografija</div></div></div>${izazovPodsjetnik()}
