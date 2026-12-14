@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-13.59'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-13.60'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -642,6 +642,19 @@ function rasporedScreen(filterGrupe, tocke = false, tockeGrupe = []) {
 
 /* ---------- PROFIL IGRAČICE (isti sadržaj, vidljivost po ulozi) ---------- */
 const MAJICA = ['140', '152', '164', '152', '140', '128', '152', '164', '164', '164', 'M', '116'];
+// Sastavi za natjecanje (13.12.): smije igrati tko je rođena u rasponu godišta [star = najstarije, mlad = najmlađe]; null = bez granice. Raspon se postavlja svake sezone. Škola košarke nije ni u jednom sastavu.
+const SEZONA_NAT = '2026./27.';
+const SASTAVI = [
+  { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: 2012 },
+  { id: 'jun', naziv: 'Juniorke', lige: ['Juniorska liga'], star: 2009, mlad: null },
+  { id: 'kad', naziv: 'Kadetkinje', lige: ['Kadetska liga'], star: 2011, mlad: null },
+  { id: 'pre', naziv: 'Pretkadetkinje', lige: ['Pretkadetska liga'], star: 2013, mlad: null },
+  { id: 'u13', naziv: 'U13', lige: ['U13 liga'], star: 2014, mlad: null },
+  { id: 'u12', naziv: 'U12', lige: ['U12 liga'], star: 2015, mlad: null },
+  { id: 'u11', naziv: 'U11', lige: ['U11 liga'], star: 2016, mlad: null },
+];
+const smijeIgrati = (p) => p.grupe.includes('Škola košarke') ? [] : SASTAVI.filter((s) => (s.star == null || p.god >= s.star) && (s.mlad == null || p.god <= s.mlad));
+const rasponTxt = (s) => s.star != null && s.mlad != null ? `${s.star}.–${s.mlad}.` : s.star != null ? `${s.star}. i mlađe` : s.mlad != null ? `${s.mlad}. i starije` : 'sva godišta';
 const kategorija = (p) => p.grupe.includes('Škola košarke') ? 'škola košarke' : p.god >= 2014 ? 'U12' : p.god >= 2012 ? 'U14' : p.god >= 2010 ? 'U16' : 'SEN';
 function detalji(p) {
   const i = p.id;
@@ -686,12 +699,14 @@ function profilBody(p, uloga) {
     ${kv('Trener', GROUPS.find((x) => x.ime === p.grupe[0]).trener)}</div>`;
   const clanarina = (admin || roditelj || uloga === 'igracica') ? `<div class="card pf-sec"><h4>Članarina</h4>${kv('Status', clan(p.clanarina))}${kv('Zadnja uplata', d.zadnjaUplata)}
     ${admin ? `<button class="btn ghost block" data-toast="Povijest uplata — sljedeći korak">Povijest uplata</button>` : ''}</div>` : '';
+  const nat = smijeIgrati(p);
+  const natj = `<div class="card pf-sec"><h4>Natjecanja</h4>${p.grupe.includes('Škola košarke') ? kv('Utakmice', 'škola košarke: bez natjecanja') : kv(`Smije igrati (${SEZONA_NAT})`, nat.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}</div>`;
   const falco = trener ? '' : `<div class="card pf-sec"><h4>Falcoini</h4>${kv('Stanje', fc(FALCOINI[p.id] || 0))}</div>`;
   const kontakt = (admin || trener) ? `<div class="card pf-sec"><h4>Roditelj / kontakt</h4>${kv('Ime', p.roditelj)}${kv('Mobitel', d.mob)}${admin ? kv('E-mail', d.email) : ''}</div>` : '';
   const potvrde = (admin || roditelj) ? `<div class="card pf-sec"><h4>Potvrde i privole</h4>${kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`)}${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')}
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
   const akcije = admin ? `<div class="pf-actions"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">Uredi podatke</button><button class="btn ghost" data-toast="Učitavanje fotografije — sljedeći korak">${ic('upload', 18)} Fotografija</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div>` : '';
-  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${falco}${clanarina}${kontakt}${admin ? obiteljKartica(p, uloga) : ''}${potvrde}</div>${akcije}`;
+  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${natj}${falco}${clanarina}${kontakt}${admin ? obiteljKartica(p, uloga) : ''}${potvrde}</div>${akcije}`;
 }
 const profilIgr = () => PLAYERS.find((x) => x.id === state.profil) || PLAYERS[0];
 /* ---------- NOVOSTI ---------- */
@@ -1459,7 +1474,7 @@ function pogled(key, cfg) {
 }
 
 /* ---------- Klub (admin): dvorane, osoblje, inventar ---------- */
-const KLUB_TABOVI = [['grupe', 'Grupe', () => GROUPS.length], ['treninzi', 'Raspored treninga', () => Object.values(TRENINZI).reduce((a, l) => a + l.length, 0)], ['dvorane', 'Dvorane kluba', () => DVORANE_KLUB.length], ['osoblje', 'Osoblje kluba', () => KLUB_OSOBLJE.length], ['inventar', 'Inventar kluba', () => KLUB_INVENTAR.length]];
+const KLUB_TABOVI = [['grupe', 'Grupe', () => GROUPS.length], ['natjecanja', 'Natjecanja', () => SASTAVI.length], ['treninzi', 'Raspored treninga', () => Object.values(TRENINZI).reduce((a, l) => a + l.length, 0)], ['dvorane', 'Dvorane kluba', () => DVORANE_KLUB.length], ['osoblje', 'Osoblje kluba', () => KLUB_OSOBLJE.length], ['inventar', 'Inventar kluba', () => KLUB_INVENTAR.length]];
 const KLUB_PROSTORI = ['Skladište', ...DVORANE_KLUB];
 const invUk = (r) => Object.values(r.kol).reduce((a, b) => a + (+b || 0), 0);
 const STANJE_INV = { dobro: ['dobro', 'ok'], istrošeno: ['istrošeno', 'warn'], 'za zamjenu': ['za zamjenu', 'danger'] };
@@ -1469,9 +1484,19 @@ function treningTablica() {
     cols: [{ id: 'dan', label: 'Dan', val: (r) => r.dan, html: (r) => `<b>${r.dan}</b>` }, { id: 'vr', label: 'Vrijeme', val: (r) => r.vr }, { id: 'g', label: 'Grupa', val: (r) => r.g, html: (r) => chip(r.g, 'navy') },
       { id: 'dv', label: 'Dvorana', val: (r) => r.dv }, { id: 'tr', label: 'Trener', val: (r) => r.tr }] });
 }
+function natjecanjaTablica() {
+  const br = (s) => PLAYERS.filter((p) => smijeIgrati(p).includes(s)).length;
+  const inp = (s, k) => `<input class="input inv-in" type="number" inputmode="numeric" min="1990" max="2030" placeholder="bez granice" value="${s[k] == null ? '' : s[k]}" data-sastav="${s.id}|${k}" aria-label="${k === 'star' ? 'Najstarije' : 'Najmlađe'} godište">`;
+  return `<div class="card" style="margin-bottom:12px"><b>Sezona ${SEZONA_NAT}</b><div class="meta">Igračica smije igrati u svakom natjecanju čiji raspon godišta uključuje njezino godište rođenja (mlađe smiju igrati gore). Škole košarke nisu ni u jednom sastavu. Rasponi se postavljaju svake sezone; prazno polje = bez granice.</div></div>` +
+    pogled('klub-natjecanja', { lepeza: false, samoTablica: true, lnaslov: 'Natjecanja', title: 'naziv', empty: 'Nema natjecanja.', rows: SASTAVI, lsub: (r) => rasponTxt(r),
+      cols: [{ id: 'naziv', label: 'Sastav', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'lige', label: 'Lige', val: (r) => r.lige.join(', '), html: (r) => r.lige.map((x) => chip(x, 'navy')).join(' ') },
+        { id: 'star', label: 'Najstarije godište', val: (r) => r.star || 0, html: (r) => inp(r, 'star') }, { id: 'mlad', label: 'Najmlađe godište', val: (r) => r.mlad || 0, html: (r) => inp(r, 'mlad') },
+        { id: 'smije', label: 'Smije igrati', val: (r) => rasponTxt(r), html: (r) => `<b>${rasponTxt(r)}</b>` }, { id: 'br', label: 'Igračica u klubu', val: (r) => br(r), html: (r) => `<span data-sastavbr="${r.id}">${br(r)}</span>` }] });
+}
+document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || t.dataset.sastav === undefined) return; const [id, k] = t.dataset.sastav.split('|'), s = SASTAVI.find((x) => x.id === id); if (!s) return; const v = parseInt(t.value, 10); s[k] = isNaN(v) ? null : v; render(); });
 function klubScreen() {
-  const t = state.klubTab || 'grupe', nov = { grupe: 'Nova grupa', treninzi: 'Novi termin treninga', dvorane: 'Nova dvorana', osoblje: 'Nova osoba', inventar: 'Nova stavka' }[t];
-  const tijelo = t === 'grupe' ? ADMIN.__grupeTijelo() : t === 'treninzi' ? treningTablica() : t === 'dvorane' ? pogled('klub-dvorane', { lepeza: false, samoTablica: true, lnaslov: 'Dvorane', title: 'naziv', empty: 'Nema dvorana.', lsub: (r) => r.vrsta, rows: DVORANE_KLUB.map((n) => ({ naziv: n, vrsta: /^OŠ/.test(n) ? 'Školska dvorana' : 'Klupska dvorana', adresa: '—', cijena: '—', kontakt: '—' })),
+  const t = state.klubTab || 'grupe', nov = { grupe: 'Nova grupa', natjecanja: 'Novo natjecanje', treninzi: 'Novi termin treninga', dvorane: 'Nova dvorana', osoblje: 'Nova osoba', inventar: 'Nova stavka' }[t];
+  const tijelo = t === 'grupe' ? ADMIN.__grupeTijelo() : t === 'natjecanja' ? natjecanjaTablica() : t === 'treninzi' ? treningTablica() : t === 'dvorane' ? pogled('klub-dvorane', { lepeza: false, samoTablica: true, lnaslov: 'Dvorane', title: 'naziv', empty: 'Nema dvorana.', lsub: (r) => r.vrsta, rows: DVORANE_KLUB.map((n) => ({ naziv: n, vrsta: /^OŠ/.test(n) ? 'Školska dvorana' : 'Klupska dvorana', adresa: '—', cijena: '—', kontakt: '—' })),
       cols: [{ id: 'naziv', label: 'Dvorana', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'vrsta', label: 'Vrsta', val: (r) => r.vrsta, html: (r) => chip(r.vrsta, 'navy') }, { id: 'adresa', label: 'Adresa', val: (r) => r.adresa },
         { id: 'cijena', label: 'Cijena najma / sat', val: (r) => r.cijena }, { id: 'kontakt', label: 'Kontakt dvorane', val: (r) => r.kontakt }] })
     : t === 'osoblje' ? pogled('klub-osoblje', { lepeza: false, samoTablica: true, lnaslov: 'Osoblje', title: 'ime', empty: 'Nema osoblja.', lav: (r) => `<span class="lep-ini">${ini(r.ime)}</span>`, lsub: (r) => r.uloga, lchip: (r) => chip(r.status, r.status === 'aktivan' ? 'ok' : 'warn'), rows: KLUB_OSOBLJE,
@@ -1482,7 +1507,7 @@ function klubScreen() {
         { id: 'uk', label: 'Ukupno u klubu', val: (r) => invUk(r), html: (r) => `<b class="inv-uk" data-invtot="${KLUB_INVENTAR.indexOf(r)}">${invUk(r)}</b> kom` },
         { id: 'stanje', label: 'Stanje', val: (r) => r.stanje, html: (r) => chip(...STANJE_INV[r.stanje]) },
         ...KLUB_PROSTORI.map((p) => ({ id: 'p_' + p, label: p.replace(/^OŠ /, ''), val: (r) => r.kol[p] || 0, html: (r) => `<input class="input inv-in" type="number" min="0" step="1" inputmode="numeric" value="${r.kol[p] || 0}" data-inv="${KLUB_INVENTAR.indexOf(r)}|${p}" aria-label="${p}">` }))] });
-  return `<div class="page-head"><div><h1>Klub</h1><div class="sub">Grupe, raspored treninga, dvorane, osoblje i inventar kluba</div></div><div class="grow"></div><button class="btn" ${t === 'inventar' ? 'data-invnova' : `data-toast="${nov} — sljedeći korak"`}>${ic('plus', 18)} ${nov}</button></div>
+  return `<div class="page-head"><div><h1>Klub</h1><div class="sub">Grupe, natjecanja, raspored treninga, dvorane, osoblje i inventar kluba</div></div><div class="grow"></div><button class="btn" ${t === 'inventar' ? 'data-invnova' : `data-toast="${nov} — sljedeći korak"`}>${ic('plus', 18)} ${nov}</button></div>
     <div class="baza-tabs" role="tablist">${KLUB_TABOVI.map(([k, l, n]) => `<button type="button" role="tab" class="${k === t ? 'on' : ''}" data-klubtab="${k}">${l}<span>${n()}</span></button>`).join('')}</div>${tijelo}`;
 }
 
