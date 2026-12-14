@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.85'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.86'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -143,7 +143,7 @@ const clanDetalj = (p) => p.clanarina === 'late'
   : p.clanarina === 'due' ? { naslov: 'Čeka uplatu', redci: [['Mjesec', 'Prosinac 2026.'], ['Iznos', fmt(CLAN_IZNOS) + ' €'], ['Dospijeva', '31.12.2026.']] }
   : { naslov: 'Plaćeno', redci: [['Zadnja uplata', 'Prosinac 2026.'], ['Dugovanja', 'nema']] };
 const clanDot = (p) => { const k = p.clanarina, d = clanDetalj(p), c = { ok: 'ok', due: 'warn', late: 'danger' }[k];
-  return `<span class="cdot ${c}" tabindex="0" aria-label="${CLANARINA[k].label}"><i></i><span class="cdot-tip"><b>${d.naslov}</b>${d.redci.map(([x, y]) => `<span><em>${x}</em>${y}</span>`).join('')}</span></span>`; };
+  return `<span class="cdot ${c}" ${k === 'late' ? 'tabindex="0"' : ''} aria-label="${CLANARINA[k].label}"><i></i>${k === 'late' ? `<span class="cdot-tip"><b>${d.naslov}</b>${d.redci.map(([x, y]) => `<span><em>${x}</em>${y}</span>`).join('')}</span>` : ''}</span>`; };
 
 /* ---------- prijave (javni obrazac -> admin) ---------- */
 const GRUPE_PRIJAVA = ['Selekcija', 'Škola košarke – OŠ 1', 'Škola košarke – OŠ 2', 'Škola košarke – OŠ 3'];

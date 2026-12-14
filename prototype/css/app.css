@@ -1410,7 +1410,8 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .osb-izbor { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 /* točkica članarine s hover detaljima */
-.cdot { position: relative; display: inline-flex; align-items: center; padding: 4px; cursor: help; outline: none; }
+.cdot { position: relative; display: inline-flex; align-items: center; padding: 4px; outline: none; }
+.cdot.danger { cursor: help; }
 .cdot i { width: 14px; height: 14px; border-radius: 50%; background: #2e9e5b; box-shadow: 0 0 0 3px rgba(46,158,91,.18); }
 .cdot.warn i { background: #f0b64e; box-shadow: 0 0 0 3px rgba(240,182,78,.28); }
 .cdot.danger i { background: var(--red); box-shadow: 0 0 0 3px rgba(192,72,72,.2); }
