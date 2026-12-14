@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.91'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.92'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -379,7 +379,7 @@ const anketaBrojevi = (n) => n.anketa.opcije.map((_, i) => (n.anketa.brojevi[i] 
 const anketaOdg = (n) => n.anketa.odg + glasaci(n).length;
 const anketaRokTekst = (a) => (a.rok ? (anketaZatvorena({ anketa: a }) ? `rok istekao ${a.rok}` : `do ${a.rok}`) : 'bez roka');
 function anketaHtml(n, ul = uloga()) {
-  const a = n.anketa, moj = mojGlas(n, ul), zat = anketaZatvorena(n), br = anketaBrojevi(n), odg = Math.max(1, anketaOdg(n)), vidi = moj.length || zat;
+  const a = n.anketa, moj = mojGlas(n, ul), zat = anketaZatvorena(n), br = anketaBrojevi(n), odg = Math.max(1, anketaOdg(n)), vidi = ul === 'trener' || moj.length > 0; // rezultat: roditelj i igračica tek nakon vlastitog glasa, trener (i admin) uvijek
   return `<div class="news-poll poll" data-poll="${n.id}"><div class="meta poll-info">${a.visestruko ? 'Možeš odabrati više odgovora' : 'Odaberi jedan odgovor'} · ${a.anonimno ? 'anonimno' : 'vidi se tko je odgovorio'} · ${anketaRokTekst(a)}</div>
     ${a.opcije.map((o, i) => `<button type="button" class="poll-opt ${moj.includes(i) ? 'on' : ''}" data-pollvote="${n.id}|${i}" ${zat ? 'disabled' : ''}>${vidi ? `<i style="width:${Math.round(br[i] / odg * 100)}%"></i>` : ''}<span class="po-t">${moj.includes(i) ? '✓ ' : ''}${o}</span>${vidi ? `<b>${Math.round(br[i] / odg * 100)}%</b>` : ''}</button>`).join('')}
     <div class="meta poll-foot">${zat ? 'Anketa je zatvorena. ' : moj.length ? 'Odgovor je spremljen, možeš ga promijeniti. ' : ''}Odgovorilo ${anketaOdg(n)} od ${n.od}</div></div>`;
