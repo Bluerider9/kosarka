@@ -1395,3 +1395,9 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 
 .cal-dots i.zd { background: #3aa675; } .cal-leg i.zd { background: #3aa675; } .cal-row.zd { background: #e6f5ec; }
 .baza.posl td .input { padding: 6px 8px; font-size: 13px; min-width: 120px; } .baza.posl td:nth-child(2) .input { min-width: 360px; }
+
+.posl-check { margin-top: 16px; } .posl-fil { display: flex; gap: 6px; } .posl-fil button { border: 1px solid var(--line, #d9dde8); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; } .posl-fil button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.posl-prog { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-size: 13px; } .posl-prog .bar { flex: 1; height: 8px; border-radius: 99px; background: #e8ebf3; overflow: hidden; } .posl-prog .bar i { display: block; height: 100%; background: #3aa675; transition: width .3s; } .posl-prog .kasni { color: var(--red); }
+.posl-dan { border-top: 1px solid #eceff5; padding: 8px 0; } .posl-dan.today .pd-h { color: var(--red); } .pd-h { font-weight: 800; font-size: 13px; margin-bottom: 4px; } .pd-h small { font-weight: 500; color: #7a8299; }
+.posl-it { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; } .posl-it:hover { background: #f5f7fb; } .posl-it input { width: 18px; height: 18px; accent-color: #3aa675; }
+.posl-it.ok span.grow { text-decoration: line-through; color: #8a92a8; } .posl-it.late { background: #fdeeee; }

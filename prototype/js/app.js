@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.74'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.75'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1438,6 +1438,20 @@ let POSLOVI = [
   { id: 8, dan: null, d: '2026-12-21', naziv: 'Božićna čestitka klubu na društvenim mrežama', rep: false, za: 'oba' },
 ];
 const poslovDan = (p) => (p.rep ? DANI_PUNO[p.dan] : isoDat(p.d));
+// Tjedna checklista (Kalendar): zadaci osoblja iz Baze za tjedan odabranog dana; kvačica po zadatku i datumu (`state.posDone`)
+const tjednaChecklista = (sel, danas, fil) => {
+  const [y, m, d] = sel.split('-').map(Number); const dt = new Date(y, m - 1, d); const mon = new Date(y, m - 1, d - ((dt.getDay() + 6) % 7));
+  const dani = [0, 1, 2, 3, 4, 5, 6].map((i) => { const x = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i); const key = dKey(x.getFullYear(), x.getMonth(), x.getDate());
+    return { i, key, dat: `${x.getDate()}.${x.getMonth() + 1}.`, l: POSLOVI.filter((p) => (fil === 'sve' || p.za === 'oba' || p.za === fil) && (p.rep ? p.dan === i : p.d === key)) }; });
+  const done = state.posDone || (state.posDone = {}); const sve = dani.flatMap((x) => x.l.map((p) => ({ p, key: x.key })));
+  const gotovo = sve.filter((x) => done[`${x.p.id}|${x.key}`]).length; const pct = sve.length ? Math.round((gotovo / sve.length) * 100) : 0;
+  const kasni = sve.filter((x) => x.key < danas && !done[`${x.p.id}|${x.key}`]).length;
+  return `<div class="card posl-check"><div class="row spread"><div><h3>Tjedna checklista</h3><div class="meta">${mon.getDate()}.${mon.getMonth() + 1}. – ${new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6).getDate()}.${new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6).getMonth() + 1}. · tjedan odabranog dana · zadaci iz Baze → Tjedni zadaci</div></div>
+    <div class="posl-fil">${[['sve', 'Svi'], ['admin', 'Admin'], ['trener', 'Trener']].map(([k, l]) => `<button type="button" class="${fil === k ? 'on' : ''}" data-pzfil="${k}">${l}</button>`).join('')}</div></div>
+    <div class="posl-prog"><div class="bar"><i style="width:${pct}%"></i></div><span>${gotovo} od ${sve.length} odrađeno${kasni ? ` · <b class="kasni">${kasni} kasni</b>` : ''}</span></div>
+    ${sve.length ? dani.filter((x) => x.l.length).map((x) => `<div class="posl-dan ${x.key === danas ? 'today' : ''}"><div class="pd-h">${DANI_PUNO[x.i]} <small>${x.dat}</small></div>${x.l.map((p) => { const k = `${p.id}|${x.key}`; const ok = !!done[k]; const ks = !ok && x.key < danas;
+      return `<label class="posl-it ${ok ? 'ok' : ''} ${ks ? 'late' : ''}"><input type="checkbox" data-pzdone="${k}" ${ok ? 'checked' : ''}><span class="grow">${p.naziv}${p.rep ? '' : ' <small>(jednokratno)</small>'}</span>${chip(POSLOVI_ZA[p.za], p.za === 'trener' ? '' : 'warn')}</label>`; }).join('')}</div>`).join('') : '<div class="meta">Nema zadataka za ovaj tjedan. Dodaj ih u Bazi → Tjedni zadaci.</div>'}</div>`;
+};
 const danStavke = (y, m, d) => {
   const dt = new Date(y, m, d); const wd = (dt.getDay() + 6) % 7; const key = dKey(y, m, d); const st = [];
   (TRENINZI[wd] || []).forEach((t) => st.push({ t: 'tr', vr: t.v, label: grupaLabel(t.g), det: `${t.v}–${t.do} · ${t.d}` }));
@@ -1495,7 +1509,8 @@ function adminKalendar() {
     <div class="cal-bar"><button class="btn ghost sm" data-admmj="-1" aria-label="Prethodni mjesec">‹</button><h2>${MJESECI[m]} ${y}.</h2><button class="btn ghost sm" data-admmj="1" aria-label="Sljedeći mjesec">›</button>
       <button class="btn ghost sm" data-admmj="0">Danas</button></div>
     <div class="cal-wrap"><div class="cal-main"><div class="cal-head">${DANI.map((d) => `<div>${d}</div>`).join('')}</div><div class="cal-grid">${grid}</div>
-      <div class="cal-legs">${[['ut', 'Utakmice'], ['iz', 'Tjedni izazovi'], ['zd', 'Zadaci osoblja'], ['tr', 'Treninzi']].map(([t, l]) => `<button type="button" class="cal-leg ${(state.kalSkr || { tr: true })[t] ? 'off' : ''}" data-kaltip="${t}"><i class="${t}"></i>${l}</button>`).join('')}</div></div>${detalj}</div>`;
+      <div class="cal-legs">${[['ut', 'Utakmice'], ['iz', 'Tjedni izazovi'], ['zd', 'Zadaci osoblja'], ['tr', 'Treninzi']].map(([t, l]) => `<button type="button" class="cal-leg ${(state.kalSkr || { tr: true })[t] ? 'off' : ''}" data-kaltip="${t}"><i class="${t}"></i>${l}</button>`).join('')}</div></div>${detalj}</div>
+    ${tjednaChecklista(sel, danas, state.pzFil || 'sve')}`;
 }
 const utkDvorane = (gost, prot) => { if (!gost) return UTK_DVORANE; const k = PROTIVNICI.find((x) => x.naziv === prot); return k ? k.dvorane.filter(Boolean) : []; };
 /* ---------- Pogled (admin): kartice / popis / tablica + polja, sortiranje, grupiranje ---------- */
@@ -2191,6 +2206,7 @@ document.addEventListener('click', (e) => {
   if (am) { const v = +am.dataset.admmj; if (v === 0) { state.admMj = { y: 2026, m: 10 }; state.admDan = '2026-11-24'; } else { let { y, m } = state.admMj; m += v; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.admMj = { y, m }; } render(); return; }
   if (e.target.closest('[data-pznovi]')) { POSLOVI.push({ id: Date.now(), dan: 0, naziv: 'Novi zadatak', rep: true, za: 'admin' }); render(); return; }
   const pzd = e.target.closest('[data-pzdel]'); if (pzd) { POSLOVI = POSLOVI.filter((p) => p.id !== +pzd.dataset.pzdel); toastIn('Zadatak je obrisan'); render(); return; }
+  const pzf = e.target.closest('[data-pzfil]'); if (pzf) { state.pzFil = pzf.dataset.pzfil; render(); return; }
   const kt = e.target.closest('[data-kaltip]'); if (kt) { state.kalSkr = state.kalSkr || { tr: true }; state.kalSkr[kt.dataset.kaltip] = !state.kalSkr[kt.dataset.kaltip]; render(); return; }
   const fdo = e.target.closest('[data-fandon]'); if (fdo) { const n = +fdo.dataset.fandon; modal(`<div class="row spread" style="margin-bottom:6px"><h2>Donacija${n ? ' ' + n + ' €' : ''}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="field"><label>Ime</label><input class="input" id="fdIme" placeholder="Ime i prezime"></div><div class="field"><label>E-mail</label><input class="input" id="fdMail" type="email" placeholder="za potvrdu donacije"></div>
@@ -2445,3 +2461,5 @@ document.addEventListener('change', (e) => {
   else if (k === 'd') { const m = el.value.trim().replace(/\.$/, '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); if (!m) { toastIn('Datum upiši kao dd.mm.gggg'); render(); return; } p.d = `${m[3]}-${pad2(+m[2])}-${pad2(+m[1])}`; }
   toastIn('Spremljeno'); render();
 });
+
+document.addEventListener('change', (e) => { const el = e.target.closest && e.target.closest('[data-pzdone]'); if (!el) return; state.posDone = state.posDone || {}; state.posDone[el.dataset.pzdone] = el.checked; render(); });
