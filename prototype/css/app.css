@@ -1420,3 +1420,4 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 .cdot-tip span { display: flex; justify-content: space-between; gap: 14px; }
 .cdot-tip em { font-style: normal; opacity: .7; }
 .cdot:hover .cdot-tip, .cdot:focus .cdot-tip { display: block; }
+.cal-plus { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }

@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.86'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.87'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1518,7 +1518,7 @@ function adminKalendar() {
         ${x.t === 'iz' ? `<button class="btn ghost sm" data-izuredi="${x.wk}">Uredi</button>` : ''}</div>`).join('')}`; }).join('') || '<div class="meta">Nema termina ovaj dan.</div>'}
     </div>`;
   return `<div class="page-head"><div><h1>Kalendar</h1><div class="sub">Utakmice, tjedni izazovi i treninzi · pritisni dan za detalje</div></div><div class="grow"></div>
-      <button class="btn" data-toast="Novi termin — sljedeći korak">${ic('plus', 18)} Novi termin</button></div>
+      <button class="btn cal-plus" data-toast="Novi događaj — sljedeći korak" title="Novi događaj" aria-label="Novi događaj">${ic('plus', 22)}</button></div>
     <div class="cal-rokovi">${ic('cal', 16)}<ul>
       <li><b>Subota:</b> objavi raspored treninga za idući tjedan</li>
       <li><b>Nedjelja do 12:00:</b> zatvara se tjedni izazov, a idući mora biti planiran</li>
