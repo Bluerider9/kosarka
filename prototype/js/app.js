@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.65'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.66'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1378,9 +1378,17 @@ const novSviRez = () => { LIGE.forEach((l) => l.kola.forEach((k) => rezNovost(l,
 const keloKolo = (key) => { const [lid, br] = key.split('-'); const l = LIGE.find((x) => x.id === lid); return l ? { l, k: l.kola.find((x) => x.k === +br) } : {}; };
 const igrOpt = (sel) => PLAYERS.map((p) => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${p.ime}</option>`).join('');
 const strZbroj = (k) => (k.strijelci || []).reduce((a, x) => a + (+x.k || 0), 0);
+const kolo_PRED = '2026-11-26'; // prototipni "danas": kolo na ili nakon tog datuma bez rezultata je iduće
+const koloUredi = (key) => { const { l, k } = keloKolo(key), iduce = !k.rez && k.d >= kolo_PRED; state.koloEdit = key;
+  modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${l.naziv} · ${k.k}. kolo</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <div class="field"><label>Datum (dd.mm.gggg)</label><input class="input" id="keDat" inputmode="numeric" value="${isoDat(k.d)}"></div>
+    <div class="field"><label>Protivnik</label><select class="input" id="keProt">${PROTIVNICI.map((p) => `<option ${p.naziv === k.prot ? 'selected' : ''}>${p.naziv}</option>`).join('')}</select></div>
+    <div class="field"><label>Igra se</label><select class="input" id="keGost"><option value="0" ${!k.gost ? 'selected' : ''}>Doma</option><option value="1" ${k.gost ? 'selected' : ''}>Gostujemo</option></select></div>
+    ${iduce ? `<label class="opt-row" style="margin-top:6px"><input type="checkbox" id="keObav" checked> <span class="grow">Obavijesti igračice, roditelje i trenere o promjeni<small>Samo ako se nešto promijeni; obavijest stiže kao push i u zvonu.</small></span></label>` : `<div class="meta">Utakmica je odigrana ili ima rezultat: obavijest se ne šalje.</div>`}
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost grow" data-close>Odustani</button><button class="btn grow" data-keok="${key}">Spremi</button></div>`); };
 const strSheet = (key) => { const { l, k } = keloKolo(key), st = k.strijelci || []; state.strSheet = key;
-  modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${l.naziv} · ${k.k}. kolo: strijelci</h2><button class="btn ghost sm xbtn" data-strx aria-label="Zatvori">${ic('x', 18)}</button></div>
-    <div class="meta" style="margin-bottom:8px">Falcons ${k.nasi ?? '—'} : ${k.njihovi ?? '—'} ${k.prot}</div>
+  modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${l.naziv} · ${k.k}. kolo: rezultat i strijelci</h2><button class="btn ghost sm xbtn" data-strx aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <div class="two" style="margin-bottom:12px"><div class="field"><label>Falcons</label><input class="input" type="number" min="0" inputmode="numeric" data-rez="${key}|nasi" value="${k.nasi ?? ''}"></div><div class="field"><label>${k.prot}</label><input class="input" type="number" min="0" inputmode="numeric" data-rez="${key}|njihovi" value="${k.njihovi ?? ''}"></div></div>
     <table class="tbl"><thead><tr><th>Igračica</th><th>Koševi</th><th></th></tr></thead><tbody>${st.map((x, i) => `<tr><td><select class="input" data-strigr="${key}|${i}">${igrOpt(x.id)}</select></td><td><input class="input str-k" type="number" min="0" inputmode="numeric" data-strkos="${key}|${i}" value="${x.k}" aria-label="Koševi" style="width:80px"></td><td><button class="btn ghost sm" data-strdel="${key}|${i}" aria-label="Ukloni strijelca">${ic('trash', 16)}</button></td></tr>`).join('') || '<tr><td colspan="3" class="meta">Još nema strijelaca.</td></tr>'}</tbody></table>
     <div class="row" style="gap:8px;align-items:center;margin-top:12px"><button class="btn ghost sm" data-stradd="${key}">${ic('plus', 16)} Dodaj strijelca</button><span data-strsum2="${key}">${strChip(k)}</span><div class="grow"></div><button class="btn" data-strx>Gotovo</button></div>`); };
 const rezUnos = (l, k) => { const key = `${l.id}-${k.k}`, st = k.strijelci || [], zb = strZbroj(k), ima = k.nasi !== undefined && k.nasi !== '';
@@ -1529,14 +1537,12 @@ function ligeTijelo() {
   const l = LIGE.find((x) => x.id === (state.ligaTab || LIGE[0].id)) || LIGE[0];
   return `<div class="baza-tabs" role="tablist">${LIGE.map((x) => `<button type="button" role="tab" class="${x.id === l.id ? 'on' : ''}" data-ligatab="${x.id}">${x.naziv}<span>${x.kola.length}</span></button>`).join('')}</div>
     ${pogled('klub-lige-' + l.id, { lepeza: false, samoTablica: true, lnaslov: 'Kola', title: 'k', attr: (k) => `data-strsheet="${l.id}-${k.k}"`, empty: 'Još nema kola. Dodaj prvo kolo.', rows: l.kola, lsub: (k) => k.prot,
-      cols: [{ id: 'k', label: 'Kolo', val: (k) => k.k, html: (k) => `<b>${k.k}. kolo</b>${k.zamjena ? '<div>' + chip('Zamjena domaćinstva', 'warn') + '</div>' : ''}` },
-        { id: 'd', label: 'Datum (dd.mm.gggg)', val: (k) => k.d, html: (k) => `<input class="input" data-kolodat="${l.id}-${k.k}" inputmode="numeric" value="${isoDat(k.d)}" style="min-width:110px"><div class="meta">${isoDan(k.d).split(' ')[0]}${jeVikend(k.d) ? '' : ' <span class="chip warn">nije vikend</span>'}</div>` },
-        { id: 'prot', label: 'Protivnik', val: (k) => k.prot, html: (k) => `<div class="who">${protLogo(k.prot)}<select class="input" style="min-width:130px" data-koloprot="${l.id}-${k.k}">${PROTIVNICI.map((p) => `<option ${p.naziv === k.prot ? 'selected' : ''}>${p.naziv}</option>`).join('')}</select></div>` },
-        { id: 'gost', label: 'Igra se', val: (k) => (k.gost ? 1 : 0), html: (k) => `<select class="input" style="min-width:110px" data-kologost="${l.id}-${k.k}"><option value="0" ${!k.gost ? 'selected' : ''}>Doma</option><option value="1" ${k.gost ? 'selected' : ''}>Gostujemo</option></select>` },
-        { id: 'st', label: 'Status', val: (k) => k.rez || '', html: (k) => `<span data-kolochip="${l.id}-${k.k}">${koloChip(k)}</span>` },
-        { id: 'rez', label: 'Rezultat (Falcons : protivnik)', val: (k) => k.rez || '', html: (k) => { const key = `${l.id}-${k.k}`; return `<div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><input class="input" type="number" min="0" inputmode="numeric" data-rez="${key}|nasi" value="${k.nasi ?? ''}" aria-label="Falcons" style="width:70px"><b>:</b><input class="input" type="number" min="0" inputmode="numeric" data-rez="${key}|njihovi" value="${k.njihovi ?? ''}" aria-label="${k.prot}" style="width:70px"></div>`; } },
-        { id: 'str', label: 'Strijelci', val: (k) => strZbroj(k), html: (k) => { const key = `${l.id}-${k.k}`; return `<div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap"><button class="btn ghost sm" data-strsheet="${key}">${ic('edit', 16)} Strijelci</button><span data-strsum="${key}">${strChip(k)}</span></div>`; } },
-        { id: 'akc', label: '', val: () => '', html: (k) => `<button class="btn ghost sm" data-kolouk="${l.id}-${k.k}" aria-label="Ukloni kolo">${ic('trash', 16)}</button>` }] })}`;
+      cols: [{ id: 'k', label: 'Kolo', val: (k) => k.k, html: (k) => `<b>${k.k}. kolo</b>` },
+        { id: 'd', label: 'Datum', val: (k) => k.d, html: (k) => `${isoDan(k.d)}${jeVikend(k.d) ? '' : ' <span class="chip warn">nije vikend</span>'}` },
+        { id: 'prot', label: 'Protivnik', val: (k) => k.prot, html: (k) => `<div class="who">${protLogo(k.prot)}<span><b>${k.prot}</b></span></div>` },
+        { id: 'gost', label: 'Igra se', val: (k) => (k.gost ? 1 : 0), html: (k) => `${chip(k.gost ? 'Gostujemo' : 'Doma', k.gost ? '' : 'navy')}${k.zamjena ? ' ' + chip('Zamjena domaćinstva', 'warn') : ''}` },
+        { id: 'st', label: 'Rezultat', val: (k) => k.rez || '', html: (k) => `<span data-kolochip="${l.id}-${k.k}">${koloChip(k)}</span> <span data-strsum="${l.id}-${k.k}">${strChip(k)}</span>` },
+        { id: 'akc', label: '', val: () => '', html: (k) => `<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" data-koloedit="${l.id}-${k.k}" aria-label="Uredi kolo">${ic('edit', 16)}</button><button class="btn ghost sm" data-kolouk="${l.id}-${k.k}" aria-label="Ukloni kolo">${ic('trash', 16)}</button></div>` }] })}`;
 }
 function adminUtakmica() {
   const u = UTAKMICA, { liga, kolo } = glavnoKolo();
@@ -2108,6 +2114,12 @@ document.addEventListener('click', (e) => {
     L.kola.push({ k: (zad ? zad.k : 0) + 1, d: `${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}`, prot: PROTIVNICI[0].naziv, gost: false }); render(); toastIn('Dodano kolo, odaberi protivnika'); return; }
   const sa = e.target.closest('[data-stradd]'); if (sa) { const { k } = keloKolo(sa.dataset.stradd); k.strijelci = k.strijelci || []; const slob = PLAYERS.find((p) => !k.strijelci.some((x) => x.id === p.id)); k.strijelci.push({ id: (slob || PLAYERS[0]).id, k: 0 }); render(); strSheet(sa.dataset.stradd); return; }
   const sd = e.target.closest('[data-strdel]'); if (sd) { const [key, i] = sd.dataset.strdel.split('|'); keloKolo(key).k.strijelci.splice(+i, 1); render(); strSheet(key); return; }
+  const ke = e.target.closest('[data-koloedit]'); if (ke) { koloUredi(ke.dataset.koloedit); return; }
+  const ko = e.target.closest('[data-keok]'); if (ko) { const { l, k } = keloKolo(ko.dataset.keok), m = /^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec($('#keDat').value.trim()); if (!m || !utkDanIz($('#keDat').value)) { toastIn('Upiši datum u obliku dd.mm.gggg'); return; }
+    const staro = { d: k.d, prot: k.prot, gost: k.gost }, d = `${m[3]}-${m[2]}-${m[1]}`, prot = $('#keProt').value, gost = $('#keGost').value === '1', iduce = !k.rez && k.d >= kolo_PRED, obav = $('#keObav') ? $('#keObav').checked : false;
+    const promjena = staro.d !== d || staro.prot !== prot || staro.gost !== gost; k.d = d; k.prot = prot; k.gost = gost; state.koloEdit = null; closeModal(); render();
+    if (promjena && iduce && obav) { const t = `${l.naziv}, ${k.k}. kolo: ${k.gost ? 'gostovanje kod ' : 'doma protiv '}${k.prot}, ${isoDan(k.d)} Termin i dvoranu potvrđuje klub.`; notify('igracica', 'Promjena utakmice', t); notify('roditelj', 'Promjena utakmice', t); notify('trener', 'Promjena utakmice', t); toastIn('Kolo spremljeno, obavijest poslana'); }
+    else toastIn(promjena ? 'Kolo spremljeno' : 'Nema promjena'); if (promjena && !jeVikend(d)) setTimeout(() => toastIn('Pažnja: to nije subota ni nedjelja'), 1800); return; }
   const ss = e.target.closest('[data-strsheet]'); if (ss && !e.target.closest('input, select, label, a, button:not([data-strsheet])')) { strSheet(ss.dataset.strsheet); return; }
   if (e.target.closest('[data-strx]')) { state.strSheet = null; closeModal(); render(); return; }
   if (e.target.closest('[data-invnova]')) { modal(`<h3>Nova stavka inventara</h3><div class="field"><label>Naziv</label><input class="input" id="invNaziv" placeholder="npr. Lopte, veličina 7"></div>
