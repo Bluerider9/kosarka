@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.88'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.89'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -357,6 +357,9 @@ const novGrupaOpis = (g) => ({ Svi: 'Sve grupe', Selekcija: 'Selekcija (U12–SE
 const novGrupaPogodi = (g, grupe) => g === 'Svi' || (g === 'Selekcija' ? grupe.some((x) => SELEKCIJA_GRUPE.includes(x)) : grupe.includes(g));
 const novUloge = (n) => n.uloge || ['roditelj', 'igracica', 'trener'];
 const novPublika = (n) => `${novGrupaOpis(n.grupa)} · ${novUloge(n).length === 3 && !novUloge(n).includes('fan') ? 'roditelji, igračice, treneri' : NOV_ULOGE.filter(([k]) => novUloge(n).includes(k)).map(([, l]) => l.toLowerCase()).join(', ')}`;
+/* Push obavijest za novost: dobivaju je SVI u klubu kojima je objava namijenjena (Svi = svi; objava za određenu grupu ili skupinu = samo oni). Šalje se pri objavi, ne pri ispravku. */
+const novPrimatelji = (n) => novUloge(n).filter((r) => (r === 'fan' ? n.grupa === 'Svi' : novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[r] || [])));
+const novPush = (n) => { const naslov = n.oznaka === 'Anketa' ? 'Nova anketa' : n.oznaka === 'Rezultat' ? 'Novi rezultat' : 'Nova novost'; novPrimatelji(n).forEach((r) => { OBAVIJESTI[r] = OBAVIJESTI[r] || []; notify(r, naslov, n.naslov); }); };
 function novOd(g, uloge) { if (!uloge.includes('roditelj') && !uloge.includes('igracica')) return uloge.includes('trener') ? 3 : 0;
   const base = g === 'Svi' ? 128 : g === 'Selekcija' ? GROUPS.filter((x) => SELEKCIJA_GRUPE.includes(x.ime)).reduce((a, x) => a + x.cl, 0) : (GROUPS.find((x) => x.ime === g) || { cl: 0 }).cl;
   return base + (uloge.includes('trener') ? 3 : 0); }
@@ -1382,7 +1385,7 @@ function rezNovost(l, k) {
     naslov: `${ishod}: Falcons ${k.nasi} : ${k.njihovi} ${k.prot}`,
     tekst: `${l.naziv}, ${k.k}. kolo: ${k.gost ? 'gostovanje kod' : 'doma protiv'} ŽKK ${k.prot}. Konačni rezultat Falcons ${k.nasi} : ${k.njihovi}${w ? ' — čestitamo ekipi na pobjedi!' : lo ? ' — idemo dalje, iduća utakmica je nova prilika.' : '.'}` };
   if (i >= 0) { Object.assign(NOVOSTI[i], n, { citalo: NOVOSTI[i].citalo }); return; }
-  NOVOSTI.push(n); NOVOSTI.sort((a, b) => novDatKljuc(b.dat).localeCompare(novDatKljuc(a.dat)));
+  NOVOSTI.push(n); NOVOSTI.sort((a, b) => novDatKljuc(b.dat).localeCompare(novDatKljuc(a.dat))); novPush(n);
 }
 const novSviRez = () => { LIGE.forEach((l) => l.kola.forEach((k) => rezNovost(l, k))); const a = NOVOSTI.filter((n) => n.auto); a.slice(1).forEach((n) => NOV_AUTO_CITANO.push(n.id)); };
 const keloKolo = (key) => { const [lid, br] = key.split('-'); const l = LIGE.find((x) => x.id === lid); return l ? { l, k: l.kola.find((x) => x.k === +br) } : {}; };
@@ -2028,7 +2031,7 @@ document.addEventListener('submit', (e) => {
     if (!uloge.length) { $('#novUlogeErr').textContent = 'Odaberi barem jednu skupinu'; return; }
     NOVOSTI.unshift({ id: Date.now(), pin: !!d.pin, oznaka: 'Anketa', grupa: d.grupa, uloge, dat: ANKETA_DANAS, naslov: d.naslov, tekst: d.tekst || '', citalo: 0, od: novOd(d.grupa, uloge),
       anketa: { opcije, brojevi: opcije.map(() => 0), odg: 0, visestruko: !!d.visestruko, anonimno: !!d.anonimno, rok: d.rok ? d.rok.replace(/\.?$/, '.') : '' } });
-    closeModal(); render(); toastIn('Anketa objavljena'); return;
+    novPush(NOVOSTI[0]); closeModal(); render(); toastIn('Anketa objavljena, push obavijest je poslana'); return;
   }
   if (e.target.id === 'novostForm') {
     e.preventDefault(); const f = e.target; const d = readForm(f); let ok = true;
@@ -2037,7 +2040,7 @@ document.addEventListener('submit', (e) => {
     const uloge = [...f.querySelectorAll('[name=uloga]:checked')].map((x) => x.value);
     if (!uloge.length) { const er = $('#novUlogeErr'); if (er) er.textContent = 'Odaberi barem jednu skupinu'; return; }
     NOVOSTI.unshift({ id: Date.now(), pin: !!d.pin, oznaka: d.oznaka, grupa: d.grupa, uloge, dat: '24.11.2026.', naslov: d.naslov, tekst: d.tekst, foto: state.novFotoTmp || undefined, citalo: 0, od: novOd(d.grupa, uloge) });
-    closeModal(); render(); return;
+    novPush(NOVOSTI[0]); closeModal(); render(); toastIn('Novost objavljena, push obavijest je poslana'); return;
   }
   if (e.target.id === 'loginForm') {
     e.preventDefault(); const f = e.target; const d = readForm(f); let ok = true;
@@ -2093,7 +2096,7 @@ document.addEventListener('change', (e) => { const t = e.target, file = t.files 
   if (t.dataset && t.dataset.novfoto) novFotoObradi(file, (url) => { const n = NOVOSTI.find((x) => x.id === +t.dataset.novfoto); if (n) { n.foto = url; closeModal(); render(); toastIn('Fotografija objave spremljena'); } }); });
 document.addEventListener('change', (e) => { const f = e.target.closest && e.target.closest('#novostForm, #anketaForm'); if (!f) return;
   const g = f.querySelector('[name=grupa]').value, u = [...f.querySelectorAll('[name=uloga]:checked')].map((x) => x.value), i = $('#novPubInfo'), er = $('#novUlogeErr');
-  if (er) er.textContent = ''; if (i) i.textContent = u.length ? `Objavu će vidjeti oko ${novOd(g, u)} osoba (${novGrupaOpis(g)}).` : ''; });
+  if (er) er.textContent = ''; if (i) i.textContent = u.length ? `Objavu će vidjeti oko ${novOd(g, u)} osoba (${novGrupaOpis(g)}). Push obavijest stiže svima kojima je objava namijenjena.` : ''; });
 document.addEventListener('change', (e) => { const c = e.target; if (c.classList && c.classList.contains('pozg')) { state.pozG = [...document.querySelectorAll('.pozg:checked')].map((x) => x.value); c.closest('label').classList.toggle('on', c.checked); const n = $('#pozN'); if (n) n.innerHTML = `<b>${pozBroj()}</b> roditelja će dobiti poziv`; } });
 document.addEventListener('change', (e) => { if (e.target.id === 'vidFile') { const n = $('#vidName'); if (n && e.target.files[0]) n.textContent = e.target.files[0].name; } });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return; let key;
