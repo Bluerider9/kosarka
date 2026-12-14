@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.93'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.94'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1387,6 +1387,7 @@ function rezNovost(l, k) {
   if (k.nasi === undefined || k.njihovi === undefined || k.nasi === '' || k.njihovi === '') { if (i >= 0) NOVOSTI.splice(i, 1); return; }
   const w = +k.nasi > +k.njihovi, lo = +k.nasi < +k.njihovi, ishod = w ? 'Pobjeda' : lo ? 'Poraz' : 'Neriješeno';
   const n = { id, auto: true, oznaka: 'Rezultat', grupa: 'Svi', uloge: ['roditelj', 'igracica', 'trener', 'fan'], dat: isoDat(k.d), citalo: 0, od: 128,
+    rez: { nasi: k.nasi, njihovi: k.njihovi, prot: k.prot, ishod, liga: l.naziv, kolo: k.k },
     naslov: `${ishod}: Falcons ${k.nasi} : ${k.njihovi} ${k.prot}`,
     tekst: `${l.naziv}, ${k.k}. kolo: ${k.gost ? 'gostovanje kod' : 'doma protiv'} ŽKK ${k.prot}. Konačni rezultat Falcons ${k.nasi} : ${k.njihovi}${w ? ' — čestitamo ekipi na pobjedi!' : lo ? ' — idemo dalje, iduća utakmica je nova prilika.' : '.'}` };
   if (i >= 0) { Object.assign(NOVOSTI[i], n, { citalo: NOVOSTI[i].citalo }); return; }
@@ -1720,7 +1721,28 @@ const regTraka = () => {
 };
 /* generička naslovnica novosti (po oznaci) — kasnije se može zamijeniti pravom fotografijom */
 const NOV_SLIKA = { 'Važno': 'termin', 'Klub': 'fotografiranje', 'Trening': 'trening', 'Članarina': 'clanarina', 'Škola košarke': 'skola', 'Anketa': 'anketa', 'Rezultat': 'rezultat' }; // izvor: migracija/novosti_naslovnice.py
-const novostSlika = (n) => n.foto || `assets/novosti/${NOV_SLIKA[n.oznaka] || 'fotografiranje'}.svg`;
+/* Naslovnica automatskog rezultata (14.12.): emblem Falconsa · rezultat · logotip protivnika (inicijali dok ga nema), složeno kao SVG i ugrađeno u sliku; mijenja se sama pri ispravku rezultata ili novom logotipu */
+let EMBLEM_DATA = '';
+fetch(EMBLEM).then((r) => r.text()).then((t) => { EMBLEM_DATA = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(t))); setTimeout(() => { try { render(); } catch (e) {} }, 0); }).catch(() => {});
+const rezXml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const rezSlikaCache = {};
+function rezSlika(z) {
+  const pr = PROTIVNICI.find((x) => x.naziv === z.prot), logo = pr && pr.logo, boja = z.ishod === 'Pobjeda' ? '#3FA66B' : z.ishod === 'Poraz' ? '#C04848' : '#B4C0CC';
+  const kljuc = [z.nasi, z.njihovi, z.prot, z.ishod, z.liga, z.kolo, logo ? logo.length + logo.slice(-24) : '', EMBLEM_DATA ? 1 : 0].join('|');
+  if (rezSlikaCache[kljuc]) return rezSlikaCache[kljuc];
+  const ini = z.prot.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 3).toUpperCase(), nm = z.prot.length > 16 ? 19 : z.prot.length > 12 ? 22 : 26;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1838"/><stop offset="1" stop-color="#26376f"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#b)"/><rect y="700" width="1280" height="20" fill="${boja}"/>
+<text x="820" y="255" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="30" letter-spacing="9" fill="${boja}">${rezXml(z.ishod.toUpperCase())}</text>
+<text x="820" y="370" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="100" fill="#fff">${+z.nasi} : ${+z.njihovi}</text>
+<text x="820" y="425" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="600" font-size="26" fill="#B4C0CC">${rezXml(z.liga)} · ${z.kolo}. kolo</text>
+<circle cx="520" cy="340" r="95" fill="#fff"/>${EMBLEM_DATA ? `<image x="440" y="260" width="160" height="160" preserveAspectRatio="xMidYMid meet" xlink:href="${EMBLEM_DATA}" href="${EMBLEM_DATA}"/>` : ''}
+<circle cx="1145" cy="340" r="95" fill="#fff"/>${logo ? `<image x="1073" y="268" width="144" height="144" preserveAspectRatio="xMidYMid meet" xlink:href="${logo}" href="${logo}"/>` : `<text x="1145" y="372" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="72" fill="#182454">${rezXml(ini)}</text>`}
+<text x="520" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">ŽKK FALCONS</text>
+<text x="1145" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="${nm}" fill="#fff">${rezXml(z.prot.toUpperCase())}</text></svg>`;
+  return (rezSlikaCache[kljuc] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+}
+const novostSlika = (n) => n.foto || (n.rez ? rezSlika(n.rez) : `assets/novosti/${NOV_SLIKA[n.oznaka] || 'fotografiranje'}.svg`);
 const NOV_FOTO_INFO = 'Preporučeno 1280 × 720 px (omjer 16:9), JPG ili PNG. Fotografija se sama izreže na taj omjer i smanji na 1280 × 720 px.';
 // učitava sliku, izreže na 16:9 i smanji na 1280×720 (JPEG); cb(dataUrl, izvornaŠirina, izvornaVisina)
 function novFotoObradi(file, cb) { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
