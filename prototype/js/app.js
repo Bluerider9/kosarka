@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-14.70'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-14.71'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -707,7 +707,7 @@ function profilBody(p, uloga) {
     ${admin ? `<button class="btn ghost block" data-toast="Povijest uplata — sljedeći korak">Povijest uplata</button>` : ''}</div>` : '';
   const nat = smijeIgrati(p), igra = igraLige(p);
   const natjTijelo = p.grupe.includes('Škola košarke') ? kv('Utakmice', 'škola košarke: bez natjecanja')
-    : `${admin ? kv('Smije igrati', nat.map((x) => chip(x.naziv)).join(' ') || '—') : ''}${kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}${admin && p.hks ? kv('HKS iskaznica', p.hks) : ''}${admin && p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''}${admin && !igra.length ? '<div class="meta" style="margin-top:6px">Nije na popisu ni jednog natjecanja. Popis se učitava u Klub → Natjecanja.</div>' : ''}`;
+    : `${admin ? kv('Smije igrati', nat.map((x) => chip(x.naziv)).join(' ') || '—') : ''}${kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}${admin && p.hks ? kv('HKS iskaznica', p.hks) : ''}${admin && p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''}`;
   const natj = `<div class="card pf-sec"><h4>Natjecanja</h4>${natjTijelo}</div>`;
   const falco = trener ? '' : `<div class="card pf-sec"><h4>Falcoini</h4>${kv('Stanje', fc(FALCOINI[p.id] || 0))}</div>`;
   const kontakt = (admin || trener) ? `<div class="card pf-sec"><h4>Roditelj / kontakt</h4>${kv('Ime', p.roditelj)}${kv('Mobitel', d.mob)}${admin ? kv('E-mail', d.email) : ''}</div>` : '';
@@ -1558,7 +1558,6 @@ function klubScreen() {
 function ligeTijelo() {
   const l = LIGE.find((x) => x.id === (state.ligaTab || LIGE[0].id)) || LIGE[0];
   return `<div class="baza-tabs" role="tablist">${LIGE.map((x) => `<button type="button" role="tab" class="${x.id === l.id ? 'on' : ''}" data-ligatab="${x.id}">${x.naziv}<span>${x.kola.length}</span></button>`).join('')}</div>
-    <div class="row" style="gap:10px;align-items:center;margin:14px 0 4px">${chip(`Popis igračica: ${(l.popis || []).length}`, (l.popis || []).length ? 'ok' : 'warn')}<span class="meta">${(l.popis || []).length ? '' : 'Još nije učitan. Nitko nije upisan automatski.'}</span><button class="btn ghost sm" data-popis="${l.id}">${ic('upload', 16)} ${(l.popis || []).length ? 'Prikaži / zamijeni popis' : 'Učitaj popis igračica'}</button></div>
     ${pogled('klub-lige-' + l.id, { lepeza: false, samoTablica: true, lnaslov: 'Kola', title: 'k', attr: (k) => `data-strsheet="${l.id}-${k.k}"`, empty: 'Još nema kola. Dodaj prvo kolo.', rows: l.kola, lsub: (k) => k.prot,
       cols: [{ id: 'k', label: 'Kolo', val: (k) => k.k, html: (k) => `<b>${k.k}. kolo</b>` },
         { id: 'd', label: 'Datum', val: (k) => k.d, html: (k) => `${isoDan(k.d)}${jeVikend(k.d) ? '' : ' <span class="chip warn">nije vikend</span>'}` },
