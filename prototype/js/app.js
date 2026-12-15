@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.105'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.106'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -353,7 +353,7 @@ const SELEKCIJA_GRUPE = ['U12', 'U14', 'U16', 'SEN'];
 const NOV_MOM = 'Momčad: '; // momčadi su na istoj listi publike kao i trening grupe (npr. odgoda treninga zahvaća više trening grupa jedne momčadi)
 const novGrupeSve = () => ['Svi', 'Selekcija', 'Škola košarke', ...SELEKCIJA_GRUPE, ...MOMCADI.map((m) => NOV_MOM + m.naziv)];
 const NOV_ULOGE = [['roditelj', 'Roditelji'], ['igracica', 'Igračice'], ['trener', 'Treneri'], ['fan', 'Prijatelji kluba']];
-const NOV_GRUPE_ULOGE = { fan: [], roditelj: ['U14', 'Škola košarke'], igracica: ['U14'], trener: ['U12', 'U14'] }; // u prototipu: grupe prijavljene osobe
+const NOV_GRUPE_ULOGE = { fan: [], roditelj: ['U14'], igracica: ['U14'], trener: ['U12', 'U14'] }; // u prototipu: grupe prijavljene osobe
 const novGrupaOpis = (g) => ({ Svi: 'Sve grupe', Selekcija: 'Selekcija (U12–SEN)', 'Škola košarke': 'Škole košarke' }[g] || g);
 const NOV_MOMC_ULOGE = { fan: [], get roditelj() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, get igracica() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, trener: ['u12', 'u13'] }; // u prototipu: momčadi prijavljene osobe (djevojčica po godištu, trener iz Osoblja)
 const novGrupaPogodi = (g, grupe, mom = []) => g === 'Svi' || (g.startsWith(NOV_MOM) ? mom.includes((MOMCADI.find((m) => NOV_MOM + m.naziv === g) || {}).id) : false) || (g === 'Selekcija' ? grupe.some((x) => SELEKCIJA_GRUPE.includes(x)) : grupe.includes(g));
@@ -1071,9 +1071,9 @@ const SCREENS = {
 
   /* ---------- RODITELJ ---------- */
   'roditelj-pocetna': () => ({
-    header: mHeader('Bok, Marijo', 'Tvoje igračice'),
+    header: mHeader('Bok, Marijo', 'Tvoja igračica'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'pocetna'),
-    body: [PLAYERS[0], PLAYERS[10], PLAYERS[2]].slice(0, 2).map((p) => `<div class="card stack pcard ${p.foto ? 'withphoto' : ''}">
+    body: [PLAYERS[0]].map((p) => `<div class="card stack pcard ${p.foto ? 'withphoto' : ''}">
         ${p.foto ? `<img class="corner-photo" src="${FOTO}" alt="">` : ''}
         <div class="pc-top"><div class="pc-name">${p.ime}</div><div class="meta">${p.grupe.join(', ')}</div><div style="margin-top:8px">${clan(p.clanarina)}</div></div>
         <div class="row" style="background:var(--silver-100);border-radius:var(--r-md);padding:12px">
@@ -1081,16 +1081,15 @@ const SCREENS = {
           <div class="grow"><div class="meta">Sljedeći trening</div><h3>${p.grupe[0]}</h3></div></div>
         ${p.id === IGR_ID ? roditeljTrening(p) + roditeljUtakmica(p) : ''}
         <button class="btn ghost block" data-profil="${p.id}">Profil ${ic('chev', 16)}</button></div>`).join('') +
-      `<div class="card row"><div class="grow"><h3>Dospjelo za platiti</h3><div class="meta">Lea · studeni 2026.</div></div><b style="font-size:var(--fs-lg);font-weight:900">30 €</b></div>
-       ${novostiTeaser('roditelj')}
+      `       ${novostiTeaser('roditelj')}
        <div class="card row ${cekaRoditelja().length ? 'ceka-od' : ''}" data-go="roditelj-ormar" style="cursor:pointer"><span class="mapa-ic">${ic('bag', 18)}</span><div class="grow"><h3>Ormar</h3><div class="meta">${cekaRoditelja().length ? `<b style="color:var(--red)">Ana je izabrala artikl — čeka tvoje odobrenje (${cekaRoditelja().length})</b>` : 'Naruči artikl za Anu kao iznenađenje'}</div></div>${ic('chev', 16)}</div>
        <button class="btn red block" data-go="roditelj-clanarina">${ic('wallet', 18)} Podaci za uplatu</button>`,
   }),
   'roditelj-novosti': () => novostiScreen('roditelj', tabbar('roditelj', RODITELJ_TABS, 'novosti')),
   'roditelj-raspored': () => ({
-    header: mHeader('Raspored', 'Ana · U14, Lea · Škola košarke'),
+    header: mHeader('Raspored', 'Ana · U14'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'raspored'),
-    body: rasporedScreen(['U14', 'Škola košarke'], false, ['U14'], 'roditelj'),
+    body: rasporedScreen(['U14'], false, ['U14'], 'roditelj'),
   }),
   'roditelj-clanarina': () => ({
     header: mHeader('Članarina', 'Studeni 2026.'),
@@ -1101,13 +1100,13 @@ const SCREENS = {
         <div><div class="meta">Poziv na broj</div><b>HR00 2611-0011</b></div>
         <button class="btn ghost block" data-toast="IBAN kopiran">Kopiraj IBAN</button></div>
       <div class="section-title">Povijest</div>
-      <div class="card"><div class="list">${[['Studeni 2026.', 'Ana', 35, 'ok'], ['Studeni 2026.', 'Lea', 30, 'due'], ['Listopad 2026.', 'Ana', 35, 'ok'], ['Listopad 2026.', 'Lea', 30, 'ok']].map(([m, k, i, s]) =>
+      <div class="card"><div class="list">${[['Studeni 2026.', 'Ana', 35, 'ok'], ['Listopad 2026.', 'Ana', 35, 'ok']].map(([m, k, i, s]) =>
         `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${k}</div></div><b>${i} €</b>${clan(s)}</div>`).join('')}</div></div>`,
   }),
   'roditelj-potvrde': () => ({
     header: mHeader('Potvrde', 'Potvrda o članstvu u klubu'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'potvrde'),
-    body: [PLAYERS[0], PLAYERS[10]].map((p) => `<div class="card stack"><div class="row">${av(p)}
+    body: [PLAYERS[0]].map((p) => `<div class="card stack"><div class="row">${av(p)}
       <div class="grow"><h3>${p.ime}</h3><div class="meta">Sezona 2026./2027.</div></div></div>
       <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF">${ic('download', 18)} Preuzmi potvrdu (PDF)</button></div>`).join(''),
   }),
