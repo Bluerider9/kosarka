@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.107'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.108'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1828,7 +1828,7 @@ const ADMIN = {
   prijave: () => ADMIN.clanovi(),
   pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div></div>${dgIzmjeneAlert()}${izazovPodsjetnik()}
     <div class="stats">
-      <div class="stat"><div class="lbl">Aktivne članice</div><div class="val">128</div><div class="hint">+6 ovaj mjesec</div></div>
+      <div class="stat"><div class="lbl">Aktivne članice</div><div class="val">${PLAYERS.filter((p) => !p.neaktivna).length}</div><div class="hint">${PLAYERS.filter((p) => p.neaktivna).length} neaktivnih</div></div>
       <div class="stat gold"><div class="lbl">Grupe</div><div class="val">9</div><div class="hint">5 kategorija</div></div>
       <div class="stat silver"><div class="lbl">Dolaznost (tjedan)</div><div class="val">84%</div><div class="hint">prosjek svih grupa</div></div>
       <div class="stat red"><div class="lbl">Dospjele članarine</div><div class="val">14</div><div class="hint">420 € ukupno</div></div></div>
@@ -1837,7 +1837,7 @@ const ADMIN = {
       <div class="card stack"><h3>Zadnji uvoz izvoda</h3><div class="meta">Ponedjeljak, 23.11. · Erste (WRI)</div>
         <div class="row">${chip('52 spareno', 'ok')}${chip('3 za pregled', 'warn')}${chip('1 nije članarina')}</div>
         <button class="btn ghost" data-go="admin-clanarine">Otvori članarine</button></div></div>`,
-  clanovi: () => `<div class="page-head"><div><h1>Aktivni članovi</h1><div class="sub">${128 - PLAYERS.filter((p) => p.neaktivna).length} aktivnih · neaktivne i svi ostali podaci su u Bazi → Svi članovi</div></div><div class="grow"></div>
+  clanovi: () => `<div class="page-head"><div><h1>Aktivni članovi</h1><div class="sub">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih · neaktivne i svi ostali podaci su u Bazi → Svi članovi</div></div><div class="grow"></div>
       <button class="btn ghost" data-pozivi>Pošalji pozive</button>
       <button class="btn" data-toast="Obrazac za novu članicu — sljedeći korak">${ic('plus', 18)} Nova članica</button></div>
     ${regTraka()}
