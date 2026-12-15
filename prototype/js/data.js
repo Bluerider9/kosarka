@@ -8,7 +8,7 @@ const GROUPS = [
 ];
 
 const PLAYERS = [
-  { id: 1, foto: true, ime: 'Ana Horvat', god: 2012, grupe: ['U14'], roditelj: 'Marija Horvat', clanarina: 'ok' },
+  { id: 1, foto: true, ime: 'Ana Horvat', god: 2013, grupe: ['U14'], roditelj: 'Marija Horvat', clanarina: 'ok' },
   { id: 2, foto: true, ime: 'Mia Kovač', god: 2012, grupe: ['U14'], roditelj: 'Petar Kovač', clanarina: 'ok' },
   { id: 3, ime: 'Lana Babić', god: 2013, grupe: ['U14', 'U12'], roditelj: 'Ivana Babić', clanarina: 'due' },
   { id: 4, foto: true, ime: 'Petra Marić', god: 2011, grupe: ['U14'], roditelj: 'Josip Marić', clanarina: 'ok' },

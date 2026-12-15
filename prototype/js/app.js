@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.102'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.104'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -651,16 +651,18 @@ const utakmiceIgr = () => `<div class="card sched-matches"><h3>Utakmice</h3>${ut
 /* Događaji i utakmice momčadi na Rasporedu roditelja i igračice (15.12.) */
 const dgKey = (i) => dKey(2026, 10, 23 + i);
 const dgZaUlogu = (ul, key, p) => DOGADAJI.filter((x) => x.d === key && (x.v === 'dg' ? (x.pub || []).includes(ul === 'roditelj' ? 'roditelji' : 'igracice') : x.v === 'tr' ? p.grupe.includes(x.grupa) : smijeIgrati(p).some((m) => m.naziv === x.grupa)));
-const rodMomId = (p) => { const sm = smijeIgrati(p); if (!sm.length) return 'ana'; if (state.rodMom === 'ana') return 'ana'; if (state.rodMom && sm.some((m) => m.id === state.rodMom)) return state.rodMom; return 'ana'; };
+const rodMomId = (p) => { const ml = igraLige(p).map((l) => ligaMomcad(l).id); return state.rodMom && ml.includes(state.rodMom) ? state.rodMom : 'ana'; };
 function utkMomcadiKartica() {
-  const p = PLAYERS[0], sm = smijeIgrati(p), sel = rodMomId(p), ime = p.ime.split(' ')[0], kratko = (iso) => fanDan(iso).replace(/^(\S{3})\S*/, '$1');
-  const x = LIGE.filter((l) => ligaMomcad(l).id === sel).flatMap((l) => l.kola.map((k) => ({ l, k }))).sort((a, b) => b.k.d.localeCompare(a.k.d));
-  const red = (q) => { const { l, k } = q, pot = fanGlavna(q) ? UTAKMICA.potvrdeno : k.potvrdeno, r = k.rez ? `<span class="mt-r ${+k.nasi > +k.njihovi ? 'w' : 'l'}">${k.nasi} : ${k.njihovi}</span>` : chip(pot ? 'Potvrđeno' : 'Termin se potvrđuje');
-    return `<div class="mt"><div class="mt-d"><b>${kratko(k.d)}</b><span>${k.rez ? 'odigrano' : (fanGlavna(q) && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : k.potvrdeno && k.vr ? k.vr : '')}</span></div><div class="mt-o"><b>${protLogo(k.prot, 'sm')} ${k.gost ? 'gostovanje kod ' : 'protiv '}${k.prot}</b><small>${l.naziv}${k.rez || !pot ? '' : ' · ' + fanTermin(q)}</small></div>${r}</div>`; };
-  const kaps = [['ana', ime], ...sm.map((m) => [m.id, m.naziv])];
+  const p = PLAYERS[0], ime = p.ime.split(' ')[0], sel = rodMomId(p), kratko = (iso) => fanDan(iso).replace(/^(\S{3})\S*/, '$1');
+  const lige = igraLige(p), x = lige.filter((l) => sel === 'ana' || ligaMomcad(l).id === sel).flatMap((l) => l.kola.map((k) => ({ l, k }))).sort((a, b) => b.k.d.localeCompare(a.k.d));
+  const red = ({ l, k }) => { const gl = fanGlavna({ l, k }), pot = gl ? UTAKMICA.potvrdeno : k.potvrdeno, ish = k.rez ? utkIshod({ kolo: l.id + '-' + k.k }) : null;
+    const proslo = !k.rez && k.d < dKey(2026, 10, 24), vr = k.rez || proslo ? 'odigrano' : gl && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : k.potvrdeno && k.vr ? k.vr : '';
+    const desno = k.rez ? `<span class="mt-r ${+k.nasi > +k.njihovi ? 'w' : 'l'}">${k.nasi} : ${k.njihovi}</span>` : proslo ? '<span class="mt-r">odigrano</span>' : gl ? (state.utkOtkaz ? chip('Nije u sastavu', 'danger') : !utkOtvoreno() ? chip('Čeka popis') : state.utkOdg ? chip(state.utkOdg === 'da' ? 'Dolaziš' : 'Ne dolaziš', state.utkOdg === 'da' ? 'ok' : 'danger') : chip('Potvrdi dolazak', 'warn')) : chip(pot ? 'Potvrđeno' : 'Termin se potvrđuje');
+    return `<div class="mt"><div class="mt-d"><b>${kratko(k.d)}</b><span>${vr}</span></div><div class="mt-o"><b>${protLogo(k.prot, 'sm')} ${k.gost ? 'gostovanje kod ' : 'protiv '}${k.prot}</b><small>${l.naziv}${!k.rez && pot ? ' · ' + fanTermin({ l, k }) : ''}</small>${ish ? `<small class="mt-k">${ish.linija}</small>` : ''}</div>${desno}</div>`; };
+  const kaps = [['ana', ime], ...lige.map((l) => [ligaMomcad(l).id, ligaMomcad(l).naziv])];
   return `<div class="card sched-matches"><h3>Utakmice</h3>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${kaps.map(([id, n]) => `<button type="button" class="chip-btn ${id === sel ? 'on' : ''}" data-rodmom="${id}">${n}</button>`).join('')}</div>
-    <div id="rodMomList">${sel === 'ana' ? utkIgrRedovi() : x.length ? x.map(red).join('') : '<div class="meta">Za ovu momčad još nema utakmica u rasporedu.</div>'}</div></div>`;
+    <div id="rodMomList">${x.length ? x.map(red).join('') : '<div class="meta">Još nema utakmica.</div>'}</div></div>`;
 }
 function rasporedScreen(filterGrupe, tocke = false, tockeGrupe = [], ulogaDg = null) {
   const redovi = DANI_PUNO.map((ime, i) => {
@@ -1416,6 +1418,8 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const dKey = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
 // Lige (kategorije utakmica): cijela liga po kolima (subota/nedjelja), protivnik je zadan jednom po kolu
 const LIGE = LIGE_PODACI.map((l) => ({ ...l, kola: l.kola.map((k) => ({ ...k, vr: k.vr || undefined })) }));
+// Prototip: Ana je na popisu Pretkadetske (U14) i Kadetske (U16, igra gore) lige
+['l4', 'l3'].forEach((id) => { const l = LIGE.find((x) => x.id === id); if (l && !(l.popis || []).includes(1)) l.popis = [...(l.popis || []), 1]; });
 // rezultat i strijelci (admin upisuje): k.nasi, k.njihovi, k.rez = 'nasi : njihovi', k.strijelci = [{ id: igračica, k: koševi }] — izmišljeni primjeri
 (() => { const l = LIGE.find((x) => x.id === 'l4'); const pod = (br, n, nj, str) => { const k = l.kola.find((x) => x.k === br); if (k) { k.nasi = n; k.njihovi = nj; k.rez = n + ' : ' + nj; k.strijelci = str; } };
   pod(2, 52, 38, [{ id: 1, k: 8 }, { id: 2, k: 14 }, { id: 3, k: 12 }, { id: 4, k: 10 }, { id: 5, k: 8 }]); pod(3, 41, 44, [{ id: 1, k: 6 }, { id: 2, k: 12 }, { id: 3, k: 9 }, { id: 4, k: 14 }]); })();
