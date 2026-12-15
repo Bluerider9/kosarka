@@ -1442,3 +1442,6 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 /* kalendar trenera */
 .fk-t i.t-tr,.fk-leg i.t-tr{background:#182454}.fk-t i.t-ut,.fk-leg i.t-ut{background:#C04848}.fk-t i.t-dg,.fk-leg i.t-dg{background:#F0B64E}.fk-t i.t-zd,.fk-leg i.t-zd{background:#3aa675}.fk-c.sel .fk-t i.t-tr{background:#fff}
 .fk-leg{flex-wrap:wrap;gap:4px 12px}
+
+.fk-t i.d,.fk-leg i.d{background:#F0B64E}.fk-c.sel .fk-t i.d{background:#F0B64E}
+.chip-btn{border:1.5px solid #dfe4ee;background:#fff;color:#182454;border-radius:999px;padding:5px 12px;font:700 12px Montserrat,sans-serif;cursor:pointer}.chip-btn.on{background:#182454;color:#fff;border-color:#182454}
