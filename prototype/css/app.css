@@ -1448,3 +1448,9 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 
 /* skica objave (15.12.) */
 button.card.news.nov-adm.nov-draft { border: 1.5px dashed #B4C0CC; background: #fbfcfd; }
+
+button.card.news.nov-adm { position: relative; }
+.nov-dup { position: absolute; top: 8px; right: 8px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--navy, #182454); border: 1px solid #d5dce4; box-shadow: 0 2px 8px rgba(24,36,84,.18); display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.85); transition: opacity .15s, transform .15s, background .15s; cursor: pointer; }
+button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; transform: scale(1); }
+.nov-dup:hover { background: var(--navy, #182454); color: #fff; }
+@media (hover: none) { .nov-dup { opacity: 1; transform: none; } }
