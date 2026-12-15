@@ -1454,3 +1454,6 @@ button.card.news.nov-adm { position: relative; }
 button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; transform: scale(1); }
 .nov-dup:hover { background: var(--navy, #182454); color: #fff; }
 @media (hover: none) { .nov-dup { opacity: 1; transform: none; } }
+.nov-dup.nov-del { top: 44px; }
+.nov-dup.nov-del.first { top: 8px; }
+.nov-dup.nov-del:hover { background: var(--red, #C04848); border-color: var(--red, #C04848); }
