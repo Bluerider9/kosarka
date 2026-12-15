@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.108'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.109'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -395,8 +395,20 @@ function anketaAdmin(n) {
       return `<div class="poll-res"><div class="poll-opt ro${anketaIshod(n, i)}"><i style="width:${Math.round(br[i] / odg * 100)}%"></i><span class="po-t">${o}</span><b>${br[i]} (${Math.round(br[i] / odg * 100)}%)</b></div>${a.anonimno ? '' : `<small class="meta">${imena.slice(0, 5).join(', ')}${br[i] > 5 ? ` + još ${br[i] - 5}` : ''}</small>`}</div>`; }).join('')}
     <div class="row spread" style="margin-top:10px"><b>Odgovorilo ${anketaOdg(n)} / ${n.od}</b>${zat ? '' : `<button class="btn ghost sm" data-pollpodsjeti="${n.id}">Podsjeti one koji nisu odgovorili</button>`}</div></div>`;
 }
-function pollSheet() {
-  modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">Nova anketa</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+const novBrisi = (id) => { const i = NOVOSTI.findIndex((x) => x.id === id); if (i >= 0) NOVOSTI.splice(i, 1); };
+const novZapisForm = (f) => { const d = readForm(f); return { pin: !!d.pin, oznaka: d.oznaka, grupa: d.grupa, uloge: [...f.querySelectorAll('[name=uloga]:checked')].map((x) => x.value), naslov: d.naslov, tekst: d.tekst || '' }; };
+function novPuniForm(f, n) {
+  const set = (k, v) => { const el = f.querySelector(`[name=${k}]`); if (el && v !== undefined) el.value = v; };
+  set('naslov', n.naslov); set('tekst', n.tekst); set('grupa', n.grupa); if (n.oznaka !== 'Anketa') set('oznaka', n.oznaka);
+  f.querySelectorAll('[name=uloga]').forEach((c) => { c.checked = novUloge(n).includes(c.value); });
+  const p = f.querySelector('[name=pin]'); if (p) p.checked = !!n.pin;
+  if (n.anketa) { const w = f.querySelector('#pollOpts'); n.anketa.opcije.forEach((o, i) => { let el = w.children[i]; if (!el) { el = document.createElement('input'); el.className = 'input'; el.name = 'opcija'; el.placeholder = 'Odgovor ' + (i + 1); w.appendChild(el); } el.value = o; });
+    set('trajanje', String(n.anketa.trajanje || 2)); f.querySelector('[name=visestruko]').checked = !!n.anketa.visestruko; f.querySelector('[name=anonimno]').checked = !!n.anketa.anonimno; }
+  const g = f.querySelector('[name=grupa]'); if (g) g.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function pollSheet(draft) {
+  state.novDraftId = draft ? draft.id : null;
+  modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">${draft ? 'Uredi skicu ankete' : 'Nova anketa'}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
     <form id="anketaForm" class="stack" novalidate>
       ${field('naslov', 'Pitanje', { ph: 'npr. Dolazite li na fotografiranje u subotu?' })}
       <div class="field" data-field="tekst"><label>Dodatni opis (neobavezno)</label><textarea class="input" name="tekst" rows="2"></textarea></div>
@@ -409,12 +421,13 @@ function pollSheet() {
       <label class="check"><input type="checkbox" name="visestruko"><span>Dopusti više odgovora</span></label>
       <label class="check"><input type="checkbox" name="anonimno"><span>Anonimno (admin ne vidi tko je što odgovorio)</span></label>
       <label class="check"><input type="checkbox" name="pin"><span>Prikvači na vrh</span></label>
-      <div class="row" style="gap:10px"><button class="btn ghost grow" type="button" data-close>Odustani</button><button class="btn red grow" type="submit">Objavi anketu</button></div>
+      <div class="row" style="gap:10px"><button class="btn ghost grow" type="button" data-close>Odustani</button><button class="btn ghost grow" type="button" data-anskica>Spremi skicu</button><button class="btn red grow" type="submit">Objavi anketu</button></div>
     </form>`);
+  if (draft) novPuniForm($('#anketaForm'), draft);
 }
-function newPostSheet() {
-  state.novFotoTmp = null;
-  modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">Nova objava</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+function newPostSheet(draft) {
+  state.novFotoTmp = draft && draft.foto ? draft.foto : null; state.novDraftId = draft ? draft.id : null;
+  modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">${draft ? 'Uredi skicu' : 'Nova objava'}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
     <form id="novostForm" class="stack" novalidate>
       ${field('naslov', 'Naslov')}
       <div class="field" data-field="tekst"><label>Tekst</label><textarea class="input" name="tekst" rows="5"></textarea><small class="err"></small></div>
@@ -427,8 +440,9 @@ function newPostSheet() {
         <small class="meta" id="novFotoInfo">${NOV_FOTO_INFO}</small></div>
       <label class="check"><input type="checkbox" name="pin"><span>Prikvači na vrh</span></label>
       <div class="meta">Roditelji djevojčica u odabranoj grupi dobivaju objavu u aplikaciji.</div>
-      <div class="row" style="gap:10px"><button class="btn ghost grow" type="button" data-close>Odustani</button><button class="btn red grow" type="submit">Objavi</button></div>
+      <div class="row" style="gap:10px"><button class="btn ghost grow" type="button" data-close>Odustani</button><button class="btn ghost grow" type="button" data-novskica>Spremi skicu</button><button class="btn red grow" type="submit">Objavi</button></div>
     </form>`);
+  if (draft) { novPuniForm($('#novostForm'), draft); if (draft.foto) { const p = $('#novPrev'); if (p) p.innerHTML = `<img src="${draft.foto}" alt="">`; } }
 }
 function privacySheet() {
   modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">Pravila privatnosti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
@@ -756,7 +770,7 @@ function profilBody(p, uloga) {
 const profilIgr = () => PLAYERS.find((x) => x.id === state.profil) || PLAYERS[0];
 /* ---------- NOVOSTI ---------- */
 const OZNAKE = { 'Rezultat': 'ok', 'Važno': 'danger', 'Klub': 'navy', 'Trening': 'ok', 'Članarina': 'warn', 'Škola košarke': 'navy', 'Anketa': 'ok' };
-const novostiRoditelj = (ul = 'roditelj') => NOVOSTI.filter((n) => novUloge(n).includes(ul) && novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[ul] || [], NOV_MOMC_ULOGE[ul] || []))
+const novostiRoditelj = (ul = 'roditelj') => NOVOSTI.filter((n) => !n.draft && novUloge(n).includes(ul) && novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[ul] || [], NOV_MOMC_ULOGE[ul] || []))
   .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
 // Novosti vide svi: roditelj, igračica (grupa U14 + Svi) i trener (njegove grupe + Svi); pročitano se pamti po ulozi
 const novostiZa = (ul = uloga()) => novostiRoditelj(ul);
@@ -1811,10 +1825,10 @@ function novFotoObradi(file, cb) { const r = new FileReader(); r.onload = () => 
   const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
   cb(c.toDataURL('image/jpeg', 0.82), im.width, im.height); }; im.src = r.result; }; r.readAsDataURL(file); }
 const novostCover = (n) => `<div class="nov-cover"><img src="${novostSlika(n)}" alt=""></div>`;
-const novostKartica = (n) => `<button type="button" class="card news nov-adm" data-novotv="${n.id}"><div class="news-img"><img src="${novostSlika(n)}" alt=""></div>
-  <div class="news-info"><div class="row" style="gap:8px">${n.pin ? `<span class="pin">${ic('bell', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
+const novostKartica = (n) => `<button type="button" class="card news nov-adm ${n.draft ? 'nov-draft' : ''}" data-novotv="${n.id}"><div class="news-img"><img src="${novostSlika(n)}" alt=""></div>
+  <div class="news-info"><div class="row" style="gap:8px">${n.draft ? chip('Skica', 'warn') : ''}${n.pin ? `<span class="pin">${ic('bell', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
   <h3>${n.naslov}</h3><span class="meta">${n.dat} · ${novPublika(n)}</span>
-  <div class="nov-read"><i style="width:${n.od ? Math.round((n.anketa ? anketaOdg(n) : n.citalo) / n.od * 100) : 0}%"></i></div><small>${n.anketa ? `Anketa · odgovorilo ${anketaOdg(n)} / ${n.od}` : n.citalo ? `Pročitalo ${n.citalo} / ${n.od}` : 'Još nitko nije pročitao'}</small></div></button>`;
+  <div class="nov-read"><i style="width:${n.od ? Math.round((n.anketa ? anketaOdg(n) : n.citalo) / n.od * 100) : 0}%"></i></div><small>${n.draft ? 'Skica · još nije objavljeno, nitko je ne vidi' : n.anketa ? `Anketa · odgovorilo ${anketaOdg(n)} / ${n.od}` : n.citalo ? `Pročitalo ${n.citalo} / ${n.od}` : 'Još nitko nije pročitao'}</small></div></button>`;
 
 const ADMIN = {
   baza: () => bazaScreen(),
@@ -1899,7 +1913,7 @@ const ADMIN = {
         { id: 'cij', label: 'Cijena (FLC = €)', val: (a) => a.cijena, html: (a) => cijenaHtml(a) }, { id: 'zal', label: 'Zaliha', val: (a) => zaliha(a), html: (a) => `${zaliha(a) ? `${zaliha(a)} kom` : '—'}${imaPre(a) ? ` ${chip('predbilježba', 'warn')}` : ''}` }] })}`,
   novosti: () => `<div class="page-head"><div><h1>Novosti</h1><div class="sub">Objave za roditelje, igračice i trenere</div></div><div class="grow"></div>
       <button class="btn ghost" data-newpoll>${ic('plus', 18)} Nova anketa</button><button class="btn" data-newpost style="margin-left:10px">${ic('plus', 18)} Nova objava</button></div>
-    <div class="nov-gal">${NOVOSTI.slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0)).map(novostKartica).join('') || '<div class="meta">Nema objava.</div>'}</div>`,
+    <div class="nov-gal">${NOVOSTI.slice().sort((a, b) => (b.draft ? 2 : b.pin ? 1 : 0) - (a.draft ? 2 : a.pin ? 1 : 0)).map(novostKartica).join('') || '<div class="meta">Nema objava.</div>'}</div>`,
   grupe: () => { state.klubTab = 'grupe'; return klubScreen(); },
   __grupeTijelo: () => `${pogled('grupe', { lepeza: false, samoTablica: true, lnaslov: 'Trening grupe', title: 'ime', empty: 'Nema trening grupa.', rows: GROUPS, lsub: (g) => g.trener + ' · ' + g.cl + ' članica', lchip: (g) => chip(g.raspored, ''),
       cols: [{ id: 'ime', label: 'Trening grupa', val: (g) => g.ime, html: (g) => `<b>${g.ime}</b>` }, { id: 'trener', label: 'Trener', val: (g) => g.trener }, { id: 'cl', label: 'Članica', val: (g) => g.cl, html: (g) => chip(g.cl + ' članica', 'navy') }, { id: 'rasp', label: 'Raspored', val: (g) => g.raspored }] })}`,
@@ -2116,6 +2130,7 @@ document.addEventListener('submit', (e) => {
     if (!ok) return;
     const uloge = [...f.querySelectorAll('[name=uloga]:checked')].map((x) => x.value);
     if (!uloge.length) { $('#novUlogeErr').textContent = 'Odaberi barem jednu skupinu'; return; }
+    if (state.novDraftId) { novBrisi(state.novDraftId); state.novDraftId = null; }
     NOVOSTI.unshift({ id: Date.now(), pin: !!d.pin, oznaka: 'Anketa', grupa: d.grupa, uloge, dat: ANKETA_DANAS, naslov: d.naslov, tekst: d.tekst || '', citalo: 0, od: novOd(d.grupa, uloge),
       anketa: { opcije, brojevi: opcije.map(() => 0), odg: 0, visestruko: !!d.visestruko, anonimno: !!d.anonimno, rok: anketaRok(+d.trajanje || 2) } });
     novPush(NOVOSTI[0]); closeModal(); render(); toastIn('Anketa objavljena, push obavijest je poslana'); return;
@@ -2126,6 +2141,7 @@ document.addEventListener('submit', (e) => {
     if (!ok) return;
     const uloge = [...f.querySelectorAll('[name=uloga]:checked')].map((x) => x.value);
     if (!uloge.length) { const er = $('#novUlogeErr'); if (er) er.textContent = 'Odaberi barem jednu skupinu'; return; }
+    if (state.novDraftId) { novBrisi(state.novDraftId); state.novDraftId = null; }
     NOVOSTI.unshift({ id: Date.now(), pin: !!d.pin, oznaka: d.oznaka, grupa: d.grupa, uloge, dat: '24.11.2026.', naslov: d.naslov, tekst: d.tekst, foto: state.novFotoTmp || undefined, citalo: 0, od: novOd(d.grupa, uloge) });
     novPush(NOVOSTI[0]); closeModal(); render(); toastIn('Novost objavljena, push obavijest je poslana'); return;
   }
@@ -2489,7 +2505,18 @@ document.addEventListener('click', (e) => {
     const box = anVote.closest('[data-poll]'); if (box) box.outerHTML = anketaHtml(n, ul); toastIn(cur.length ? 'Odgovor spremljen' : 'Odgovor povučen'); return; }
   const anPods = e.target.closest('[data-pollpodsjeti]'); if (anPods) { const n = NOVOSTI.find((x) => x.id === +anPods.dataset.pollpodsjeti); if (n) { const ceka = Math.max(0, n.od - anketaOdg(n));
     novUloge(n).forEach((ul) => { if (!mojGlas(n, ul).length && OBAVIJESTI[ul]) notify(ul, 'Podsjetnik: anketa', `Odgovori na anketu „${n.naslov}”.`); }); toastIn(`Podsjetnik poslan: ${ceka} osoba`); } return; }
-  const novk = e.target.closest('[data-novotv]'); if (novk) { const n = NOVOSTI.find((x) => x.id === +novk.dataset.novotv); if (n) modal(`<div class="row spread" style="margin-bottom:12px"><div>${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}</div><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${novostCover(n)}<h2 style="font-size:var(--fs-xl);margin:14px 0 4px">${n.naslov}</h2><div class="meta">${n.dat} · ${novPublika(n)} · ${n.citalo ? `pročitalo ${n.citalo} / ${n.od}` : 'nitko nije pročitao'}</div><p style="margin-top:12px">${n.tekst}</p>${n.anketa ? anketaAdmin(n) : ''}<div class="row" style="gap:10px;margin-top:14px"><label class="btn ghost sm" style="cursor:pointer">${ic('upload', 16)} ${n.foto ? 'Promijeni' : 'Dodaj'} fotografiju<input type="file" accept="image/*" hidden data-novfoto="${n.id}"></label>${n.foto ? `<button class="btn ghost sm" data-novfotoukloni="${n.id}">Ukloni fotografiju</button>` : ''}</div><small class="meta">${NOV_FOTO_INFO}</small>`); return; }
+  const nd1 = e.target.closest('[data-novdup]'); if (nd1) { const n = NOVOSTI.find((x) => x.id === +nd1.dataset.novdup); if (n) { const k = { ...n, id: Date.now(), draft: true, pin: false, citalo: 0, dat: '24.11.2026.', naslov: n.naslov + ' (kopija)', od: novOd(n.grupa, novUloge(n)) }; if (n.anketa) k.anketa = { opcije: n.anketa.opcije.slice(), brojevi: n.anketa.opcije.map(() => 0), odg: 0, visestruko: !!n.anketa.visestruko, anonimno: !!n.anketa.anonimno, trajanje: 2, rok: null }; NOVOSTI.unshift(k); closeModal(); render(); k.anketa ? pollSheet(k) : newPostSheet(k); toastIn('Kopija je spremljena kao skica. Uredi je pa objavi.'); } return; }
+  const nd2 = e.target.closest('[data-novskuredi]'); if (nd2) { const n = NOVOSTI.find((x) => x.id === +nd2.dataset.novskuredi); if (n) { closeModal(); n.anketa ? pollSheet(n) : newPostSheet(n); } return; }
+  const nd3 = e.target.closest('[data-novskdel]'); if (nd3) { novBrisi(+nd3.dataset.novskdel); closeModal(); render(); toastIn('Skica je obrisana'); return; }
+  const nd4 = e.target.closest('[data-novobjavi]'); if (nd4) { const n = NOVOSTI.find((x) => x.id === +nd4.dataset.novobjavi); if (n) { if (n.anketa && n.anketa.opcije.filter(Boolean).length < 2) { closeModal(); pollSheet(n); toastIn('Anketa treba barem dva odgovora'); return; } novBrisi(n.id); delete n.draft; n.id = Date.now(); n.dat = '24.11.2026.'; n.od = novOd(n.grupa, novUloge(n)); if (n.anketa) n.anketa.rok = anketaRok(n.anketa.trajanje || 2); NOVOSTI.unshift(n); novPush(n); closeModal(); render(); toastIn('Skica je objavljena, push obavijest je poslana'); } return; }
+  const nd5 = e.target.closest('[data-novskica]'), nd6 = e.target.closest('[data-anskica]');
+  if (nd5 || nd6) { const f = $(nd5 ? '#novostForm' : '#anketaForm'), z = novZapisForm(f); if (!z.naslov) { showErr(f, 'naslov', 'Upiši barem naslov'); return; }
+    if (!z.uloge.length) z.uloge = ['roditelj', 'igracica', 'trener'];
+    const k = { id: state.novDraftId || Date.now(), draft: true, ...z, oznaka: nd6 ? 'Anketa' : z.oznaka, dat: '24.11.2026.', citalo: 0, od: novOd(z.grupa, z.uloge) };
+    if (nd5) { if (state.novFotoTmp) k.foto = state.novFotoTmp; } else { const opc = [...f.querySelectorAll('[name=opcija]')].map((x) => x.value.trim()).filter(Boolean), d = readForm(f); k.anketa = { opcije: opc, brojevi: opc.map(() => 0), odg: 0, visestruko: !!d.visestruko, anonimno: !!d.anonimno, trajanje: +d.trajanje || 2, rok: null }; }
+    const i = NOVOSTI.findIndex((x) => x.id === k.id); if (i >= 0) NOVOSTI[i] = k; else NOVOSTI.unshift(k); state.novDraftId = null; closeModal(); render(); toastIn('Skica je spremljena, nitko je još ne vidi'); return; }
+  const novk = e.target.closest('[data-novotv]'); if (novk && NOVOSTI.find((x) => x.id === +novk.dataset.novotv && x.draft)) { const n = NOVOSTI.find((x) => x.id === +novk.dataset.novotv); modal(`<div class="row spread" style="margin-bottom:12px"><div>${chip('Skica', 'warn')} ${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}</div><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${novostCover(n)}<h2 style="font-size:var(--fs-xl);margin:14px 0 4px">${n.naslov}</h2><div class="meta">${novPublika(n)} · još nije objavljeno</div><p style="margin-top:12px">${n.tekst || ''}</p>${n.anketa ? `<div class="stack" style="gap:6px;margin-top:8px">${n.anketa.opcije.map((o) => `<div class="poll-opt">${o}</div>`).join('')}</div>` : ''}<div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" data-novskdel="${n.id}">${ic('trash', 16)} Obriši</button><button class="btn ghost grow" data-novskuredi="${n.id}">${ic('edit', 16)} Uredi</button><button class="btn red grow" data-novobjavi="${n.id}">Objavi i pošalji push</button></div>`); return; }
+  if (novk) { const n = NOVOSTI.find((x) => x.id === +novk.dataset.novotv); if (n) modal(`<div class="row spread" style="margin-bottom:12px"><div>${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}</div><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${novostCover(n)}<h2 style="font-size:var(--fs-xl);margin:14px 0 4px">${n.naslov}</h2><div class="meta">${n.dat} · ${novPublika(n)} · ${n.citalo ? `pročitalo ${n.citalo} / ${n.od}` : 'nitko nije pročitao'}</div><p style="margin-top:12px">${n.tekst}</p>${n.anketa ? anketaAdmin(n) : ''}<div class="row" style="gap:10px;margin-top:14px"><label class="btn ghost sm" style="cursor:pointer">${ic('upload', 16)} ${n.foto ? 'Promijeni' : 'Dodaj'} fotografiju<input type="file" accept="image/*" hidden data-novfoto="${n.id}"></label>${n.foto ? `<button class="btn ghost sm" data-novfotoukloni="${n.id}">Ukloni fotografiju</button>` : ''}</div><small class="meta">${NOV_FOTO_INFO}</small>${n.auto ? '' : `<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-novdup="${n.id}">${ic('file', 16)} Dupliciraj kao skicu</button></div>`}`); return; }
   const nfu = e.target.closest('[data-novfotoukloni]'); if (nfu) { const n = NOVOSTI.find((x) => x.id === +nfu.dataset.novfotoukloni); if (n) { delete n.foto; closeModal(); render(); toastIn('Fotografija uklonjena, vraćena je zadana ilustracija'); } return; }
   const nw = e.target.closest('[data-news]');
   if (nw) { const id = +nw.dataset.news, n = NOVOSTI.find((x) => x.id === id); if (!n) return;

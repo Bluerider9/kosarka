@@ -1445,3 +1445,6 @@ button.ormar-ulaz { display: block; width: 100%; font: inherit; color: inherit; 
 
 .fk-t i.d,.fk-leg i.d{background:#F0B64E}.fk-c.sel .fk-t i.d{background:#F0B64E}
 .chip-btn{border:1.5px solid #dfe4ee;background:#fff;color:#182454;border-radius:999px;padding:5px 12px;font:700 12px Montserrat,sans-serif;cursor:pointer}.chip-btn.on{background:#182454;color:#fff;border-color:#182454}
+
+/* skica objave (15.12.) */
+button.card.news.nov-adm.nov-draft { border: 1.5px dashed #B4C0CC; background: #fbfcfd; }
