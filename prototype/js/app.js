@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.100'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.101'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -644,21 +644,23 @@ const ANA_ID = 1; // igračica u prototipu
 const utkIshod = (u) => { const k = u.kolo ? keloKolo(u.kolo).k : null; if (!k || k.rez === undefined) return { rez: '', linija: 'Rezultat još nije upisan' };
   const mine = (k.strijelci || []).find((x) => x.id === ANA_ID), ime = PLAYERS.find((p) => p.id === ANA_ID).ime.split(' ')[0], rod = uloga() === 'roditelj';
   const kos = mine && mine.k ? `${rod ? ime + ' je zabila' : 'Zabila si'} <b>${mine.k}</b> ${mine.k === 1 ? 'koš' : 'koševa'}` : `${rod ? ime + ' nije zabila koš' : 'Nisi zabila koš'}`; return { rez: k.rez, linija: kos }; };
-const utakmiceIgr = () => `<div class="card sched-matches"><h3>Utakmice</h3>${UTAKMICE_IGR.map((u) => `<div class="mt"><div class="mt-d"><b>${u.st === 'pozvana' && UTAKMICA.potvrdeno ? UTAKMICA.datum.split(' ')[0].slice(0, 3) + ' ' + UTAKMICA.dat.slice(0, 6) : u.dat}</b><span>${u.st === 'pozvana' && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : (u.vr || 'odigrano')}</span></div>
+const utkIgrRedovi = () => `${UTAKMICE_IGR.map((u) => `<div class="mt"><div class="mt-d"><b>${u.st === 'pozvana' && UTAKMICA.potvrdeno ? UTAKMICA.datum.split(' ')[0].slice(0, 3) + ' ' + UTAKMICA.dat.slice(0, 6) : u.dat}</b><span>${u.st === 'pozvana' && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : (u.vr || 'odigrano')}</span></div>
   <div class="mt-o"><b>${protLogo((u.opis.split(' · ')[1]) || UTAKMICA.protivnik, 'sm')} ${u.opis}</b>${u.st === 'pozvana' ? (UTAKMICA.potvrdeno ? `<small>${UTAKMICA.dvorana}</small>` : `<small>${u.nap}</small>`) : `<small class="mt-k">${utkIshod(u).linija}</small>`}</div>
-  ${u.st === 'pozvana' ? (state.utkOtkaz ? chip('Nije u sastavu', 'danger') : !utkOtvoreno() ? chip('Čeka popis') : state.utkOdg ? chip(state.utkOdg === 'da' ? 'Dolaziš' : 'Ne dolaziš', state.utkOdg === 'da' ? 'ok' : 'danger') : chip('Potvrdi dolazak', 'warn')) : (utkIshod(u).rez ? `<span class="mt-r ${+utkIshod(u).rez.split(' : ')[0] > +utkIshod(u).rez.split(' : ')[1] ? 'w' : 'l'}">${utkIshod(u).rez}</span>` : '<span class="mt-r">odigrano</span>')}</div>`).join('')}</div>`;
+  ${u.st === 'pozvana' ? (state.utkOtkaz ? chip('Nije u sastavu', 'danger') : !utkOtvoreno() ? chip('Čeka popis') : state.utkOdg ? chip(state.utkOdg === 'da' ? 'Dolaziš' : 'Ne dolaziš', state.utkOdg === 'da' ? 'ok' : 'danger') : chip('Potvrdi dolazak', 'warn')) : (utkIshod(u).rez ? `<span class="mt-r ${+utkIshod(u).rez.split(' : ')[0] > +utkIshod(u).rez.split(' : ')[1] ? 'w' : 'l'}">${utkIshod(u).rez}</span>` : '<span class="mt-r">odigrano</span>')}</div>`).join('')}`;
+const utakmiceIgr = () => `<div class="card sched-matches"><h3>Utakmice</h3>${utkIgrRedovi()}</div>`;
 /* Događaji i utakmice momčadi na Rasporedu roditelja i igračice (15.12.) */
 const dgKey = (i) => dKey(2026, 10, 23 + i);
 const dgZaUlogu = (ul, key, p) => DOGADAJI.filter((x) => x.d === key && (x.v === 'dg' ? (x.pub || []).includes(ul === 'roditelj' ? 'roditelji' : 'igracice') : x.v === 'tr' ? p.grupe.includes(x.grupa) : smijeIgrati(p).some((m) => m.naziv === x.grupa)));
-const rodMomId = (p) => { const sm = smijeIgrati(p); if (!sm.length) return null; if (state.rodMom && sm.some((m) => m.id === state.rodMom)) return state.rodMom; const ig = igraLige(p).map((l) => ligaMomcad(l).id); return ig[0] || sm[sm.length - 1].id; };
+const rodMomId = (p) => { const sm = smijeIgrati(p); if (!sm.length) return 'ana'; if (state.rodMom === 'ana') return 'ana'; if (state.rodMom && sm.some((m) => m.id === state.rodMom)) return state.rodMom; return 'ana'; };
 function utkMomcadiKartica() {
-  const p = PLAYERS[0], sm = smijeIgrati(p); if (!sm.length) return '';
-  const sel = rodMomId(p), x = LIGE.filter((l) => ligaMomcad(l).id === sel).flatMap((l) => l.kola.map((k) => ({ l, k }))), iduce = x.filter((q) => !q.k.rez).sort((a, b) => a.k.d.localeCompare(b.k.d)), odig = x.filter((q) => q.k.rez).sort((a, b) => b.k.d.localeCompare(a.k.d));
-  const red = (q) => { const { l, k } = q, r = k.rez ? `<span class="mt-r ${+k.nasi > +k.njihovi ? 'w' : 'l'}">${k.nasi} : ${k.njihovi}</span>` : chip(fanGlavna(q) && UTAKMICA.potvrdeno || k.potvrdeno ? 'Potvrđeno' : 'Termin se potvrđuje');
-    return `<div class="mt"><div class="mt-d"><b>${fanDan(k.d)}</b><span>${k.rez ? 'odigrano' : (fanGlavna(q) && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : k.potvrdeno && k.vr ? k.vr : '')}</span></div><div class="mt-o"><b>${protLogo(k.prot, 'sm')} ${k.gost ? 'gostovanje kod ' : 'protiv '}${k.prot}</b><small>${l.naziv}${k.rez || !(fanGlavna(q) ? UTAKMICA.potvrdeno : k.potvrdeno && k.vr) ? '' : ' · ' + fanTermin(q)}</small></div>${r}</div>`; };
-  return `<div class="card sched-matches"><h3>Utakmice momčadi</h3>
-    ${sm.length > 1 ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${sm.map((m) => `<button type="button" class="chip-btn ${m.id === sel ? 'on' : ''}" data-rodmom="${m.id}">${m.naziv}</button>`).join('')}</div>` : `<div class="meta" style="margin-bottom:6px">${sm[0].naziv}</div>`}
-    <div id="rodMomList" style="max-height:340px;overflow:auto">${iduce.length ? `<div class="meta" style="margin:6px 0 2px">Iduće</div>${iduce.map(red).join('')}` : ''}${odig.length ? `<div class="meta" style="margin:10px 0 2px">Odigrane</div>${odig.map(red).join('')}` : ''}${!x.length ? '<div class="meta">Za ovu momčad još nema utakmica u rasporedu.</div>' : ''}</div></div>`;
+  const p = PLAYERS[0], sm = smijeIgrati(p), sel = rodMomId(p), ime = p.ime.split(' ')[0], kratko = (iso) => fanDan(iso).replace(/^(\S{3})\S*/, '$1');
+  const x = LIGE.filter((l) => ligaMomcad(l).id === sel).flatMap((l) => l.kola.map((k) => ({ l, k }))).sort((a, b) => b.k.d.localeCompare(a.k.d));
+  const red = (q) => { const { l, k } = q, pot = fanGlavna(q) ? UTAKMICA.potvrdeno : k.potvrdeno, r = k.rez ? `<span class="mt-r ${+k.nasi > +k.njihovi ? 'w' : 'l'}">${k.nasi} : ${k.njihovi}</span>` : chip(pot ? 'Potvrđeno' : 'Termin se potvrđuje');
+    return `<div class="mt"><div class="mt-d"><b>${kratko(k.d)}</b><span>${k.rez ? 'odigrano' : (fanGlavna(q) && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : k.potvrdeno && k.vr ? k.vr : '')}</span></div><div class="mt-o"><b>${protLogo(k.prot, 'sm')} ${k.gost ? 'gostovanje kod ' : 'protiv '}${k.prot}</b><small>${l.naziv}${k.rez || !pot ? '' : ' · ' + fanTermin(q)}</small></div>${r}</div>`; };
+  const kaps = [['ana', ime], ...sm.map((m) => [m.id, m.naziv])];
+  return `<div class="card sched-matches"><h3>Utakmice</h3>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${kaps.map(([id, n]) => `<button type="button" class="chip-btn ${id === sel ? 'on' : ''}" data-rodmom="${id}">${n}</button>`).join('')}</div>
+    <div id="rodMomList">${sel === 'ana' ? utkIgrRedovi() : x.length ? x.map(red).join('') : '<div class="meta">Za ovu momčad još nema utakmica u rasporedu.</div>'}</div></div>`;
 }
 function rasporedScreen(filterGrupe, tocke = false, tockeGrupe = [], ulogaDg = null) {
   const redovi = DANI_PUNO.map((ime, i) => {
@@ -666,7 +668,7 @@ function rasporedScreen(filterGrupe, tocke = false, tockeGrupe = [], ulogaDg = n
     return `<div class="sd ${i === TODAY ? 'today' : ''} ${i < TODAY ? 'past' : ''}"><div class="sd-day"><b>${DANI[i]}</b><span>${23 + i}.11.</span></div>
       <div class="sd-list">${lista.length || (ulogaDg && dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).length) ? (ulogaDg ? dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).map((x) => `<div class="sd-t"><b>${x.vr}${x.do ? '–' + x.do : ''}</b><span>${x.naziv}</span><small>${x.mjesto || ''}</small></div>`).join('') : '') + lista.map((t) => { const pok = (tocke || tockeGrupe.includes(t.g)) && (i < TODAY || dolazak(i, t) || izPokriva(i)), dc = pok ? dotCls(i, t) : ''; return `<div class="sd-t ${dc ? 'r-' + dc.slice(4) : ''}"><b>${t.v}–${t.do}</b><span>${grupaLabel(t.g)}</span><small>${t.d}</small>${dc ? `<i class="${dc}"></i>` : ''}</div>`; }).join('') : '<div class="sd-none">—</div>'}</div></div>`;
   }).join('');
-  return `${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${tocke ? izostanakKartica() + utakmiceIgr() : tockeGrupe.length ? utakmiceIgr() + utkMomcadiKartica() : ''}`;
+  return `${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${tocke ? izostanakKartica() + utakmiceIgr() : tockeGrupe.length ? utkMomcadiKartica() : ''}`;
 }
 
 /* ---------- PROFIL IGRAČICE (isti sadržaj, vidljivost po ulozi) ---------- */
