@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.104'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.105'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -654,7 +654,9 @@ const dgZaUlogu = (ul, key, p) => DOGADAJI.filter((x) => x.d === key && (x.v ===
 const rodMomId = (p) => { const ml = igraLige(p).map((l) => ligaMomcad(l).id); return state.rodMom && ml.includes(state.rodMom) ? state.rodMom : 'ana'; };
 function utkMomcadiKartica() {
   const p = PLAYERS[0], ime = p.ime.split(' ')[0], sel = rodMomId(p), kratko = (iso) => fanDan(iso).replace(/^(\S{3})\S*/, '$1');
-  const lige = igraLige(p), x = lige.filter((l) => sel === 'ana' || ligaMomcad(l).id === sel).flatMap((l) => l.kola.map((k) => ({ l, k }))).sort((a, b) => b.k.d.localeCompare(a.k.d));
+  const lige = igraLige(p), danas = dKey(2026, 10, 24), sve = lige.filter((l) => sel === 'ana' || ligaMomcad(l).id === sel).map((l) => l.kola.map((k) => ({ l, k })));
+  // iduća utakmica u svakoj kategoriji (najranija neodigrana), pa sve odigrane od najnovije prema najstarijoj
+  const iduce = sve.map((ks) => ks.filter((q) => !q.k.rez && q.k.d >= danas).sort((a, b) => a.k.d.localeCompare(b.k.d))[0]).filter(Boolean).sort((a, b) => a.k.d.localeCompare(b.k.d)), odig = sve.flat().filter((q) => q.k.rez || q.k.d < danas).sort((a, b) => b.k.d.localeCompare(a.k.d)), x = [...iduce, ...odig];
   const red = ({ l, k }) => { const gl = fanGlavna({ l, k }), pot = gl ? UTAKMICA.potvrdeno : k.potvrdeno, ish = k.rez ? utkIshod({ kolo: l.id + '-' + k.k }) : null;
     const proslo = !k.rez && k.d < dKey(2026, 10, 24), vr = k.rez || proslo ? 'odigrano' : gl && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : k.potvrdeno && k.vr ? k.vr : '';
     const desno = k.rez ? `<span class="mt-r ${+k.nasi > +k.njihovi ? 'w' : 'l'}">${k.nasi} : ${k.njihovi}</span>` : proslo ? '<span class="mt-r">odigrano</span>' : gl ? (state.utkOtkaz ? chip('Nije u sastavu', 'danger') : !utkOtvoreno() ? chip('Čeka popis') : state.utkOdg ? chip(state.utkOdg === 'da' ? 'Dolaziš' : 'Ne dolaziš', state.utkOdg === 'da' ? 'ok' : 'danger') : chip('Potvrdi dolazak', 'warn')) : chip(pot ? 'Potvrđeno' : 'Termin se potvrđuje');
