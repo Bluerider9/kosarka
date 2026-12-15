@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.101'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.102'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -680,9 +680,9 @@ const SEZONA_NAT = `${SEZONA_POC}./${String((SEZONA_POC + 1) % 100).padStart(2, 
 const gd = (dob) => SEZONA_POC - dob; // godište osobe koja na početku sezone ima `dob` godina (po godištu: siječanj–prosinac)
 const MOMCADI = [
   { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: gd(14) },
-  { id: 'jun', naziv: 'Juniorke', lige: ['Juniorska liga'], star: gd(17), mlad: null },
-  { id: 'kad', naziv: 'Kadetkinje', lige: ['Kadetska liga'], star: gd(15), mlad: null },
-  { id: 'pre', naziv: 'Pretkadetkinje', lige: ['Pretkadetska liga'], star: gd(13), mlad: null },
+  { id: 'jun', naziv: 'U18', lige: ['Juniorska liga'], star: gd(17), mlad: null },
+  { id: 'kad', naziv: 'U16', lige: ['Kadetska liga'], star: gd(15), mlad: null },
+  { id: 'pre', naziv: 'U14', lige: ['Pretkadetska liga'], star: gd(13), mlad: null },
   { id: 'u13', naziv: 'U13', lige: ['U13 liga'], star: gd(12), mlad: null },
   { id: 'u12', naziv: 'U12', lige: ['U12 liga'], star: gd(11), mlad: null },
   { id: 'u11', naziv: 'U11', lige: ['U11 liga'], star: gd(10), mlad: null },

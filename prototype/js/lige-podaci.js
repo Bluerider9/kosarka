@@ -250,7 +250,7 @@ const LIGE_PODACI = [
  {
   "id": "l2",
   "naziv": "Juniorska liga",
-  "grupa": "Juniorke",
+  "grupa": "U18",
   "kola": [
    {
     "k": 1,
@@ -327,7 +327,7 @@ const LIGE_PODACI = [
  {
   "id": "l3",
   "naziv": "Kadetska liga",
-  "grupa": "Kadetkinje",
+  "grupa": "U16",
   "kola": [
    {
     "k": 1,
@@ -414,7 +414,7 @@ const LIGE_PODACI = [
  {
   "id": "l4",
   "naziv": "Pretkadetska liga",
-  "grupa": "Pretkadetkinje",
+  "grupa": "U14",
   "kola": [
    {
     "k": 1,
