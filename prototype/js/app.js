@@ -124,7 +124,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.106'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-15.107'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1567,6 +1567,7 @@ const DG_VRSTE = [['tr', 'Trening'], ['ut', 'Utakmica'], ['dg', 'Događaj'], ['z
 const DG_PUBLIKA = [['roditelji', 'Roditelji'], ['igracice', 'Igračice'], ['treneri', 'Treneri'], ['fanovi', 'Prijatelji kluba']];
 const dgTreneri = () => KLUB_OSOBLJE.filter((o) => (o.prava || []).includes('trener') && o.status === 'aktivan').map((o) => o.ime);
 function dgNovi(dat) { return { v: 'tr', d: dat ? isoDat(dat) : '', vr: '18:00', do: '19:30', naziv: '', mjesto: DVORANE_KLUB[0], grupa: GROUPS[0].ime, trener: (uloga() === 'trener' ? 'Ivan Petrović' : dgTreneri()[0]) || '', prot: PROTIVNICI[0] ? PROTIVNICI[0].naziv : '', gost: false, za: 'admin', pub: ['roditelji', 'igracice', 'treneri'], opis: '', obav: true }; }
+const dgProslostTxt = (d) => { const m = (d || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})/); if (!m) return ''; const key = `${m[3]}-${m[2]}-${m[1]}`; return key < dKey(2026, 10, 24) ? '⚠️ Datum je u prošlosti (danas je 24.11.2026.). Provjeri je li točan.' : ''; };
 function dgTijelo() {
   const e = state.dg, v = e.v, sel = (k, opts, val) => `<select class="input" data-dg="${k}">${opts.map((o) => { const [a, b] = Array.isArray(o) ? o : [o, o]; return `<option value="${a}" ${String(a) === String(val) ? 'selected' : ''}>${b}</option>`; }).join('')}</select>`;
   const vrijeme = v === 'zd' ? '' : `<div class="two"><div class="field"><label>${v === 'ut' ? 'Vrijeme (hh:mm)' : 'Od (hh:mm)'}</label><input class="input" data-dg="vr" inputmode="numeric" placeholder="18:00" value="${e.vr}"></div>${v === 'ut' ? '<div></div>' : `<div class="field"><label>Do (hh:mm)</label><input class="input" data-dg="do" inputmode="numeric" placeholder="19:30" value="${e.do}"></div>`}</div>`;
@@ -1588,7 +1589,7 @@ function dgTijelo() {
     ${ur ? `<div class="meta" style="margin-bottom:8px">Autor: <b>${ox && ox.autor ? ox.autor.ime : 'Admin'}</b> · mijenjati ga mogu autor i admin.</div>` : ''}
     ${tuđi ? `<div class="proto-only" style="margin-bottom:8px">Samo u prototipu: tko mijenja <select class="input" data-dg="kao" style="display:inline;width:auto"><option value="admin" ${e.kao === 'admin' ? 'selected' : ''}>Admin</option><option value="autor" ${e.kao === 'autor' ? 'selected' : ''}>Autor (${ox.autor.ime})</option></select></div>` : ''}
     ${ur ? '' : `<div class="dg-seg" role="tablist">${DG_VRSTE.filter(([k]) => !(uloga() === 'trener' && k === 'zd')).map(([k, l]) => `<button type="button" class="${v === k ? 'on' : ''}" data-dgv="${k}">${l}</button>`).join('')}</div>`}
-    <div class="field" style="margin-top:12px"><label>Datum (dd.mm.gggg)</label><input class="input" data-dg="d" inputmode="numeric" placeholder="dd.mm.gggg" value="${e.d}"></div>
+    <div class="field" style="margin-top:12px"><label>Datum (dd.mm.gggg)</label><input class="input" data-dg="d" inputmode="numeric" placeholder="dd.mm.gggg" value="${e.d}"><div class="dg-prosl" id="dgProsl" style="color:#8a5a00;background:#fff4d6;border-radius:8px;padding:6px 10px;font-size:var(--fs-sm);margin-top:6px;${dgProslostTxt(e.d) ? '' : 'display:none'}">${dgProslostTxt(e.d)}</div></div>
     ${vrijeme}${polja}${opis}
     ${v === 'zd' ? '<div class="meta">Zadatak se pojavljuje u Kalendaru i tjednoj checklisti samo taj dan (jednokratno).</div>' : `<label class="opt-row"><input type="checkbox" data-dg="obav" ${e.obav ? 'checked' : ''}> <span class="grow">${obavTxt}</span></label>`}
     <div class="err" id="dgErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
@@ -1603,6 +1604,7 @@ function dgSpremi() {
   if (e.v !== 'zd' && !vrOk(e.vr)) { err.textContent = 'Upiši vrijeme u obliku hh:mm.'; return; } if ((e.v === 'tr' || e.v === 'dg') && e.do.trim() && !vrOk(e.do)) { err.textContent = 'Upiši "do" u obliku hh:mm ili ga ostavi praznim.'; return; }
   if ((e.v === 'dg' || e.v === 'zd') && !e.naziv.trim()) { err.textContent = 'Upiši naziv.'; return; } if (e.v === 'dg' && !e.pub.length) { err.textContent = 'Odaberi barem jednu skupinu.'; return; }
   const m = e.d.trim().match(/^(\d{2})\.(\d{2})\.(\d{4})/), key = `${m[3]}-${m[2]}-${m[1]}`;
+  if (dgProslostTxt(e.d) && e.prosPot !== key) { e.prosPot = key; err.textContent = 'Datum je u prošlosti. Ako je točan, pritisni gumb ponovno.'; return; }
   if (e.v === 'zd') POSLOVI.push({ id: Date.now(), dan: null, d: key, naziv: e.naziv.trim(), rep: false, za: e.za });
   else {
     const naziv = e.v === 'tr' ? `Dodatni trening · ${e.grupa}` : (e.naziv.trim() || 'Prijateljska utakmica') + (e.v === 'ut' ? ` · ${e.gost ? 'gostovanje kod ' : 'protiv '}${e.prot}` : '');
@@ -2153,7 +2155,7 @@ document.addEventListener('click', (e) => {
   const di = e.target.closest('[data-dgizm]'); if (di) { DG_IZMJENE = DG_IZMJENE.filter((q) => q.id !== +di.dataset.dgizm); render(); return; }
   const dd = e.target.closest('[data-dgdel]'); if (dd) { DOGADAJI = DOGADAJI.filter((x) => x.id !== +dd.dataset.dgdel); render(); toastIn('Događaj je obrisan'); }
 });
-document.addEventListener('input', (e) => { const t = e.target; if (!state.dg || !t.dataset) return; if (t.dataset.dg !== undefined && t.type !== 'checkbox' && t.tagName !== 'SELECT') state.dg[t.dataset.dg] = t.value; });
+document.addEventListener('input', (e) => { const t = e.target; if (!state.dg || !t.dataset) return; if (t.dataset.dg !== undefined && t.type !== 'checkbox' && t.tagName !== 'SELECT') state.dg[t.dataset.dg] = t.value; if (t.dataset.dg === 'd') { const w = document.getElementById('dgProsl'), x = dgProslostTxt(t.value); if (w) { w.textContent = x; w.style.display = x ? '' : 'none'; } } });
 document.addEventListener('change', (e) => { const t = e.target; if (!state.dg || !t.dataset) return;
   if (t.dataset.dgpub) { const p = state.dg.pub, k = t.dataset.dgpub; state.dg.pub = t.checked ? [...new Set([...p, k])] : p.filter((x) => x !== k); return; }
   if (t.dataset.dg === undefined) return; const k = t.dataset.dg; state.dg[k] = t.type === 'checkbox' ? t.checked : k === 'gost' ? t.value === '1' : t.value; });
