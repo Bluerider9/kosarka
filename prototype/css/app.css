@@ -424,6 +424,7 @@ select.input option { color: #182454; background: #fff; font-family: inherit; }
 .pf-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 26px 18px 22px; }
 .pf-hero h2 { font-size: var(--fs-xl); font-weight: 900; margin-top: 8px; }
 .pf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+.pf-stats.dva { grid-template-columns: repeat(2, 1fr); }
 .pf-stats .card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px 6px; text-align: center; min-height: 74px; }
 .pf-stats b { font-size: var(--fs-xl); font-weight: 900; line-height: 1; }
 .pf-stats span:not(.chip) { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }

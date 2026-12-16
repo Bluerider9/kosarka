@@ -111,6 +111,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 - Vidljivost po ulozi: **admin** sve (uključujući OIB, e-mail, povijest uplata, uređivanje, fotografija, promjena grupe); **roditelj** njezin profil bez kontakta
   (adresa, članarina, potvrde, privole); **trener** grupe, osnovne podatke i kontakt roditelja, bez OIB-a i financija; **igračica** vlastiti profil (tab "Profil").
 - **Veličine (majica i noga):** kartica **"Moje veličine"** na profilu (roditelj i igračica, dijele isti podatak). Dok nisu upisane, vrijednosti pišu **"??"**, a kartica ima **crveni obrub**; bez dodatnog tekstualnog upozorenja (dovoljni su crveni obrub, crvena olovka i ??); ispod vrijednosti stoji **objašnjenje veličina** (116–128 = Kids XS, 140 = Kids M, 152 = Kids L, 164 = Kids XL; XS–XL odrasle; čarape 37–41 / 42–46 — **tablicu provjeriti**); **olovka (uredi) gore desno** otvara poseban prozor s padajućim izborima i "Spremi". **Veličine su zaseban okvir**, ne dio "Osobnih podataka"; admin i trener vide zaseban okvir "Veličine (Ormar)" samo za čitanje (— ako nisu upisane). Služe za odjevne predmete iz Ormara.
+- **Igračica ne vidi članarinu (17.12.):** na vlastitom profilu nema ni kartice Članarina ni statusa među brojkama (ostaju Dolaznost i Treninga); članarinu vide samo admin i roditelj.
 - Ulazi: admin → Članovi → red; roditelj → gumb "Profil" na kartici; trener → Dolasci → strelica uz ime; igračica → tab Profil.
 
 ## Novosti za roditelje
