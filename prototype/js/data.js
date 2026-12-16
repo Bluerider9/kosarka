@@ -96,12 +96,12 @@ const ORMAR_KATEGORIJE = ['Sve', 'Majice', 'Čarape', 'Torbe', 'Paketi'];
 const ORMAR = ORMAR_PODACI; // iz dumpa starog Ormara (migracija/ormar_iz_dumpa.py)
 const FALCOINI = { 1: 18.5, 2: 24.0, 3: 9.5, 4: 31.0, 5: 6.0, 6: 15.0, 7: 20.5, 8: 4.0, 9: 27.5, 10: 33.0, 11: 12.0, 12: 9.0 };
 const FALCOIN_POVIJEST = [
-  { dat: '21.11.', opis: 'Utakmica U14 — gostovanje', iznos: 2.5 },
-  { dat: '20.11.', opis: 'Trening U14', iznos: 1.0 },
-  { dat: '18.11.', opis: 'Trening U14', iznos: 1.0 },
+  { dat: '21.11.', opis: 'Dolazak na seniorsku utakmicu', iznos: 0.1 },
+  { dat: '20.11.', opis: 'Trening U14', iznos: 0.05 },
+  { dat: '18.11.', opis: 'Trening U14', iznos: 0.05 },
   { dat: '17.11.', opis: 'Nagrada: tjedni izazov', iznos: 3.0 },
   { dat: '14.11.', opis: 'Zamjena: Čarape "FLCN" bijele', iznos: -10.0 },
-  { dat: '13.11.', opis: 'Trening U14', iznos: 1.0 },
+  { dat: '13.11.', opis: 'Trening U14', iznos: 0.05 },
 ];
 // f = plaćeno Falcoinima (rezervirano pri narudžbi), gotovina = ostatak za naplatiti pri preuzimanju
 const NARUDZBE = [
