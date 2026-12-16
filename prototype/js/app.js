@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.125'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.126'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -363,7 +363,7 @@ const novUloge = (n) => n.uloge || ['roditelj', 'igracica', 'trener'];
 const novPublika = (n) => `${novGrupaOpis(n.grupa)} · ${novUloge(n).length === 3 && !novUloge(n).includes('fan') ? 'roditelji, igračice, treneri' : NOV_ULOGE.filter(([k]) => novUloge(n).includes(k)).map(([, l]) => l.toLowerCase()).join(', ')}`;
 /* Push obavijest za novost: dobivaju je SVI u klubu kojima je objava namijenjena (Svi = svi; objava za određenu grupu ili skupinu = samo oni). Šalje se pri objavi, ne pri ispravku. */
 const novPrimatelji = (n) => novUloge(n).filter((r) => (r === 'fan' ? n.grupa === 'Svi' : novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[r] || [], NOV_MOMC_ULOGE[r] || [])));
-const novPush = (n) => { const naslov = n.oznaka === 'Anketa' ? 'Nova anketa' : n.oznaka === 'Rezultat' ? 'Novi rezultat' : 'Nova novost'; const tekst = n.rez ? rezDomGost(n.rez) : n.naslov, nas = n.rez ? `#${n.rez.kat} #${n.rez.kolo}kolo` : naslov; novPrimatelji(n).forEach((r) => { OBAVIJESTI[r] = OBAVIJESTI[r] || []; notify(r, nas, tekst, null, null, n.id); }); };
+const novPush = (n) => { const naslov = n.oznaka === 'Anketa' ? 'Nova anketa' : n.oznaka === 'Rezultat' ? 'Novi rezultat' : 'Nova novost'; const tekst = n.rez ? rezDomGost(n.rez) : n.naslov, nas = n.rez ? `${n.rez.liga.replace(/ liga$/i, '')} · ${n.rez.kolo}. kolo` : naslov; novPrimatelji(n).forEach((r) => { OBAVIJESTI[r] = OBAVIJESTI[r] || []; notify(r, nas, tekst, null, null, n.id); }); };
 function novOd(g, uloge) { if (!uloge.includes('roditelj') && !uloge.includes('igracica')) return uloge.includes('trener') ? 3 : 0;
   const mm = MOMCADI.find((m) => NOV_MOM + m.naziv === g);
   const base = mm ? PLAYERS.filter((p) => !p.neaktivna && smijeIgrati(p).includes(mm)).length : g === 'Svi' ? 128 : g === 'Selekcija' ? GROUPS.filter((x) => SELEKCIJA_GRUPE.includes(x.ime)).reduce((a, x) => a + x.cl, 0) : (GROUPS.find((x) => x.ime === g) || { cl: 0 }).cl;
@@ -1459,10 +1459,10 @@ const strChip = (k) => (k.nasi !== undefined ? chip(`Strijelci ${strZbroj(k)} od
    Vide je svi (Svi grupe; roditelj, igračica, trener i Fan); bez imena strijelkinja jer Fan ne smije vidjeti djevojčice. */
 const novDatKljuc = (d) => d.split('.').slice(0, 3).reverse().join('-');
 const rezKat = (l) => l.naziv.replace(/ liga$/i, '').replace(/\s+/g, '');
-const rezTag = (t) => '#' + String(t).replace(/^ŽKK\s+/, '').replace(/[^\p{L}\p{N}]+/gu, '');
+const rezTag = (t) => String(t).replace(/^ŽKK\s+/, '');
 const rezLigaGen = (n) => /^(.*)a liga$/i.test(n) ? n.replace(/a liga$/i, 'e lige') : n;
 // prva rečenica se slaže sama; drugu (komentar utakmice) piše onaj tko upisuje rezultat (k.komentar)
-const rezRecenica = (l, k, ishod) => `U ${k.k}. kolu ${rezLigaGen(l.naziv)} upisali smo ${ishod === 'Pobjeda' ? '#pobjedu' : ishod === 'Poraz' ? '#poraz' : '#neriješeno'} ${ishod === 'Neriješeno' ? 'protiv' : 'od'} ekipe ${rezTag(k.prot)}.`;
+const rezRecenica = (l, k, ishod) => `U ${k.k}. kolu ${rezLigaGen(l.naziv)} upisali smo ${ishod === 'Pobjeda' ? 'pobjedu' : ishod === 'Poraz' ? 'poraz' : 'neriješeno'} ${ishod === 'Neriješeno' ? 'protiv' : 'od'} ekipe ${rezTag(k.prot)}.`;
 const novPodn = (n) => n.rez ? `<div class="nov-podn">${rezDomGost(n.rez)}</div>` : '';
 const REZ_PRIJEDLOG = 'Zašto? Jesu li se trudile, je li protivnik bio bolji, treba li istaknuti neku igračicu?';
 const rezDomGost = (z) => z.gost ? `${z.prot} ${z.njihovi} : ${z.nasi} Falcons` : `Falcons ${z.nasi} : ${z.njihovi} ${z.prot}`;
@@ -1472,7 +1472,7 @@ function rezNovost(l, k) {
   const w = +k.nasi > +k.njihovi, lo = +k.nasi < +k.njihovi, ishod = w ? 'Pobjeda' : lo ? 'Poraz' : 'Neriješeno';
   const n = { id, auto: true, oznaka: 'Rezultat', grupa: 'Svi', uloge: ['roditelj', 'igracica', 'trener', 'fan'], dat: isoDat(k.d), citalo: 0, od: 128,
     rez: { nasi: k.nasi, njihovi: k.njihovi, prot: k.prot, ishod, liga: l.naziv, kolo: k.k, gost: !!k.gost, kat: rezKat(l) },
-    naslov: `#${rezKat(l)} #${k.k}kolo`,
+    naslov: `${l.naziv.replace(/ liga$/i, '')} · ${k.k}. kolo`,
     tekst: `${rezRecenica(l, k, ishod)}${k.komentar && k.komentar.trim() ? ' ' + k.komentar.trim() : ''}` };
   if (i >= 0) { Object.assign(NOVOSTI[i], n, { citalo: NOVOSTI[i].citalo }); return; }
   NOVOSTI.push(n); NOVOSTI.sort((a, b) => novDatKljuc(b.dat).localeCompare(novDatKljuc(a.dat))); novPush(n);
