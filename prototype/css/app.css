@@ -1491,3 +1491,6 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .row.notif.new::before { content: ""; position: absolute; left: 4px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--red, #C04848); transition: opacity .7s ease; }
 .list .row.notif { border-bottom: 1px solid #dfe3ee; }
 .list .row.notif:last-child { border-bottom: 0; }
+
+.rez-auto { font-size: var(--fs-sm); color: var(--text); background: var(--navy-100, #eef1f8); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.rez-kom::placeholder { color: #aab2c3; opacity: 1; }

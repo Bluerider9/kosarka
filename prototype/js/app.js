@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.123'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.124'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -363,7 +363,7 @@ const novUloge = (n) => n.uloge || ['roditelj', 'igracica', 'trener'];
 const novPublika = (n) => `${novGrupaOpis(n.grupa)} · ${novUloge(n).length === 3 && !novUloge(n).includes('fan') ? 'roditelji, igračice, treneri' : NOV_ULOGE.filter(([k]) => novUloge(n).includes(k)).map(([, l]) => l.toLowerCase()).join(', ')}`;
 /* Push obavijest za novost: dobivaju je SVI u klubu kojima je objava namijenjena (Svi = svi; objava za određenu grupu ili skupinu = samo oni). Šalje se pri objavi, ne pri ispravku. */
 const novPrimatelji = (n) => novUloge(n).filter((r) => (r === 'fan' ? n.grupa === 'Svi' : novGrupaPogodi(n.grupa, NOV_GRUPE_ULOGE[r] || [], NOV_MOMC_ULOGE[r] || [])));
-const novPush = (n) => { const naslov = n.oznaka === 'Anketa' ? 'Nova anketa' : n.oznaka === 'Rezultat' ? 'Novi rezultat' : 'Nova novost'; novPrimatelji(n).forEach((r) => { OBAVIJESTI[r] = OBAVIJESTI[r] || []; notify(r, naslov, n.naslov, null, null, n.id); }); };
+const novPush = (n) => { const naslov = n.oznaka === 'Anketa' ? 'Nova anketa' : n.oznaka === 'Rezultat' ? 'Novi rezultat' : 'Nova novost'; const tekst = n.rez ? rezDomGost(n.rez) : n.naslov, nas = n.rez ? `#${n.rez.kat} #${n.rez.kolo}kolo` : naslov; novPrimatelji(n).forEach((r) => { OBAVIJESTI[r] = OBAVIJESTI[r] || []; notify(r, nas, tekst, null, null, n.id); }); };
 function novOd(g, uloge) { if (!uloge.includes('roditelj') && !uloge.includes('igracica')) return uloge.includes('trener') ? 3 : 0;
   const mm = MOMCADI.find((m) => NOV_MOM + m.naziv === g);
   const base = mm ? PLAYERS.filter((p) => !p.neaktivna && smijeIgrati(p).includes(mm)).length : g === 'Svi' ? 128 : g === 'Selekcija' ? GROUPS.filter((x) => SELEKCIJA_GRUPE.includes(x.ime)).reduce((a, x) => a + x.cl, 0) : (GROUPS.find((x) => x.ime === g) || { cl: 0 }).cl;
@@ -474,6 +474,7 @@ const bellBtn = (cls = '', attr = 'data-bell') => `<button class="cog bell ${cls
 const notifNovost = (n) => { if (n.novost) return n.novost; if (!/^(nova novost|nova anketa|novi rezultat)/i.test(n.naslov)) return null; const x = NOVOSTI.find((v) => v.naslov === n.tekst && !v.draft); return x ? x.id : null; };
 const notifCilj = (n, ul = uloga()) => {
   if (n.narudzba || n.rad) return 'akcija';
+  if (n.novost) { const r0 = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (r0) return `${r0}-novosti`; }
   const t = `${n.naslov} ${n.tekst}`.toLowerCase(), r = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (!r) return null;
   if (/^(nova novost|nova anketa|novi rezultat)/.test(n.naslov.toLowerCase())) return `${r}-novosti`;
   if (/falcoin|izazov|milestone|rad nije|narudžb/.test(t)) return r === 'igracica' ? 'igracica-falcoini' : r === 'trener' ? 'trener-danas' : 'roditelj-pocetna';
@@ -1457,14 +1458,21 @@ const strChip = (k) => (k.nasi !== undefined ? chip(`Strijelci ${strZbroj(k)} od
 /* Rezultat utakmice → automatska novost (admin ne piše ništa): nastaje čim su upisana oba rezultata, mijenja se s ispravkom, nestaje ako se rezultat obriše.
    Vide je svi (Svi grupe; roditelj, igračica, trener i Fan); bez imena strijelkinja jer Fan ne smije vidjeti djevojčice. */
 const novDatKljuc = (d) => d.split('.').slice(0, 3).reverse().join('-');
+const rezKat = (l) => l.naziv.replace(/ liga$/i, '').replace(/\s+/g, '');
+const rezTag = (t) => '#' + String(t).replace(/^ŽKK\s+/, '').replace(/[^\p{L}\p{N}]+/gu, '');
+const rezLigaGen = (n) => /^(.*)a liga$/i.test(n) ? n.replace(/a liga$/i, 'e lige') : n;
+// prva rečenica se slaže sama; drugu (komentar utakmice) piše onaj tko upisuje rezultat (k.komentar)
+const rezRecenica = (l, k, ishod) => `U ${k.k}. kolu ${rezLigaGen(l.naziv)} upisali smo ${ishod === 'Pobjeda' ? '#pobjedu' : ishod === 'Poraz' ? '#poraz' : '#neriješeno'} ${ishod === 'Neriješeno' ? 'protiv' : 'od'} ekipe ${rezTag(k.prot)}.`;
+const REZ_PRIJEDLOG = 'Zašto? Jesu li se trudile, je li protivnik bio bolji, treba li istaknuti neku igračicu?';
+const rezDomGost = (z) => z.gost ? `${z.prot} ${z.njihovi} : ${z.nasi} Falcons` : `Falcons ${z.nasi} : ${z.njihovi} ${z.prot}`;
 function rezNovost(l, k) {
   const id = 1000 + LIGE.indexOf(l) * 100 + k.k, i = NOVOSTI.findIndex((n) => n.id === id);
   if (k.nasi === undefined || k.njihovi === undefined || k.nasi === '' || k.njihovi === '') { if (i >= 0) NOVOSTI.splice(i, 1); return; }
   const w = +k.nasi > +k.njihovi, lo = +k.nasi < +k.njihovi, ishod = w ? 'Pobjeda' : lo ? 'Poraz' : 'Neriješeno';
   const n = { id, auto: true, oznaka: 'Rezultat', grupa: 'Svi', uloge: ['roditelj', 'igracica', 'trener', 'fan'], dat: isoDat(k.d), citalo: 0, od: 128,
-    rez: { nasi: k.nasi, njihovi: k.njihovi, prot: k.prot, ishod, liga: l.naziv, kolo: k.k },
+    rez: { nasi: k.nasi, njihovi: k.njihovi, prot: k.prot, ishod, liga: l.naziv, kolo: k.k, gost: !!k.gost, kat: rezKat(l) },
     naslov: `${ishod}: Falcons ${k.nasi} : ${k.njihovi} ${k.prot}`,
-    tekst: `${l.naziv}, ${k.k}. kolo: ${k.gost ? 'gostovanje kod' : 'doma protiv'} ŽKK ${k.prot}. Konačni rezultat Falcons ${k.nasi} : ${k.njihovi}${w ? ' — čestitamo ekipi na pobjedi!' : lo ? ' — idemo dalje, iduća utakmica je nova prilika.' : '.'}` };
+    tekst: `${rezRecenica(l, k, ishod)}${k.komentar && k.komentar.trim() ? ' ' + k.komentar.trim() : ''}` };
   if (i >= 0) { Object.assign(NOVOSTI[i], n, { citalo: NOVOSTI[i].citalo }); return; }
   NOVOSTI.push(n); NOVOSTI.sort((a, b) => novDatKljuc(b.dat).localeCompare(novDatKljuc(a.dat))); novPush(n);
 }
@@ -1506,6 +1514,7 @@ function popisSheet(lid) { state.popis = { lid, tekst: '', red: null }; modal(`<
 const strSheet = (key) => { const { l, k } = keloKolo(key), st = k.strijelci || []; state.strSheet = key;
   modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${l.naziv} · ${k.k}. kolo: rezultat i strijelci</h2><button class="btn ghost sm xbtn" data-strx aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="two" style="margin-bottom:12px"><div class="field"><label>Falcons</label><input class="input" type="number" min="0" inputmode="numeric" data-rez="${key}|nasi" value="${k.nasi ?? ''}"></div><div class="field"><label>${k.prot}</label><input class="input" type="number" min="0" inputmode="numeric" data-rez="${key}|njihovi" value="${k.njihovi ?? ''}"></div></div>
+    <div class="field" style="margin-bottom:12px"><label>Tekst objave (2 rečenice)</label><div class="rez-auto" data-rezauto="${key}">${rezRecenica(l, k, k.nasi === undefined || k.njihovi === undefined || k.nasi === '' ? 'Pobjeda' : +k.nasi > +k.njihovi ? 'Pobjeda' : +k.nasi < +k.njihovi ? 'Poraz' : 'Neriješeno')}</div><textarea class="input rez-kom" rows="3" data-rezkom="${key}" placeholder="${REZ_PRIJEDLOG}">${(k.komentar || '').replace(/</g, '&lt;')}</textarea><small class="meta">Prva rečenica se slaže sama, a drugu napiši ti. Neobavezno.</small></div>
     <table class="tbl"><thead><tr><th>Igračica</th><th>Koševi</th><th></th></tr></thead><tbody>${st.map((x, i) => `<tr><td><select class="input" data-strigr="${key}|${i}">${igrOpt(x.id)}</select></td><td><input class="input str-k" type="number" min="0" inputmode="numeric" data-strkos="${key}|${i}" value="${x.k}" aria-label="Koševi" style="width:80px"></td><td><button class="btn ghost sm" data-strdel="${key}|${i}" aria-label="Ukloni strijelca">${ic('trash', 16)}</button></td></tr>`).join('') || '<tr><td colspan="3" class="meta">Još nema strijelaca.</td></tr>'}</tbody></table>
     <div class="row" style="gap:8px;align-items:center;margin-top:12px"><button class="btn ghost sm" data-stradd="${key}">${ic('plus', 16)} Dodaj strijelca</button><span data-strsum2="${key}">${strChip(k)}</span><div class="grow"></div><button class="btn" data-strx>Gotovo</button></div>`); };
 const rezUnos = (l, k) => { const key = `${l.id}-${k.k}`, st = k.strijelci || [], zb = strZbroj(k), ima = k.nasi !== undefined && k.nasi !== '';
@@ -2218,11 +2227,12 @@ document.addEventListener('change', (e) => { const f = e.target.closest && e.tar
   if (er) er.textContent = ''; if (i) i.textContent = u.length ? `Objavu će vidjeti oko ${novOd(g, u)} osoba (${novGrupaOpis(g)}). Push obavijest stiže svima kojima je objava namijenjena.` : ''; });
 document.addEventListener('change', (e) => { const c = e.target; if (c.classList && c.classList.contains('pozg')) { state.pozG = [...document.querySelectorAll('.pozg:checked')].map((x) => x.value); c.closest('label').classList.toggle('on', c.checked); const n = $('#pozN'); if (n) n.innerHTML = `<b>${pozBroj()}</b> roditelja će dobiti poziv`; } });
 document.addEventListener('change', (e) => { if (e.target.id === 'vidFile') { const n = $('#vidName'); if (n && e.target.files[0]) n.textContent = e.target.files[0].name; } });
+document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset || !t.dataset.rezkom) return; const { l, k } = keloKolo(t.dataset.rezkom); k.komentar = t.value; rezNovost(l, k); });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return; let key;
   if (t.dataset.rez) { const [kk, f] = t.dataset.rez.split('|'), { k } = keloKolo(kk); key = kk; k[f] = t.value === '' ? undefined : Math.max(0, parseInt(t.value, 10) || 0); k.rez = k.nasi !== undefined && k.njihovi !== undefined ? k.nasi + ' : ' + k.njihovi : undefined; }
   else if (t.dataset.strigr) { const [kk, i] = t.dataset.strigr.split('|'); key = kk; keloKolo(kk).k.strijelci[+i].id = +t.value; }
   else if (t.dataset.strkos) { const [kk, i] = t.dataset.strkos.split('|'); key = kk; keloKolo(kk).k.strijelci[+i].k = Math.max(0, parseInt(t.value, 10) || 0); }
-  if (key) { const { l, k } = keloKolo(key); if (t.dataset.rez) rezNovost(l, k); } if (key) { const { k } = keloKolo(key), c = document.querySelector(`[data-kolochip="${key}"]`), z = document.querySelector(`[data-strsum="${key}"]`), z2 = document.querySelector(`[data-strsum2="${key}"]`); if (c) c.innerHTML = koloChip(k); if (z) z.innerHTML = strChip(k); if (z2) z2.innerHTML = strChip(k); } });
+  if (key) { const { l, k } = keloKolo(key); if (t.dataset.rez) { rezNovost(l, k); const a = document.querySelector(`[data-rezauto="${key}"]`); if (a) a.textContent = rezRecenica(l, k, k.nasi === undefined || k.njihovi === undefined ? 'Pobjeda' : +k.nasi > +k.njihovi ? 'Pobjeda' : +k.nasi < +k.njihovi ? 'Poraz' : 'Neriješeno'); } } if (key) { const { k } = keloKolo(key), c = document.querySelector(`[data-kolochip="${key}"]`), z = document.querySelector(`[data-strsum="${key}"]`), z2 = document.querySelector(`[data-strsum2="${key}"]`); if (c) c.innerHTML = koloChip(k); if (z) z.innerHTML = strChip(k); if (z2) z2.innerHTML = strChip(k); } });
 document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset || t.dataset.inv === undefined) return; const [ix, pr] = t.dataset.inv.split('|'), r = KLUB_INVENTAR[+ix]; r.kol[pr] = Math.max(0, parseInt(t.value, 10) || 0);
   document.querySelectorAll(`[data-invtot="${ix}"]`).forEach((el) => { el.textContent = invUk(r); }); });
 document.addEventListener('input', (e) => { if (e.target.id === 'kasnMin') e.target.style.background = kasnBoja(parseInt(e.target.value, 10) || 0); });
