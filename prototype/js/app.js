@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.137'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.138'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -487,7 +487,7 @@ const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? 
 const markRead = () => { (OBAVIJESTI[uloga()] || []).forEach((n) => (n.nova = false)); document.querySelectorAll('.bell .nb').forEach((x) => x.remove()); };
 // QR dolasci na događaje (17.12.): za poseban trening/događaj FLC ne dodjeljuje sustav sam; admin dobiva popis skeniranih i sam određuje iznos.
 const QR_DOGADAJI = [{ naziv: 'Turnir u Samoboru', dat: '15.11.', ids: [2, 3, 4, 5, 7], dodijeljeno: null }];
-const QR_TIPOVI = [['trening', 'Trening'], ['utakmica', 'Seniorska utakmica'], ['dogadjaj', 'Događaj']];
+const QR_TIPOVI = [['utakmica', 'Seniorska utakmica'], ['dogadjaj', 'Događaj']]; // trening nema QR: dolasci se bilježe u Dolascima
 const qrNaziv = () => (state.qrNaziv || '').trim() || 'Poseban trening / događaj';
 const awarded = {}, awardedIznos = {}; // awardedIznos: koliko je dodijeljeno za dolazak (kašnjenje nosi manje)
 // Automatski bonusi (17.12.): tjedan 0,10 i mjesec 1,00 za igračice bez izostanka; dodjeljuje se jednom po razdoblju.
@@ -851,7 +851,7 @@ function scanSheet() {
     <small class="proto-only">Samo u prototipu: u pravoj aplikaciji se ovdje otvara kamera.</small>`, 'm-top');
 }
 function scanResult() {
-  const tip = state.qrTip || 'trening';
+  const tip = state.qrTip || 'utakmica';
   if (tip === 'dogadjaj') {
     const nz = qrNaziv(); let d = QR_DOGADAJI.find((x) => x.naziv === nz && x.dodijeljeno === null);
     if (d && d.ids.includes(IGR_ID)) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak na „${nz}“ je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
@@ -859,13 +859,9 @@ function scanResult() {
     d.ids.push(IGR_ID);
     overlay(`<div class="scan-res">${ic('check', 34)}</div><h2>Dolazak spremljen!</h2><p>${nz}<br>Bodove za ovaj događaj naknadno dodjeljuje admin.</p><button class="btn red block" data-fxclose>Super</button>`, 'm-top'); return;
   }
-  const kl = tip === 'utakmica' ? 'skenUtk' : 'skenirano', op = tip === 'utakmica' ? 'Dolazak na seniorsku utakmicu' : 'Trening U14 · 17:30';
-  if (state[kl]) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ${tip === 'utakmica' ? 'ovu utakmicu' : 'ovaj trening'} je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
-  if (tip === 'utakmica') { const n = pravilo('utakmica'); state.skenUtk = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: op, iznos: n });
-    overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div><p>Seniorska utakmica<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`, 'm-top'); return; }
-  const n = pravilo('trening'); state.skenirano = true; awarded[IGR_ID] = true; awardedIznos[IGR_ID] = n; att[IGR_ID] = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Trening U14 · 17:30', iznos: n });
-  overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div>
-    <p>U14 · OŠ Ante Kovačića · 17:30<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`, 'm-top');
+  if (state.skenUtk) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ovu utakmicu je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
+  const n = pravilo('utakmica'); state.skenUtk = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Dolazak na seniorsku utakmicu', iznos: n });
+  overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div><p>Seniorska utakmica<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`, 'm-top');
 }
 const notifyRodZadatak = (n, v) => notify('roditelj', 'Ana je ispunila tjedni izazov', `${jeRad(IZAZOV) ? `Trener je odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}. ` : ''}Ana je osvojila ${fmt(n)} ${FLC}.`, null, jeRad(IZAZOV) && v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, nagrada: n, ok: true } : null);
 const notifyRodNeuspjeh = (v) => notify('roditelj', 'Ana nije ispunila tjedni izazov', `Trener nije odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}, pa je izazov zaključan do idućeg tjedna.`, null, v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, ok: false } : null);
@@ -1079,7 +1075,7 @@ const SCREENS = {
     tabs: tabbar('trener', TRENER_TABS, 'danas'),
     body: `<div class="section-title">Danas</div>` +
       (TRENINZI[TODAY].filter((t) => t.g !== 'SEN').map((t) => `<div class="card stack">${trenRow(t, chip('8 igračica', 'navy'))}
-        <div class="row" style="gap:10px"><button class="btn grow" data-go="trener-dolasci">${ic('check', 18)} Dolasci</button><button class="btn red grow" data-go="trener-qr">${ic('qr', 18)} QR za dolazak</button></div></div>`).join('')) +
+        <div class="row" style="gap:10px"><button class="btn grow" data-go="trener-dolasci">${ic('check', 18)} Dolasci</button></div></div>`).join('')) +
       `<div class="section-title">Utakmica</div>` + utkTrenerKartica() + novostiTeaser('trener') +
       `<div class="section-title">Ovaj tjedan</div>
        <div class="card"><div class="row spread"><div><h3>Dolaznost</h3><div class="meta">Prosjek tvojih grupa</div></div><b style="font-size:var(--fs-xl);font-weight:900">84%</b></div>
@@ -1088,9 +1084,9 @@ const SCREENS = {
   'trener-novosti': () => novostiScreen('trener', tabbar('trener', TRENER_TABS, 'novosti')),
   'igracica-novosti': () => novostiScreen('igracica', tabbar('igracica', IGRACICA_TABS, 'novosti')),
   'trener-qr': () => {
-    const tipovi = QR_TIPOVI, tip = state.qrTip || 'trening';
+    const tipovi = QR_TIPOVI, tip = state.qrTip || 'utakmica';
     return {
-      header: mHeader('QR za dolazak', tip === 'trening' ? 'U14 · Uto 24.11. · 17:30' : tip === 'utakmica' ? 'Seniorska utakmica' : ((state.qrNaziv || '').trim() || 'Događaj')),
+      header: mHeader('QR za dolazak', tip === 'utakmica' ? 'Seniorska utakmica' : ((state.qrNaziv || '').trim() || 'Događaj')),
       tabs: tabbar('trener', TRENER_TABS, 'danas'),
       body: `<a class="link back pf-back" data-go="trener-danas">← Danas</a>
         <div class="seg2">${tipovi.map(([k, l]) => `<button type="button" class="${tip === k ? 'on' : ''}" data-qrtip="${k}">${l}</button>`).join('')}</div>
@@ -1303,7 +1299,7 @@ const SCREENS = {
     header: mHeader(SEKCIJA_FALCOIN, 'Skupljaj Falcoine i mijenjaj ih u Ormaru'),
     tabs: tabbar('igracica', IGRACICA_TABS, 'falcoini'),
     body: `<div class="card fc-hero compact"><button type="button" class="fc-help" data-flchelp aria-label="Što je FLC?">?</button><div class="fc-top">${coinSvg(36)}<div class="fc-main"><div class="fc-line"><div class="fc-num">${fmt(saldo())}</div><span class="fc-cur">${FLC}</span></div><small class="fc-eur2">= ${fmt(saldo())} € u Ormaru</small></div><button type="button" class="fc-ormar" data-go="igracica-ormar" aria-label="Uđi u klupski Ormar">${ic('bag', 24)}<span>Ormar</span></button></div>
-        <button class="btn red block sm" data-scan>${ic('qr', 18)} Skeniraj QR za dolazak</button></div>
+        <button class="btn red block sm" data-scan>${ic('qr', 18)} Skeniraj QR kod</button></div>
       ${izazovKartica()}${zeljaKartica()}
       <div class="section-title">Povijest zarađenih FLC-a</div>${falcoiniHistory()}`,
   }),
@@ -1966,7 +1962,7 @@ const ADMIN = {
           ${d.dodijeljeno === null ? `<div class="row" style="gap:8px">${coinSvg(18)}<input class="input fc-in" type="number" min="0" step="0.01" inputmode="decimal" value="0.50" id="dogAmt${i}"><button class="btn sm" data-dogdodijeli="${i}">Dodijeli svima</button></div>` : `<div class="meta">Dodijeljeno ${fmt(d.dodijeljeno)} ${FLC} svakoj od ${d.ids.length} igračica.</div>`}</div>`).join('') : '<div class="meta">Još nema skeniranih događaja.</div>'; })()}
         <div class="meta" style="line-height:1.6">Trener pri izradi QR-a izabere "Događaj" i upiše naziv. Sustav ne dodjeljuje bodove sam; ovdje vidiš tko je skenirao i sam upišeš iznos.</div></div>
       <div class="card pf-sec"><h4>Kako se bilježi dolazak</h4>
-        <div class="meta" style="line-height:1.6">Trener otvori QR za termin u svojoj aplikaciji, igračice ga skeniraju u svojoj. Kod vrijedi samo za taj termin, a igračica po terminu dobije bodove jednom. Trener može dolazak označiti i ručno.</div>
+        <div class="meta" style="line-height:1.6">Dolazak na trening trener bilježi u Dolascima i bodovi se dodjeljuju sami. QR kod služi samo za seniorsku utakmicu i događaje: trener ga otvori u svojoj aplikaciji, igračice ga skeniraju u svojoj, a bodove po terminu dobiju jednom.</div>
         <div class="meta" style="line-height:1.6;margin-top:8px"><b>Tjedni i mjesečni bonus dodjeljuju se sami:</b> na kraju tjedna (nedjelja) odnosno mjeseca sustav provjeri izostanke i svakoj igračici bez izostanka upiše bonus; po razdoblju samo jednom. Svaki izostanak prekida niz, i kraći i dulji, pa i opravdani.</div>
         <div class="row proto-only" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm proto-only" data-bonus="tjedan">Prototip: zaključi tjedan</button><button class="btn ghost sm proto-only" data-bonus="mjesec">Prototip: zaključi mjesec</button></div></div>
     </div>`,
@@ -2008,7 +2004,7 @@ const ROLES = [['start', 'Početna'], ['prijava', 'Javna prijava'], ['trener', '
 const SKRIVENO = ['start', 'prijava']; // gotovo (13.12.): Početna i Javna prijava skrivene iz prototipne trake; ekrani i kod ostaju (odjava, linkovi iz mailova)
 const GOTOVO = ['start', 'prijava']; // gotovi ekrani: zeleni tabovi u prototipnoj traci (privremeno)
 const DEFAULT_SCREEN = { start: 'login', trener: 'danas', roditelj: 'pocetna', igracica: 'pocetna', fan: 'pocetna', prijava: 'forma', admin: 'pregled' };
-const state = { dan: TODAY, bio: false, citanoPo: {}, zelje: [(ORMAR.find((a) => a.ime.startsWith('Ruksak')) || {}).id].filter(Boolean), izPrikl: false, izPriklIduci: false, zadFaza: 'aktivan', izTjedan: null, mfTab: 'izazov', admMj: { y: 2026, m: 10 }, admDan: '2026-11-24', skenirano: false, qrTip: 'trening' };
+const state = { dan: TODAY, bio: false, citanoPo: {}, zelje: [(ORMAR.find((a) => a.ime.startsWith('Ruksak')) || {}).id].filter(Boolean), izPrikl: false, izPriklIduci: false, zadFaza: 'aktivan', izTjedan: null, mfTab: 'izazov', admMj: { y: 2026, m: 10 }, admDan: '2026-11-24', skenirano: false, qrTip: 'utakmica' };
 let toastT;
 
 function toast(msg) {
