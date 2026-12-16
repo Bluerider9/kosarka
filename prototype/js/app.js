@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.136'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.137'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -485,6 +485,10 @@ const notifCilj = (n, ul = uloga()) => {
 };
 const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? `<div class="list">${l.map((n) => { const c = notifCilj(n); return `<div class="row notif ${n.nova ? 'new' : ''} ${c ? 'go' : ''}" ${c ? `data-notgo="${l.indexOf(n)}"` : ''}><div class="grow"><h3 style="font-size:var(--fs-sm)">${n.naslov}</h3><div class="meta" style="color:var(--text)">${n.tekst}</div><div class="n-vr">${n.vr}</div>${n.narudzba ? `<button class="btn sm" style="margin-top:8px" data-notord="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.rad ? `<button class="btn sm" style="margin-top:8px" data-notrad="${l.indexOf(n)}">Pogledaj</button>` : ''}</div>${c ? `<span class="n-go">${ic('chev', 18)}</span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta" style="text-align:center;padding:12px 0">Nema obavijesti.</p>'; };
 const markRead = () => { (OBAVIJESTI[uloga()] || []).forEach((n) => (n.nova = false)); document.querySelectorAll('.bell .nb').forEach((x) => x.remove()); };
+// QR dolasci na događaje (17.12.): za poseban trening/događaj FLC ne dodjeljuje sustav sam; admin dobiva popis skeniranih i sam određuje iznos.
+const QR_DOGADAJI = [{ naziv: 'Turnir u Samoboru', dat: '15.11.', ids: [2, 3, 4, 5, 7], dodijeljeno: null }];
+const QR_TIPOVI = [['trening', 'Trening'], ['utakmica', 'Seniorska utakmica'], ['dogadjaj', 'Događaj']];
+const qrNaziv = () => (state.qrNaziv || '').trim() || 'Poseban trening / događaj';
 const awarded = {}, awardedIznos = {}; // awardedIznos: koliko je dodijeljeno za dolazak (kašnjenje nosi manje)
 // Automatski bonusi (17.12.): tjedan 0,10 i mjesec 1,00 za igračice bez izostanka; dodjeljuje se jednom po razdoblju.
 // Prototip: izostanci ranijih tjedana u mjesecu su izmišljeni (MJ_IZOSTANCI); u pravoj aplikaciji to računa poslužitelj (nedjelja 23:59 / zadnji dan mjeseca).
@@ -847,7 +851,18 @@ function scanSheet() {
     <small class="proto-only">Samo u prototipu: u pravoj aplikaciji se ovdje otvara kamera.</small>`, 'm-top');
 }
 function scanResult() {
-  if (state.skenirano) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ovaj trening je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
+  const tip = state.qrTip || 'trening';
+  if (tip === 'dogadjaj') {
+    const nz = qrNaziv(); let d = QR_DOGADAJI.find((x) => x.naziv === nz && x.dodijeljeno === null);
+    if (d && d.ids.includes(IGR_ID)) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak na „${nz}“ je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
+    if (!d) { d = { naziv: nz, dat: 'Danas', ids: [], dodijeljeno: null }; QR_DOGADAJI.unshift(d); }
+    d.ids.push(IGR_ID);
+    overlay(`<div class="scan-res">${ic('check', 34)}</div><h2>Dolazak spremljen!</h2><p>${nz}<br>Bodove za ovaj događaj naknadno dodjeljuje admin.</p><button class="btn red block" data-fxclose>Super</button>`, 'm-top'); return;
+  }
+  const kl = tip === 'utakmica' ? 'skenUtk' : 'skenirano', op = tip === 'utakmica' ? 'Dolazak na seniorsku utakmicu' : 'Trening U14 · 17:30';
+  if (state[kl]) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ${tip === 'utakmica' ? 'ovu utakmicu' : 'ovaj trening'} je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
+  if (tip === 'utakmica') { const n = pravilo('utakmica'); state.skenUtk = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: op, iznos: n });
+    overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div><p>Seniorska utakmica<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`, 'm-top'); return; }
   const n = pravilo('trening'); state.skenirano = true; awarded[IGR_ID] = true; awardedIznos[IGR_ID] = n; att[IGR_ID] = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Trening U14 · 17:30', iznos: n });
   overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div>
     <p>U14 · OŠ Ante Kovačića · 17:30<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`, 'm-top');
@@ -1073,16 +1088,17 @@ const SCREENS = {
   'trener-novosti': () => novostiScreen('trener', tabbar('trener', TRENER_TABS, 'novosti')),
   'igracica-novosti': () => novostiScreen('igracica', tabbar('igracica', IGRACICA_TABS, 'novosti')),
   'trener-qr': () => {
-    const tipovi = [['trening', 'Trening'], ['utakmica', 'Utakmica']];
+    const tipovi = QR_TIPOVI, tip = state.qrTip || 'trening';
     return {
-      header: mHeader('QR za dolazak', 'U14 · Uto 24.11. · 17:30'),
+      header: mHeader('QR za dolazak', tip === 'trening' ? 'U14 · Uto 24.11. · 17:30' : tip === 'utakmica' ? 'Seniorska utakmica' : ((state.qrNaziv || '').trim() || 'Događaj')),
       tabs: tabbar('trener', TRENER_TABS, 'danas'),
       body: `<a class="link back pf-back" data-go="trener-danas">← Danas</a>
-        <div class="seg2">${tipovi.map(([k, l]) => `<button type="button" class="${state.qrTip === k ? 'on' : ''}" data-qrtip="${k}">${l}</button>`).join('')}</div>
+        <div class="seg2">${tipovi.map(([k, l]) => `<button type="button" class="${tip === k ? 'on' : ''}" data-qrtip="${k}">${l}</button>`).join('')}</div>
+        ${tip === 'dogadjaj' ? `<div class="field"><label>Naziv događaja</label><input class="input" data-qrnaziv placeholder="npr. Turnir u Samoboru" value="${(state.qrNaziv || '').replace(/"/g, '&quot;')}"></div>` : ''}
         <div class="card qr-card"><div class="qr-frame" id="qrKod" data-qrstart>${qrSvg(qrBr)}</div>
           <div class="qr-timer"><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--silver-100)" stroke-width="3"/><circle id="qrArc" cx="18" cy="18" r="16" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="100.5" stroke-dashoffset="${(1 - qrOstalo / QR_TRAJANJE) * 100.5}" transform="rotate(-90 18 18)" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/></svg><span>Novi kod za <b id="qrOdb">${qrOstalo}</b> s</span></div>
           <div class="meta">Igračice skeniraju kod u aplikaciji. Kod se sam mijenja svakih ${QR_TRAJANJE} sekundi.</div>
-          <div class="fc-badge">${fc('+' + fmt(pravilo(state.qrTip)), 18)}<span>po igračici</span></div></div>
+          ${tip === 'dogadjaj' ? '<div class="meta">Bodove za događaj naknadno dodjeljuje admin, na temelju popisa skeniranih.</div>' : `<div class="fc-badge">${fc('+' + fmt(pravilo(tip)), 18)}<span>po igračici</span></div>`}</div>
         <div class="card"><div class="row spread"><h3>Skenirano</h3><b id="qrN" style="font-weight:900">5 / 8</b></div><div class="progress" style="margin-top:10px"><i style="width:62%"></i></div>
           <div class="meta" style="margin-top:10px">Kod vrijedi samo za ovaj termin. Tko nema mobitel, označi ga ručno u Dolascima.</div></div>`,
     };
@@ -1945,6 +1961,10 @@ const ADMIN = {
         <div class="two"><div class="field"><label>Razlog</label><input class="input" id="fcWhy" placeholder="npr. pomoć na turniru"></div><div class="field"><label>Iznos</label><input class="input" id="fcAmt" type="number" min="0" step="0.01" inputmode="decimal" value="1.50"></div></div>
         <div class="row" style="gap:10px"><button class="btn grow" data-fcgive="1">Dodijeli</button><button class="btn ghost grow" data-fcgive="-1">Oduzmi</button></div>
         <small class="err" id="fcErr" style="color:var(--navy)">${(() => { const m = state.fcMsg || ''; state.fcMsg = ''; return m; })()}</small></div>
+      <div class="card pf-sec"><h4>Dolasci na događaje (QR)</h4>${(() => { const l = QR_DOGADAJI; return l.length ? l.map((d, i) => `<div style="margin-bottom:14px"><div class="row spread"><b>${d.naziv}</b><span class="meta">${d.dat} · skenirano ${d.ids.length}</span></div>
+          <div class="row" style="flex-wrap:wrap;gap:6px;margin:8px 0">${d.ids.map((id) => `<span class="chip">${(PLAYERS.find((p) => p.id === id) || { ime: '?' }).ime}</span>`).join('')}</div>
+          ${d.dodijeljeno === null ? `<div class="row" style="gap:8px">${coinSvg(18)}<input class="input fc-in" type="number" min="0" step="0.01" inputmode="decimal" value="0.50" id="dogAmt${i}"><button class="btn sm" data-dogdodijeli="${i}">Dodijeli svima</button></div>` : `<div class="meta">Dodijeljeno ${fmt(d.dodijeljeno)} ${FLC} svakoj od ${d.ids.length} igračica.</div>`}</div>`).join('') : '<div class="meta">Još nema skeniranih događaja.</div>'; })()}
+        <div class="meta" style="line-height:1.6">Trener pri izradi QR-a izabere "Događaj" i upiše naziv. Sustav ne dodjeljuje bodove sam; ovdje vidiš tko je skenirao i sam upišeš iznos.</div></div>
       <div class="card pf-sec"><h4>Kako se bilježi dolazak</h4>
         <div class="meta" style="line-height:1.6">Trener otvori QR za termin u svojoj aplikaciji, igračice ga skeniraju u svojoj. Kod vrijedi samo za taj termin, a igračica po terminu dobije bodove jednom. Trener može dolazak označiti i ručno.</div>
         <div class="meta" style="line-height:1.6;margin-top:8px"><b>Tjedni i mjesečni bonus dodjeljuju se sami:</b> na kraju tjedna (nedjelja) odnosno mjeseca sustav provjeri izostanke i svakoj igračici bez izostanka upiše bonus; po razdoblju samo jednom. Svaki izostanak prekida niz, i kraći i dulji, pa i opravdani.</div>
@@ -2249,6 +2269,7 @@ document.addEventListener('submit', (e) => {
   const p = { id: Date.now(), dat: '24.11.2026.', ...d, rod: datIso(d.rod), foto: false, status: 'ceka', dup, ...(post ? { postojeci: true, adresa: pr.adresa, pbr: pr.pbr, mjesto: pr.mjesto, mob: pr.mob } : {}) };
   prijave.unshift(p); state.zadnja = p; location.hash = 'prijava-poslano';
 });
+document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.qrnaziv !== undefined) state.qrNaziv = t.value; });
 document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.protdv) { const [id, i] = t.dataset.protdv.split('-'); PROTIVNICI.find((k) => k.id === +id).dvorane[+i] = t.value.trim(); } });
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-dgsheet]')) { dgSheet(); return; }
@@ -2622,6 +2643,10 @@ document.addEventListener('click', (e) => {
   if (pr) { state.profil = +pr.dataset.profil; const u = location.hash.slice(1).split('-')[0]; location.hash = u === 'admin' ? 'admin-profil' : `${u}-igracica`; return; }
   if (e.target.closest('[data-bell]')) { if (document.querySelector('.m-overlay.m-top')) return; overlay(`<div class="row spread" style="margin-bottom:6px"><h2 data-notpanel>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); setTimeout(() => { const pn = document.querySelector('.m-overlay.m-top:not(.closing) [data-notpanel]'); if (pn) { markRead(); document.querySelectorAll('.m-overlay.m-top .row.notif.new').forEach((x) => x.classList.remove('new')); } }, 1000); return; }
   if (e.target.closest('[data-bell-admin]')) { modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Obavijesti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`); markRead(); return; }
+  const dgd = e.target.closest('[data-dogdodijeli]'); if (dgd) { const d = QR_DOGADAJI[+dgd.dataset.dogdodijeli], v = r2(parseFloat(document.getElementById('dogAmt' + dgd.dataset.dogdodijeli).value) || 0);
+    if (!(v > 0)) { toast('Upiši iznos veći od 0'); return; } d.dodijeljeno = v; d.ids.forEach((id) => { FALCOINI[id] = r2((FALCOINI[id] || 0) + v); });
+    if (d.ids.includes(IGR_ID)) { FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: d.naziv, iznos: v }); notify('igracica', 'Falcoini za događaj', `Dobila si +${fmt(v)} ${FLC} za dolazak na „${d.naziv}“.`); notify('roditelj', 'Falcoini za događaj', `Ana je dobila +${fmt(v)} ${FLC} za dolazak na „${d.naziv}“.`); }
+    render(); toast(`Dodijeljeno ${fmt(v)} ${FLC} za ${d.ids.length} igračica`); return; }
   const bnz = e.target.closest('[data-bonus]'); if (bnz) { const msg = zakljuciBonus(bnz.dataset.bonus); render(); toast(msg); return; }
   if (e.target.closest('[data-attsave]')) {
     const lista = PLAYERS.slice(0, 8); let dano = 0, vraceno = 0, zbroj = 0;
