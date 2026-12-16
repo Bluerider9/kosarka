@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.119'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.120'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1815,24 +1815,24 @@ let EMBLEM_DATA = '';
 fetch(EMBLEM).then((r) => r.text()).then((t) => { EMBLEM_DATA = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(t))); setTimeout(() => { try { render(); } catch (e) {} }, 0); }).catch(() => {});
 const rezXml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const rezSlikaCache = {};
-function rezSlika(z) {
+function rezSlika(z, sredina) {
   const pr = PROTIVNICI.find((x) => x.naziv === z.prot), logo = pr && pr.logo, boja = z.ishod === 'Pobjeda' ? '#3FA66B' : z.ishod === 'Poraz' ? '#C04848' : '#B4C0CC';
-  const kljuc = [z.nasi, z.njihovi, z.prot, z.ishod, z.liga, z.kolo, logo ? logo.length + logo.slice(-24) : '', EMBLEM_DATA ? 1 : 0].join('|');
+  const kljuc = [z.nasi, z.njihovi, z.prot, z.ishod, z.liga, z.kolo, logo ? logo.length + logo.slice(-24) : '', EMBLEM_DATA ? 1 : 0, sredina ? 'c' : ''].join('|');
   if (rezSlikaCache[kljuc]) return rezSlikaCache[kljuc];
   const ini = z.prot.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 3).toUpperCase(), nm = z.prot.length > 16 ? 19 : z.prot.length > 12 ? 22 : 26;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1838"/><stop offset="1" stop-color="#26376f"/></linearGradient></defs>
-<rect width="1280" height="720" fill="url(#b)"/><rect y="700" width="1280" height="20" fill="${boja}"/>
+<rect width="1280" height="720" fill="url(#b)"/><rect y="700" width="1280" height="20" fill="${boja}"/><g transform="translate(${sredina ? -192 : 0} 0)">
 <text x="820" y="255" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="30" letter-spacing="9" fill="${boja}">${rezXml(z.ishod.toUpperCase())}</text>
 <text x="820" y="370" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="100" fill="#fff">${+z.nasi} : ${+z.njihovi}</text>
 <text x="820" y="425" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="600" font-size="26" fill="#B4C0CC">${rezXml(z.liga)} · ${z.kolo}. kolo</text>
 <circle cx="520" cy="340" r="95" fill="#fff"/>${EMBLEM_DATA ? `<image x="440" y="260" width="160" height="160" preserveAspectRatio="xMidYMid meet" xlink:href="${EMBLEM_DATA}" href="${EMBLEM_DATA}"/>` : ''}
 <circle cx="1145" cy="340" r="95" fill="#fff"/>${logo ? `<image x="1073" y="268" width="144" height="144" preserveAspectRatio="xMidYMid meet" xlink:href="${logo}" href="${logo}"/>` : `<text x="1145" y="372" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="72" fill="#182454">${rezXml(ini)}</text>`}
 <text x="520" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">ŽKK FALCONS</text>
-<text x="1145" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="${nm}" fill="#fff">${rezXml(z.prot.toUpperCase())}</text></svg>`;
+<text x="1145" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="${nm}" fill="#fff">${rezXml(z.prot.toUpperCase())}</text></g></svg>`;
   return (rezSlikaCache[kljuc] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
 }
 // sredina = otvorena objava (naslovnica centrirana); na kartici u popisu sadržaj je pomaknut udesno jer se topi u bijelu podlogu
-const novostSlika = (n, sredina) => n.foto || (n.rez ? rezSlika(n.rez) : `assets/novosti/${NOV_SLIKA[n.oznaka] || 'fotografiranje'}${sredina ? '-c' : ''}.svg`);
+const novostSlika = (n, sredina) => n.foto || (n.rez ? rezSlika(n.rez, sredina) : `assets/novosti/${NOV_SLIKA[n.oznaka] || 'fotografiranje'}${sredina ? '-c' : ''}.svg`);
 const NOV_FOTO_INFO = 'Preporučeno 1280 × 720 px (omjer 16:9), JPG ili PNG. Fotografija se sama izreže na taj omjer i smanji na 1280 × 720 px.';
 // učitava sliku, izreže na 16:9 i smanji na 1280×720 (JPEG); cb(dataUrl, izvornaŠirina, izvornaVisina)
 function novFotoObradi(file, cb) { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
