@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.135'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.136'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -490,7 +490,7 @@ const awarded = {}, awardedIznos = {}; // awardedIznos: koliko je dodijeljeno za
 // Prototip: izostanci ranijih tjedana u mjesecu su izmišljeni (MJ_IZOSTANCI); u pravoj aplikaciji to računa poslužitelj (nedjelja 23:59 / zadnji dan mjeseca).
 const MJ_IZOSTANCI = { 3: 1 }; // Mia: jedan izostanak ranije u mjesecu
 const bonusDano = { tjedan: {}, mjesec: {} };
-const bezIzostankaTjedan = (p) => { if (p.id === IGR_ID) return !Object.keys(DOLAZAK_TJEDAN).some((k) => k.includes('-U14-') && DOLAZAK_TJEDAN[k] === 'ne'); return att[p.id] !== false; };
+const bezIzostankaTjedan = (p) => { if (p.id === IGR_ID) return !Object.keys(DOLAZAK_TJEDAN).some((k) => k.includes('-U14-') && DOLAZAK_TJEDAN[k] === 'ne') && ![0, 1, 2, 3, 4, 5, 6].some((i) => izPokriva(i) && (TRENINZI[i] || []).some((t) => t.g === 'U14')); return att[p.id] !== false; };
 function zakljuciBonus(vrsta) {
   const k = vrsta === 'mjesec' ? 'mjesec' : 'tjedan', n = pravilo(k), lista = PLAYERS.slice(0, 8); let dano = 0, vecIma = 0, zbroj = 0;
   lista.forEach((p) => {
@@ -1947,7 +1947,7 @@ const ADMIN = {
         <small class="err" id="fcErr" style="color:var(--navy)">${(() => { const m = state.fcMsg || ''; state.fcMsg = ''; return m; })()}</small></div>
       <div class="card pf-sec"><h4>Kako se bilježi dolazak</h4>
         <div class="meta" style="line-height:1.6">Trener otvori QR za termin u svojoj aplikaciji, igračice ga skeniraju u svojoj. Kod vrijedi samo za taj termin, a igračica po terminu dobije bodove jednom. Trener može dolazak označiti i ručno.</div>
-        <div class="meta" style="line-height:1.6;margin-top:8px"><b>Tjedni i mjesečni bonus dodjeljuju se sami:</b> na kraju tjedna (nedjelja) odnosno mjeseca sustav provjeri izostanke i svakoj igračici bez izostanka upiše bonus; po razdoblju samo jednom. Opravdani izostanak (dulji izostanak) ne kvari bonus.</div>
+        <div class="meta" style="line-height:1.6;margin-top:8px"><b>Tjedni i mjesečni bonus dodjeljuju se sami:</b> na kraju tjedna (nedjelja) odnosno mjeseca sustav provjeri izostanke i svakoj igračici bez izostanka upiše bonus; po razdoblju samo jednom. Svaki izostanak prekida niz, i kraći i dulji, pa i opravdani.</div>
         <div class="row proto-only" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm proto-only" data-bonus="tjedan">Prototip: zaključi tjedan</button><button class="btn ghost sm proto-only" data-bonus="mjesec">Prototip: zaključi mjesec</button></div></div>
     </div>`,
   ormar: () => `<div class="page-head"><div><h1>Webshop</h1><div class="sub">Artikli za zamjenu i narudžbe</div></div><div class="grow"></div>
