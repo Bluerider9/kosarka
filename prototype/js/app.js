@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.130'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.131'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2070,17 +2070,32 @@ function optSheet() {
   overlay(optHtml('main'), 'm-top');
   const sh = dev.querySelector('.m-overlay.m-top .m-sheet'); if (sh) sh.classList.add('opts');
 }
-function optAdmin() {
-  modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Opcije</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+function optAdminHtml(v = 'main') {
+  const X = `<button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button>`;
+  if (v === 'main') {
+    return `<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Opcije</h2>${X}</div>
     <div class="opt-list">
-      <div class="opt-row" data-toast="Moj profil — sljedeći korak"><span class="grow">Moj profil</span>${ic('chev', 18)}</div>
-      <div class="opt-row" data-loz="zamjena"><span class="grow">Promijeni lozinku</span>${ic('chev', 18)}</div>
-      <div class="opt-row" data-toast="Postavke kluba: grupe, škole, sezone — sljedeći korak"><span class="grow">Postavke kluba<small>Grupe, popis škola, sezone</small></span>${ic('chev', 18)}</div>
-      <div class="opt-row" data-toast="Korisnici i uloge — sljedeći korak"><span class="grow">Korisnici i uloge<small>Treneri, administratori</small></span>${ic('chev', 18)}</div>
-      <div class="opt-row" data-toast="Predlošci e-mailova — sljedeći korak"><span class="grow">Predlošci e-mailova</span>${ic('chev', 18)}</div>
+      ${optRed('Moj profil', '', 'data-optva="profil"')}
+      ${optRed('Sigurnost', '', 'data-optva="sig"')}
+      ${optRed('Upute za instalaciju app-a', '', 'data-optva="upute"')}
+      ${optRed('Predlošci e-mailova', '', 'data-toast="Predlošci e-mailova — sljedeći korak"')}
+      ${optRed('Pravila privatnosti', '', 'data-privacy')}
       <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
-    </div>`);
+    </div>`;
+  }
+  const naslov = { profil: 'Moj profil', sig: 'Sigurnost', upute: 'Upute za instalaciju app-a' }[v];
+  const tijelo = v === 'profil'
+    ? `<div class="card stack" style="box-shadow:none;background:#f4f6fb"><div class="row"><div class="avatar">MK</div><div class="grow"><h3>Mislav Kokotović</h3><div class="meta">Administrator i trener</div></div></div>
+        <div class="meta">E-mail<br><b>mislav.kokotovic@example.com</b></div></div>`
+    : v === 'sig'
+      ? `<div class="opt-list">${optRed('Promijeni lozinku', '', 'data-loz="zamjena"')}
+          <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div></div>`
+      : `<div class="stack" style="gap:10px"><div class="meta">Dodaj ${APP_NAME} na početni zaslon pa se otvara kao obična aplikacija.</div>
+          <b style="font-size:13px">Android</b>${OPT_STEP(1, 'Otvori aplikaciju u Chromeu ili drugom pregledniku (npr. Samsung Internet)')}${OPT_STEP(2, 'U izborniku ⋮ odaberi <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>')}
+          <b style="font-size:13px">iPhone</b>${OPT_STEP(1, 'Otvori aplikaciju u <b>Safariju</b> (ne u drugom pregledniku)')}${OPT_STEP(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div>`;
+  return `<div class="row spread" style="margin-bottom:6px"><button class="btn ghost sm" data-optva="main">‹ Opcije</button>${X}</div><h2 style="font-size:var(--fs-xl);margin-bottom:8px">${naslov}</h2>${tijelo}`;
 }
+function optAdmin() { modal(optAdminHtml('main')); }
 // prijava: 5 pogrešnih lozinki = hlađenje 20 minuta (po e-mailu; poruka je ista bez obzira postoji li račun)
 const LOGIN_POKUSAJA = 5, LOGIN_HLADENJE = 20 * 60 * 1000;
 function loginMsg(html, proto) { const m = $('#loginMsg'); if (!m) return; m.hidden = !html; m.innerHTML = html || ''; clearInterval(state.lockT); }
@@ -2277,6 +2292,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-opt]')) { if (document.querySelector('.m-overlay.m-top')) return; optSheet(); return; }
   if (e.target.closest('[data-opt-admin]')) { optAdmin(); return; }
   if (e.target.closest('[data-optclose]') || e.target.classList.contains('opt')) { const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); return; }
+  const ova = e.target.closest('[data-optva]'); if (ova) { const sh = document.querySelector('.modal .sheet'); if (sh) sh.innerHTML = optAdminHtml(ova.dataset.optva); return; }
   const ov = e.target.closest('[data-optv]'); if (ov) { const sh = document.querySelector('.m-overlay.m-top .m-sheet'); if (sh) sh.innerHTML = optHtml(ov.dataset.optv); return; }
   const ob = e.target.closest('[data-optbio]');
   if (ob) { state.bio = !state.bio; ob.classList.toggle('on', state.bio); return; }
