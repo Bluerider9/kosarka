@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.126'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.127'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1021,7 +1021,7 @@ function ormarGrid() {
       <button class="btn ${ima ? 'red' : 'ghost'} sm block" data-redeem="${a.id}">Izaberi</button></div>`; }).join('')}</div>`;
 }
 /* ---------- TRENER ---------- */
-const TRENER_TABS = [['danas', 'Danas', 'home'], ['dolasci', 'Dolasci', 'check'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['profil', 'Profil', 'user']];
+const TRENER_TABS = [['danas', 'Danas', 'home'], ['dolasci', 'Dolasci', 'check'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news']];
 const najavljeno = (p) => p.id === IGR_ID && state.rsvp === 'ne';
 const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
 const attSeg = (p) => { const s = att[p.id] ? (kasn[p.id] ? 'kasni' : 'da') : 'ne';
@@ -1430,7 +1430,7 @@ function fanRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px
   <label class="check"><input type="checkbox" id="fanPriv"><span>Pristajem na obradu e-maila i imena u svrhu praćenja kluba, u skladu s <a class="link" data-privacy>pravilima privatnosti</a>.</span></label>
   <div class="err" id="fanErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
   <button class="btn red block" data-fanposalji disabled>Registriraj se</button>`); }
-const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['profil', 'Profil', 'user']];
+const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin']];
 
 /* ---------- ADMIN (desktop) ---------- */
 const novihNarudzbi = () => NARUDZBE.filter((n) => n.st === 'čeka').length;
@@ -2030,7 +2030,7 @@ function optSheet() {
   const dev = $('.device'); if (!dev || dev.querySelector('.m-overlay.m-top')) return;
   overlay(`<div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="opt-list">
-      <div class="opt-row" data-toast="Moj profil — sljedeći korak"><span class="grow">Moj profil</span>${ic('chev', 18)}</div>
+      <div class="opt-row" ${['igracica', 'trener'].includes(uloga()) ? `data-go="${uloga()}-profil"` : 'data-toast="Moj profil — sljedeći korak"'}><span class="grow">Moj profil</span>${ic('chev', 18)}</div>
       <div class="opt-row" data-loz="zamjena"><span class="grow">Promijeni lozinku</span>${ic('chev', 18)}</div>
       <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div>
       <div class="opt-row" data-toast="Upute za instalaciju — sljedeći korak"><span class="grow">Upute za instalaciju aplikacije</span>${ic('chev', 18)}</div>
