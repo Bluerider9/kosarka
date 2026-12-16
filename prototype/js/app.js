@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.138'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.139'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1773,7 +1773,7 @@ function pogled(key, cfg) {
 }
 
 /* ---------- Klub (admin): dvorane, osoblje, inventar ---------- */
-const KLUB_TABOVI = [['grupe', 'Trening grupe', () => GROUPS.length], ['momcadi', 'Momčadi', () => MOMCADI.length], ['treninzi', 'Raspored treninga', () => Object.values(TRENINZI).reduce((a, l) => a + l.length, 0)], ['dvorane', 'Dvorane kluba', () => DVORANE_KLUB.length], ['osoblje', 'Osoblje kluba', () => KLUB_OSOBLJE.length], ['inventar', 'Inventar kluba', () => KLUB_INVENTAR.length], ['lige', 'Natjecanja', () => LIGE.length], ['protivnici', 'Protivnici', () => PROTIVNICI.length]];
+const KLUB_TABOVI = [['grupe', 'Trening grupe', () => GROUPS.length], ['momcadi', 'Momčadi', () => MOMCADI.length], ['treninzi', 'Raspored treninga', () => Object.values(TRENINZI).reduce((a, l) => a + l.length, 0)], ['dvorane', 'Dvorane kluba', () => DVORANE_KLUB.length], ['osoblje', 'Osoblje kluba', () => KLUB_OSOBLJE.length], ['inventar', 'Inventar kluba', () => KLUB_INVENTAR.length], ['lige', 'Natjecanja', () => LIGE.length], ['protivnici', 'Protivnici', () => PROTIVNICI.length], ['mailovi', 'E-mailovi', () => MAIL_PREDLOSCI.length]];
 const KLUB_PROSTORI = ['Skladište', ...DVORANE_KLUB];
 const invUk = (r) => Object.values(r.kol).reduce((a, b) => a + (+b || 0), 0);
 const STANJE_INV = { dobro: ['dobro', 'ok'], istrošeno: ['istrošeno', 'warn'], 'za zamjenu': ['za zamjenu', 'danger'] };
@@ -1783,9 +1783,40 @@ function treningTablica() {
     cols: [{ id: 'dan', label: 'Dan', val: (r) => r.dan, html: (r) => `<b>${r.dan}</b>` }, { id: 'vr', label: 'Vrijeme', val: (r) => r.vr }, { id: 'g', label: 'Grupa', val: (r) => r.g, html: (r) => chip(r.g, 'navy') },
       { id: 'dv', label: 'Dvorana', val: (r) => r.dv }, { id: 'tr', label: 'Trener', val: (r) => r.tr }] });
 }
+// E-mailovi (admin, Klub → E-mailovi): popis svih automatskih mailova s pregledom; tekst je za sada samo za čitanje (uređivanje dolazi s pravom aplikacijom)
+const MAIL_PRIM = { ...SAMPLE, ime: 'Tia', prezime: 'Lončar', email: 'loncar.tia@example.com', dodijeljeno: 'U14', status: 'odobreno', roditelji: ['loncar.tia@example.com'], emailIgr: 'tia.loncar@example.com', razlog: 'Duplikat prijave' };
+const MAIL_IGR = { ...MAIL_PRIM, tip: 'igr', email: 'tia.loncar@example.com' };
+const MAIL_PREDLOSCI = [
+  { sk: 'Registracija roditelja', naziv: 'Zaprimili smo prijavu', kada: 'Odmah nakon slanja javnog obrasca', tko: 'Roditelj', fn: () => primljenoMail(MAIL_PRIM) },
+  { sk: 'Registracija roditelja', naziv: 'Prijava je potvrđena', kada: 'Admin potvrdi prijavu (novi roditelj); link vrijedi 7 dana', tko: 'Roditelj', fn: () => mailPreview(MAIL_PRIM) },
+  { sk: 'Registracija roditelja', naziv: 'Djevojčica dodana na postojeći račun', kada: 'Admin potvrdi prijavu za roditelja koji već ima račun', tko: 'Roditelj 1 i roditelj 2', fn: () => mailPreview({ ...MAIL_PRIM, postojeci: true }) },
+  { sk: 'Registracija roditelja', naziv: 'Dobrodošli u Falcons obitelj', kada: 'Roditelj postavi lozinku (s pismom predsjednika samo novom roditelju)', tko: 'Roditelj', fn: () => dobrodoslicaMail(MAIL_PRIM) },
+  { sk: 'Registracija roditelja', naziv: 'Prijava odbijena', kada: 'Admin odbije prijavu (uz razlog)', tko: 'Roditelj', fn: () => odbijenoMail(MAIL_PRIM) },
+  { sk: 'Registracija roditelja', naziv: 'Poziv postojećim roditeljima', kada: 'Admin pošalje pozive (Članovi → Pošalji pozive); link vrijedi 30 dana', tko: 'Postojeći roditelj', fn: () => pozivMail() },
+  { sk: 'Registracija roditelja', naziv: 'Dobro došli u SOKO (pozvani roditelj)', kada: 'Pozvani roditelj postavi lozinku', tko: 'Postojeći roditelj', fn: () => pozivDoMail() },
+  { sk: 'Registracija roditelja', naziv: 'Podsjetnik: lozinka nije postavljena', kada: '3 dana nakon potvrde ili poziva (jednom)', tko: 'Roditelj', fn: () => podsjetnikMail(false) },
+  { sk: 'Registracija igračice', naziv: 'Igračica želi vlastiti račun', kada: 'Mlađa igračica pošalje zahtjev; potvrđuje roditelj (rok 7 dana)', tko: 'Roditelj', fn: () => roditeljIgrMail(MAIL_IGR) },
+  { sk: 'Registracija igračice', naziv: 'Zahtjev nije potvrđen', kada: 'Roditelj odbije zahtjev igračice', tko: 'Igračica', fn: () => igrOdbijenoMail(MAIL_IGR, false) },
+  { sk: 'Registracija igračice', naziv: 'Zahtjev je istekao', kada: 'Roditelj ne odgovori u 7 dana', tko: 'Igračica', fn: () => igrOdbijenoMail(MAIL_IGR, true) },
+  { sk: 'Račun i sigurnost', naziv: 'Zaboravljena lozinka', kada: 'Korisnik zatraži novu lozinku; link vrijedi 1 sat', tko: 'Vlasnik računa', fn: () => zaboravljenaMail() },
+  { sk: 'Račun i sigurnost', naziv: 'Lozinka je promijenjena', kada: 'Nakon svake promjene lozinke', tko: 'Vlasnik računa', fn: () => lozPromijenjenaMail() },
+  { sk: 'Račun i sigurnost', naziv: 'Pokušaj prijave (blokada)', kada: '5 pogrešnih lozinki zaredom', tko: 'Vlasnik računa', fn: () => blokadaMail() },
+  { sk: 'Račun i sigurnost', naziv: 'Potvrdite novi e-mail', kada: 'Admin promijeni e-mail računa; link vrijedi 7 dana', tko: 'Nova adresa', fn: () => emailNoviMail('nova.adresa@example.com') },
+  { sk: 'Račun i sigurnost', naziv: 'E-mail računa je promijenjen', kada: 'Admin promijeni e-mail računa', tko: 'Stara adresa', fn: () => emailStariMail('stara.adresa@example.com', 'nova.adresa@example.com') },
+  { sk: 'Prijatelji kluba', naziv: 'Potvrdi svoj e-mail', kada: 'Odmah nakon registracije Fana; link vrijedi 24 sata', tko: 'Prijatelj kluba', fn: () => fanPotvrdaMail('Ivo', 'ivo.matic@example.com') },
+  { sk: 'Prijatelji kluba', naziv: 'Hvala što nas pratiš', kada: 'Fan potvrdi e-mail', tko: 'Prijatelj kluba', fn: () => fanMail('Ivo') },
+  { sk: 'Prijatelji kluba', naziv: 'Podsjetnik: potvrdi e-mail', kada: '3 dana nakon registracije bez potvrde (jednom)', tko: 'Prijatelj kluba', fn: () => fanPodsjetnikMail('Ivo', 'ivo.matic@example.com') },
+  { sk: 'Prijatelji kluba', naziv: 'Registracija je istekla', kada: '7 dana bez potvrde; račun se briše', tko: 'Prijatelj kluba', fn: () => fanIstekloMail('Ivo') },
+];
+const mailPredmet = (h) => { const m = /Predmet:\s*([^<]*)/.exec(h); return m ? m[1].trim() : '—'; };
+const mailovi_Tablica = () => pogled('klub-mailovi', { lepeza: false, samoTablica: true, lnaslov: 'E-mailovi', title: 'naziv', empty: 'Nema mailova.', rows: MAIL_PREDLOSCI, lsub: (r) => r.tko,
+  cols: [{ id: 'naziv', label: 'E-mail', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'sk', label: 'Skupina', val: (r) => r.sk, html: (r) => chip(r.sk, 'navy') },
+    { id: 'kada', label: 'Kada se šalje', val: (r) => r.kada }, { id: 'tko', label: 'Primatelj', val: (r) => r.tko },
+    { id: 'pred', label: 'Predmet', val: (r) => { try { return mailPredmet(r.fn()); } catch (x) { return '—'; } } },
+    { id: 'pr', label: '', val: () => '', html: (r) => `<button type="button" class="btn ghost sm" data-mailpred="${MAIL_PREDLOSCI.indexOf(r)}">Pogledaj</button>` }] });
 function klubScreen() {
-  const t = state.klubTab || 'grupe', nov = { grupe: 'Nova trening grupa', momcadi: 'Nova momčad', treninzi: 'Novi termin treninga', dvorane: 'Nova dvorana', osoblje: 'Nova osoba', inventar: 'Nova stavka', protivnici: 'Novi klub' }[t];
-  const tijelo = t === 'lige' ? ligeTijelo() : t === 'protivnici' ? ADMIN.__protTijelo() : t === 'grupe' ? ADMIN.__grupeTijelo() : t === 'momcadi' ? momcadiTablica() : t === 'treninzi' ? treningTablica() : t === 'dvorane' ? pogled('klub-dvorane', { lepeza: false, samoTablica: true, lnaslov: 'Dvorane', title: 'naziv', empty: 'Nema dvorana.', lsub: (r) => r.vrsta, rows: DVORANE_KLUB.map((n) => ({ naziv: n, vrsta: /^OŠ/.test(n) ? 'Školska dvorana' : 'Klupska dvorana', adresa: '—', cijena: '—', kontakt: '—' })),
+  const t = state.klubTab || 'grupe', nov = { grupe: 'Nova trening grupa', momcadi: 'Nova momčad', treninzi: 'Novi termin treninga', dvorane: 'Nova dvorana', osoblje: 'Nova osoba', inventar: 'Nova stavka', protivnici: 'Novi klub', mailovi: 'Novi e-mail' }[t];
+  const tijelo = t === 'lige' ? ligeTijelo() : t === 'protivnici' ? ADMIN.__protTijelo() : t === 'grupe' ? ADMIN.__grupeTijelo() : t === 'mailovi' ? mailovi_Tablica() : t === 'momcadi' ? momcadiTablica() : t === 'treninzi' ? treningTablica() : t === 'dvorane' ? pogled('klub-dvorane', { lepeza: false, samoTablica: true, lnaslov: 'Dvorane', title: 'naziv', empty: 'Nema dvorana.', lsub: (r) => r.vrsta, rows: DVORANE_KLUB.map((n) => ({ naziv: n, vrsta: /^OŠ/.test(n) ? 'Školska dvorana' : 'Klupska dvorana', adresa: '—', cijena: '—', kontakt: '—' })),
       cols: [{ id: 'naziv', label: 'Dvorana', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'vrsta', label: 'Vrsta', val: (r) => r.vrsta, html: (r) => chip(r.vrsta, 'navy') }, { id: 'adresa', label: 'Adresa', val: (r) => r.adresa },
         { id: 'cijena', label: 'Cijena najma / sat', val: (r) => r.cijena }, { id: 'kontakt', label: 'Kontakt dvorane', val: (r) => r.kontakt }] })
     : t === 'osoblje' ? pogled('klub-osoblje', { lepeza: false, samoTablica: true, lnaslov: 'Osoblje', title: 'ime', empty: 'Nema osoblja.', lav: (r) => `<span class="lep-ini">${ini(r.ime)}</span>`, lsub: (r) => r.uloga, lchip: (r) => chip(r.status, r.status === 'aktivan' ? 'ok' : 'warn'), rows: KLUB_OSOBLJE,
@@ -1798,7 +1829,7 @@ function klubScreen() {
         { id: 'uk', label: 'Ukupno u klubu', val: (r) => invUk(r), html: (r) => `<b class="inv-uk" data-invtot="${KLUB_INVENTAR.indexOf(r)}">${invUk(r)}</b> kom` },
         { id: 'stanje', label: 'Stanje', val: (r) => r.stanje, html: (r) => chip(...STANJE_INV[r.stanje]) },
         ...KLUB_PROSTORI.map((p) => ({ id: 'p_' + p, label: p.replace(/^OŠ /, ''), val: (r) => r.kol[p] || 0, html: (r) => `<input class="input inv-in" type="number" min="0" step="1" inputmode="numeric" value="${r.kol[p] || 0}" data-inv="${KLUB_INVENTAR.indexOf(r)}|${p}" aria-label="${p}">` }))] });
-  return `<div class="page-head"><div><h1>Klub</h1><div class="sub">Grupe, raspored treninga, dvorane, osoblje, inventar, natjecanja i protivnici</div></div><div class="grow"></div>${t === 'lige' ? `<button class="btn ghost" data-ligasnova>${ic('plus', 18)} Novo natjecanje</button><button class="btn" data-ligakolo style="margin-left:10px">${ic('plus', 18)} Dodaj kolo</button>` : `<button class="btn" ${t === 'inventar' ? 'data-invnova' : t === 'protivnici' ? 'data-protnovi' : `data-toast="${nov} — sljedeći korak"`}>${ic('plus', 18)} ${nov}</button>`}</div>
+  return `<div class="page-head"><div><h1>Klub</h1><div class="sub">Grupe, raspored treninga, dvorane, osoblje, inventar, natjecanja, protivnici i e-mailovi</div></div><div class="grow"></div>${t === 'mailovi' ? '' : t === 'lige' ? `<button class="btn ghost" data-ligasnova>${ic('plus', 18)} Novo natjecanje</button><button class="btn" data-ligakolo style="margin-left:10px">${ic('plus', 18)} Dodaj kolo</button>` : `<button class="btn" ${t === 'inventar' ? 'data-invnova' : t === 'protivnici' ? 'data-protnovi' : `data-toast="${nov} — sljedeći korak"`}>${ic('plus', 18)} ${nov}</button>`}</div>
     <div class="baza-tabs" role="tablist">${KLUB_TABOVI.map(([k, l, n]) => `<button type="button" role="tab" class="${k === t ? 'on' : ''}" data-klubtab="${k}">${l}<span>${n()}</span></button>`).join('')}</div>${tijelo}`;
 }
 
@@ -2113,7 +2144,6 @@ function optAdminHtml(v = 'main') {
       ${optRed('Moj profil', '', 'data-optva="profil"')}
       ${optRed('Sigurnost', '', 'data-optva="sig"')}
       ${optRed('Upute za instalaciju app-a', '', 'data-optva="upute"')}
-      ${optRed('Predlošci e-mailova', '', 'data-toast="Predlošci e-mailova — sljedeći korak"')}
       ${optRed('Pravila privatnosti', '', 'data-privacy')}
       <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
     </div>`;
@@ -2451,6 +2481,7 @@ document.addEventListener('click', (e) => {
     <div class="prot-up"><div id="protPrev"><span class="prot-logo ph lg">?</span></div><label class="btn ghost sm">${ic('upload', 16)} Učitaj logotip<input type="file" accept="image/*" hidden data-protnovilogo></label></div>
     <button class="btn block" data-protspremi>Spremi klub</button><button class="btn ghost block" data-close>Odustani</button>`); return; }
   if (e.target.closest('[data-protspremi]')) { const n = $('#protNaziv').value.trim(); if (!n) { toastIn('Upiši naziv kluba'); return; } PROTIVNICI.push({ id: Date.now(), naziv: n, grad: $('#protGrad').value.trim() || '—', logo: state.protNoviLogo || null, dvorane: [...document.querySelectorAll('.protdvn')].map((x) => x.value.trim()) }); closeModal(); render(); toastIn('Klub dodan'); return; }
+  const mpr = e.target.closest('[data-mailpred]'); if (mpr) { const m = MAIL_PREDLOSCI[+mpr.dataset.mailpred]; modal(`<div class="meta" style="margin-bottom:10px"><b>${m.naziv}</b> · ${m.kada} · primatelj: ${m.tko}</div>${m.fn()}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   const ktab = e.target.closest('[data-klubtab]'); if (ktab) { state.klubTab = ktab.dataset.klubtab; render(); return; }
   const ltab = e.target.closest('[data-ligatab]'); if (ltab) { state.ligaTab = ltab.dataset.ligatab; render(); return; }
   const lkb = e.target.closest('[data-kolouk]'); if (lkb) { const [li, ki] = lkb.dataset.kolouk.split('-'); const L = LIGE.find((x) => x.id === li); if (L.id === UTAKMICA.kolo.liga && +ki === UTAKMICA.kolo.k) { toastIn('Ovo kolo je povezano s idućom utakmicom'); return; } L.kola = L.kola.filter((x) => x.k !== +ki); render(); return; }
@@ -2656,7 +2687,11 @@ document.addEventListener('click', (e) => {
           notify('igracica', 'Ispravak dolaska', `Dolazak na trening U14 (24.11.) je ispravljen, ${fmt(n)} Falcoin je oduzet.`); } }
     });
     DOLAZAK_TJEDAN['1-U14-17:30'] = att[IGR_ID] ? (kasn[IGR_ID] || 'da') : 'ne';
-    toastIn(dano || vraceno ? `Spremljeno · dodijeljeno ${fmt(zbroj)} Falcoina za ${dano} ${dano === 1 ? 'igračicu' : 'igračica'}${vraceno ? `, vraćeno ${vraceno}` : ''}` : 'Dolasci spremljeni — nema promjena'); return;
+    // ispravak dolaska nakon dodijeljenog bonusa: izostanak prekida niz pa se bonus automatski poništava
+    let bonVraceno = 0;
+    lista.forEach((p) => { if (bezIzostankaTjedan(p)) return; ['tjedan', 'mjesec'].forEach((k) => { const n = bonusDano[k][p.id]; if (!n) return; delete bonusDano[k][p.id]; FALCOINI[p.id] = r2(Math.max(0, FALCOINI[p.id] - n)); bonVraceno++;
+      if (p.id === IGR_ID) { FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Bonus poništen (izostanak) · ${k === 'tjedan' ? 'cijeli tjedan' : 'cijeli mjesec'}`, iznos: -n }); notify('igracica', 'Bonus poništen', `Dolazak je ispravljen u izostanak pa je bonus za ${k === 'tjedan' ? 'cijeli tjedan' : 'cijeli mjesec'} (−${fmt(n)} ${FLC}) poništen.`); notify('roditelj', 'Bonus poništen', `${p.ime} ima ispravljen izostanak pa je bonus za ${k === 'tjedan' ? 'cijeli tjedan' : 'cijeli mjesec'} (−${fmt(n)} ${FLC}) poništen.`); } }); });
+    toastIn(dano || vraceno || bonVraceno ? `Spremljeno · dodijeljeno ${fmt(zbroj)} Falcoina za ${dano} ${dano === 1 ? 'igračicu' : 'igračica'}${vraceno ? `, vraćeno ${vraceno}` : ''}${bonVraceno ? `, poništeno bonusa: ${bonVraceno}` : ''}` : 'Dolasci spremljeni — nema promjena'); return;
   }
   const rs = e.target.closest('[data-rsvp]');
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
