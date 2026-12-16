@@ -1473,3 +1473,7 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .m-overlay.m-top .m-sheet { animation: downIn .55s cubic-bezier(.22,.7,.25,1); }
 .m-overlay.m-top.closing { animation: fadeOut .48s ease forwards; }
 .m-overlay.m-top.closing .m-sheet { animation: upOut .48s cubic-bezier(.45,.05,.55,.95) forwards; }
+.row.notif { transition: background .7s ease; position: relative; }
+.row.notif.go { cursor: pointer; }
+.row.notif .n-go { align-self: center; color: var(--muted); }
+.device:has(.m-overlay.m-top) .app-header .cog { pointer-events: none; }
