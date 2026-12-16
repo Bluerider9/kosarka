@@ -1465,3 +1465,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 @keyframes downIn { from { transform: translateY(-100%); } to { transform: none; } }
 @keyframes upOut { from { transform: none; } to { transform: translateY(-100%); } }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+.m-overlay.m-top { overflow: hidden; border-radius: 0 0 28px 28px; }
+.m-overlay.m-top .m-sheet { padding-top: 14px; }
