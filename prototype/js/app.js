@@ -34,6 +34,7 @@ const ICON = {
   heart: '<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>',
   bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h3M20 18v3"/>',
+  news: '<path d="M5 4h11a1 1 0 0 1 1 1v14H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   finger: '<path d="M12 11v3a8 8 0 0 1-1.5 4.7M7 11a5 5 0 0 1 10 0v2a13 13 0 0 1-1.2 5.4M3.5 9.5A9 9 0 0 1 20.5 9.5M12 15a17 17 0 0 1-1.2 4.7M7 14.5a21 21 0 0 1-.7 4"/>',
   cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M7 2v3M11 2v3M15 2v3"/>',
@@ -125,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-15.111'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.112'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -778,7 +779,7 @@ const novostiZa = (ul = uloga()) => novostiRoditelj(ul);
 const NOV_AUTO_CITANO = []; // automatske novosti o rezultatima koje su u prototipu već pročitane
 const citanoSet = (ul = uloga()) => (state.citanoPo[ul] = state.citanoPo[ul] || new Set([3, 4, ...NOV_AUTO_CITANO]));
 const neprocitano = (ul = uloga()) => novostiZa().filter((n) => !citanoSet(ul).has(n.id)).length;
-const novostiTeaser = (ul) => `<div class="card news-teaser" data-go="${ul}-novosti"><div class="row spread"><div class="row" style="gap:8px"><span class="pin">${ic('bell', 14)}</span><h3>Novosti</h3></div>${neprocitano() ? chip(neprocitano() + ' novo', 'warn') : ''}</div>
+const novostiTeaser = (ul) => `<div class="card news-teaser" data-go="${ul}-novosti"><div class="row spread"><div class="row" style="gap:8px"><span class="pin">${ic('news', 14)}</span><h3>Novosti</h3></div>${neprocitano() ? chip(neprocitano() + ' novo', 'warn') : ''}</div>
   <div class="meta" style="margin-top:6px">${(novostiZa()[0] || { naslov: 'Nema novosti' }).naslov}</div></div>`;
 const novostiScreen = (ul, tabs) => ({
   header: mHeader('Novosti', neprocitano() ? `${neprocitano()} nepročitano` : 'Sve pročitano'),
@@ -788,7 +789,7 @@ function novostCard(n) {
   const nova = !citanoSet().has(n.id), sl = novostSlika(n);
   return `<div class="card news ${nova ? 'unread' : ''}" data-news="${n.id}">
     <div class="news-img"><img src="${sl}" alt=""></div>
-    <div class="news-info"><div class="row" style="gap:8px">${n.pin ? `<span class="pin">${ic('bell', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
+    <div class="news-info"><div class="row" style="gap:8px">${n.pin ? `<span class="pin">${ic('pin', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
       <h3>${nova ? '<i class="dot"></i>' : ''}${n.naslov}</h3><span class="meta">${n.dat}</span>
       <span class="more">${n.anketa ? 'Odgovori na anketu' : 'Otvori'} ›</span></div></div>`;
 }
@@ -1007,7 +1008,7 @@ function ormarGrid() {
       <button class="btn ${ima ? 'red' : 'ghost'} sm block" data-redeem="${a.id}">Izaberi</button></div>`; }).join('')}</div>`;
 }
 /* ---------- TRENER ---------- */
-const TRENER_TABS = [['danas', 'Danas', 'home'], ['dolasci', 'Dolasci', 'check'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'bell'], ['profil', 'Profil', 'user']];
+const TRENER_TABS = [['danas', 'Danas', 'home'], ['dolasci', 'Dolasci', 'check'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['profil', 'Profil', 'user']];
 const najavljeno = (p) => p.id === IGR_ID && state.rsvp === 'ne';
 const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
 const attSeg = (p) => { const s = att[p.id] ? (kasn[p.id] ? 'kasni' : 'da') : 'ne';
@@ -1294,7 +1295,7 @@ const SCREENS = {
     body: rasporedScreen(['U14'], true, [], 'igracica'),
   }),
 };
-const RODITELJ_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'bell'], ['clanarina', 'Članarina', 'wallet'], ['potvrde', 'Potvrde', 'file']];
+const RODITELJ_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'news'], ['clanarina', 'Članarina', 'wallet'], ['potvrde', 'Potvrde', 'file']];
 /* ---------- FAN (navijač): novosti za fanove, raspored i rezultati kluba, Ormar uz plaćanje gotovinom ---------- */
 const FAN_TABS = [['pocetna', 'Početna', 'home'], ['kalendar', 'Kalendar', 'cal'], ['podrska', 'Podrži', 'heart'], ['ormar', 'Ormar', 'bag']];
 const fanIme = () => (FANOVI[0] ? FANOVI[0].ime.trim().split(/\s+/)[0] : '');  /* ime prijatelja kluba (u prototipu: zadnje registrirani) */
@@ -1416,11 +1417,11 @@ function fanRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px
   <label class="check"><input type="checkbox" id="fanPriv"><span>Pristajem na obradu e-maila i imena u svrhu praćenja kluba, u skladu s <a class="link" data-privacy>pravilima privatnosti</a>.</span></label>
   <div class="err" id="fanErr" style="color:var(--red);font-size:var(--fs-sm)"></div>
   <button class="btn red block" data-fanposalji disabled>Registriraj se</button>`); }
-const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'bell'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['profil', 'Profil', 'user']];
+const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['profil', 'Profil', 'user']];
 
 /* ---------- ADMIN (desktop) ---------- */
 const novihNarudzbi = () => NARUDZBE.filter((n) => n.st === 'čeka').length;
-const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'bell'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder'], ['clanarine', 'Članarine', 'wallet']];
+const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder'], ['clanarine', 'Članarine', 'wallet']];
 const memberRows = (q = '', g = 'Sve') => PLAYERS.filter((p) =>
   (g === 'Sve' || p.grupe.some((x) => x.startsWith(g))) && p.ime.toLowerCase().includes(q.toLowerCase()))
   .map((p) => `<tr class="click" data-profil="${p.id}"><td><div class="who">${av(p, 'sm')}${p.ime}</div></td><td>${p.god}.</td>
@@ -1827,7 +1828,7 @@ function novFotoObradi(file, cb) { const r = new FileReader(); r.onload = () => 
   cb(c.toDataURL('image/jpeg', 0.82), im.width, im.height); }; im.src = r.result; }; r.readAsDataURL(file); }
 const novostCover = (n) => `<div class="nov-cover"><img src="${novostSlika(n)}" alt=""></div>`;
 const novostKartica = (n) => `<button type="button" class="card news nov-adm ${n.draft ? 'nov-draft' : ''}" data-novotv="${n.id}">${n.auto ? '' : `<span class="nov-dup" role="button" tabindex="0" title="Dupliciraj kao skicu" aria-label="Dupliciraj kao skicu" data-novdup="${n.id}">${ic('copy', 16)}</span>`}<span class="nov-dup nov-del ${n.auto ? 'first' : ''}" role="button" tabindex="0" title="Obriši objavu" aria-label="Obriši objavu" data-novbrisi="${n.id}">${ic('trash', 16)}</span><div class="news-img"><img src="${novostSlika(n)}" alt=""></div>
-  <div class="news-info"><div class="row" style="gap:8px">${n.draft ? chip('Skica', 'warn') : ''}${n.pin ? `<span class="pin">${ic('bell', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
+  <div class="news-info"><div class="row" style="gap:8px">${n.draft ? chip('Skica', 'warn') : ''}${n.pin ? `<span class="pin">${ic('pin', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
   <h3>${n.naslov}</h3><span class="meta">${n.dat} · ${novPublika(n)}</span>
   <div class="nov-read"><i style="width:${n.od ? Math.round((n.anketa ? anketaOdg(n) : n.citalo) / n.od * 100) : 0}%"></i></div><small>${n.draft ? 'Skica · još nije objavljeno, nitko je ne vidi' : n.anketa ? `Anketa · odgovorilo ${anketaOdg(n)} / ${n.od}` : n.citalo ? `Pročitalo ${n.citalo} / ${n.od}` : 'Još nitko nije pročitao'}</small></div></button>`;
 
