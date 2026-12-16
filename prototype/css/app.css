@@ -1467,3 +1467,9 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 .m-overlay.m-top { overflow: hidden; border-radius: 0 0 28px 28px; }
 .m-overlay.m-top .m-sheet { padding-top: 14px; }
+
+/* usporene animacije gornjih panela (obavijesti, opcije, QR) */
+.m-overlay.m-top { animation: fade .45s ease; }
+.m-overlay.m-top .m-sheet { animation: downIn .55s cubic-bezier(.22,.7,.25,1); }
+.m-overlay.m-top.closing { animation: fadeOut .48s ease forwards; }
+.m-overlay.m-top.closing .m-sheet { animation: upOut .48s cubic-bezier(.45,.05,.55,.95) forwards; }

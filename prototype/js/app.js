@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.115'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.116'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -810,7 +810,7 @@ function overlay(html, cls = '') {
   const o = document.createElement('div'); o.className = `m-overlay fx ${cls}`; o.innerHTML = `<div class="m-sheet">${html}</div>`; dev.appendChild(o);
   if (cls.includes('m-top')) { const hd = dev.querySelector('.app-header'); if (hd) o.style.top = (hd.getBoundingClientRect().bottom - dev.getBoundingClientRect().top) + 'px'; }
 }
-const closeOverlay = () => { const o = document.querySelector('.m-overlay.fx'); if (!o) return; if (o.classList.contains('m-top')) { if (!o.classList.contains('closing')) { o.classList.add('closing'); setTimeout(() => o.remove(), 260); } } else o.remove(); };
+const closeOverlay = () => { const o = document.querySelector('.m-overlay.fx'); if (!o) return; if (o.classList.contains('m-top')) { if (!o.classList.contains('closing')) { o.classList.add('closing'); setTimeout(() => o.remove(), 480); } } else o.remove(); };
 function scanSheet() {
   overlay(`<div class="viewfinder"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div class="laser"></div>${ic('qr', 54)}</div>
     <h2>Skeniraj QR kod</h2><p>Usmjeri kameru na QR kod koji prikazuje trener.</p>
@@ -2311,7 +2311,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-scanok]')) { scanResult(); return; }
   const us = e.target.closest('[data-utksheet]'); if (us) { utkSheet(us.dataset.utksheet); return; }
   if (e.target.closest('[data-utksheetx]')) { state.utkSheet = null; closeOverlay(); return; }
-  if (e.target.closest('[data-fxclose]')) { if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 270); return; } closeOverlay(); render(); return; }
+  if (e.target.closest('[data-fxclose]')) { if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 490); return; } closeOverlay(); render(); return; }
   if (e.target.classList && e.target.classList.contains('m-top')) { closeOverlay(); return; }
   if (e.target.closest('[data-izprikl]')) { state.izPrikl = true; IZAZOV.odradeno = 0; render(); toastIn('Priključila si se izazovu'); notify('trener', 'Tjedni izazov', 'Ana Horvat se priključila izazovu: ' + IZAZOV.naslov); return; }
   if (e.target.closest('[data-zhist]')) { zadatakPovijestSheet(); return; }
