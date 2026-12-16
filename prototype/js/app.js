@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.127'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.128'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1292,6 +1292,19 @@ const SCREENS = {
       <div class="card" style="background:#eef2f7;box-shadow:none"><b>Iznenađenje za Anu</b><div class="meta">Možeš naručiti artikl za Anu, a ona o tome neće dobiti nikakvu obavijest. Plaća se gotovinom pri preuzimanju kod trenera.</div></div>
       ${ormarVelStrip()}${ormarGrid()}`,
   }),
+  'roditelj-profil': () => ({
+    header: mHeader('Moj profil', 'Marija Horvat'),
+    tabs: tabbar('roditelj', RODITELJ_TABS, ''),
+    body: `<div class="card stack"><div class="row"><div class="avatar">MH</div><div class="grow"><h3>Marija Horvat</h3><div class="meta">Roditelj</div></div></div>
+      <div class="meta">E-mail<br><b>marija.horvat@example.com</b></div><div class="meta">Mobitel<br><b>091 234 5678</b></div></div>
+      <div class="card stack"><h3>Djevojčica</h3><div class="row"><div class="grow"><b>Ana Horvat</b><div class="meta">Trening grupa U14</div></div><button class="btn ghost sm" data-go="roditelj-igracica">Profil</button></div></div>`,
+  }),
+  'fan-profil': () => ({
+    header: mHeader('Moj profil', FANOVI[0] ? FANOVI[0].ime : ''),
+    tabs: tabbar('fan', FAN_TABS, ''),
+    body: `<div class="card stack"><div class="row"><div class="avatar">${FANOVI[0] ? FANOVI[0].ime.trim().split(/\\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase() : ''}</div><div class="grow"><h3>${FANOVI[0] ? FANOVI[0].ime : ''}</h3><div class="meta">Prijatelj kluba</div></div></div>
+      <div class="meta">E-mail<br><b>${FANOVI[0] ? FANOVI[0].email : ''}</b></div></div>`,
+  }),
   'roditelj-igracica': () => ({
     header: mHeader('Profil', profilIgr().ime),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'pocetna'),
@@ -2026,17 +2039,35 @@ function bioSheet() {
   dev.appendChild(o);
 }
 const optRow = (label, extra = '', attrs = '') => `<div class="opt-row ${attrs}">${label}${extra}</div>`;
+const OPT_STEP = (n, t) => `<div class="row"><span class="chip navy">${n}</span><div class="grow meta">${t}</div></div>`;
+const optRed = (label, extra, attrs = '') => `<div class="opt-row" ${attrs}><span class="grow">${label}</span>${extra || ic('chev', 18)}</div>`;
+function optHtml(v = 'main') {
+  const X = `<button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button>`;
+  if (v === 'main') {
+    const u = uloga();
+    return `<div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2>${X}</div>
+    <div class="opt-list">
+      ${optRed('Moj profil', '', `data-go="${u}-profil"`)}
+      ${optRed('Sigurnost', '', 'data-optv="sig"')}
+      ${optRed('Upute za instalaciju app-a', '', 'data-optv="upute"')}
+      ${optRed('Pravila privatnosti', '', 'data-privacy')}
+      <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
+    </div>`;
+  }
+  const naslov = v === 'sig' ? 'Sigurnost' : 'Upute za instalaciju app-a';
+  const tijelo = v === 'sig'
+    ? `<div class="opt-list">
+        ${optRed('Promijeni lozinku', '', 'data-loz="zamjena"')}
+        <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div>
+      </div>`
+    : `<div class="stack" style="gap:10px"><div class="meta">Dodaj ${APP_NAME} na početni zaslon pa se otvara kao obična aplikacija.</div>
+        <b style="font-size:13px">Android</b>${OPT_STEP(1, 'Otvori aplikaciju u Chromeu ili drugom pregledniku (npr. Samsung Internet)')}${OPT_STEP(2, 'U izborniku ⋮ odaberi <b>Instaliraj aplikaciju</b> ili <b>Dodaj na početni zaslon</b>')}
+        <b style="font-size:13px">iPhone</b>${OPT_STEP(1, 'Otvori aplikaciju u <b>Safariju</b> (ne u drugom pregledniku)')}${OPT_STEP(2, 'Dodirni gumb Dijeli pa <b>Dodaj na početni zaslon</b>')}</div>`;
+  return `<div class="row spread" style="margin-bottom:6px"><button class="btn ghost sm" data-optv="main">‹ Opcije</button>${X}</div><h2 style="margin-bottom:8px">${naslov}</h2>${tijelo}`;
+}
 function optSheet() {
   const dev = $('.device'); if (!dev || dev.querySelector('.m-overlay.m-top')) return;
-  overlay(`<div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>
-    <div class="opt-list">
-      <div class="opt-row" ${['igracica', 'trener'].includes(uloga()) ? `data-go="${uloga()}-profil"` : 'data-toast="Moj profil — sljedeći korak"'}><span class="grow">Moj profil</span>${ic('chev', 18)}</div>
-      <div class="opt-row" data-loz="zamjena"><span class="grow">Promijeni lozinku</span>${ic('chev', 18)}</div>
-      <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div>
-      <div class="opt-row" data-toast="Upute za instalaciju — sljedeći korak"><span class="grow">Upute za instalaciju aplikacije</span>${ic('chev', 18)}</div>
-      <div class="opt-row" data-privacy><span class="grow">Pravila privatnosti</span>${ic('chev', 18)}</div>
-      <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
-    </div>`, 'm-top');
+  overlay(optHtml('main'), 'm-top');
   const sh = dev.querySelector('.m-overlay.m-top .m-sheet'); if (sh) sh.classList.add('opts');
 }
 function optAdmin() {
@@ -2246,6 +2277,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-opt]')) { if (document.querySelector('.m-overlay.m-top')) return; optSheet(); return; }
   if (e.target.closest('[data-opt-admin]')) { optAdmin(); return; }
   if (e.target.closest('[data-optclose]') || e.target.classList.contains('opt')) { const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); return; }
+  const ov = e.target.closest('[data-optv]'); if (ov) { const sh = document.querySelector('.m-overlay.m-top .m-sheet'); if (sh) sh.innerHTML = optHtml(ov.dataset.optv); return; }
   const ob = e.target.closest('[data-optbio]');
   if (ob) { state.bio = !state.bio; ob.classList.toggle('on', state.bio); return; }
   if (e.target.closest('[data-go]')) closeModal();
