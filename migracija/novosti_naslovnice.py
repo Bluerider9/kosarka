@@ -84,6 +84,24 @@ scene['rezultat'] = pozadina(f'<g filter="url(#b6)"><g transform="translate(235 
 <text x="-60" y="-56" font-size="14" text-anchor="middle" font-family="Montserrat,Arial" font-weight="800" fill="{SILV}" letter-spacing="2">FALCONS</text><text x="60" y="-56" font-size="14" text-anchor="middle" font-family="Montserrat,Arial" font-weight="800" fill="{SILV}" letter-spacing="2">GOSTI</text>
 <text x="-60" y="38" font-size="68" text-anchor="middle" font-family="Montserrat,Arial" font-weight="900" fill="{GOLD}">52</text><text x="60" y="38" font-size="68" text-anchor="middle" font-family="Montserrat,Arial" font-weight="900" fill="#fff">38</text>
 <rect x="-6" y="-8" width="12" height="12" rx="3" fill="{RED}"/><rect x="-6" y="14" width="12" height="12" rx="3" fill="{RED}"/></g>'''
+def kraj_grupe(t, i):
+    # indeks iza zatvarajuceg </g> za <g ...> koja pocinje na i
+    d = 0; j = i
+    while True:
+        a = t.find('<g', j + 1); b = t.find('</g>', j + 1)
+        while a != -1 and t[a + 2] not in ' >': a = t.find('<g', a + 1)
+        if a != -1 and a < b: d += 1; j = a
+        else:
+            if d == 0: return b + 4
+            d -= 1; j = b
+DX = {'fotografiranje': -116}
+def centrirano(k, t):
+    # naslovnica otvorene objave: sadrzaj u sredini (na kartici u popisu ostaje pomaknut udesno zbog topljenja u bijelu podlogu)
+    m = '<g filter="url(#b6)"><g transform="translate(235 73) scale(.65)">'; i = t.index(m); e = kraj_grupe(t, i)
+    dx = DX.get(k, -150)
+    gore = t[:i] + t[i:e].replace('translate(235 73)', f'translate({235 + dx * .8:.0f} 73)')
+    return gore + (f'<g transform="translate({dx} 0)">' + t[e:] + '</g>' if dx else t[e:])
 for k, v in scene.items():
     open(os.path.join(OUT, k + '.svg'), 'w').write(wrap(v))
+    open(os.path.join(OUT, k + '-c.svg'), 'w').write(wrap(centrirano(k, v)))
 print('ok', list(scene))

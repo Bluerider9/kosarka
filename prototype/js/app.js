@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.118'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.119'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1831,14 +1831,15 @@ function rezSlika(z) {
 <text x="1145" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="${nm}" fill="#fff">${rezXml(z.prot.toUpperCase())}</text></svg>`;
   return (rezSlikaCache[kljuc] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
 }
-const novostSlika = (n) => n.foto || (n.rez ? rezSlika(n.rez) : `assets/novosti/${NOV_SLIKA[n.oznaka] || 'fotografiranje'}.svg`);
+// sredina = otvorena objava (naslovnica centrirana); na kartici u popisu sadržaj je pomaknut udesno jer se topi u bijelu podlogu
+const novostSlika = (n, sredina) => n.foto || (n.rez ? rezSlika(n.rez) : `assets/novosti/${NOV_SLIKA[n.oznaka] || 'fotografiranje'}${sredina ? '-c' : ''}.svg`);
 const NOV_FOTO_INFO = 'Preporučeno 1280 × 720 px (omjer 16:9), JPG ili PNG. Fotografija se sama izreže na taj omjer i smanji na 1280 × 720 px.';
 // učitava sliku, izreže na 16:9 i smanji na 1280×720 (JPEG); cb(dataUrl, izvornaŠirina, izvornaVisina)
 function novFotoObradi(file, cb) { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
   const W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
   cb(c.toDataURL('image/jpeg', 0.82), im.width, im.height); }; im.src = r.result; }; r.readAsDataURL(file); }
-const novostCover = (n) => `<div class="nov-cover"><img src="${novostSlika(n)}" alt=""></div>`;
+const novostCover = (n) => `<div class="nov-cover"><img src="${novostSlika(n, true)}" alt=""></div>`;
 const novostKartica = (n) => `<button type="button" class="card news nov-adm ${n.draft ? 'nov-draft' : ''}" data-novotv="${n.id}">${n.auto ? '' : `<span class="nov-dup" role="button" tabindex="0" title="Dupliciraj kao skicu" aria-label="Dupliciraj kao skicu" data-novdup="${n.id}">${ic('copy', 16)}</span>`}<span class="nov-dup nov-del ${n.auto ? 'first' : ''}" role="button" tabindex="0" title="Obriši objavu" aria-label="Obriši objavu" data-novbrisi="${n.id}">${ic('trash', 16)}</span><div class="news-img"><img src="${novostSlika(n)}" alt=""></div>
   <div class="news-info"><div class="row" style="gap:8px">${n.draft ? chip('Skica', 'warn') : ''}${n.pin ? `<span class="pin">${ic('pin', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
   <h3>${n.naslov}</h3><span class="meta">${n.dat} · ${novPublika(n)}</span>
@@ -2538,7 +2539,7 @@ document.addEventListener('click', (e) => {
   const nw = e.target.closest('[data-news]');
   if (nw) { const id = +nw.dataset.news, n = NOVOSTI.find((x) => x.id === id); if (!n) return;
     overlay(`<div class="row spread" style="margin-bottom:10px"><div class="row" style="gap:8px">${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>
-      <div class="nov-cover" style="border-radius:14px;overflow:hidden"><img src="${novostSlika(n)}" alt=""></div>
+      <div class="nov-cover" style="border-radius:14px;overflow:hidden"><img src="${novostSlika(n, true)}" alt=""></div>
       <h2 style="font-size:var(--fs-xl);margin:14px 0 4px">${n.naslov}</h2><div class="meta">${n.dat}</div>${n.tekst ? `<p style="margin-top:12px;line-height:1.55">${n.tekst}</p>` : ''}${n.anketa ? anketaHtml(n) : ''}`, 'news-sheet');
     if (citanoSet().add(id) && nw.classList.contains('unread')) { nw.classList.remove('unread'); const dot = nw.querySelector('.dot'); if (dot) dot.remove(); const sub = $('.app-header .sub'); if (sub) sub.textContent = neprocitano() ? `${neprocitano()} nepročitano` : 'Sve pročitano'; } return; }
   const pr = e.target.closest('[data-profil]');
