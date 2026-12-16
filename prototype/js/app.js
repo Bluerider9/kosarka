@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.134'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.135'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -486,6 +486,23 @@ const notifCilj = (n, ul = uloga()) => {
 const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? `<div class="list">${l.map((n) => { const c = notifCilj(n); return `<div class="row notif ${n.nova ? 'new' : ''} ${c ? 'go' : ''}" ${c ? `data-notgo="${l.indexOf(n)}"` : ''}><div class="grow"><h3 style="font-size:var(--fs-sm)">${n.naslov}</h3><div class="meta" style="color:var(--text)">${n.tekst}</div><div class="n-vr">${n.vr}</div>${n.narudzba ? `<button class="btn sm" style="margin-top:8px" data-notord="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.rad ? `<button class="btn sm" style="margin-top:8px" data-notrad="${l.indexOf(n)}">Pogledaj</button>` : ''}</div>${c ? `<span class="n-go">${ic('chev', 18)}</span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta" style="text-align:center;padding:12px 0">Nema obavijesti.</p>'; };
 const markRead = () => { (OBAVIJESTI[uloga()] || []).forEach((n) => (n.nova = false)); document.querySelectorAll('.bell .nb').forEach((x) => x.remove()); };
 const awarded = {}, awardedIznos = {}; // awardedIznos: koliko je dodijeljeno za dolazak (kašnjenje nosi manje)
+// Automatski bonusi (17.12.): tjedan 0,10 i mjesec 1,00 za igračice bez izostanka; dodjeljuje se jednom po razdoblju.
+// Prototip: izostanci ranijih tjedana u mjesecu su izmišljeni (MJ_IZOSTANCI); u pravoj aplikaciji to računa poslužitelj (nedjelja 23:59 / zadnji dan mjeseca).
+const MJ_IZOSTANCI = { 3: 1 }; // Mia: jedan izostanak ranije u mjesecu
+const bonusDano = { tjedan: {}, mjesec: {} };
+const bezIzostankaTjedan = (p) => { if (p.id === IGR_ID) return !Object.keys(DOLAZAK_TJEDAN).some((k) => k.includes('-U14-') && DOLAZAK_TJEDAN[k] === 'ne'); return att[p.id] !== false; };
+function zakljuciBonus(vrsta) {
+  const k = vrsta === 'mjesec' ? 'mjesec' : 'tjedan', n = pravilo(k), lista = PLAYERS.slice(0, 8); let dano = 0, vecIma = 0, zbroj = 0;
+  lista.forEach((p) => {
+    const ok = bezIzostankaTjedan(p) && (k === 'tjedan' || !MJ_IZOSTANCI[p.id]);
+    if (!ok) return; if (bonusDano[k][p.id]) { vecIma++; return; }
+    bonusDano[k][p.id] = n; FALCOINI[p.id] = r2((FALCOINI[p.id] || 0) + n); dano++; zbroj = r2(zbroj + n);
+    if (p.id === IGR_ID) { const tx = k === 'tjedan' ? 'Odrađen cijeli tjedan bez propuštanja treninga' : 'Odrađen cijeli mjesec treninga bez izostanka'; FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: tx, iznos: n });
+      notify('igracica', k === 'tjedan' ? 'Bonus za cijeli tjedan' : 'Bonus za cijeli mjesec', `Nijedan izostanak ${k === 'tjedan' ? 'ovaj tjedan' : 'ovaj mjesec'}! Dobila si +${fmt(n)} ${FLC}. Novo stanje: ${fmt(saldo())}.`);
+      notify('roditelj', k === 'tjedan' ? 'Bonus za cijeli tjedan' : 'Bonus za cijeli mjesec', `${p.ime} nije propustila nijedan trening ${k === 'tjedan' ? 'ovaj tjedan' : 'ovaj mjesec'} i dobila je +${fmt(n)} ${FLC}.`); }
+  });
+  return (dano ? `Bonus "${k === 'tjedan' ? 'cijeli tjedan' : 'cijeli mjesec'}": dodijeljeno ${fmt(zbroj)} ${FLC} za ${dano} ${dano === 1 ? 'igračicu' : 'igračica'}` : vecIma ? 'Bonus je već dodijeljen za to razdoblje' : 'Nitko nema bonus (svi imaju izostanak)');
+}
 
 /* ---------- početna igračice: današnji trening (dolazim / ne dolazim) i iduća utakmica ---------- */
 const DANAS_TRENING = { grupa: 'U14', vrijeme: '17:30', dvorana: 'OŠ Ante Kovačića', dan: 'utorak 24.11.' };
@@ -1929,7 +1946,9 @@ const ADMIN = {
         <div class="row" style="gap:10px"><button class="btn grow" data-fcgive="1">Dodijeli</button><button class="btn ghost grow" data-fcgive="-1">Oduzmi</button></div>
         <small class="err" id="fcErr" style="color:var(--navy)">${(() => { const m = state.fcMsg || ''; state.fcMsg = ''; return m; })()}</small></div>
       <div class="card pf-sec"><h4>Kako se bilježi dolazak</h4>
-        <div class="meta" style="line-height:1.6">Trener otvori QR za termin u svojoj aplikaciji, igračice ga skeniraju u svojoj. Kod vrijedi samo za taj termin, a igračica po terminu dobije bodove jednom. Trener može dolazak označiti i ručno.</div></div>
+        <div class="meta" style="line-height:1.6">Trener otvori QR za termin u svojoj aplikaciji, igračice ga skeniraju u svojoj. Kod vrijedi samo za taj termin, a igračica po terminu dobije bodove jednom. Trener može dolazak označiti i ručno.</div>
+        <div class="meta" style="line-height:1.6;margin-top:8px"><b>Tjedni i mjesečni bonus dodjeljuju se sami:</b> na kraju tjedna (nedjelja) odnosno mjeseca sustav provjeri izostanke i svakoj igračici bez izostanka upiše bonus; po razdoblju samo jednom. Opravdani izostanak (dulji izostanak) ne kvari bonus.</div>
+        <div class="row proto-only" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm proto-only" data-bonus="tjedan">Prototip: zaključi tjedan</button><button class="btn ghost sm proto-only" data-bonus="mjesec">Prototip: zaključi mjesec</button></div></div>
     </div>`,
   ormar: () => `<div class="page-head"><div><h1>Webshop</h1><div class="sub">Artikli za zamjenu i narudžbe</div></div><div class="grow"></div>
       <button class="btn" data-toast="Novi artikl — sljedeći korak">${ic('plus', 18)} Novi artikl</button></div>
@@ -2603,6 +2622,7 @@ document.addEventListener('click', (e) => {
   if (pr) { state.profil = +pr.dataset.profil; const u = location.hash.slice(1).split('-')[0]; location.hash = u === 'admin' ? 'admin-profil' : `${u}-igracica`; return; }
   if (e.target.closest('[data-bell]')) { if (document.querySelector('.m-overlay.m-top')) return; overlay(`<div class="row spread" style="margin-bottom:6px"><h2 data-notpanel>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); setTimeout(() => { const pn = document.querySelector('.m-overlay.m-top:not(.closing) [data-notpanel]'); if (pn) { markRead(); document.querySelectorAll('.m-overlay.m-top .row.notif.new').forEach((x) => x.classList.remove('new')); } }, 1000); return; }
   if (e.target.closest('[data-bell-admin]')) { modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Obavijesti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`); markRead(); return; }
+  const bnz = e.target.closest('[data-bonus]'); if (bnz) { const msg = zakljuciBonus(bnz.dataset.bonus); render(); toast(msg); return; }
   if (e.target.closest('[data-attsave]')) {
     const lista = PLAYERS.slice(0, 8); let dano = 0, vraceno = 0, zbroj = 0;
     lista.forEach((p) => {
