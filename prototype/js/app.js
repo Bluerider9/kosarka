@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.124'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.125'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -802,7 +802,7 @@ function novostCard(n) {
   return `<div class="card news ${nova ? 'unread' : ''}" data-news="${n.id}">
     <div class="news-img"><img src="${sl}" alt=""></div>
     <div class="news-info"><div class="row" style="gap:8px">${n.pin ? `<span class="pin">${ic('pin', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
-      <h3>${nova ? '<i class="dot"></i>' : ''}${n.naslov}</h3><span class="meta">${n.dat}</span>
+      <h3>${nova ? '<i class="dot"></i>' : ''}${n.naslov}</h3>${novPodn(n)}<span class="meta">${n.dat}</span>
       <span class="more">${n.anketa ? 'Odgovori na anketu' : 'Otvori'} ›</span></div></div>`;
 }
 /* ---------- FALCOINI I ORMAR ---------- */
@@ -1463,6 +1463,7 @@ const rezTag = (t) => '#' + String(t).replace(/^ŽKK\s+/, '').replace(/[^\p{L}\p
 const rezLigaGen = (n) => /^(.*)a liga$/i.test(n) ? n.replace(/a liga$/i, 'e lige') : n;
 // prva rečenica se slaže sama; drugu (komentar utakmice) piše onaj tko upisuje rezultat (k.komentar)
 const rezRecenica = (l, k, ishod) => `U ${k.k}. kolu ${rezLigaGen(l.naziv)} upisali smo ${ishod === 'Pobjeda' ? '#pobjedu' : ishod === 'Poraz' ? '#poraz' : '#neriješeno'} ${ishod === 'Neriješeno' ? 'protiv' : 'od'} ekipe ${rezTag(k.prot)}.`;
+const novPodn = (n) => n.rez ? `<div class="nov-podn">${rezDomGost(n.rez)}</div>` : '';
 const REZ_PRIJEDLOG = 'Zašto? Jesu li se trudile, je li protivnik bio bolji, treba li istaknuti neku igračicu?';
 const rezDomGost = (z) => z.gost ? `${z.prot} ${z.njihovi} : ${z.nasi} Falcons` : `Falcons ${z.nasi} : ${z.njihovi} ${z.prot}`;
 function rezNovost(l, k) {
@@ -1471,7 +1472,7 @@ function rezNovost(l, k) {
   const w = +k.nasi > +k.njihovi, lo = +k.nasi < +k.njihovi, ishod = w ? 'Pobjeda' : lo ? 'Poraz' : 'Neriješeno';
   const n = { id, auto: true, oznaka: 'Rezultat', grupa: 'Svi', uloge: ['roditelj', 'igracica', 'trener', 'fan'], dat: isoDat(k.d), citalo: 0, od: 128,
     rez: { nasi: k.nasi, njihovi: k.njihovi, prot: k.prot, ishod, liga: l.naziv, kolo: k.k, gost: !!k.gost, kat: rezKat(l) },
-    naslov: `${ishod}: Falcons ${k.nasi} : ${k.njihovi} ${k.prot}`,
+    naslov: `#${rezKat(l)} #${k.k}kolo`,
     tekst: `${rezRecenica(l, k, ishod)}${k.komentar && k.komentar.trim() ? ' ' + k.komentar.trim() : ''}` };
   if (i >= 0) { Object.assign(NOVOSTI[i], n, { citalo: NOVOSTI[i].citalo }); return; }
   NOVOSTI.push(n); NOVOSTI.sort((a, b) => novDatKljuc(b.dat).localeCompare(novDatKljuc(a.dat))); novPush(n);
@@ -1832,12 +1833,10 @@ function rezSlika(z, sredina) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1838"/><stop offset="1" stop-color="#26376f"/></linearGradient></defs>
 <rect width="1280" height="720" fill="url(#b)"/><rect y="700" width="1280" height="20" fill="${boja}"/><g transform="translate(${sredina ? -192 : 0} 0)">
 <text x="820" y="255" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="30" letter-spacing="9" fill="${boja}">${rezXml(z.ishod.toUpperCase())}</text>
-<text x="820" y="370" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="100" fill="#fff">${+z.nasi} : ${+z.njihovi}</text>
+<text x="820" y="370" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="100" fill="#fff">${z.gost ? +z.njihovi : +z.nasi} : ${z.gost ? +z.nasi : +z.njihovi}</text>
 <text x="820" y="425" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="600" font-size="26" fill="#B4C0CC">${rezXml(z.liga)} · ${z.kolo}. kolo</text>
-<circle cx="520" cy="340" r="95" fill="#fff"/>${EMBLEM_DATA ? `<image x="440" y="260" width="160" height="160" preserveAspectRatio="xMidYMid meet" xlink:href="${EMBLEM_DATA}" href="${EMBLEM_DATA}"/>` : ''}
-<circle cx="1145" cy="340" r="95" fill="#fff"/>${logo ? `<image x="1073" y="268" width="144" height="144" preserveAspectRatio="xMidYMid meet" xlink:href="${logo}" href="${logo}"/>` : `<text x="1145" y="372" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="72" fill="#182454">${rezXml(ini)}</text>`}
-<text x="520" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">ŽKK FALCONS</text>
-<text x="1145" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="${nm}" fill="#fff">${rezXml(z.prot.toUpperCase())}</text></g></svg>`;
+<g transform="translate(${z.gost ? 625 : 0} 0)"><circle cx="520" cy="340" r="95" fill="#fff"/>${EMBLEM_DATA ? `<image x="440" y="260" width="160" height="160" preserveAspectRatio="xMidYMid meet" xlink:href="${EMBLEM_DATA}" href="${EMBLEM_DATA}"/>` : ''}<text x="520" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">ŽKK FALCONS</text></g>
+<g transform="translate(${z.gost ? -625 : 0} 0)"><circle cx="1145" cy="340" r="95" fill="#fff"/>${logo ? `<image x="1073" y="268" width="144" height="144" preserveAspectRatio="xMidYMid meet" xlink:href="${logo}" href="${logo}"/>` : `<text x="1145" y="372" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-size="72" fill="#182454">${rezXml(ini)}</text>`}<text x="1145" y="487" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="${nm}" fill="#fff">${rezXml(z.prot.toUpperCase())}</text></g></g></svg>`;
   return (rezSlikaCache[kljuc] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
 }
 // sredina = otvorena objava (naslovnica centrirana); na kartici u popisu sadržaj je pomaknut udesno jer se topi u bijelu podlogu
@@ -1851,7 +1850,7 @@ function novFotoObradi(file, cb) { const r = new FileReader(); r.onload = () => 
 const novostCover = (n) => `<div class="nov-cover"><img src="${novostSlika(n, true)}" alt=""></div>`;
 const novostKartica = (n) => `<button type="button" class="card news nov-adm ${n.draft ? 'nov-draft' : ''}" data-novotv="${n.id}">${n.auto ? '' : `<span class="nov-dup" role="button" tabindex="0" title="Dupliciraj kao skicu" aria-label="Dupliciraj kao skicu" data-novdup="${n.id}">${ic('copy', 16)}</span>`}<span class="nov-dup nov-del ${n.auto ? 'first' : ''}" role="button" tabindex="0" title="Obriši objavu" aria-label="Obriši objavu" data-novbrisi="${n.id}">${ic('trash', 16)}</span><div class="news-img"><img src="${novostSlika(n)}" alt=""></div>
   <div class="news-info"><div class="row" style="gap:8px">${n.draft ? chip('Skica', 'warn') : ''}${n.pin ? `<span class="pin">${ic('pin', 14)}</span>` : ''}${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div>
-  <h3>${n.naslov}</h3><span class="meta">${n.dat} · ${novPublika(n)}</span>
+  <h3>${n.naslov}</h3>${novPodn(n)}<span class="meta">${n.dat} · ${novPublika(n)}</span>
   <div class="nov-read"><i style="width:${n.od ? Math.round((n.anketa ? anketaOdg(n) : n.citalo) / n.od * 100) : 0}%"></i></div><small>${n.draft ? 'Skica · još nije objavljeno, nitko je ne vidi' : n.anketa ? `Anketa · odgovorilo ${anketaOdg(n)} / ${n.od}` : n.citalo ? `Pročitalo ${n.citalo} / ${n.od}` : 'Još nitko nije pročitao'}</small></div></button>`;
 
 const ADMIN = {
@@ -2550,7 +2549,7 @@ document.addEventListener('click', (e) => {
   if (nw) { const id = +nw.dataset.news, n = NOVOSTI.find((x) => x.id === id); if (!n) return;
     overlay(`<div class="row spread" style="margin-bottom:10px"><div class="row" style="gap:8px">${chip(n.oznaka, OZNAKE[n.oznaka] || 'navy')}${n.grupa !== 'Svi' ? chip(novGrupaOpis(n.grupa)) : ''}</div><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>
       <div class="nov-cover" style="border-radius:14px;overflow:hidden"><img src="${novostSlika(n, true)}" alt=""></div>
-      <h2 style="font-size:var(--fs-xl);margin:14px 0 4px">${n.naslov}</h2><div class="meta">${n.dat}</div>${n.tekst ? `<p style="margin-top:12px;line-height:1.55">${n.tekst}</p>` : ''}${n.anketa ? anketaHtml(n) : ''}`, 'news-sheet');
+      <h2 style="font-size:var(--fs-xl);margin:14px 0 4px">${n.naslov}</h2>${novPodn(n)}<div class="meta">${n.dat}</div>${n.tekst ? `<p style="margin-top:12px;line-height:1.55">${n.tekst}</p>` : ''}${n.anketa ? anketaHtml(n) : ''}`, 'news-sheet');
     if (citanoSet().add(id) && nw.classList.contains('unread')) { nw.classList.remove('unread'); const dot = nw.querySelector('.dot'); if (dot) dot.remove(); const sub = $('.app-header .sub'); if (sub) sub.textContent = neprocitano() ? `${neprocitano()} nepročitano` : 'Sve pročitano'; } return; }
   const pr = e.target.closest('[data-profil]');
   if (pr) { state.profil = +pr.dataset.profil; const u = location.hash.slice(1).split('-')[0]; location.hash = u === 'admin' ? 'admin-profil' : `${u}-igracica`; return; }

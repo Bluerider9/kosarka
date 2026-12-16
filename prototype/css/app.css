@@ -1494,3 +1494,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 
 .rez-auto { font-size: var(--fs-sm); color: var(--text); background: var(--navy-100, #eef1f8); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
 .rez-kom::placeholder { color: #aab2c3; opacity: 1; }
+
+.nov-podn { font-weight: 800; font-size: var(--fs-sm); color: var(--navy, #182454); margin: 2px 0 4px; }
