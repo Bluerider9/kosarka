@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.132'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.133'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -463,7 +463,7 @@ const closeModal = () => { const m = document.querySelector('.modal'); if (m) m.
 
 /* ---------- obavijesti (zvono) ---------- */
 const OBAVIJESTI = {
-  igracica: [{ naslov: 'Falcoini za dolazak', tekst: 'Dobila si +1,00 Falcoin za dolazak na trening U14 (20.11.).', vr: '20.11. 19:05', nova: false }],
+  igracica: [{ naslov: 'Falcoini za dolazak', tekst: 'Dobila si +0,05 Falcoin za dolazak na trening U14 (20.11.).', vr: '20.11. 19:05', nova: false }],
   roditelj: [{ naslov: 'Ana je ispunila tjedni izazov', tekst: 'Trener je odobrio video. Ana je osvojila 2,00 FLC.', vr: '8.11. 18:00', nova: false, rad: { datoteka: 'sut_ana.mp4', tip: 'video', naslov: 'Snimi svoj šut', nagrada: 2, ok: true, dani: 18 } }], trener: [],
   admin: [{ naslov: 'Tjedni izazov', tekst: 'Planiraj tjedni izazov za idući tjedan najkasnije do nedjelje u 12:00.', vr: 'Danas 08:00', nova: true }, { naslov: 'Nove registracije', tekst: '2 nove registracije čekaju potvrdu.', vr: '23.11. 18:40', nova: true }],
 };
@@ -485,7 +485,7 @@ const notifCilj = (n, ul = uloga()) => {
 };
 const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? `<div class="list">${l.map((n) => { const c = notifCilj(n); return `<div class="row notif ${n.nova ? 'new' : ''} ${c ? 'go' : ''}" ${c ? `data-notgo="${l.indexOf(n)}"` : ''}><div class="grow"><h3 style="font-size:var(--fs-sm)">${n.naslov}</h3><div class="meta" style="color:var(--text)">${n.tekst}</div><div class="n-vr">${n.vr}</div>${n.narudzba ? `<button class="btn sm" style="margin-top:8px" data-notord="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.rad ? `<button class="btn sm" style="margin-top:8px" data-notrad="${l.indexOf(n)}">Pogledaj</button>` : ''}</div>${c ? `<span class="n-go">${ic('chev', 18)}</span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta" style="text-align:center;padding:12px 0">Nema obavijesti.</p>'; };
 const markRead = () => { (OBAVIJESTI[uloga()] || []).forEach((n) => (n.nova = false)); document.querySelectorAll('.bell .nb').forEach((x) => x.remove()); };
-const awarded = {};
+const awarded = {}, awardedIznos = {}; // awardedIznos: koliko je dodijeljeno za dolazak (kašnjenje nosi manje)
 
 /* ---------- početna igračice: današnji trening (dolazim / ne dolazim) i iduća utakmica ---------- */
 const DANAS_TRENING = { grupa: 'U14', vrijeme: '17:30', dvorana: 'OŠ Ante Kovačića', dan: 'utorak 24.11.' };
@@ -655,7 +655,7 @@ function trenRow(t, extra = '') {
 const grupaLabel = (g) => (g === 'U14' ? 'U14/U16/U18' : g); // zajednički trening
 const DANI_PUNO = ['Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota', 'Nedjelja'];
 const RASPORED_NAPOMENA = `<div class="sched-note">${ic('cal', 16)}<span>Raspored za idući tjedan ažurira se <b>subotom</b>.</span></div>`;
-// status dolaska po terminu: 'da' | broj minuta kašnjenja (računa se kao dolazak) | 'ne'; bez zapisa = trening još nije bio
+// status dolaska po terminu: 'da' | broj minuta kašnjenja (dolazak, ali manje Falcoina) | 'ne'; bez zapisa = trening još nije bio
 const DOLAZAK_TJEDAN = { '0-U14-17:30': 'da' }; // prototip: Ana je bila na ponedjeljkovom treningu
 const dolazak = (i, t) => DOLAZAK_TJEDAN[`${i}-${t.g}-${t.v}`];
 const dolazakStatus = (i, t) => { const v = dolazak(i, t); return v === undefined ? (i < TODAY ? 'ne' : 'cekaj') : v === 'da' ? 'da' : v === 'ne' ? 'ne' : 'kasni'; };
@@ -831,7 +831,7 @@ function scanSheet() {
 }
 function scanResult() {
   if (state.skenirano) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ovaj trening je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
-  const n = pravilo('trening'); state.skenirano = true; awarded[IGR_ID] = true; att[IGR_ID] = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Trening U14 · 17:30', iznos: n });
+  const n = pravilo('trening'); state.skenirano = true; awarded[IGR_ID] = true; awardedIznos[IGR_ID] = n; att[IGR_ID] = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Trening U14 · 17:30', iznos: n });
   overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div>
     <p>U14 · OŠ Ante Kovačića · 17:30<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`, 'm-top');
 }
@@ -2604,18 +2604,18 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-bell]')) { if (document.querySelector('.m-overlay.m-top')) return; overlay(`<div class="row spread" style="margin-bottom:6px"><h2 data-notpanel>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); setTimeout(() => { const pn = document.querySelector('.m-overlay.m-top:not(.closing) [data-notpanel]'); if (pn) { markRead(); document.querySelectorAll('.m-overlay.m-top .row.notif.new').forEach((x) => x.classList.remove('new')); } }, 1000); return; }
   if (e.target.closest('[data-bell-admin]')) { modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Obavijesti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`); markRead(); return; }
   if (e.target.closest('[data-attsave]')) {
-    const lista = PLAYERS.slice(0, 8); const n = pravilo('trening'); let dano = 0, vraceno = 0;
+    const lista = PLAYERS.slice(0, 8); let dano = 0, vraceno = 0, zbroj = 0;
     lista.forEach((p) => {
-      if (att[p.id] && !awarded[p.id]) { awarded[p.id] = true; FALCOINI[p.id] = r2((FALCOINI[p.id] || 0) + n); dano++;
+      if (att[p.id] && !awarded[p.id]) { const n = pravilo(kasn[p.id] ? 'trening_kasnjenje' : 'trening'); awarded[p.id] = true; awardedIznos[p.id] = n; zbroj = r2(zbroj + n); FALCOINI[p.id] = r2((FALCOINI[p.id] || 0) + n); dano++;
         if (p.id === IGR_ID) { FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Trening U14 · 17:30', iznos: n });
-          notify('igracica', 'Falcoini za dolazak', `Dobila si +${fmt(n)} Falcoin za dolazak na trening U14 (24.11.)${kasn[IGR_ID] ? ` — kašnjenje od ${kasn[IGR_ID]} min računa se kao dolazak` : ''}. Novo stanje: ${fmt(saldo())}.`);
+          notify('igracica', 'Falcoini za dolazak', `Dobila si +${fmt(n)} Falcoin za dolazak na trening U14 (24.11.)${kasn[IGR_ID] ? ` (kašnjenje od ${kasn[IGR_ID]} min nosi manje Falcoina)` : ''}. Novo stanje: ${fmt(saldo())}.`);
           notify('roditelj', 'Falcoini za dolazak', `${p.ime} je dobila +${fmt(n)} Falcoin za dolazak na trening U14 (24.11.).`); } }
-      else if (!att[p.id] && awarded[p.id]) { awarded[p.id] = false; FALCOINI[p.id] = r2(Math.max(0, FALCOINI[p.id] - n)); vraceno++;
+      else if (!att[p.id] && awarded[p.id]) { const n = awardedIznos[p.id] != null ? awardedIznos[p.id] : pravilo('trening'); awarded[p.id] = false; FALCOINI[p.id] = r2(Math.max(0, FALCOINI[p.id] - n)); vraceno++;
         if (p.id === IGR_ID) { state.skenirano = false; FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Ispravak dolaska · Trening U14', iznos: -n });
           notify('igracica', 'Ispravak dolaska', `Dolazak na trening U14 (24.11.) je ispravljen, ${fmt(n)} Falcoin je oduzet.`); } }
     });
     DOLAZAK_TJEDAN['1-U14-17:30'] = att[IGR_ID] ? (kasn[IGR_ID] || 'da') : 'ne';
-    toastIn(dano || vraceno ? `Spremljeno · dodijeljeno ${fmt(dano * n)} Falcoina za ${dano} ${dano === 1 ? 'igračicu' : 'igračica'}${vraceno ? `, vraćeno ${vraceno}` : ''}` : 'Dolasci spremljeni — nema promjena'); return;
+    toastIn(dano || vraceno ? `Spremljeno · dodijeljeno ${fmt(zbroj)} Falcoina za ${dano} ${dano === 1 ? 'igračicu' : 'igračica'}${vraceno ? `, vraćeno ${vraceno}` : ''}` : 'Dolasci spremljeni — nema promjena'); return;
   }
   const rs = e.target.closest('[data-rsvp]');
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }

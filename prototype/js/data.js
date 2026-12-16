@@ -85,9 +85,11 @@ const NOVOSTI = [
 // ---------- Falcoini i Ormar (webshop) ----------
 // 1 Falcoin = 1 € (iznosi na dvije decimale). Vrijednosti su izmišljene.
 const FALCOIN_PRAVILA = [
-  { k: 'trening', label: 'Dolazak na trening', iznos: 1.0 },
-  { k: 'utakmica', label: 'Dolazak na utakmicu (gledanje)', iznos: 2.5 },
-  { k: 'pomoc', label: 'Pomoć u organizaciji (ručno)', iznos: 1.5 },
+  { k: 'trening', label: 'Dolazak na trening', iznos: 0.05 },
+  { k: 'trening_kasnjenje', label: 'Dolazak na trening s kašnjenjem', iznos: 0.02 },
+  { k: 'utakmica', label: 'Dolazak na seniorsku utakmicu', iznos: 0.1 },
+  { k: 'tjedan', label: 'Odrađen cijeli tjedan bez propuštanja treninga', iznos: 0.1 },
+  { k: 'mjesec', label: 'Odrađen cijeli mjesec treninga bez izostanka', iznos: 1.0 },
 ];
 // Stvarni katalog Ormara (dump 26.11.2026.). n = na stanju, n: null = predbilježba. Slike se učitavaju sa shopa.
 const ORMAR_KATEGORIJE = ['Sve', 'Majice', 'Čarape', 'Torbe', 'Paketi'];
