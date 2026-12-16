@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.120'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.121'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -482,7 +482,7 @@ const notifCilj = (n, ul = uloga()) => {
   if (/utakmic|popis objavljen|događaj|trening|dolazak/.test(t)) return r === 'trener' ? 'trener-kalendar' : `${r}-raspored`;
   return null;
 };
-const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? `<div class="list">${l.map((n) => { const c = notifCilj(n); return `<div class="row notif ${n.nova ? 'new' : ''} ${c ? 'go' : ''}" ${c ? `data-notgo="${l.indexOf(n)}"` : ''}><span class="n-ico">${ic('bell', 16)}</span><div class="grow"><h3 style="font-size:var(--fs-sm)">${n.naslov}</h3><div class="meta" style="color:var(--text)">${n.tekst}</div><div class="meta">${n.vr}</div>${n.narudzba ? `<button class="btn sm" style="margin-top:8px" data-notord="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.rad ? `<button class="btn sm" style="margin-top:8px" data-notrad="${l.indexOf(n)}">Pogledaj</button>` : ''}</div>${c ? `<span class="n-go">${ic('chev', 18)}</span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta" style="text-align:center;padding:12px 0">Nema obavijesti.</p>'; };
+const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? `<div class="list">${l.map((n) => { const c = notifCilj(n); return `<div class="row notif ${n.nova ? 'new' : ''} ${c ? 'go' : ''}" ${c ? `data-notgo="${l.indexOf(n)}"` : ''}><div class="grow"><h3 style="font-size:var(--fs-sm)">${n.naslov}</h3><div class="meta" style="color:var(--text)">${n.tekst}</div><div class="n-vr">${n.vr}</div>${n.narudzba ? `<button class="btn sm" style="margin-top:8px" data-notord="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.rad ? `<button class="btn sm" style="margin-top:8px" data-notrad="${l.indexOf(n)}">Pogledaj</button>` : ''}</div>${c ? `<span class="n-go">${ic('chev', 18)}</span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta" style="text-align:center;padding:12px 0">Nema obavijesti.</p>'; };
 const markRead = () => { (OBAVIJESTI[uloga()] || []).forEach((n) => (n.nova = false)); document.querySelectorAll('.bell .nb').forEach((x) => x.remove()); };
 const awarded = {};
 

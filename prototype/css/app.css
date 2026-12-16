@@ -1477,3 +1477,9 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .row.notif.go { cursor: pointer; }
 .row.notif .n-go { align-self: center; color: var(--muted); }
 .device:has(.m-overlay.m-top) .app-header .cog { pointer-events: none; }
+
+/* obavijesti: razmak među karticama, vrijeme drugim fontom */
+.row.notif { padding: 12px 14px; margin: 0 0 8px; border: 1px solid var(--line, #e3e7f0); border-radius: 12px; background: #fff; gap: 12px; }
+.row.notif.new { background: var(--navy-100); border-color: transparent; }
+.row.notif .meta { line-height: 1.4; }
+.row.notif .n-vr { margin-top: 6px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .3px; color: var(--muted); }
