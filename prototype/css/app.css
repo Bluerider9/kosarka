@@ -142,6 +142,12 @@ svg { display: block; }
 .sidebar button:hover { background: rgba(255,255,255,.07); }
 .sidebar button.on { background: rgba(255,255,255,.14); color: #fff; }
 .sidebar .sp { flex: 1; }
+.sb-sub { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px 22px; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.18); animation: sbSub .25s ease; }
+.sidebar .sb-sub button { padding: 7px 10px; font-size: var(--fs-xs); font-weight: 600; border-radius: var(--r-sm, 8px); justify-content: space-between; }
+.sidebar .sb-sub button span { font-size: 10px; opacity: .6; font-weight: 700; }
+.sidebar .sb-sub button.on { background: var(--gold); color: var(--navy); }
+.sidebar .sb-sub button.on span { opacity: .75; }
+@keyframes sbSub { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .main { padding: var(--s8); max-width: 1200px; width: 100%; }
 .page-head { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s6); flex-wrap: wrap; }
 .page-head h1 { font-size: var(--fs-2xl); font-weight: 900; }
@@ -172,6 +178,7 @@ td .who { display: flex; align-items: center; gap: var(--s3); font-weight: 700; 
   .admin { grid-template-columns: 1fr; }
   .sidebar { flex-direction: row; overflow-x: auto; padding: var(--s2); }
   .sidebar .logo, .sidebar .sp { display: none; }
+  .sb-sub { flex-direction: row; margin: 0; padding: 0 0 0 8px; border-left: 1px solid rgba(255,255,255,.18); }
   .stats, .grid-3 { grid-template-columns: repeat(2, 1fr); }
   .grid-2 { grid-template-columns: 1fr; }
   .main { padding: var(--s4); }

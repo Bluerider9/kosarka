@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.139'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.140'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1830,7 +1830,7 @@ function klubScreen() {
         { id: 'stanje', label: 'Stanje', val: (r) => r.stanje, html: (r) => chip(...STANJE_INV[r.stanje]) },
         ...KLUB_PROSTORI.map((p) => ({ id: 'p_' + p, label: p.replace(/^OŠ /, ''), val: (r) => r.kol[p] || 0, html: (r) => `<input class="input inv-in" type="number" min="0" step="1" inputmode="numeric" value="${r.kol[p] || 0}" data-inv="${KLUB_INVENTAR.indexOf(r)}|${p}" aria-label="${p}">` }))] });
   return `<div class="page-head"><div><h1>Klub</h1><div class="sub">Grupe, raspored treninga, dvorane, osoblje, inventar, natjecanja, protivnici i e-mailovi</div></div><div class="grow"></div>${t === 'mailovi' ? '' : t === 'lige' ? `<button class="btn ghost" data-ligasnova>${ic('plus', 18)} Novo natjecanje</button><button class="btn" data-ligakolo style="margin-left:10px">${ic('plus', 18)} Dodaj kolo</button>` : `<button class="btn" ${t === 'inventar' ? 'data-invnova' : t === 'protivnici' ? 'data-protnovi' : `data-toast="${nov} — sljedeći korak"`}>${ic('plus', 18)} ${nov}</button>`}</div>
-    <div class="baza-tabs" role="tablist">${KLUB_TABOVI.map(([k, l, n]) => `<button type="button" role="tab" class="${k === t ? 'on' : ''}" data-klubtab="${k}">${l}<span>${n()}</span></button>`).join('')}</div>${tijelo}`;
+    ${tijelo}`;
 }
 
 function ligeTijelo() {
@@ -1880,7 +1880,6 @@ function bazaScreen() {
   const rows = t[3]().filter((r) => !q || r.join(' ').toLowerCase().includes(q));
   return `<div class="page-head"><div><h1>Baza</h1><div class="sub">Sve tablice na jednom mjestu — svaki tab je jedna tablica u bazi</div></div><div class="grow"></div>
     <button class="btn ghost" data-bazacsv>${ic('file', 18)} Izvezi CSV</button><button class="btn" ${t[0] === 'zadaci' ? 'data-pznovi' : 'data-toast="Novi redak — sljedeći korak"'}>${ic('plus', 18)} Novi redak</button></div>
-    <div class="baza-tabs" role="tablist">${BAZA.map((x) => `<button type="button" role="tab" class="${x[0] === t[0] ? 'on' : ''}" data-bazatab="${x[0]}">${x[1]}<span>${x[3]().length}</span></button>`).join('')}</div>
     <div class="baza-bar"><input class="input" id="bazaQ" placeholder="Traži u tablici ${t[1]}…" value="${state.bazaQ || ''}"><span class="meta">${rows.length} redaka · tablica <b>${t[0]}</b></span></div>
     ${t[0] === 'zadaci' ? poslovTablica(q) : pogled('baza-' + t[0], { lepeza: false, cols: t[2].map((c, ci) => ({ id: c, label: c.replace(/_/g, ' '), val: (r) => r[ci], ...(c === 'aktivna' ? { html: (r) => `<label class="aktiv-chk ${r[ci] === 'da' ? '' : 'off'}"><input type="checkbox" data-aktivna="${r[0]}" ${r[ci] === 'da' ? 'checked' : ''}><span>${r[ci] === 'da' ? 'aktivna' : 'neaktivna'}</span></label>` } : {}) })), rows, lnaslov: t[1], title: t[2][t[2][0] === 'id' ? 1 : 0], empty: 'Nema redaka.' })}`;
 }
@@ -1961,7 +1960,6 @@ const ADMIN = {
   zadatak: () => `<div class="page-head"><div><h1>Tjedni izazovi</h1><div class="sub">Planiranje izazova i odobravanje videa i fotografija</div></div></div>${izazovPodsjetnik()}
     <div class="pf-grid">
       <div class="card pf-sec wide"><h4>Planer tjednih izazova</h4>
-        <div class="pub-tabs">${IZ_PUBLIKE.map(([k, t]) => `<button type="button" class="pp-chip pub${(state.izPubl || 'selekcija') === k ? ' on' : ''}" data-izpubl="${k}">${t}</button>`).join('')}</div>
         <div class="plan-list">${IZ_TJEDNI.map(([t], i) => { const z = izPlan()[i]; return `<div class="plan-row ${state.izTjedan === i ? 'sel' : ''} ${i === 0 ? 'now' : ''}"><div class="plan-wk"><b>${t}</b><span>${i === 0 ? 'ovaj tjedan' : i === 1 ? 'idući tjedan' : ''}</span></div>
           <div class="grow">${z ? `<b>${z.naslov}</b><div class="meta">${z.vrsta === 'dolasci' ? `Dolasci na ${z.cilj} treninga` : VRSTE_ZADATKA[z.vrsta]} ${i === 0 && z.prikljuci && state.izPubl !== 'skole' ? ` · priključeno ${9 + (state.izPrikl ? 1 : 0)} igračica` : ''}</div>` : '<span class="meta">Nije planirano</span>'}</div>
           ${z ? `<span class="plan-rew">${fc(z.nagrada, 14)}</span>` : ''}${z ? chip(i === 0 ? 'aktivan' : 'planirano', i === 0 ? 'ok' : 'navy') : (i === 1 ? chip('treba objaviti', 'warn') : '')}
@@ -2072,6 +2070,14 @@ document.addEventListener('input', (e) => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') provjeriVerziju(); });
 provjeriVerziju();
 
+// Podmeni admin izbornika (17.12.): podrubrike su u bočnom izborniku; podmeni se otvara kad je stavka odabrana, a prva podrubrika se prikaže sama
+const ADMIN_SUB = {
+  klub: { atr: 'klubtab', stavke: () => KLUB_TABOVI.map(([k, l, n]) => [k, l, n()]), tren: () => state.klubTab || 'grupe', prvi: () => { state.klubTab = KLUB_TABOVI[0][0]; } },
+  baza: { atr: 'bazatab', stavke: () => BAZA.map((x) => [x[0], x[1], x[3]().length]), tren: () => state.bazaTab || BAZA[0][0], prvi: () => { state.bazaTab = BAZA[0][0]; state.bazaQ = ''; } },
+  zadatak: { atr: 'izpubl', stavke: () => IZ_PUBLIKE.map(([k, t]) => [k, t]), tren: () => state.izPubl || 'selekcija', prvi: () => { state.izPubl = 'selekcija'; state.izTjedan = null; } },
+};
+const adminNavAktivan = (id, a) => id === a || (a === 'profil' && id === 'clanovi') || (['grupe', 'lige', 'protivnici'].includes(a) && id === 'klub');
+const adminSubHtml = (id) => { const c = ADMIN_SUB[id]; return c ? `<div class="sb-sub">${c.stavke().map(([k, l, n]) => `<button type="button" class="${c.tren() === k ? 'on' : ''}" data-${c.atr}="${k}">${l}${n != null ? `<span>${n}</span>` : ''}</button>`).join('')}</div>` : ''; };
 function render() {
   const hash = location.hash.slice(1) || 'trener-danas';
   const [uloga, ...r] = hash.split('-'); const ekran = r.join('-');
@@ -2081,7 +2087,7 @@ function render() {
     stage.className = 'stage admin-stage';
     const a = ekran in ADMIN ? ekran : 'pregled';
     app.innerHTML = `<div class="admin"><aside class="sidebar"><div class="logo">${badge('lg')}<div><b>FALCONS</b><small>Administracija</small></div></div>
-      ${ADMIN_NAV.map(([id, l, i]) => `<button class="${id === a || (a === 'profil' && id === 'clanovi') || (['grupe','lige','protivnici'].includes(a) && id === 'klub') ? 'on' : ''}" data-go="admin-${id}">${ic(i, 20)}${l}${id === 'clanovi' && pending() ? `<span class="badge">${pending()}</span>` : ''}${id === 'zadatak' && VIDEA.filter((v) => v.st === 'čeka').length ? `<span class="badge">${VIDEA.filter((v) => v.st === 'čeka').length}</span>` : ''}${id === 'ormar' && novihNarudzbi() ? `<span class="badge">${novihNarudzbi()}</span>` : ''}</button>`).join('')}<div class="sp"></div>
+      ${ADMIN_NAV.map(([id, l, i]) => `<button class="${adminNavAktivan(id, a) ? 'on' : ''}" ${ADMIN_SUB[id] ? `data-anav="${id}"` : `data-go="admin-${id}"`}>${ic(i, 20)}${l}${id === 'clanovi' && pending() ? `<span class="badge">${pending()}</span>` : ''}${id === 'zadatak' && VIDEA.filter((v) => v.st === 'čeka').length ? `<span class="badge">${VIDEA.filter((v) => v.st === 'čeka').length}</span>` : ''}${id === 'ormar' && novihNarudzbi() ? `<span class="badge">${novihNarudzbi()}</span>` : ''}</button>${adminNavAktivan(id, a) ? adminSubHtml(id) : ''}`).join('')}<div class="sp"></div>
       <button>${ic('user', 20)}Mislav</button></aside><main class="main"><button class="cog admin-cog" data-opt-admin aria-label="Opcije">${ic('cog', 22)}</button>${ADMIN[a]()}</main></div>`;
     return;
   }
@@ -2439,6 +2445,7 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-osvjezi]')) { location.reload(); return; }
   if (e.target.closest('[data-protoupd]')) { updPrikazi(!state.noviUpdate); return; }
+  const anv = e.target.closest('[data-anav]'); if (anv) { const id = anv.dataset.anav, ho = location.hash.slice(1); ADMIN_SUB[id].prvi(); if (ho === 'admin-' + id) render(); else location.hash = 'admin-' + id; return; }
   const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
   const dan = e.target.closest('[data-dan]'); if (dan) { state.dan = +dan.dataset.dan; render(); return; }
   if (e.target.closest('[data-scan]')) { scanSheet(); return; }
