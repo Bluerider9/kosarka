@@ -1457,3 +1457,11 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .nov-dup.nov-del { top: 44px; }
 .nov-dup.nov-del.first { top: 8px; }
 .nov-dup.nov-del:hover { background: var(--red, #C04848); border-color: var(--red, #C04848); }
+
+.m-overlay.m-top { align-items: flex-start; }
+.m-overlay.m-top.closing { animation: fadeOut .25s forwards; }
+.m-overlay.m-top .m-sheet { border-radius: 0 0 24px 24px; padding-top: 18px; max-height: 80%; animation: downIn .28s cubic-bezier(.2,.8,.2,1); box-shadow: 0 12px 30px rgba(13,19,48,.25); }
+.m-overlay.m-top.closing .m-sheet { animation: upOut .25s cubic-bezier(.4,0,1,1) forwards; }
+@keyframes downIn { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes upOut { from { transform: none; } to { transform: translateY(-100%); } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }

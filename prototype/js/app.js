@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.112'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.113'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -809,7 +809,7 @@ function overlay(html, cls = '') {
   const old = dev.querySelector('.m-overlay.fx'); if (old) old.remove();
   const o = document.createElement('div'); o.className = `m-overlay fx ${cls}`; o.innerHTML = `<div class="m-sheet">${html}</div>`; dev.appendChild(o);
 }
-const closeOverlay = () => { const o = document.querySelector('.m-overlay.fx'); if (o) o.remove(); };
+const closeOverlay = () => { const o = document.querySelector('.m-overlay.fx'); if (!o) return; if (o.classList.contains('m-top')) { if (!o.classList.contains('closing')) { o.classList.add('closing'); setTimeout(() => o.remove(), 260); } } else o.remove(); };
 function scanSheet() {
   overlay(`<div class="viewfinder"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div class="laser"></div>${ic('qr', 54)}</div>
     <h2>Skeniraj QR kod</h2><p>Usmjeri kameru na QR kod koji prikazuje trener.</p>
@@ -2311,7 +2311,8 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-scanok]')) { scanResult(); return; }
   const us = e.target.closest('[data-utksheet]'); if (us) { utkSheet(us.dataset.utksheet); return; }
   if (e.target.closest('[data-utksheetx]')) { state.utkSheet = null; closeOverlay(); return; }
-  if (e.target.closest('[data-fxclose]')) { closeOverlay(); render(); return; }
+  if (e.target.closest('[data-fxclose]')) { if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 270); return; } closeOverlay(); render(); return; }
+  if (e.target.classList && e.target.classList.contains('m-top')) { closeOverlay(); return; }
   if (e.target.closest('[data-izprikl]')) { state.izPrikl = true; IZAZOV.odradeno = 0; render(); toastIn('Priključila si se izazovu'); notify('trener', 'Tjedni izazov', 'Ana Horvat se priključila izazovu: ' + IZAZOV.naslov); return; }
   if (e.target.closest('[data-zhist]')) { zadatakPovijestSheet(); return; }
   const zp = e.target.closest('[data-zproto]'); if (zp) {
@@ -2530,7 +2531,7 @@ document.addEventListener('click', (e) => {
     if (citanoSet().add(id) && nw.classList.contains('unread')) { nw.classList.remove('unread'); const dot = nw.querySelector('.dot'); if (dot) dot.remove(); const sub = $('.app-header .sub'); if (sub) sub.textContent = neprocitano() ? `${neprocitano()} nepročitano` : 'Sve pročitano'; } return; }
   const pr = e.target.closest('[data-profil]');
   if (pr) { state.profil = +pr.dataset.profil; const u = location.hash.slice(1).split('-')[0]; location.hash = u === 'admin' ? 'admin-profil' : `${u}-igracica`; return; }
-  if (e.target.closest('[data-bell]')) { overlay(`<div class="row spread" style="margin-bottom:6px"><h2>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`); markRead(); return; }
+  if (e.target.closest('[data-bell]')) { overlay(`<div class="row spread" style="margin-bottom:6px"><h2>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); markRead(); return; }
   if (e.target.closest('[data-bell-admin]')) { modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Obavijesti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`); markRead(); return; }
   if (e.target.closest('[data-attsave]')) {
     const lista = PLAYERS.slice(0, 8); const n = pravilo('trening'); let dano = 0, vraceno = 0;
