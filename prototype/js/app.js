@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-16.114'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-16.115'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -808,19 +808,20 @@ function overlay(html, cls = '') {
   const dev = $('.device'); if (!dev) return;
   const old = dev.querySelector('.m-overlay.fx'); if (old) old.remove();
   const o = document.createElement('div'); o.className = `m-overlay fx ${cls}`; o.innerHTML = `<div class="m-sheet">${html}</div>`; dev.appendChild(o);
+  if (cls.includes('m-top')) { const hd = dev.querySelector('.app-header'); if (hd) o.style.top = (hd.getBoundingClientRect().bottom - dev.getBoundingClientRect().top) + 'px'; }
 }
 const closeOverlay = () => { const o = document.querySelector('.m-overlay.fx'); if (!o) return; if (o.classList.contains('m-top')) { if (!o.classList.contains('closing')) { o.classList.add('closing'); setTimeout(() => o.remove(), 260); } } else o.remove(); };
 function scanSheet() {
   overlay(`<div class="viewfinder"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div class="laser"></div>${ic('qr', 54)}</div>
     <h2>Skeniraj QR kod</h2><p>Usmjeri kameru na QR kod koji prikazuje trener.</p>
     <button class="btn red block" data-scanok>Simuliraj skeniranje</button><button class="btn ghost block" data-fxclose>Odustani</button>
-    <small class="proto-only">Samo u prototipu: u pravoj aplikaciji se ovdje otvara kamera.</small>`);
+    <small class="proto-only">Samo u prototipu: u pravoj aplikaciji se ovdje otvara kamera.</small>`, 'm-top');
 }
 function scanResult() {
-  if (state.skenirano) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ovaj trening je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`); return; }
+  if (state.skenirano) { overlay(`<div class="scan-res warn">${ic('check', 34)}</div><h2>Već si evidentirana</h2><p>Dolazak za ovaj trening je već spremljen.</p><button class="btn block" data-fxclose>U redu</button>`, 'm-top'); return; }
   const n = pravilo('trening'); state.skenirano = true; awarded[IGR_ID] = true; att[IGR_ID] = true; FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n); FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Trening U14 · 17:30', iznos: n });
   overlay(`<div class="scan-res">${coinSvg(64)}</div><h2>Dolazak spremljen!</h2><div class="scan-plus">+${fmt(n)} ${FLC}</div>
-    <p>U14 · OŠ Ante Kovačića · 17:30<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`);
+    <p>U14 · OŠ Ante Kovačića · 17:30<br>Novo stanje: <b>${fmt(saldo())} ${FLC}</b></p><button class="btn red block" data-fxclose>Super</button>`, 'm-top');
 }
 const notifyRodZadatak = (n, v) => notify('roditelj', 'Ana je ispunila tjedni izazov', `${jeRad(IZAZOV) ? `Trener je odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}. ` : ''}Ana je osvojila ${fmt(n)} ${FLC}.`, null, jeRad(IZAZOV) && v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, nagrada: n, ok: true } : null);
 const notifyRodNeuspjeh = (v) => notify('roditelj', 'Ana nije ispunila tjedni izazov', `Trener nije odobrio ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}, pa je izazov zaključan do idućeg tjedna.`, null, v ? { datoteka: v.datoteka, tip: IZAZOV.vrsta, naslov: IZAZOV.naslov, ok: false } : null);
@@ -2006,9 +2007,8 @@ function bioSheet() {
 }
 const optRow = (label, extra = '', attrs = '') => `<div class="opt-row ${attrs}">${label}${extra}</div>`;
 function optSheet() {
-  const dev = $('.device'); if (!dev || dev.querySelector('.opt')) return;
-  const o = document.createElement('div'); o.className = 'm-overlay opt';
-  o.innerHTML = `<div class="m-sheet opts"><div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2><button class="btn ghost sm" data-optclose>Zatvori</button></div>
+  const dev = $('.device'); if (!dev || dev.querySelector('.m-overlay.m-top')) return;
+  overlay(`<div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>
     <div class="opt-list">
       <div class="opt-row" data-toast="Moj profil — sljedeći korak"><span class="grow">Moj profil</span>${ic('chev', 18)}</div>
       <div class="opt-row" data-loz="zamjena"><span class="grow">Promijeni lozinku</span>${ic('chev', 18)}</div>
@@ -2016,8 +2016,8 @@ function optSheet() {
       <div class="opt-row" data-toast="Upute za instalaciju — sljedeći korak"><span class="grow">Upute za instalaciju aplikacije</span>${ic('chev', 18)}</div>
       <div class="opt-row" data-privacy><span class="grow">Pravila privatnosti</span>${ic('chev', 18)}</div>
       <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
-    </div></div>`;
-  dev.appendChild(o);
+    </div>`, 'm-top');
+  const sh = dev.querySelector('.m-overlay.m-top .m-sheet'); if (sh) sh.classList.add('opts');
 }
 function optAdmin() {
   modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Opcije</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
@@ -2230,7 +2230,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-go]')) closeModal();
   if (e.target.closest('a[data-zab]')) { zabSheet(); return; }
   if (e.target.closest('[data-zabposlji]')) { const v = ($('#zabMail').value || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { $('#zabErr').textContent = 'Upiši ispravan e-mail'; return; } state.loginEmail = v; closeModal(); modal(`<div class="stack" style="text-align:center"><div style="font-size:42px">📨</div><h2 style="font-size:var(--fs-xl)">Provjeri e-mail</h2><p class="meta">Ako za adresu <b>${v}</b> postoji račun, poslali smo link za novu lozinku. Link vrijedi 1 sat.</p></div>${zaboravljenaMail()}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
-  const lz = e.target.closest('[data-loz]'); if (lz) { state.pozvan = !!lz.dataset.pozvan; state.zabReset = !!lz.dataset.zab; closeModal(); const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
+  const lz = e.target.closest('[data-loz]'); if (lz) { state.pozvan = !!lz.dataset.pozvan; state.zabReset = !!lz.dataset.zab; closeModal(); const o = document.querySelector('.m-overlay.m-top'); if (o) o.remove(); lozSheet(lz.dataset.loz); return; }
   if (e.target.closest('[data-lozspremi]')) { e.preventDefault(); const nvEl = document.querySelector('#lozForm [name=nova]'); if (state.lozMod === 'nova' && nvEl && state.loginEmail) (state.lozinke = state.lozinke || {})[state.loginEmail.toLowerCase()] = nvEl.value; closeModal(); if (state.lozMod === 'nova') { if (location.hash === '#start-login') render(); else location.hash = 'start-login'; setTimeout(() => toastIn('Lozinka je postavljena. Prijavi se svojim e-mailom.'), 150); const pm = prijave.find((x) => (x.email || '').toLowerCase() === (state.loginEmail || '').toLowerCase() && x.status === 'odobreno'); if (state.zabReset) { state.zabReset = false; setTimeout(() => modal(lozPromijenjenaModal()), 700); } else if (state.pozvan) { state.pozvan = false; setTimeout(() => modal(`${pozivDoMail()}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); } else if (pm) setTimeout(() => modal(`${dobrodoslicaMail(pm)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`), 600); return; } setTimeout(() => modal(lozPromijenjenaModal()), 700); const t = $('#toastIn'); if (t) { t.textContent = 'Lozinka je spremljena'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); } return; }
   const eye = e.target.closest('[data-eye]');
   if (eye) { const i = eye.parentElement.querySelector('input'); const vidi = i.type === 'password'; i.type = vidi ? 'text' : 'password'; const sv = eye.querySelector('svg'); eye.innerHTML = ic(vidi ? 'eyeoff' : 'eye', sv ? +sv.getAttribute('width') || 20 : 20); eye.setAttribute('aria-label', vidi ? 'Sakrij lozinku' : 'Prikaži lozinku'); return; }
@@ -2531,7 +2531,7 @@ document.addEventListener('click', (e) => {
     if (citanoSet().add(id) && nw.classList.contains('unread')) { nw.classList.remove('unread'); const dot = nw.querySelector('.dot'); if (dot) dot.remove(); const sub = $('.app-header .sub'); if (sub) sub.textContent = neprocitano() ? `${neprocitano()} nepročitano` : 'Sve pročitano'; } return; }
   const pr = e.target.closest('[data-profil]');
   if (pr) { state.profil = +pr.dataset.profil; const u = location.hash.slice(1).split('-')[0]; location.hash = u === 'admin' ? 'admin-profil' : `${u}-igracica`; return; }
-  if (e.target.closest('[data-bell]')) { overlay(`<div class="row spread" style="margin-bottom:6px"><h2>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); { const ov = $('.m-overlay.m-top'), hd = $('.device .app-header'), dv = $('.device'); if (ov && hd && dv) ov.style.top = (hd.getBoundingClientRect().bottom - dv.getBoundingClientRect().top) + 'px'; } markRead(); return; }
+  if (e.target.closest('[data-bell]')) { overlay(`<div class="row spread" style="margin-bottom:6px"><h2>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); markRead(); return; }
   if (e.target.closest('[data-bell-admin]')) { modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Obavijesti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`); markRead(); return; }
   if (e.target.closest('[data-attsave]')) {
     const lista = PLAYERS.slice(0, 8); const n = pravilo('trening'); let dano = 0, vraceno = 0;
