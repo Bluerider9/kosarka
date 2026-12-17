@@ -57,22 +57,24 @@ const TRENINZI = {
 };
 
 const UPLATE = [
-  { izv: '47/2026', dat: '24.11.', platitelj: 'MARIJA HORVAT', opis: 'Članarina studeni - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
-  { izv: '47/2026', dat: '24.11.', platitelj: 'P KOVAC', opis: 'clanarina Mia', iznos: 35, st: 'ok', clan: 'Mia Kovač' },
-  { izv: '47/2026', dat: '24.11.', platitelj: 'JOSIP MARIC', opis: 'Petra studeni', iznos: 35, st: 'ok', clan: 'Petra Marić' },
-  { izv: '46/2026', dat: '23.11.', platitelj: 'D MATIC', opis: 'članarina 11/2026', iznos: 30, st: 'review', clan: 'Više podudaranja (Lea / Luka Matić)' },
-  { izv: '46/2026', dat: '23.11.', platitelj: 'ZAGREB D.O.O.', opis: 'Donacija', iznos: 200, st: 'none', clan: 'Nije članarina' },
-  { izv: '46/2026', dat: '22.11.', platitelj: 'E KNEZEVIC', opis: 'Marta Knezevic 11', iznos: 35, st: 'ok', clan: 'Marta Knežević' },
-  { izv: '45/2026', dat: '17.11.', platitelj: 'IVAN JURIC', opis: 'Ivana studeni', iznos: 35, st: 'ok', clan: 'Ivana Jurić' },
-  { izv: '45/2026', dat: '16.11.', platitelj: 'T NOVAK', opis: 'clanarina Sara', iznos: 35, st: 'ok', clan: 'Sara Novak' },
-  { izv: '44/2026', dat: '10.11.', platitelj: 'IVANA BABIC', opis: 'Lana 11/2026', iznos: 35, st: 'ok', clan: 'Lana Babić' },
-  { izv: '44/2026', dat: '09.11.', platitelj: 'MARIJA HORVAT', opis: 'Članarina listopad - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
+  { izv: '206', dat: '27.11.', platitelj: 'MARIJA HORVAT', opis: 'Članarina studeni - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
+  { izv: '206', dat: '27.11.', platitelj: 'P KOVAC', opis: 'clanarina Mia', iznos: 35, st: 'ok', clan: 'Mia Kovač' },
+  { izv: '206', dat: '26.11.', platitelj: 'JOSIP MARIC', opis: 'Petra studeni', iznos: 35, st: 'ok', clan: 'Petra Marić' },
+  { izv: '204', dat: '23.11.', platitelj: 'D MATIC', opis: 'članarina 11/2026', iznos: 30, st: 'review', clan: 'Više podudaranja (Lea / Luka Matić)' },
+  { izv: '204', dat: '23.11.', platitelj: 'ZAGREB D.O.O.', opis: 'Donacija', iznos: 200, st: 'none', clan: 'Nije članarina' },
+  { izv: '204', dat: '22.11.', platitelj: 'E KNEZEVIC', opis: 'Marta Knezevic 11', iznos: 35, st: 'ok', clan: 'Marta Knežević' },
+  { izv: '205', dat: '26.11.', platitelj: 'IVAN JURIC', opis: 'Ivana studeni', iznos: 35, st: 'ok', clan: 'Ivana Jurić' },
+  { izv: '205', dat: '25.11.', platitelj: 'T NOVAK', opis: 'clanarina Sara', iznos: 35, st: 'ok', clan: 'Sara Novak' },
+  { izv: '208', dat: '03.12.', platitelj: 'IVANA BABIC', opis: 'Lana 12/2026', iznos: 35, st: 'ok', clan: 'Lana Babić' },
+  { izv: '208', dat: '02.12.', platitelj: 'MARIJA HORVAT', opis: 'Članarina prosinac - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
 ];
 const IZVODI = [
-  { br: '47/2026', dat: '24.11.2026.', uvezen: 'uvezen 24.11.2026. u 09:12' },
-  { br: '46/2026', dat: '23.11.2026.', uvezen: 'uvezen 23.11.2026. u 08:40' },
-  { br: '45/2026', dat: '17.11.2026.', uvezen: 'uvezen 17.11.2026. u 09:05' },
-  { br: '44/2026', dat: '10.11.2026.', uvezen: 'uvezen 10.11.2026. u 08:58' },
+  { br: 209, dat: '4.12.2026.', ucit: '9.12.2026. 14:03', banka: 'ERSTE&STEIERMÄRKISCHE BANK', st: 'Obrađen' },
+  { br: 208, dat: '3.12.2026.', ucit: '9.12.2026. 14:03', banka: 'ERSTE&STEIERMÄRKISCHE BANK', st: 'Obrađen' },
+  { br: 207, dat: '1.12.2026.', ucit: '9.12.2026. 14:03', banka: 'ERSTE&STEIERMÄRKISCHE BANK', st: 'Obrađen' },
+  { br: 206, dat: '30.11.2026.', ucit: '9.12.2026. 14:03', banka: 'ERSTE&STEIERMÄRKISCHE BANK', st: 'Obrađen' },
+  { br: 205, dat: '27.11.2026.', ucit: '9.12.2026. 14:01', banka: 'ERSTE&STEIERMÄRKISCHE BANK', st: 'Obrađen' },
+  { br: 204, dat: '23.11.2026.', ucit: '9.12.2026. 14:01', banka: 'ERSTE&STEIERMÄRKISCHE BANK', st: 'Obrađen' },
 ];
 
 // Novosti za roditelje (grupa: 'Svi' ili naziv grupe). citalo = koliko je roditelja otvorilo objavu.

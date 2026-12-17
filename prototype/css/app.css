@@ -1671,3 +1671,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-up{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
 .izv-grid{grid-template-columns:290px minmax(0,1fr);height:calc(100vh - 330px);min-height:300px;flex:none}
 .izv-it b{white-space:nowrap}.izv-it .meta{white-space:nowrap}
+.izv-tbl tbody tr:nth-child(even){background:#f4f5f7}.izv-r{cursor:pointer}.izv-tbl td{vertical-align:middle}
+.izv-ik{background:none;border:0;cursor:pointer;color:#4a8fd4;padding:6px;display:inline-flex}.izv-ik:hover{color:var(--navy)}
