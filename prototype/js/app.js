@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.159'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.160'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -798,7 +798,7 @@ const uplAuto = () => { const c = uplAutoCfg(), t = new Date(_danas.getFullYear(
     br = PLAYERS.filter((p) => !p.neaktivna).length, dug = PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late').length, bez = [6, 7].includes(d1.getMonth()) ? ' (srpanj i kolovoz se ne šalju)' : '';
   return `<div class="card stack" style="margin-bottom:14px"><div class="row spread"><b>Automatsko slanje</b><label class="row" style="gap:8px;align-items:center"><input type="checkbox" data-uplauto ${c.on ? 'checked' : ''}> ${c.on ? 'Uključeno' : 'Isključeno'}</label></div>
     <div class="meta">Uplatnice za tekući mjesec šalju se <input class="upl-iz" style="width:44px" type="number" min="1" max="28" data-uplcfg="d1" value="${c.d1}">. u mjesecu svim aktivnim članicama. Dugovanja za <b>prethodne</b> mjesece šalju se <input class="upl-iz" style="width:44px" type="number" min="1" max="28" data-uplcfg="d2" value="${c.d2}">. u mjesecu (jedan mail s popisom mjeseci, uz svaki mjesec njegova uplatnica). Članarina se plaća rujan–lipanj.</div>
-    ${c.on ? `<div class="row" style="gap:16px;flex-wrap:wrap"><div class="chip navy">${fmtD(d1 < d2 ? d1 : d2)} · ${d1 < d2 ? `uplatnice za ${mjN}: ${br} članica` + bez : `dugovanja: ${dug} članica`}</div><div class="chip">${fmtD(d1 < d2 ? d2 : d1)} · ${d1 < d2 ? `dugovanja: ${dug} članica` : `uplatnice za ${mjN}: ${br} članica` + bez}</div></div>` : '<div class="meta">Automatsko slanje je isključeno: uplatnice se šalju samo ručno.</div>'}</div>`; };
+    ${c.on ? `<div class="row" style="gap:16px;flex-wrap:wrap"><div class="upl-next">${fmtD(d1 < d2 ? d1 : d2)} · ${d1 < d2 ? `uplatnice za ${mjN}: ${br} članica` + bez : `dugovanja: ${dug} članica`}</div><div class="upl-next">${fmtD(d1 < d2 ? d2 : d1)} · ${d1 < d2 ? `dugovanja: ${dug} članica` : `uplatnice za ${mjN}: ${br} članica` + bez}</div></div>` : '<div class="meta">Automatsko slanje je isključeno: uplatnice se šalju samo ručno.</div>'}</div>`; };
 const uplIzbor = () => { const aktivne = PLAYERS.filter((p) => !p.neaktivna); if (!state.uplSel) state.uplSel = new Set(aktivne.filter((p) => !uplPoslano().has(p.id)).map((p) => p.id)); return aktivne; };
 const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = sve.filter((p) => sel.has(p.id)), zbroj = odabrane.reduce((z, p) => z + uplIznosP(p), 0), grupe = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke'];
   return `<h2 style="margin:28px 0 6px">Uplatnice za članarinu</h2><div class="sub" style="margin-bottom:12px">Izrada uplatnica za sve odabrane članice odjednom. Poziv na broj: šifra člana-godina-mjesec.</div>
