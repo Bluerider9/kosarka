@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.153'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.154'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -762,8 +762,8 @@ const uplBarkod = (u) => { try { return window.bwipjs.toSVG({ bcid: 'pdf417', te
 /* ---------- Članarine (admin): Pregled / Izrada / Dugovanja ---------- */
 const CL_MJESECI = ['Listopad', 'Studeni', 'Prosinac'];
 const clMj = (p) => p.clanarina === 'late' ? ['late', 'late', 'open'] : p.clanarina === 'due' ? ['ok', 'ok', 'open'] : ['ok', 'ok', 'ok']; // stanje po mjesecima (prototip)
-const SEZ_MJ = [['Srpanj', 'S'], ['Kolovoz', 'K'], ['Rujan', 'R'], ['Listopad', 'L'], ['Studeni', 'S'], ['Prosinac', 'P'], ['Siječanj', 'S'], ['Veljača', 'V'], ['Ožujak', 'O'], ['Travanj', 'T'], ['Svibanj', 'S'], ['Lipanj', 'L']]; // sezona od 1.7.
-const clKocke = (p) => { const m = clMj(p), st = (i) => i < 3 ? 'ok' : i < 6 ? m[i - 3] : 'fut'; // Srp–Ruj plaćeno, Lis–Pro iz stanja, ostalo još nije
+const SEZ_MJ = [['Rujan', 'R'], ['Listopad', 'L'], ['Studeni', 'S'], ['Prosinac', 'P'], ['Siječanj', 'S'], ['Veljača', 'V'], ['Ožujak', 'O'], ['Travanj', 'T'], ['Svibanj', 'S'], ['Lipanj', 'L']]; // članarina se plaća 10 mjeseci: od rujna do lipnja (sezona službeno počinje 1.7., ali srpanj i kolovoz se ne plaćaju)
+const clKocke = (p) => { const m = clMj(p), st = (i) => i < 1 ? 'ok' : i < 4 ? m[i - 1] : 'fut'; // Ruj plaćeno, Lis–Pro iz stanja, ostalo još nije
   return `<div class="cl-kocke">${SEZ_MJ.map(([n], i) => { const x = st(i); return `<i class="ck ${x}" title="${n}: ${{ ok: 'plaćeno', late: 'kasni', open: 'čeka uplatu', fut: 'još nije' }[x]}"></i>`; }).join('')}</div>`; };
 const clMjChip = (x) => x === 'ok' ? chip('Plaćeno', 'ok') : x === 'late' ? chip('Kasni', 'danger') : chip('Čeka', 'warn');
 const clanUplate = () => `    <div class="dropzone" style="margin-bottom:24px"><div style="color:var(--navy);margin-bottom:8px;display:flex;justify-content:center">${ic('upload', 28)}</div>
