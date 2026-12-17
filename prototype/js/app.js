@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.191'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.192'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1984,7 +1984,7 @@ const mailSkupine = () => [...new Set(MAIL_PREDLOSCI.map((m) => m.sk))];
 const mailChips = () => { const sel = state.mailSk || 'sve'; return `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${['sve', ...mailSkupine()].map((g) => `<button type="button" class="chip-btn${sel === g ? ' on' : ''}" data-mailsk="${g}">${g === 'sve' ? 'Sve' : g} <span style="opacity:.6">${g === 'sve' ? MAIL_PREDLOSCI.length : MAIL_PREDLOSCI.filter((m) => m.sk === g).length}</span></button>`).join('')}</div>`; };
 const mailovi_Tablica = () => mailChips() + pogled('klub-mailovi', { lepeza: false, samoTablica: true, lnaslov: 'E-mailovi', title: 'naziv', empty: 'Nema mailova.', rows: MAIL_PREDLOSCI.filter((m) => !state.mailSk || state.mailSk === 'sve' || m.sk === state.mailSk), lsub: (r) => r.tko,
   cols: [{ id: 'naziv', label: 'E-mail', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'sk', label: 'Skupina', val: (r) => r.sk, html: (r) => chip(r.sk, 'navy') },
-    { id: 'kada', label: 'Kada se šalje', val: (r) => r.kada }, { id: 'tko', label: 'Primatelj', val: (r) => r.tko },
+    { id: 'tko', label: 'Primatelj', val: (r) => r.tko },
     { id: 'pred', label: 'Predmet', val: (r) => { try { return mailPredmet(r.fn()); } catch (x) { return '—'; } } },
     { id: 'pr', label: '', val: () => '', html: (r) => `<button type="button" class="btn ghost sm" data-mailpred="${MAIL_PREDLOSCI.indexOf(r)}">Pogledaj</button>` }] });
 function klubScreen() {
