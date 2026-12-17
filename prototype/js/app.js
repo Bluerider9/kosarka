@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.148'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.149'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1175,7 +1175,7 @@ const SCREENS = {
     body: rasporedScreen(['U14'], false, ['U14'], 'roditelj'),
   }),
   'roditelj-clanarina': () => { const djeca = rodDjeca(), p = djeca.find((x) => x.id === state.clDijete) || djeca[0], placeno = !!(state.uplPl || {})[p.id], iznos = p.grupe.includes('Škola košarke') ? 30 : CLAN_IZNOS, u = uplPodaci({ ...p, roditelj: PLAYERS[0].roditelj }, iznos), k = KLUB_PODACI, ime1 = p.ime.split(' ')[0];
-    const povijest = [...(placeno ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, 'Marija Horvat']] : []), ['Studeni 2026.', 'Marija Horvat'], ['Listopad 2026.', 'Tomislav Horvat']];
+    const povijest = [...(placeno ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, 'Marija Horvat', '03.12.2026.']] : []), ['Studeni 2026.', 'Marija Horvat', '02.11.2026.'], ['Listopad 2026.', 'Tomislav Horvat', '05.10.2026.']];
     return {
     header: mHeader('Članarina', 'Uplatnice i povijest'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'clanarina'),
@@ -1188,8 +1188,8 @@ const SCREENS = {
         <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice">${ic('download', 18)} Preuzmi uplatnicu (PDF)</button>
         <button class="btn ghost block" data-uplbc="${p.id}">${ic('download', 18)} Preuzmi 2D barkod (slika)</button></div>`)
       + `<div class="section-title">Povijest${djeca.length > 1 ? ` · ${ime1}` : ''}</div>
-      <div class="card"><div class="list">${povijest.map(([m, pl]) =>
-        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">Platitelj: ${pl}</div></div><b>${iznos} €</b>${clan('ok')}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
+      <div class="card"><div class="list">${povijest.map(([m, pl, dat]) =>
+        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${pl} · uplaćeno ${dat}</div></div><b>${iznos} €</b>${clan('ok')}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
   }; },
   'roditelj-potvrde': () => ({
     header: mHeader('Potvrde', 'Potvrda o članstvu u klubu'),
