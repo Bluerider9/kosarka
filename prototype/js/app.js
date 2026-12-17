@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.177'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.178'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -297,7 +297,7 @@ function uplatnicaMail(p) {
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Članarina za ${UPL_MJ.naziv} ${UPL_MJ.god}. – ${p.ime.split(' ')[0]}</div>
     <h2>🧾 Članarina za ${UPL_MJ.naziv} 🧾</h2>
     <p>Uplatnica za članarinu za <b>${p.ime}</b> je spremna. Dospijeva ${UPL_MJ.rok}</p>
-    <table style="margin:14px auto;text-align:left;font-size:14px;border-collapse:collapse"><tr><td style="padding:4px 12px;color:#6b7686">Iznos</td><td><b>EUR ${fmt(u.iznos)}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Model i poziv na broj</td><td><b>${u.model} ${u.poziv}</b></td></tr></table>
+    <table style="margin:14px auto;text-align:left;font-size:14px;border-collapse:collapse"><tr><td style="padding:4px 12px;color:#6b7686">Iznos</td><td><b>EUR ${fmt(u.iznos)}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Primatelj</td><td><b>${KLUB_PODACI.naziv}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">IBAN</td><td><b>${KLUB_PODACI.iban}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Model i poziv na broj</td><td><b>${u.model} ${u.poziv}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Opis plaćanja</td><td><b>${u.opis}</b></td></tr></table>
     <div style="margin:14px auto;max-width:260px"><div style="font-size:12px;color:#6b7686;margin-bottom:6px">2D barkod za uplatu</div><div class="mail-bc" style="background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:10px;line-height:0">${uplBarkod(u)}</div><div style="font-size:11px;color:#6b7686;margin-top:6px;line-height:1.4">Skeniraj ga u aplikaciji svoje banke i uplata se popuni sama.</div></div>
     <p>Svi podaci za uplatu su i u aplikaciji, u dijelu Članarina, a u privitku ovog e-maila je uplatnica u PDF-u.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
