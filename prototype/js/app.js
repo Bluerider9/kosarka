@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.141'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.142'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -730,6 +730,11 @@ const MAJICA = ['140', '152', '164', '152', '140', '128', '152', '164', '164', '
 // SEZONA (14.12.): službeno počinje 1.7.; godišta se računaju iz dobi na početku sezone, pa se SAMA pomiču svake godine 1.7. (nema ručnog podešavanja).
 const _danas = new Date(), SEZONA_POC = _danas.getMonth() >= 6 ? _danas.getFullYear() : _danas.getFullYear() - 1;
 const SEZONA_NAT = `${SEZONA_POC}./${String((SEZONA_POC + 1) % 100).padStart(2, '0')}.`;
+// Šifra člana (iz Relaga): godina sezone upisa + neprekidni redni broj (2026303 = 303. član, upisana u sezoni 2026./27.); nova sezona počinje 1.7.
+const sifraSeq = (p) => 302 - (PLAYERS.length - p.id), sifraGod = (p) => (p.id <= 8 ? 2024 : p.id <= 16 ? 2025 : 2026);
+PLAYERS.forEach((p) => { if (!p.sifra) p.sifra = `${sifraGod(p)}${String(sifraSeq(p)).padStart(3, '0')}`; });
+const sifraSlj = () => { const mx = Math.max(...PLAYERS.map((p) => +String(p.sifra).slice(4)), ...PRIJAVE_SIFRE.map((x) => +String(x).slice(4))); return `${SEZONA_POC}${String(mx + 1).padStart(3, '0')}`; };
+const PRIJAVE_SIFRE = [];
 const gd = (dob) => SEZONA_POC - dob; // godište osobe koja na početku sezone ima `dob` godina (po godištu: siječanj–prosinac)
 const MOMCADI = [
   { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: gd(14) },
@@ -780,7 +785,7 @@ function profilBody(p, uloga) {
       <div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)}</div></div>
     <div class="pf-stats${uloga === 'igracica' ? ' dva' : ''}"><div class="card"><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div class="card"><b>${d.treninga}</b><span>Treninga</span></div>${uloga === 'igracica' ? '' : `<div class="card">${clan(p.clanarina)}<span>Članarina</span></div>`}</div>`;
   const osobno = `<div class="card pf-sec"><h4>Osobni podaci</h4>${kv('Datum rođenja', d.rod)}
-    ${(admin || roditelj) ? kv('Adresa', d.adresa) : ''}${admin ? kv('OIB', d.oib) : ''}</div>`;
+    ${(admin || roditelj) ? kv('Adresa', d.adresa) : ''}${admin ? kv('OIB', d.oib) : ''}${admin ? kv('Šifra člana', p.sifra) : ''}</div>`;
   const nedostaje = !vl.majica || !vl.noga;
   const velicine = (roditelj || uloga === 'igracica') ? `<div class="card pf-sec vel-card ${nedostaje ? 'missing' : ''}"><button class="vel-edit" data-velopen="${p.id}" aria-label="Uredi veličine">${ic('edit', 18)}</button><h4>Moje veličine</h4>
     <div class="vel-line"><span>Veličina majice</span><b class="${vl.majica ? '' : 'vel-empty'}">${vl.majica || '??'}</b></div>
@@ -1852,7 +1857,7 @@ const momcadiTablica = () => pogled('klub-momcadi', { lepeza: false, samoTablica
 // Baza (admin): jedna tablica s više tabova; svaki tab = jedna tablica u pravoj MySQL bazi
 const FANOVI = [{ id: 1, ime: 'Ivo Matić', email: 'ivo.matic@example.com', dat: '12.11.2026.' }, { id: 2, ime: 'Baka Ruža', email: 'ruza.k@example.com', dat: '18.11.2026.' }, { id: 3, ime: 'Marko Perić', email: 'marko.peric@example.com', dat: '21.11.2026.' }];
 const BAZA = [
-  ['clanovi', 'Svi članovi', ['id', 'ime_prezime', 'aktivna', 'godina_rodenja', 'trening_grupe', 'momcadi_smije', 'roditelj', 'clanarina', 'falcoini'], () => PLAYERS.map((p) => [p.id, p.ime, p.neaktivna ? 'ne' : 'da', p.god, p.grupe.join(', '), smijeIgrati(p).map((m) => m.naziv).join(', '), p.roditelj, { ok: 'plaćeno', due: 'dospjela', late: 'kasni' }[p.clanarina] || p.clanarina, FALCOINI[p.id] ?? 0])],
+  ['clanovi', 'Svi članovi', ['id', 'sifra_clana', 'ime_prezime', 'aktivna', 'godina_rodenja', 'trening_grupe', 'momcadi_smije', 'roditelj', 'clanarina', 'falcoini'], () => PLAYERS.map((p) => [p.id, p.sifra, p.ime, p.neaktivna ? 'ne' : 'da', p.god, p.grupe.join(', '), smijeIgrati(p).map((m) => m.naziv).join(', '), p.roditelj, { ok: 'plaćeno', due: 'dospjela', late: 'kasni' }[p.clanarina] || p.clanarina, FALCOINI[p.id] ?? 0])],
   ['trening_grupe', 'Trening grupe', ['id', 'naziv', 'treneri', 'clanova', 'raspored'], () => GROUPS.map((g) => [g.id, g.ime, g.trener, g.cl, g.raspored])],
   ['momcadi', 'Momčadi', ['id', 'naziv', 'natjecanja', 'najstarije_godiste', 'najmlade_godiste'], () => MOMCADI.map((m) => [m.id, m.naziv, m.lige.join(', '), m.star ?? '', m.mlad ?? ''])],
   ['osoblje', 'Osoblje', ['ime_prezime', 'funkcija', 'uloga_admin', 'uloga_trener', 'trening_grupe', 'momcadi', 'status'], () => KLUB_OSOBLJE.map((o) => [o.ime, o.uloga, (o.prava || []).includes('admin') ? 'da' : 'ne', (o.prava || []).includes('trener') ? 'da' : 'ne', o.grupe.join(', '), (o.momcadi || []).map((id) => MOMCADI.find((m) => m.id === id).naziv).join(', '), o.status])],
@@ -1953,7 +1958,7 @@ const ADMIN = {
     <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži po imenu…" value="${state.clQ || ''}"></label></div>
     ${pogled('clanovi', { lepeza: false, bezPrikaza: true, lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
       rows: PLAYERS.filter((p) => !p.neaktivna && p.ime.toLowerCase().includes((state.clQ || '').toLowerCase())),
-      cols: [{ id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
+      cols: [{ id: 'sifra', label: 'Šifra', val: (p) => p.sifra, html: (p) => `<span class="meta">${p.sifra}</span>` }, { id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
         { id: 'grupe', label: 'Trening grupa', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'momcad', label: 'Momčad', val: (p) => matMomcad(p), html: (p) => matMomcad(p) === '—' ? '—' : chip(matMomcad(p), 'navy') }, { id: 'roditelj', label: 'Roditelj', val: (p) => p.roditelj },
         { id: 'clan', label: 'Članarina', val: (p) => CLANARINA[p.clanarina].label, html: (p) => clanDot(p) }] })}`,
   profil: () => profilBody(profilIgr(), 'admin'),
@@ -2425,7 +2430,7 @@ document.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const p = prijave.find((x) => x.id === +act.dataset.id);
-    if (act.dataset.act === 'odobri') { p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena. Ovaj e-mail je poslan na ${p.postojeci ? obiteljMailovi(p).map((e) => `<b>${e}</b>`).join(' i ') : `<b>${p.email}</b>`}:</div>${mailPreview(p)}${p.postojeci ? '' : ''}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
+    if (act.dataset.act === 'odobri') { if (!p.postojeci && p.tip !== 'r2' && !p.sifra) { p.sifra = sifraSlj(); PRIJAVE_SIFRE.push(p.sifra); } p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena.${p.sifra ? ` Šifra člana: <b>${p.sifra}</b>.` : ''} Ovaj e-mail je poslan na ${p.postojeci ? obiteljMailovi(p).map((e) => `<b>${e}</b>`).join(' i ') : `<b>${p.email}</b>`}:</div>${mailPreview(p)}${p.postojeci ? '' : ''}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
     else if (act.dataset.act === 'odbij') {
       const RAZLOZI = ['Duplikat prijave', 'Nepotpuni ili neispravni podaci', 'Neispravan OIB', 'Nema slobodnih mjesta u grupi', 'Izvan dobne granice', 'Roditelj je odustao'];
       modal(`<h2 style="font-size:var(--fs-xl);margin-bottom:4px">Odbij registraciju</h2><div class="meta" style="margin-bottom:14px">${p.ime} ${p.prezime} · ${p.email}</div>
