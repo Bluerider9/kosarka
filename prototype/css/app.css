@@ -1631,3 +1631,11 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-graf{width:100%;height:auto;max-height:130px;display:block}.cl-gv{font-size:8px;font-weight:700;fill:#182454}.cl-gm{font-size:9px;fill:#8a93a6;font-weight:600}
 .cl-dugkart{display:flex;flex-direction:column;justify-content:center}.cl-dugkart b{font-size:28px;color:var(--red,#c04848)}
 .admin .main .cl-grafovi .cl-dugkart b{font-size:28px !important}.admin .main .cl-grafovi .cl-gh b{font-size:12px !important}
+
+.cl-red{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:12px;margin-top:4px}.cl-red div{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
+.cl-red span{color:var(--muted,#667);min-width:62px}.cl-red b{color:var(--navy);font-weight:700}.cl-red em{font-style:normal;font-weight:800}.cl-red em.neg{color:#c04848}.cl-red em.nula{color:#3fae6e}
+.cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(170px,.5fr)}
+.cl-grafovi .card:nth-child(2) .cl-red{grid-template-columns:1fr}
+.admin .main .cl-grafovi .cl-red b{font-size:12.5px !important}
+.cl-grafovi .card:nth-child(1) .cl-red{grid-template-columns:1fr}
+.cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(170px,.5fr)}
