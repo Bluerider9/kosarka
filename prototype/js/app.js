@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.147'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.148'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -739,6 +739,7 @@ const PRIJAVE_SIFRE = [];
 /* ---------- Uplatnice (izgled kao u Relagu; 2D barkod HUB3 / PDF417) ---------- */
 const KLUB_PODACI = { naziv: 'Ženski košarkaški klub Falcons Zagreb', adresa: 'Drage Gervaisa 32', grad: '10000 Zagreb', oib: '00000000000', iban: 'HR1210010051863000160' }; // izmišljeno; u pravoj aplikaciji iz postavki kluba
 const UPL_MJ = { god: 2026, mj: 12, naziv: 'Prosinac', rok: '31.12.2026.' };
+const rodDjeca = () => (state.rodDvoje ? [PLAYERS[0], PLAYERS.find((x) => x.id === 11)] : [PLAYERS[0]]); // roditelj u prototipu: jedno dijete (Ana); prekidač za primjer s dvoje djece
 const platiteljTxt = (p) => { const r = (p.roditelj || '').split(' '); return r.length > 1 ? `${r.slice(1).join(' ')} ${r[0]}` : (p.roditelj || ''); }; // "Prezime Ime" kao u Relagu
 const uplPodaci = (p, iznos) => ({ platitelj: platiteljTxt(p), iznos, model: 'HR00', poziv: `${p.sifra}-${UPL_MJ.god}-${String(UPL_MJ.mj).padStart(2, '0')}`, opis: `Članarina za ${UPL_MJ.naziv}  Dospijeće: ${UPL_MJ.rok}` });
 const hub3 = (u) => ['HRVHUB30', 'EUR', String(Math.round(u.iznos * 100)).padStart(15, '0'), u.platitelj, '', '', KLUB_PODACI.naziv, KLUB_PODACI.adresa, KLUB_PODACI.grad, KLUB_PODACI.iban, u.model, u.poziv, 'OTHR', u.opis, ''].join('\n');
@@ -1173,19 +1174,23 @@ const SCREENS = {
     tabs: tabbar('roditelj', RODITELJ_TABS, 'raspored'),
     body: rasporedScreen(['U14'], false, ['U14'], 'roditelj'),
   }),
-  'roditelj-clanarina': () => ({
+  'roditelj-clanarina': () => { const djeca = rodDjeca(), p = djeca.find((x) => x.id === state.clDijete) || djeca[0], placeno = !!(state.uplPl || {})[p.id], iznos = p.grupe.includes('Škola košarke') ? 30 : CLAN_IZNOS, u = uplPodaci({ ...p, roditelj: PLAYERS[0].roditelj }, iznos), k = KLUB_PODACI, ime1 = p.ime.split(' ')[0];
+    const povijest = [...(placeno ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, 'Marija Horvat']] : []), ['Studeni 2026.', 'Marija Horvat'], ['Listopad 2026.', 'Tomislav Horvat']];
+    return {
     header: mHeader('Članarina', 'Uplatnice i povijest'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'clanarina'),
-    body: `<button class="btn ghost sm proto-only" data-uplpl style="margin-bottom:10px">Prototip: ${state.uplPlacena ? 'prikaži neplaćeno' : 'prikaži plaćeno'}</button>` + (state.uplPlacena ? '' : ((p, u, k) => `<div class="card stack"><div class="row spread"><div class="section-title" style="padding:0">Uplatnica · ${UPL_MJ.naziv} ${UPL_MJ.god}.</div>${clan('due')}</div>
+    body: `<button class="btn ghost sm proto-only" data-uplpl style="margin-bottom:6px">Prototip: ${placeno ? 'prikaži neplaćeno' : 'prikaži plaćeno'}</button><button class="btn ghost sm proto-only" data-uplvise style="margin-bottom:10px">Prototip: ${state.rodDvoje ? 'roditelj s jednim djetetom' : 'roditelj s dvoje djece'}</button>`
+      + (djeca.length > 1 ? `<div class="cl-djeca">${djeca.map((d) => `<button type="button" class="${d.id === p.id ? 'on' : ''}" data-cldij="${d.id}">${av(d, 'sm')}<span>${d.ime.split(' ')[0]}</span>${(state.uplPl || {})[d.id] ? '' : '<i class="cl-dot"></i>'}</button>`).join('')}</div>` : '')
+      + (placeno ? '' : `<div class="card stack"><div class="row spread"><div class="section-title" style="padding:0">Uplatnica · ${UPL_MJ.naziv} ${UPL_MJ.god}.</div>${clan('due')}</div>
         <div class="meta">${p.ime} · dospijeva ${UPL_MJ.rok}</div>
         <div class="upl-m"><div><span>Iznos</span><b>EUR ${fmt(u.iznos)}</b></div><div><span>Primatelj</span><b>${k.naziv}</b></div><div><span>IBAN</span><b>${k.iban}</b></div><div><span>Model i poziv na broj</span><b>${u.model} ${u.poziv}</b></div><div><span>Opis plaćanja</span><b>${u.opis}</b></div></div>
         <div class="upl-bc">${uplBarkod(u)}<small>2D barkod: skeniraj u bankarskoj aplikaciji (s računala ili ispisa)</small></div>
         <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice">${ic('download', 18)} Preuzmi uplatnicu (PDF)</button>
-        <button class="btn ghost block" data-uplbc>${ic('download', 18)} Preuzmi 2D barkod (slika)</button></div>`)(PLAYERS[0], uplPodaci(PLAYERS[0], CLAN_IZNOS), KLUB_PODACI)) + `
-      <div class="section-title">Povijest</div>
-      <div class="card"><div class="list">${[...(state.uplPlacena ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, 'Marija Horvat', 35, 'ok']] : []), ['Studeni 2026.', 'Marija Horvat', 35, 'ok'], ['Listopad 2026.', 'Tomislav Horvat', 35, 'ok']].map(([m, k, i, s]) =>
-        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">Platitelj: ${k}</div></div><b>${i} €</b>${clan(s)}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
-  }),
+        <button class="btn ghost block" data-uplbc="${p.id}">${ic('download', 18)} Preuzmi 2D barkod (slika)</button></div>`)
+      + `<div class="section-title">Povijest${djeca.length > 1 ? ` · ${ime1}` : ''}</div>
+      <div class="card"><div class="list">${povijest.map(([m, pl]) =>
+        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">Platitelj: ${pl}</div></div><b>${iznos} €</b>${clan('ok')}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
+  }; },
   'roditelj-potvrde': () => ({
     header: mHeader('Potvrde', 'Potvrda o članstvu u klubu'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'potvrde'),
@@ -2731,10 +2736,12 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
   const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
   if (e.target.closest('[data-uplatnica]')) { uplSheet(+e.target.closest('[data-uplatnica]').dataset.uplatnica); return; }
-  if (e.target.closest('[data-uplpl]')) { state.uplPlacena = !state.uplPlacena; render(); return; }
+  if (e.target.closest('[data-uplpl]')) { const d = rodDjeca(), p = d.find((x) => x.id === state.clDijete) || d[0]; state.uplPl = state.uplPl || {}; state.uplPl[p.id] = !state.uplPl[p.id]; render(); return; }
+  if (e.target.closest('[data-uplvise]')) { state.rodDvoje = !state.rodDvoje; state.clDijete = 1; render(); return; }
+  if (e.target.closest('[data-cldij]')) { state.clDijete = +e.target.closest('[data-cldij]').dataset.cldij; render(); return; }
   if (e.target.closest('[data-uplbc]')) { const sv = document.querySelector('.upl-bc svg'); if (!sv) return; const x = new XMLSerializer().serializeToString(sv), im = new Image();
     im.onload = () => { const c = document.createElement('canvas'), k = 3; c.width = (im.width || 400) * k; c.height = (im.height || 120) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-      const a = document.createElement('a'); a.download = `uplatnica-barkod-${PLAYERS[0].sifra}-${UPL_MJ.god}-${String(UPL_MJ.mj).padStart(2, '0')}.png`; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); toastIn('2D barkod preuzet kao slika'); };
+      const a = document.createElement('a'); a.download = `uplatnica-barkod-${(PLAYERS.find((x) => x.id === +(e.target.closest('[data-uplbc]').dataset.uplbc)) || PLAYERS[0]).sifra}-${UPL_MJ.god}-${String(UPL_MJ.mj).padStart(2, '0')}.png`; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); toastIn('2D barkod preuzet kao slika'); };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x); return; }
   if (e.target.closest('[data-uplprint]')) { window.print(); return; }
   if (e.target.closest('[data-regok]')) { const k = state.regIzbor; if (k === 'rod') { closeModal(); location.hash = 'prijava-forma'; } else if (k === 'igr') igrRegSheet(); else if (k === 'fan') fanRegSheet(); return; }
