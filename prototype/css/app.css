@@ -1700,3 +1700,8 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
   .admin .main>.apf-hero{flex:none}
 }
 .apf-hero{padding-right:70px}
+
+.apf-tabs{margin:14px 0 0}
+.apf-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:1250px){.apf-cols{grid-template-columns:1fr}}
+.apf-akc{flex-direction:row!important;margin-left:auto}.apf-tabs{align-items:center}
