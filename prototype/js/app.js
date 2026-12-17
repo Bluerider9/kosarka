@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.143'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.144'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1174,13 +1174,14 @@ const SCREENS = {
     body: rasporedScreen(['U14'], false, ['U14'], 'roditelj'),
   }),
   'roditelj-clanarina': () => ({
-    header: mHeader('Članarina', 'Studeni 2026.'),
+    header: mHeader('Članarina', 'Uplatnice i povijest'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'clanarina'),
-    body: `<div class="card stack"><div class="section-title" style="padding:0">Podaci za uplatu</div>
-        <div><div class="meta">Primatelj</div><b>ŽKK Falcons Zagreb</b></div>
-        <div><div class="meta">IBAN</div><b>HR00 0000 0000 0000 0000 0</b></div>
-        <div><div class="meta">Poziv na broj</div><b>HR00 2611-0011</b></div>
-        <button class="btn ghost block" data-toast="IBAN kopiran">Kopiraj IBAN</button></div>
+    body: ((p, u, k) => `<div class="card stack"><div class="row spread"><div class="section-title" style="padding:0">Uplatnica · ${UPL_MJ.naziv} ${UPL_MJ.god}.</div>${clan('due')}</div>
+        <div class="meta">${p.ime} · dospijeva ${UPL_MJ.rok}</div>
+        <div class="upl-m"><div><span>Iznos</span><b>EUR ${fmt(u.iznos)}</b></div><div><span>Primatelj</span><b>${k.naziv}</b></div><div><span>IBAN</span><b>${k.iban}</b></div><div><span>Model i poziv na broj</span><b>${u.model} ${u.poziv}</b></div><div><span>Opis plaćanja</span><b>${u.opis}</b></div></div>
+        <div class="upl-bc">${uplBarkod(u)}<small>2D barkod: skeniraj u bankarskoj aplikaciji (s računala ili ispisa)</small></div>
+        <button class="btn ghost block" data-toast="Podaci za uplatu kopirani">Kopiraj podatke za uplatu</button>
+        <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice">${ic('download', 18)} Preuzmi uplatnicu (PDF)</button></div>`)(PLAYERS[0], uplPodaci(PLAYERS[0], CLAN_IZNOS), KLUB_PODACI) + `
       <div class="section-title">Povijest</div>
       <div class="card"><div class="list">${[['Studeni 2026.', 'Ana', 35, 'ok'], ['Listopad 2026.', 'Ana', 35, 'ok']].map(([m, k, i, s]) =>
         `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${k}</div></div><b>${i} €</b>${clan(s)}</div>`).join('')}</div></div>`,

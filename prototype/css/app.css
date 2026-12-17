@@ -1519,3 +1519,6 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .us-r{text-align:right}.us-iban2{margin-top:36px}.us-opis2{margin-top:10px;text-align:left}
 @media print{body *{visibility:hidden}#uplPrint,#uplPrint *{visibility:visible}#uplPrint{position:absolute;left:0;top:0;width:100%;border:0}}
 .upl-tab{box-shadow:none;border-radius:0;background:#fff}.upl-tab th{text-transform:none;letter-spacing:0;background:#fff;color:#111;font-size:22px}.upl-tab tr{background:#fff}
+
+.upl-m{display:grid;gap:10px}.upl-m span{display:block;font-size:var(--fs-xs,12px);color:var(--muted,#667)}.upl-m b{font-size:var(--fs-sm,14px);word-break:break-all}
+.upl-bc{background:#fff;border:1px solid var(--line,#e3e6ee);border-radius:12px;padding:12px;text-align:center}.upl-bc svg{width:100%;height:auto}.upl-bc small{display:block;margin-top:6px;color:var(--muted,#667)}
