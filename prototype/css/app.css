@@ -1549,3 +1549,68 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 /* Javljena uplata (roditelj): čeka potvrdu banke / uplata nije zaprimljena */
 .upl-cek { border: 1.5px solid var(--warn); background: #fffaf0; }
 .upl-nez { background: #f7dede; color: #a33838; border-radius: 10px; padding: 10px 12px; font-size: var(--fs-sm); font-weight: 600; }
+
+/* ---------- admin desktop: fiksan na visinu prozora, stranica se ne skrola ---------- */
+@media (min-width: 1001px) and (min-height: 640px) {
+  body:has(.admin-stage) { overflow: hidden; height: 100vh; }
+  .admin { height: calc(100vh - 52px); min-height: 0; overflow: hidden; }
+  .admin .sidebar { overflow-y: auto; scrollbar-width: none; min-height: 0; }
+  .admin .sidebar::-webkit-scrollbar { display: none; }
+  .admin .main { height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 20px 28px 16px; }
+  .admin .main > * { flex: none; }
+  .admin .main .page-head { margin-bottom: 14px; }
+  .admin .main .page-head h1 { font-size: var(--fs-xl); }
+  .admin .main > .fill { flex: 1 1 0; min-height: 0; overflow: auto; }
+  .admin .main > .baza-wrap:last-child { flex: 1 1 0; min-height: 120px; max-height: none; }
+}
+@media (min-width: 1001px) and (min-height: 640px) {
+  .admin .main .fill thead th { position: sticky; top: 0; z-index: 2; }
+  .admin .main > .card.fill:last-child, .admin .main > .fill:last-child { flex: 1 1 0; }
+  /* stranice s karticama: svaka kartica je panel koji se po potrebi skrola u sebi */
+  .admin .main > .pf-grid { flex: 1 1 0; min-height: 0; align-items: stretch; grid-auto-rows: minmax(0, 1fr); }
+  .admin .main > .pf-grid > .card { overflow: auto; min-height: 0; }
+  .admin .main > .pf-grid > .card.wide { grid-column: auto; }
+  .admin .main > .pf-grid.pf-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Članarine → Pregled */
+  .admin .main .cl-stat { flex: none; margin-bottom: 12px !important; }
+  .admin .main .cl-stat .card { padding: 10px 16px; }
+  .admin .main .cl-stat .card b { font-size: 18px !important; }
+  .admin .main > .cl-dva { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; }
+  .cl-dva > div { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .cl-dva .cl-l .card.fill { flex: 1 1 0; min-height: 0; overflow: auto; }
+  .cl-dva .baza-wrap { flex: 1 1 0; min-height: 0; max-height: none; }
+  .cl-ut-h { font-weight: 800; font-size: var(--fs-sm); color: var(--navy); }
+  .dropzone.mini { display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-align: left; font-size: var(--fs-sm); }
+  /* Kalendar */
+  .admin .main > .cal-wrap { flex: 1 1 0; min-height: 0; align-items: stretch; }
+  .admin .main .cal-wrap .cal-detail { position: static; min-height: 0; max-height: 100%; overflow: auto; }
+  .admin .main > .cal-rokovi { margin-bottom: 8px; }
+  .admin .main > .cal-bar { margin: 4px 0 8px; }
+}
+@media (min-width: 1001px) and (min-height: 640px) {
+  .admin .main > .cal-wrap { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+  .admin .main .cal-main { min-height: 0; overflow: auto; }
+  .admin .main .cal-main .cal-cell { aspect-ratio: auto; height: 56px; }
+  .cal-side { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cal-side > .card { flex: 1 1 0; min-height: 0; overflow: auto; margin: 0 !important; }
+  .cal-side > .cal-detail { min-height: 0; flex: 0 1 42%; }
+  .cal-side > .card:last-child { flex: 1 1 0; }
+}
+@media (min-width: 1001px) and (min-height: 640px) {
+  .cl-dva .cl-l .card.fill { flex: 0 1 auto; }
+  .cl-r .baza th, .cl-r .baza td { padding: 8px 8px; }
+  .cl-r .baza-wrap { flex: 0 1 auto; }
+}
+@media (min-width: 1001px) and (min-height: 640px) {
+  .admin .main > .pf-grid.pf-3 > .card:first-child { grid-row: span 2; }
+}
+@media (min-width: 1001px) and (min-height: 640px) {
+  .admin .main > .baza-wrap:last-child { flex: 0 1 auto; }
+}
+@media (min-width: 1001px) and (min-height: 640px) {
+  .admin .main > .nov-gal { flex: 1 1 0; min-height: 0; overflow: auto; align-content: start; padding: 2px 4px 8px 0; }
+}
+@media (min-width: 1001px) and (min-height: 640px) {
+  .admin .main > .cal-rokovi { max-width: none; padding: 8px 14px; }
+  .admin .main > .cal-rokovi ul { display: flex; flex-wrap: wrap; gap: 4px 22px; list-style: none; }
+}
