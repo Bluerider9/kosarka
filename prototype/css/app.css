@@ -1507,3 +1507,15 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .rez-kom::placeholder { color: #aab2c3; opacity: 1; }
 
 .nov-podn { font-weight: 800; font-size: var(--fs-sm); color: var(--navy, #182454); margin: 2px 0 4px; }
+
+/* uplatnica (izgled kao u Relagu) */
+.upl{background:#fff;color:#111;padding:20px;border:1px solid #ddd;border-radius:8px;font-size:12px}
+.upl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;text-align:right;line-height:1.5}.upl-head img{width:48px;height:48px;object-fit:contain}
+.upl-tab{width:70%;margin:28px auto;border-collapse:collapse;font-size:14px}.upl-tab th{padding:18px;font-size:20px;font-weight:400;border:1px solid #ddd}
+.upl-tab td{border:1px solid #ddd;padding:14px 12px}.upl-tab td:first-child{background:#eee;text-align:right;width:42%}
+.upl-slip{display:grid;grid-template-columns:1.1fr 1.1fr 1fr;gap:14px;margin-top:30px;border-top:1px dashed #bbb;padding-top:14px;font-size:11px;line-height:1.4;font-family:Arial,sans-serif}
+.us-l,.us-m,.us-r{position:relative;min-height:220px}.us-pr{margin-top:70px;max-width:150px}.us-bc{margin-top:14px}.us-bc svg{width:100%;max-width:230px;height:auto}
+.us-logo{width:24px;margin-top:8px}.us-cur{display:inline-block;width:70%}.us-iz{display:inline-block}.us-iban{margin-top:36px}.us-poz{margin-top:14px}.us-poz span{display:inline-block;width:64px}.us-opis{margin-top:6px}
+.us-r{text-align:right}.us-iban2{margin-top:36px}.us-opis2{margin-top:10px;text-align:left}
+@media print{body *{visibility:hidden}#uplPrint,#uplPrint *{visibility:visible}#uplPrint{position:absolute;left:0;top:0;width:100%;border:0}}
+.upl-tab{box-shadow:none;border-radius:0;background:#fff}.upl-tab th{text-transform:none;letter-spacing:0;background:#fff;color:#111;font-size:22px}.upl-tab tr{background:#fff}

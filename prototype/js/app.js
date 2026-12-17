@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.142'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.143'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -735,6 +735,25 @@ const sifraSeq = (p) => 302 - (PLAYERS.length - p.id), sifraGod = (p) => (p.id <
 PLAYERS.forEach((p) => { if (!p.sifra) p.sifra = `${sifraGod(p)}${String(sifraSeq(p)).padStart(3, '0')}`; });
 const sifraSlj = () => { const mx = Math.max(...PLAYERS.map((p) => +String(p.sifra).slice(4)), ...PRIJAVE_SIFRE.map((x) => +String(x).slice(4))); return `${SEZONA_POC}${String(mx + 1).padStart(3, '0')}`; };
 const PRIJAVE_SIFRE = [];
+
+/* ---------- Uplatnice (izgled kao u Relagu; 2D barkod HUB3 / PDF417) ---------- */
+const KLUB_PODACI = { naziv: 'Ženski košarkaški klub Falcons Zagreb', adresa: 'Drage Gervaisa 32', grad: '10000 Zagreb', oib: '00000000000', iban: 'HR1210010051863000160' }; // izmišljeno; u pravoj aplikaciji iz postavki kluba
+const UPL_MJ = { god: 2026, mj: 12, naziv: 'Prosinac', rok: '31.12.2026.' };
+const platiteljTxt = (p) => { const r = (p.roditelj || '').split(' '); return r.length > 1 ? `${r.slice(1).join(' ')} ${r[0]}` : (p.roditelj || ''); }; // "Prezime Ime" kao u Relagu
+const uplPodaci = (p, iznos) => ({ platitelj: platiteljTxt(p), iznos, model: 'HR00', poziv: `${p.sifra}-${UPL_MJ.god}-${String(UPL_MJ.mj).padStart(2, '0')}`, opis: `Članarina za ${UPL_MJ.naziv}  Dospijeće: ${UPL_MJ.rok}` });
+const hub3 = (u) => ['HRVHUB30', 'EUR', String(Math.round(u.iznos * 100)).padStart(15, '0'), u.platitelj, '', '', KLUB_PODACI.naziv, KLUB_PODACI.adresa, KLUB_PODACI.grad, KLUB_PODACI.iban, u.model, u.poziv, 'OTHR', u.opis, ''].join('\n');
+const uplBarkod = (u) => { try { return window.bwipjs.toSVG({ bcid: 'pdf417', text: hub3(u), eclevel: 4, columns: 9, rowmult: 5, scale: 2 }); } catch (e) { return '<small>Barkod nije dostupan</small>'; } };
+const uplatnicaHtml = (p) => { const u = uplPodaci(p, CLAN_IZNOS), k = KLUB_PODACI, i = fmt(u.iznos);
+  return `<div class="upl" id="uplPrint">
+    <div class="upl-head"><img src="assets/falcons-emblem.svg" alt=""><div>${k.naziv}<br>${k.adresa}<br>${k.grad}<br>OIB: ${k.oib}</div></div>
+    <table class="upl-tab"><tr><th colspan="2">Podaci o dugovanju</th></tr>
+      <tr><td>Iznos:</td><td>EUR ${i}</td></tr><tr><td>Platitelj:</td><td>${u.platitelj}</td></tr>
+      <tr><td>Model i poziv na broj:</td><td>${u.model} &nbsp; ${u.poziv}</td></tr><tr><td>Opis plaćanja:</td><td>${u.opis}</td></tr>
+      <tr><td>Broj računa:</td><td>${k.iban}</td></tr></table>
+    <div class="upl-slip"><div class="us-l"><div class="us-pl">${u.platitelj}</div><div class="us-pr">${k.naziv}, ${k.adresa}, ${k.grad}</div><div class="us-bc">${uplBarkod(u)}</div><img class="us-logo" src="assets/falcons-emblem.svg" alt=""></div>
+      <div class="us-m"><div class="us-cur">EUR</div><div class="us-iz">${i}</div><div class="us-iban">${k.iban}</div><div class="us-poz"><span>${u.model}</span>${u.poziv}</div><div class="us-opis">${u.opis}</div></div>
+      <div class="us-r"><div class="us-iz2">EUR ${i}</div><div>${u.platitelj}</div><div class="us-iban2">${k.iban}</div><div>${u.model} &nbsp; ${u.poziv}</div><div class="us-opis2">${u.opis}</div><img class="us-logo" src="assets/falcons-emblem.svg" alt=""></div></div></div>`; };
+const uplSheet = (id) => { const p = PLAYERS.find((x) => x.id === id); if (!p) return; modal(`<div class="row spread" style="margin-bottom:12px"><h3 style="margin:0">Uplatnica · ${p.ime}</h3><div class="row" style="gap:8px"><button class="btn" data-uplprint>${ic('download', 18)} Preuzmi / isprintaj PDF</button><button class="btn ghost" data-close>Zatvori</button></div></div><div class="meta" style="margin-bottom:10px">Izgled kao u Relagu. Barkod je 2D (HUB3, PDF417): u bankarskoj aplikaciji se skenira i popunjava uplatu. Poziv na broj = šifra člana - godina - mjesec. <span class="proto-only">Prototip: izmišljeni IBAN, OIB i iznos.</span></div>${uplatnicaHtml(p)}`); const m = document.querySelector('.modal .sheet'); if (m) m.style.maxWidth = '900px'; };
 const gd = (dob) => SEZONA_POC - dob; // godište osobe koja na početku sezone ima `dob` godina (po godištu: siječanj–prosinac)
 const MOMCADI = [
   { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: gd(14) },
@@ -2030,7 +2049,9 @@ const ADMIN = {
     ${pogled('uplate', { lnaslov: 'Uplate', lsub: (u) => u.iznos + ' € · ' + u.dat, title: 'platitelj', cols: [
       { id: 'platitelj', label: 'Platitelj', val: (u) => u.platitelj, html: (u) => `<b>${u.platitelj}</b>` }, { id: 'dat', label: 'Datum', val: (u) => u.dat }, { id: 'opis', label: 'Opis', val: (u) => u.opis },
       { id: 'iznos', label: 'Iznos', val: (u) => parseFloat(String(u.iznos).replace(',', '.')) || 0, html: (u) => `${u.iznos} €` }, { id: 'clan', label: 'Sparena članica', val: (u) => u.clan },
-      { id: 'st', label: 'Status', val: (u) => ({ ok: 'Spareno', review: 'Za pregled' }[u.st] || 'Preskočeno'), html: (u) => (u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'review' ? chip('Za pregled', 'warn') : chip('Preskočeno')) }], rows: UPLATE })}`,
+      { id: 'st', label: 'Status', val: (u) => ({ ok: 'Spareno', review: 'Za pregled' }[u.st] || 'Preskočeno'), html: (u) => (u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'review' ? chip('Za pregled', 'warn') : chip('Preskočeno')) }], rows: UPLATE })}
+    <h2 style="margin:28px 0 6px">Uplatnice</h2><div class="sub" style="margin-bottom:12px">Članarina za ${UPL_MJ.naziv} ${UPL_MJ.god}. · poziv na broj: šifra člana-godina-mjesec</div>
+    <div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Platitelj</th><th>Iznos</th><th>Poziv na broj</th><th></th></tr></thead><tbody>${PLAYERS.filter((p) => !p.neaktivna).map((p) => `<tr><td>${p.sifra}</td><td>${p.ime}</td><td>${platiteljTxt(p)}</td><td>${fmt(CLAN_IZNOS)} €</td><td>${uplPodaci(p, CLAN_IZNOS).poziv}</td><td><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></td></tr>`).join('')}</tbody></table></div>`,
 };
 
 /* ---------- usmjeravanje i prikaz ---------- */
@@ -2708,6 +2729,8 @@ document.addEventListener('click', (e) => {
   const rs = e.target.closest('[data-rsvp]');
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
   const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
+  if (e.target.closest('[data-uplatnica]')) { uplSheet(+e.target.closest('[data-uplatnica]').dataset.uplatnica); return; }
+  if (e.target.closest('[data-uplprint]')) { window.print(); return; }
   if (e.target.closest('[data-regok]')) { const k = state.regIzbor; if (k === 'rod') { closeModal(); location.hash = 'prijava-forma'; } else if (k === 'igr') igrRegSheet(); else if (k === 'fan') fanRegSheet(); return; }
   if (e.target.closest('[data-fanreg]')) { fanRegSheet(); return; }
   if (e.target.closest('[data-igrreg]')) { igrRegSheet(); return; }
