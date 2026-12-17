@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.157'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.158'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -784,9 +784,25 @@ const dugovanjaAdmin = () => { const l = PLAYERS.filter((p) => !p.neaktivna && p
     <button class="btn red" data-dugpodsj="sve" ${l.length ? '' : 'disabled'}>${ic('bell', 18)} Pošalji podsjetnik svima (${l.length})</button></div>
     ${l.length ? `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Roditelj</th><th>Neplaćeno</th><th>Iznos</th><th>Kasni od</th><th>Dana</th><th></th></tr></thead><tbody>${l.map((p) => `<tr><td>${p.sifra}</td><td><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>Listopad, Studeni 2026.</td><td><b>${fmt(2 * uplIznosP(p))} €</b></td><td>31.10.2026.</td><td>${chip('24', 'danger')}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button> <button class="btn ghost sm" data-dugpodsj="${p.id}">Podsjeti</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="card"><div class="meta">Nema dugovanja. 🎉</div></div>'}
     <div class="meta" style="margin-top:12px">Podsjetnik stiže roditelju kao obavijest u aplikaciji i e-mailom, s uplatnicom.</div>`; };
+
+/* Novi član usred mjeseca: admin bira kako se računa članarina za tekući mjesec */
+const UPL_POL = [['cijeli', 'Cijeli mjesec'], ['pola', 'Pola mjeseca'], ['preskoci', 'Preskoči tekući mjesec']];
+const uplPolIznos = (k, iznos) => k === 'pola' ? Math.round(iznos * 50) / 100 : k === 'preskoci' ? 0 : iznos;
+const uplPolBlok = (p) => { if (p.veza || p.postojeci || p.tip === 'r2') return ''; const iz = (p.grupa || '').startsWith('Škola') ? 30 : CLAN_IZNOS;
+  return `<div class="field" style="margin-top:16px"><label>Članarina za tekući mjesec (${UPL_MJ.naziv})</label><div class="stack" style="gap:6px">${UPL_POL.map(([k, l], i) => `<label class="row" style="gap:8px;align-items:center;font-weight:500"><input type="radio" name="uplpol" value="${k}" ${i === 0 ? 'checked' : ''}> ${l} <span class="meta">${k === 'preskoci' ? '(prva uplatnica stiže idući mjesec)' : '(' + fmt(uplPolIznos(k, iz)) + ' €)'}</span></label>`).join('')}</div><div class="meta" style="margin-top:4px">Uplatnica se šalje odmah nakon potvrde; od idućeg mjeseca redovito 5. u mjesecu.</div></div>`; };
+
+const uplAutoCfg = () => (state.uplCfg = state.uplCfg || { on: true, d1: 5, d2: 25 });
+const sljDatum = (dan, od) => { const d = new Date(od.getFullYear(), od.getMonth(), dan); if (d <= od) d.setMonth(d.getMonth() + 1); return d; };
+const fmtD = (d) => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}.`;
+const uplAuto = () => { const c = uplAutoCfg(), t = new Date(_danas.getFullYear(), _danas.getMonth(), _danas.getDate()), d1 = sljDatum(c.d1, t), d2 = sljDatum(c.d2, t), mjN = ['Siječanj', 'Veljača', 'Ožujak', 'Travanj', 'Svibanj', 'Lipanj', 'Srpanj', 'Kolovoz', 'Rujan', 'Listopad', 'Studeni', 'Prosinac'][d1.getMonth()],
+    br = PLAYERS.filter((p) => !p.neaktivna).length, dug = PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late').length, bez = [6, 7].includes(d1.getMonth()) ? ' (srpanj i kolovoz se ne šalju)' : '';
+  return `<div class="card stack" style="margin-bottom:14px"><div class="row spread"><b>Automatsko slanje</b><label class="row" style="gap:8px;align-items:center"><input type="checkbox" data-uplauto ${c.on ? 'checked' : ''}> ${c.on ? 'Uključeno' : 'Isključeno'}</label></div>
+    <div class="meta">Uplatnice za tekući mjesec šalju se <input class="upl-iz" style="width:44px" type="number" min="1" max="28" data-uplcfg="d1" value="${c.d1}">. u mjesecu svim aktivnim članicama. Dugovanja za <b>prethodne</b> mjesece šalju se <input class="upl-iz" style="width:44px" type="number" min="1" max="28" data-uplcfg="d2" value="${c.d2}">. u mjesecu (jedan mail s popisom mjeseci, uz svaki mjesec njegova uplatnica). Članarina se plaća rujan–lipanj.</div>
+    ${c.on ? `<div class="row" style="gap:16px;flex-wrap:wrap"><div class="chip navy">${fmtD(d1 < d2 ? d1 : d2)} · ${d1 < d2 ? `uplatnice za ${mjN}: ${br} članica` + bez : `dugovanja: ${dug} članica`}</div><div class="chip">${fmtD(d1 < d2 ? d2 : d1)} · ${d1 < d2 ? `dugovanja: ${dug} članica` : `uplatnice za ${mjN}: ${br} članica` + bez}</div></div>` : '<div class="meta">Automatsko slanje je isključeno: uplatnice se šalju samo ručno.</div>'}</div>`; };
 const uplIzbor = () => { const aktivne = PLAYERS.filter((p) => !p.neaktivna); if (!state.uplSel) state.uplSel = new Set(aktivne.filter((p) => !uplPoslano().has(p.id)).map((p) => p.id)); return aktivne; };
 const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = sve.filter((p) => sel.has(p.id)), zbroj = odabrane.reduce((z, p) => z + uplIznosP(p), 0), grupe = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke'];
   return `<h2 style="margin:28px 0 6px">Uplatnice za članarinu</h2><div class="sub" style="margin-bottom:12px">Izrada uplatnica za sve odabrane članice odjednom. Poziv na broj: šifra člana-godina-mjesec.</div>
+  ${uplAuto()}
   <div class="card stack" style="margin-bottom:14px"><div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-end">
     <div><div class="meta">Mjesec</div><b>${UPL_MJ.naziv} ${UPL_MJ.god}.</b></div><div><div class="meta">Dospijeće</div><b>${UPL_MJ.rok}</b></div>
     <div class="grow"></div><div style="text-align:right"><div class="meta">Odabrano</div><b>${odabrane.length} od ${sve.length} članica · ${fmt(zbroj)} €</b></div></div>
@@ -2479,7 +2495,7 @@ document.addEventListener('click', (e) => {
     if (p.tip === 'igr') { modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">Račun igračice</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
       <div class="alert" style="background:#eef2fb;border-color:#c9d4ee;color:var(--navy)">${p.veza ? `Račun se veže na postojeći profil <b>${p.ime} ${p.prezime}</b>.` : `Nova članica: <b>${p.ime} ${p.prezime}</b> još nije u klubu.`} ${p.mlada ? 'Mlađa je od 18 godina, roditelj je potvrdio e-mailom.' : 'Ima 18 ili više godina, roditelj se ne pita.'}</div>
       <div class="kvs">${red('Igračica', `${p.ime} ${p.prezime}`)}${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}${red('E-mail igračice', p.email)}${red('Potvrdili roditelji', p.mlada ? p.roditelji.join(', ') : 'nije potrebno')}</div>
-      ${p.status === 'ceka' ? `${p.veza ? '' : `<div class="field" style="margin-top:16px"><label>Dodijeli grupu</label><select class="input" id="dodjela">${GRUPE_DODJELA.map((g) => `<option>${g}</option>`).join('')}</select></div>`}<div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i pošalji link</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>` : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}`); return; }
+      ${p.status === 'ceka' ? `${p.veza ? '' : `<div class="field" style="margin-top:16px"><label>Dodijeli grupu</label><select class="input" id="dodjela">${GRUPE_DODJELA.map((g) => `<option>${g}</option>`).join('')}</select></div>`}${uplPolBlok(p)}<div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i pošalji link</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>` : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}`); return; }
     if (p.tip === 'r2') { modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">Drugi roditelj</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
       <div class="alert" style="background:#eef2fb;border-color:#c9d4ee;color:var(--navy)">Ne nastaje nova djevojčica: račun se veže na postojeći profil <b>${p.ime} ${p.prezime}</b>.</div>
       <div class="kvs">${red('Roditelj', p.roditelj)}${red('E-mail', p.email)}${red('Mobitel', p.mob)}${red('Djevojčica', `${p.ime} ${p.prezime}`)}${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}</div>
@@ -2491,7 +2507,7 @@ document.addEventListener('click', (e) => {
       <div class="kvs">${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}${red('Adresa', `${p.adresa}, ${p.pbr} ${p.mjesto}`)}
       ${red('Mobitel', p.mob)}${red('E-mail roditelja', p.email)}${red('Zatražena grupa', p.grupa)}${red('Veličina majice', p.majica)}${red('Privola za fotografiju', p.foto ? 'Da' : 'Ne')}</div>
       ${p.status === 'ceka' ? `<div class="field" style="margin-top:16px"><label>Dodijeli grupu</label><select class="input" id="dodjela">${GRUPE_DODJELA.map((g) => `<option ${g === (p.grupa === 'Selekcija' ? 'U14' : p.grupa) ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
-      <div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">${p.postojeci ? 'Potvrdi i dodaj na račun' : 'Potvrdi i pošalji welcome mail'}</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>`
+      ${uplPolBlok(p)}<div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">${p.postojeci ? 'Potvrdi i dodaj na račun' : 'Potvrdi i pošalji welcome mail'}</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>`
       : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}
       <div class="meta" style="margin-top:12px">Fotografiju igračice dodaješ na njenom profilu nakon potvrde.</div>`);
     return;
@@ -2501,7 +2517,7 @@ document.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const p = prijave.find((x) => x.id === +act.dataset.id);
-    if (act.dataset.act === 'odobri') { if (!p.postojeci && p.tip !== 'r2' && !p.sifra) { p.sifra = sifraSlj(); PRIJAVE_SIFRE.push(p.sifra); } p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena.${p.sifra ? ` Šifra člana: <b>${p.sifra}</b>.` : ''} Ovaj e-mail je poslan na ${p.postojeci ? obiteljMailovi(p).map((e) => `<b>${e}</b>`).join(' i ') : `<b>${p.email}</b>`}:</div>${mailPreview(p)}${p.postojeci ? '' : ''}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
+    if (act.dataset.act === 'odobri') { if (!p.postojeci && p.tip !== 'r2' && !p.sifra) { p.sifra = sifraSlj(); PRIJAVE_SIFRE.push(p.sifra); const r = document.querySelector('input[name=uplpol]:checked'); p.uplPol = r ? r.value : 'cijeli'; } p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena.${p.sifra ? ` Šifra člana: <b>${p.sifra}</b>.` : ''}${p.uplPol ? ` Članarina za ${UPL_MJ.naziv}: <b>${({ cijeli: 'cijeli mjesec', pola: 'pola mjeseca', preskoci: 'preskočena (prva uplatnica idući mjesec)' })[p.uplPol]}</b>${p.uplPol === 'preskoci' ? '' : ` (${fmt(uplPolIznos(p.uplPol, (p.grupa || '').startsWith('Škola') ? 30 : CLAN_IZNOS))} €, uplatnica poslana roditelju)`}.` : ''} Ovaj e-mail je poslan na ${p.postojeci ? obiteljMailovi(p).map((e) => `<b>${e}</b>`).join(' i ') : `<b>${p.email}</b>`}:</div>${mailPreview(p)}${p.postojeci ? '' : ''}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
     else if (act.dataset.act === 'odbij') {
       const RAZLOZI = ['Duplikat prijave', 'Nepotpuni ili neispravni podaci', 'Neispravan OIB', 'Nema slobodnih mjesta u grupi', 'Izvan dobne granice', 'Roditelj je odustao'];
       modal(`<h2 style="font-size:var(--fs-xl);margin-bottom:4px">Odbij registraciju</h2><div class="meta" style="margin-bottom:14px">${p.ime} ${p.prezime} · ${p.email}</div>
@@ -2943,5 +2959,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => { const c = e.target.closest && e.target.closest('[data-osbg]'); if (c) c.closest('label').classList.toggle('on', c.checked); });
 
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
+  if (t.dataset.uplauto !== undefined) { uplAutoCfg().on = t.checked; render(); return; }
+  if (t.dataset.uplcfg) { const v = Math.min(28, Math.max(1, parseInt(t.value, 10) || 1)); uplAutoCfg()[t.dataset.uplcfg] = v; render(); return; }
   if (t.dataset.uplsel) { const id = +t.dataset.uplsel; if (t.checked) state.uplSel.add(id); else state.uplSel.delete(id); render(); return; }
   if (t.dataset.upliz) { const v = parseFloat(String(t.value).replace(',', '.')); state.uplIznos = state.uplIznos || {}; if (v >= 0) state.uplIznos[+t.dataset.upliz] = Math.round(v * 100) / 100; render(); } });
