@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.150'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.151'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -758,6 +758,28 @@ const uplPodaci = (p, iznos) => ({ platitelj: platiteljTxt(p), iznos, model: 'HR
 const hub3 = (u) => ['HRVHUB30', 'EUR', String(Math.round(u.iznos * 100)).padStart(15, '0'), u.platitelj, '', '', KLUB_PODACI.naziv, KLUB_PODACI.adresa, KLUB_PODACI.grad, KLUB_PODACI.iban, u.model, u.poziv, 'OTHR', u.opis, ''].join('\n');
 const uplBarkod = (u) => { try { return window.bwipjs.toSVG({ bcid: 'pdf417', text: hub3(u), eclevel: 4, columns: 9, rowmult: 5, scale: 2 }); } catch (e) { return '<small>Barkod nije dostupan</small>'; } };
 
+
+/* ---------- Članarine (admin): Pregled / Izrada / Dugovanja ---------- */
+const CL_MJESECI = ['Listopad', 'Studeni', 'Prosinac'];
+const clMj = (p) => p.clanarina === 'late' ? ['late', 'late', 'open'] : p.clanarina === 'due' ? ['ok', 'ok', 'open'] : ['ok', 'ok', 'ok']; // stanje po mjesecima (prototip)
+const clMjChip = (x) => x === 'ok' ? chip('Plaćeno', 'ok') : x === 'late' ? chip('Kasni', 'danger') : chip('Čeka', 'warn');
+const clanUplate = () => `    <div class="dropzone" style="margin-bottom:24px"><div style="color:var(--navy);margin-bottom:8px;display:flex;justify-content:center">${ic('upload', 28)}</div>
+      <b style="color:var(--text)">Povuci Erste izvod (WRI) ovdje</b><div style="margin:4px 0 14px">ili</div>
+      <button class="btn" data-toast="U pravoj aplikaciji se ovdje učitava izvod">Odaberi datoteku</button></div>
+    ${pogled('uplate', { lnaslov: 'Uplate', lsub: (u) => u.iznos + ' € · ' + u.dat, title: 'platitelj', cols: [
+      { id: 'platitelj', label: 'Platitelj', val: (u) => u.platitelj, html: (u) => `<b>${u.platitelj}</b>` }, { id: 'dat', label: 'Datum', val: (u) => u.dat }, { id: 'opis', label: 'Opis', val: (u) => u.opis },
+      { id: 'iznos', label: 'Iznos', val: (u) => parseFloat(String(u.iznos).replace(',', '.')) || 0, html: (u) => `${u.iznos} €` }, { id: 'clan', label: 'Sparena članica', val: (u) => u.clan },
+      { id: 'st', label: 'Status', val: (u) => ({ ok: 'Spareno', review: 'Za pregled' }[u.st] || 'Preskočeno'), html: (u) => (u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'review' ? chip('Za pregled', 'warn') : chip('Preskočeno')) }], rows: UPLATE })}
+`;
+const clanPregled = () => { const akt = PLAYERS.filter((p) => !p.neaktivna), br = (st) => akt.filter((p) => clMj(p)[2] === st).length, kasni = akt.filter((p) => p.clanarina === 'late');
+  const ukupnoDug = kasni.reduce((z, p) => z + 2 * uplIznosP(p), 0);
+  return `<div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:16px">${[['Plaćeno za Prosinac', br('ok'), 'ok'], ['Čeka uplatu', br('open'), 'warn'], ['Kasni', kasni.length, 'danger'], ['Ukupno dugovanje', fmt(ukupnoDug) + ' €', '']].map(([l, v, c]) => `<div class="card" style="flex:1;min-width:150px"><div class="meta">${l}</div><b style="font-size:22px">${v}</b></div>`).join('')}</div>
+    <div class="card" style="padding:0;overflow:auto;margin-bottom:24px"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Trening grupa</th>${CL_MJESECI.map((m) => `<th>${m}</th>`).join('')}</tr></thead><tbody>${akt.map((p) => `<tr><td>${p.sifra}</td><td><b>${p.ime}</b></td><td>${p.grupe.join(', ')}</td>${clMj(p).map((x) => `<td>${clMjChip(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` + clanUplate(); };
+const dugovanjaAdmin = () => { const l = PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late'), uk = l.reduce((z, p) => z + 2 * uplIznosP(p), 0);
+  return `<div class="row spread" style="margin-bottom:14px;flex-wrap:wrap;gap:10px"><div><div class="meta">Ukupno dugovanje</div><b style="font-size:22px">${fmt(uk)} €</b> <span class="meta">· ${l.length} ${l.length === 1 ? 'članica' : 'članica'}</span></div>
+    <button class="btn red" data-dugpodsj="sve" ${l.length ? '' : 'disabled'}>${ic('bell', 18)} Pošalji podsjetnik svima (${l.length})</button></div>
+    ${l.length ? `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Roditelj</th><th>Neplaćeno</th><th>Iznos</th><th>Kasni od</th><th>Dana</th><th></th></tr></thead><tbody>${l.map((p) => `<tr><td>${p.sifra}</td><td><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>Listopad, Studeni 2026.</td><td><b>${fmt(2 * uplIznosP(p))} €</b></td><td>31.10.2026.</td><td>${chip('24', 'danger')}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button> <button class="btn ghost sm" data-dugpodsj="${p.id}">Podsjeti</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="card"><div class="meta">Nema dugovanja. 🎉</div></div>'}
+    <div class="meta" style="margin-top:12px">Podsjetnik stiže roditelju kao obavijest u aplikaciji i e-mailom, s uplatnicom.</div>`; };
 const uplIzbor = () => { const aktivne = PLAYERS.filter((p) => !p.neaktivna); if (!state.uplSel) state.uplSel = new Set(aktivne.filter((p) => p.clanarina !== 'ok').map((p) => p.id)); return aktivne; };
 const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = sve.filter((p) => sel.has(p.id)), zbroj = odabrane.reduce((z, p) => z + uplIznosP(p), 0), grupe = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke'];
   return `<h2 style="margin:28px 0 6px">Uplatnice za članarinu</h2><div class="sub" style="margin-bottom:12px">Izrada uplatnica za sve odabrane članice odjednom. Poziv na broj: šifra člana-godina-mjesec.</div>
@@ -2072,15 +2094,8 @@ const ADMIN = {
   __grupeTijelo: () => `${pogled('grupe', { lepeza: false, samoTablica: true, lnaslov: 'Trening grupe', title: 'ime', empty: 'Nema trening grupa.', rows: GROUPS, lsub: (g) => g.trener + ' · ' + g.cl + ' članica', lchip: (g) => chip(g.raspored, ''),
       cols: [{ id: 'ime', label: 'Trening grupa', val: (g) => g.ime, html: (g) => `<b>${g.ime}</b>` }, { id: 'trener', label: 'Trener', val: (g) => g.trener }, { id: 'cl', label: 'Članica', val: (g) => g.cl, html: (g) => chip(g.cl + ' članica', 'navy') }, { id: 'rasp', label: 'Raspored', val: (g) => g.raspored }] })}`,
   raspored: () => adminKalendar(),
-  clanarine: () => `<div class="page-head"><div><h1>Članarine</h1><div class="sub">Uplate i uvoz bankovnog izvoda</div></div></div>
-    <div class="dropzone" style="margin-bottom:24px"><div style="color:var(--navy);margin-bottom:8px;display:flex;justify-content:center">${ic('upload', 28)}</div>
-      <b style="color:var(--text)">Povuci Erste izvod (WRI) ovdje</b><div style="margin:4px 0 14px">ili</div>
-      <button class="btn" data-toast="U pravoj aplikaciji se ovdje učitava izvod">Odaberi datoteku</button></div>
-    ${pogled('uplate', { lnaslov: 'Uplate', lsub: (u) => u.iznos + ' € · ' + u.dat, title: 'platitelj', cols: [
-      { id: 'platitelj', label: 'Platitelj', val: (u) => u.platitelj, html: (u) => `<b>${u.platitelj}</b>` }, { id: 'dat', label: 'Datum', val: (u) => u.dat }, { id: 'opis', label: 'Opis', val: (u) => u.opis },
-      { id: 'iznos', label: 'Iznos', val: (u) => parseFloat(String(u.iznos).replace(',', '.')) || 0, html: (u) => `${u.iznos} €` }, { id: 'clan', label: 'Sparena članica', val: (u) => u.clan },
-      { id: 'st', label: 'Status', val: (u) => ({ ok: 'Spareno', review: 'Za pregled' }[u.st] || 'Preskočeno'), html: (u) => (u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'review' ? chip('Za pregled', 'warn') : chip('Preskočeno')) }], rows: UPLATE })}
-    ${uplAdmin()}`,
+  clanarine: () => { const t = state.clTab || 'pregled', nazivi = { pregled: ['Pregled članarina', 'Status po mjesecima, uvoz bankovnog izvoda i uplate'], izrada: ['Izrada članarina', 'Uplatnice za mjesec: odabir članica, preuzimanje i slanje roditeljima'], dugovanja: ['Dugovanja', 'Tko kasni s članarinom i koliko'] }[t];
+    return `<div class="page-head"><div><h1>${nazivi[0]}</h1><div class="sub">${nazivi[1]}</div></div></div>` + (t === 'izrada' ? uplAdmin() : t === 'dugovanja' ? dugovanjaAdmin() : clanPregled()); },
 };
 
 /* ---------- usmjeravanje i prikaz ---------- */
@@ -2126,7 +2141,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 provjeriVerziju();
 
 // Podmeni admin izbornika (17.12.): podrubrike su u bočnom izborniku; podmeni se otvara kad je stavka odabrana, a prva podrubrika se prikaže sama
+const CL_TABOVI = [['pregled', 'Pregled članarina'], ['izrada', 'Izrada članarina'], ['dugovanja', 'Dugovanja']];
 const ADMIN_SUB = {
+  clanarine: { atr: 'cltab', stavke: () => CL_TABOVI.map(([k, l]) => [k, l, k === 'dugovanja' ? PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late').length : null]), tren: () => state.clTab || 'pregled', prvi: () => { state.clTab = 'pregled'; } },
   klub: { atr: 'klubtab', stavke: () => KLUB_TABOVI.map(([k, l, n]) => [k, l, n()]), tren: () => state.klubTab || 'grupe', prvi: () => { state.klubTab = KLUB_TABOVI[0][0]; } },
   baza: { atr: 'bazatab', stavke: () => BAZA.map((x) => [x[0], x[1], x[3]().length]), tren: () => state.bazaTab || BAZA[0][0], prvi: () => { state.bazaTab = BAZA[0][0]; state.bazaQ = ''; } },
   zadatak: { atr: 'izpubl', stavke: () => IZ_PUBLIKE.map(([k, t]) => [k, t]), tren: () => state.izPubl || 'selekcija', prvi: () => { state.izPubl = 'selekcija'; state.izTjedan = null; } },
@@ -2544,6 +2561,7 @@ document.addEventListener('click', (e) => {
     <button class="btn block" data-protspremi>Spremi klub</button><button class="btn ghost block" data-close>Odustani</button>`); return; }
   if (e.target.closest('[data-protspremi]')) { const n = $('#protNaziv').value.trim(); if (!n) { toastIn('Upiši naziv kluba'); return; } PROTIVNICI.push({ id: Date.now(), naziv: n, grad: $('#protGrad').value.trim() || '—', logo: state.protNoviLogo || null, dvorane: [...document.querySelectorAll('.protdvn')].map((x) => x.value.trim()) }); closeModal(); render(); toastIn('Klub dodan'); return; }
   const mpr = e.target.closest('[data-mailpred]'); if (mpr) { const m = MAIL_PREDLOSCI[+mpr.dataset.mailpred]; modal(`<div class="meta" style="margin-bottom:10px"><b>${m.naziv}</b> · ${m.kada} · primatelj: ${m.tko}</div>${m.fn()}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
+  const ctab = e.target.closest('[data-cltab]'); if (ctab) { state.clTab = ctab.dataset.cltab; render(); return; }
   const ktab = e.target.closest('[data-klubtab]'); if (ktab) { state.klubTab = ktab.dataset.klubtab; render(); return; }
   const ltab = e.target.closest('[data-ligatab]'); if (ltab) { state.ligaTab = ltab.dataset.ligatab; render(); return; }
   const lkb = e.target.closest('[data-kolouk]'); if (lkb) { const [li, ki] = lkb.dataset.kolouk.split('-'); const L = LIGE.find((x) => x.id === li); if (L.id === UTAKMICA.kolo.liga && +ki === UTAKMICA.kolo.k) { toastIn('Ovo kolo je povezano s idućom utakmicom'); return; } L.kola = L.kola.filter((x) => x.k !== +ki); render(); return; }
@@ -2759,6 +2777,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
   const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
   if (e.target.closest('[data-uplatnica]')) { uplSheet(+e.target.closest('[data-uplatnica]').dataset.uplatnica); return; }
+  const dp = e.target.closest('[data-dugpodsj]'); if (dp) { const l = PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late' && (dp.dataset.dugpodsj === 'sve' || +dp.dataset.dugpodsj === p.id)); l.forEach((p) => { if (p.id === PLAYERS[0].id) notify('roditelj', 'Podsjetnik: članarina', `Članarina za ${p.ime.split(' ')[0]} nije plaćena (${fmt(2 * uplIznosP(p))} €).`); }); toast(`Podsjetnik poslan: ${l.length}`); return; }
   if (e.target.closest('[data-uplgr]')) { const g = e.target.closest('[data-uplgr]').dataset.uplgr, sve = uplIzbor(); state.uplSel = new Set(sve.filter((p) => g === 'sve' ? true : g === 'nitko' ? false : g === 'neplacene' ? p.clanarina !== 'ok' : p.grupe.includes(g)).map((p) => p.id)); render(); return; }
   if (e.target.closest('[data-uplsve]')) { const l = uplIzbor().filter((p) => state.uplSel.has(p.id)); modal(`<div class="row spread" style="margin-bottom:12px"><h3 style="margin:0">Uplatnice · ${l.length}</h3><div class="row" style="gap:8px"><button class="btn" data-uplprint>${ic('download', 18)} Preuzmi / isprintaj PDF</button><button class="btn ghost" data-close>Zatvori</button></div></div><div class="meta" style="margin-bottom:10px">Sve uplatnice u jednom PDF-u (svaka na svojoj stranici). <span class="proto-only">Prototip: ispis preglednika.</span></div><div id="uplPrintSve">${l.map((p) => uplatnicaHtml(p).replace('id="uplPrint"', 'class2="x"').replace('class="upl"', 'class="upl upl-str"')).join('')}</div>`); const m = document.querySelector('.modal .sheet'); if (m) m.style.maxWidth = '900px'; document.body.classList.add('upl-sve'); return; }
   if (e.target.closest('[data-uplposalji]')) { const l = uplIzbor().filter((p) => state.uplSel.has(p.id)); modal(`<h3 style="margin:0 0 8px">Pošalji uplatnice roditeljima</h3><div class="meta" style="margin-bottom:10px">Članarina za ${UPL_MJ.naziv} ${UPL_MJ.god}. · ${l.length} uplatnica · ukupno ${fmt(l.reduce((z, p) => z + uplIznosP(p), 0))} €. Svaki roditelj dobiva e-mail (PDF u privitku) i obavijest u aplikaciji; roditelj s više djece dobiva po jedan mail za svako dijete. Primjer maila:</div>${l.length ? uplatnicaMail(l[0]) : ''}<div class="row" style="gap:8px;margin-top:14px"><button class="btn red grow" data-uplposalji2>Pošalji ${l.length} uplatnica</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
