@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.140'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.141'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1476,7 +1476,7 @@ const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored',
 
 /* ---------- ADMIN (desktop) ---------- */
 const novihNarudzbi = () => NARUDZBE.filter((n) => n.st === 'čeka').length;
-const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder'], ['clanarine', 'Članarine', 'wallet']];
+const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['clanarine', 'Članarine', 'wallet'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder']];
 const memberRows = (q = '', g = 'Sve') => PLAYERS.filter((p) =>
   (g === 'Sve' || p.grupe.some((x) => x.startsWith(g))) && p.ime.toLowerCase().includes(q.toLowerCase()))
   .map((p) => `<tr class="click" data-profil="${p.id}"><td><div class="who">${av(p, 'sm')}${p.ime}</div></td><td>${p.god}.</td>
