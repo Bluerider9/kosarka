@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.194'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.195'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1939,7 +1939,7 @@ function pogled(key, cfg) {
     ${st.sort ? `<button type="button" class="btn ghost sm" data-pogdir="${key}">${st.dir > 0 ? '↑ uzlazno' : '↓ silazno'}</button>` : ''}
     <label class="pog-sel">Grupiraj<select data-pogrup="${key}"><option value="">Bez grupiranja</option>${cols.filter((c) => c !== tit).map((c) => `<option value="${c.id}" ${st.grupa === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select></label>
     <div class="pog-fields"><span class="meta">Prikaži:</span>${cols.filter((c) => c !== tit).map((c) => `<button type="button" class="chip ${st.skriveno.includes(c.id) ? '' : 'on'}" data-pogcol="${key}|${c.id}">${c.label}</button>`).join('')}</div></div>
-    ${grupe.map(([g, rs]) => `${gc ? `<div class="pog-gh"><b>${g || '—'}</b><span>${rs.length}</span></div>` : ''}${prikaz(rs)}`).join('')}`;
+    ${gc ? '<div class="pog-grupe">' : ''}${grupe.map(([g, rs]) => `${gc ? `<div class="pog-gh"><b>${g || '—'}</b><span>${rs.length}</span></div>` : ''}${prikaz(rs)}`).join('')}${gc ? '</div>' : ''}`;
 }
 
 /* ---------- Klub (admin): dvorane, osoblje, inventar ---------- */

@@ -1677,3 +1677,6 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .upl-mailovi{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}.upl-mailbox{flex:1;min-height:0;overflow:auto;border:1px solid #e3e8ef;border-radius:12px;background:#eef1f6;padding:10px}.upl-mailbox .mail{margin:0 auto}
 
 .upl-post .upl-mailovi{flex:none;margin-top:14px}.upl-post .upl-mailbox{max-height:none;overflow:visible}
+
+.pog-grupe .baza-wrap{max-height:none;overflow:visible;margin-bottom:10px}
+@media (min-width:1001px) and (min-height:640px){.admin .main>.pog-grupe{flex:1 1 0;min-height:0;overflow:auto}.admin .main>.pog-grupe .baza-wrap{flex:none}.pog-grupe .baza thead th{position:sticky;top:0}}
