@@ -1542,3 +1542,6 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-navy{color:var(--navy,#182454)!important}
 
 .upl-next{background:#fff;border:2px solid #3fae6e;color:var(--navy,#182454);border-radius:12px;padding:10px 16px;text-align:center;font-weight:700;font-size:13px;flex:1;min-width:240px}
+
+.upl-dan{width:56px;text-align:center;background:#fff;border:2px solid #3fae6e;border-radius:10px;padding:6px 4px;font:inherit;font-weight:700;color:var(--navy,#182454)}
+.upl-dan:focus{outline:none;box-shadow:0 0 0 3px rgba(63,174,110,.25)}
