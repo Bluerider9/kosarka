@@ -1649,3 +1649,7 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(140px,.32fr)}.admin .main .cl-grafovi .cl-red b{font-size:12px !important}.cl-red{column-gap:10px}.cl-red div{gap:6px}
 .cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr) minmax(175px,.5fr)}.admin .main .cl-grafovi .cl-dugkart b{font-size:24px !important;white-space:nowrap}.cl-grafovi .card{padding:10px 12px}
 .cl-prikr{display:flex;justify-content:flex-start;margin:-6px 0 6px}.cl-prik{font:inherit;font-size:11px;cursor:pointer;background:none;border:1px dashed var(--proto-m,#d0138b);border-radius:8px;padding:2px 8px}
+
+.cl-hit{cursor:default}.cl-hl{fill:transparent}.cl-hit:hover .cl-hl{fill:rgba(24,36,84,.06)}
+.cl-tt{display:none;pointer-events:none}.cl-hit:hover .cl-tt{display:block}.cl-tt rect{fill:#182454}
+.cl-tt1{font-size:8px;fill:#B4C0CC;font-weight:600}.cl-tt2{font-size:10px;font-weight:800;fill:#fff}.cl-tt2.neg{fill:#ff8c8c}.cl-tt2.nula{fill:#7be0a4}
