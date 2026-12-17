@@ -1680,3 +1680,23 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 
 .pog-grupe .baza-wrap{max-height:none;overflow:visible;margin-bottom:10px}
 @media (min-width:1001px) and (min-height:640px){.admin .main>.pog-grupe{flex:1 1 0;min-height:0;overflow:auto}.admin .main>.pog-grupe .baza-wrap{flex:none}.pog-grupe .baza thead th{position:sticky;top:0}}
+
+/* admin profil igračice */
+.apf-hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:18px 22px}
+.apf-id h2{font-size:var(--fs-xl);font-weight:900;margin:0 0 8px}.apf-id{min-width:200px}
+.apf-stats{display:flex;gap:10px;margin-left:auto}
+.apf-stats>div{background:#f4f6fa;border-radius:12px;padding:10px 16px;text-align:center;min-width:92px;display:flex;flex-direction:column;gap:4px}
+.apf-stats b{font-size:20px;font-weight:900;line-height:1}.apf-stats span{font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+.apf-dug{color:#C04848}
+.apf-akc{display:flex;flex-direction:column;gap:8px}
+.apf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.apf-cols>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.apf-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.apf-kock{margin:10px 0 4px;overflow-x:auto}
+.apf-k .obt-red{flex-wrap:wrap}
+@media (max-width:1250px){.apf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.apf-stats{margin-left:0}}
+@media (min-width:1001px) and (min-height:640px){
+  .admin .main>.apf-cols{flex:1 1 0;min-height:0;overflow:auto;padding-bottom:4px}
+  .admin .main>.apf-hero{flex:none}
+}
+.apf-hero{padding-right:70px}

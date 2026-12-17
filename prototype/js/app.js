@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.195'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.196'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -962,6 +962,29 @@ function profilBody(p, uloga) {
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
   const akcije = admin ? `<div class="pf-actions"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">Uredi podatke</button><button class="btn ghost" data-toast="Učitavanje fotografije — sljedeći korak">${ic('upload', 18)} Fotografija</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div>` : '';
   return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${natj}${falco}${clanarina}${kontakt}${admin ? obiteljKartica(p, uloga) : ''}${potvrde}</div>${akcije}`;
+}
+
+/* ---------- admin profil igračice (posebna stranica, 18.12.) ---------- */
+function adminProfil(p) {
+  const d = detalji(p), vl = velOd(p), dug = clDug(p), nat = smijeIgrati(p), igra = igraLige(p), skola = p.grupe.includes('Škola košarke');
+  const kart = (naslov, tijelo, extra = '') => `<div class="card pf-sec apf-k"><h4>${naslov}</h4>${tijelo}${extra}</div>`;
+  const clanTxt = p.clanarina === 'ok' ? 'Plaćeno' : p.clanarina === 'late' ? 'Kasni' : 'Čeka uplatu';
+  const hero = `<a class="link back pf-back" data-go="admin-clanovi">← Aktivni članovi</a>
+  <div class="card apf-hero"><div class="pf-av" data-fotoview="${p.id}" data-fotoul="admin" role="button" aria-label="Fotografija">${av(p, 'xl')}<i class="pf-pen">${ic('edit', 16)}</i></div>
+    <div class="apf-id"><h2>${p.ime}</h2><div class="row" style="gap:6px;flex-wrap:wrap">${p.grupe.map((x) => chip(x, 'navy')).join('')}${chip(`Šifra ${p.sifra}`)}</div><div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)} · godište ${p.god}.</div></div>
+    <div class="apf-stats"><div><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div><b>${d.treninga}</b><span>Treninga</span></div><div><b class="${dug > 0 ? 'apf-dug' : ''}">${fmt(dug)} €</b><span>Stanje dugovanja</span></div><div><b>${fmt(FALCOINI[p.id] || 0)}</b><span>FLC</span></div></div>
+    <div class="apf-akc"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">${ic('edit', 16)} Uredi podatke</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div></div>`;
+  const c1 = kart('Osobni podaci', kv('Datum rođenja', d.rod) + kv('Adresa', d.adresa) + kv('OIB', d.oib) + kv('Šifra člana', p.sifra) + kv('Članica od', d.od))
+    + kart('Roditelj / kontakt', kv('Ime', p.roditelj) + kv('Mobitel', d.mob) + kv('E-mail', d.email))
+    + obiteljKartica(p, 'admin').replace('pf-sec wide', 'pf-sec apf-k');
+  const c2 = kart('Trening grupe', p.grupe.map((g) => { const gr = GROUPS.find((x) => x.ime === g); return kv(g, gr ? gr.raspored : ''); }).join('') + kv('Trener', (GROUPS.find((x) => x.ime === p.grupe[0]) || {}).trener || '—'))
+    + kart('Natjecanja', skola ? kv('Utakmice', 'škola košarke: bez natjecanja') : kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') + kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—') + (p.hks ? kv('HKS iskaznica', p.hks) : '') + (p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''))
+    + kart('Veličine (Ormar)', kv('Veličina majice', vl.majica || '—') + kv('Veličina noge', vl.noga || '—'))
+    + kart('Falcoini', kv('Stanje', fc(FALCOINI[p.id] || 0)));
+  const c3 = kart('Članarina', kv('Status', clan(p.clanarina)) + kv('Stanje dugovanja', dug > 0 ? `<span class="apf-dug">${fmt(dug)} €</span>` : '0,00 €') + kv('Zadnja uplata', d.zadnjaUplata)
+      + `<div class="apf-kock">${clKockeZagl()}${clKocke(p)}</div>`, `<div class="apf-btns"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button><button class="btn ghost sm" data-toast="Povijest uplata — sljedeći korak">Povijest uplata</button></div>`)
+    + kart('Potvrde i privole', kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`) + kv('Pravila privatnosti', 'prihvaćeno 2023.') + kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana'), `<div class="apf-btns"><button class="btn ghost sm" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button></div>`);
+  return hero + `<div class="apf-cols"><div>${c1}</div><div>${c2}</div><div>${c3}</div></div>`;
 }
 const profilIgr = () => PLAYERS.find((x) => x.id === state.profil) || PLAYERS[0];
 /* ---------- NOVOSTI ---------- */
@@ -2130,7 +2153,7 @@ const ADMIN = {
       cols: [{ id: 'sifra', label: 'Šifra', val: (p) => p.sifra, html: (p) => `<span class="meta">${p.sifra}</span>` }, { id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
         { id: 'grupe', label: 'Trening grupa', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'momcad', label: 'Momčad', val: (p) => matMomcad(p), html: (p) => matMomcad(p) === '—' ? '—' : chip(matMomcad(p), 'navy') }, { id: 'dug', label: 'Stanje dugovanja', val: (p) => clDug(p), html: (p) => clDug(p) > 0 ? `<b style="color:#C04848">${fmt(clDug(p))} €</b>` : '<span class="meta">0,00 €</span>' },
         { id: 'clan', label: 'Članarina', th: clKockeZagl(), val: (p) => CLANARINA[p.clanarina].label, html: (p) => clKocke(p) }] })}`,
-  profil: () => profilBody(profilIgr(), 'admin'),
+  profil: () => adminProfil(profilIgr()),
   zadatak: () => `<div class="page-head"><div><h1>Tjedni izazovi</h1><div class="sub">Planiranje izazova i odobravanje videa i fotografija</div></div></div>${izazovPodsjetnik()}
     <div class="pf-grid">
       <div class="card pf-sec"><h4>Planer tjednih izazova</h4>
