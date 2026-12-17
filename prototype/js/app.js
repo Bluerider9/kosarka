@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.149'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.150'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -289,6 +289,18 @@ function dobrodoslicaMail(p) {
       <p style="margin:0"><b>Mislav Kokotović</b><br>Predsjednik ŽKK Falcons Zagreb</p></div>` : ''}
     <p style="text-align:center;margin:22px 0 6px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:18px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+
+function uplatnicaMail(p) {
+  const u = uplPodaci({ ...p, roditelj: p.roditelj }, uplIznosP(p));
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Članarina za ${UPL_MJ.naziv} ${UPL_MJ.god}. – ${p.ime.split(' ')[0]}</div>
+    <h2>🧾 Članarina za ${UPL_MJ.naziv} 🧾</h2>
+    <p>Uplatnica za članarinu za <b>${p.ime}</b> je spremna. Dospijeva ${UPL_MJ.rok}</p>
+    <table style="margin:14px auto;text-align:left;font-size:14px;border-collapse:collapse"><tr><td style="padding:4px 12px;color:#6b7686">Iznos</td><td><b>EUR ${fmt(u.iznos)}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Model i poziv na broj</td><td><b>${u.model} ${u.poziv}</b></td></tr></table>
+    <p>Uplatnica s 2D barkodom i svim podacima za uplatu nalazi se u aplikaciji, u dijelu Članarina, a u privitku ovog e-maila je i u PDF-u.</p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
 function podsjetnikMail(poz) {
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
@@ -459,7 +471,7 @@ function privacySheet() {
     </div>
     <button class="btn block" style="margin-top:14px" data-close>Razumijem</button>`);
 }
-const closeModal = () => { const m = document.querySelector('.modal'); if (m) m.remove(); };
+const closeModal = () => { const m = document.querySelector('.modal'); if (m) m.remove(); document.body.classList.remove('upl-sve'); };
 
 /* ---------- obavijesti (zvono) ---------- */
 const OBAVIJESTI = {
@@ -741,10 +753,21 @@ const KLUB_PODACI = { naziv: 'Ženski košarkaški klub Falcons Zagreb', adresa:
 const UPL_MJ = { god: 2026, mj: 12, naziv: 'Prosinac', rok: '31.12.2026.' };
 const rodDjeca = () => (state.rodDvoje ? [PLAYERS[0], PLAYERS.find((x) => x.id === 11)] : [PLAYERS[0]]); // roditelj u prototipu: jedno dijete (Ana); prekidač za primjer s dvoje djece
 const platiteljTxt = (p) => { const r = (p.roditelj || '').split(' '); return r.length > 1 ? `${r.slice(1).join(' ')} ${r[0]}` : (p.roditelj || ''); }; // "Prezime Ime" kao u Relagu
+const uplIznosP = (p) => (state.uplIznos || {})[p.id] ?? (p.grupe.includes('Škola košarke') ? 30 : CLAN_IZNOS);
 const uplPodaci = (p, iznos) => ({ platitelj: platiteljTxt(p), iznos, model: 'HR00', poziv: `${p.sifra}-${UPL_MJ.god}-${String(UPL_MJ.mj).padStart(2, '0')}`, opis: `Članarina za ${UPL_MJ.naziv}  Dospijeće: ${UPL_MJ.rok}` });
 const hub3 = (u) => ['HRVHUB30', 'EUR', String(Math.round(u.iznos * 100)).padStart(15, '0'), u.platitelj, '', '', KLUB_PODACI.naziv, KLUB_PODACI.adresa, KLUB_PODACI.grad, KLUB_PODACI.iban, u.model, u.poziv, 'OTHR', u.opis, ''].join('\n');
 const uplBarkod = (u) => { try { return window.bwipjs.toSVG({ bcid: 'pdf417', text: hub3(u), eclevel: 4, columns: 9, rowmult: 5, scale: 2 }); } catch (e) { return '<small>Barkod nije dostupan</small>'; } };
-const uplatnicaHtml = (p) => { const u = uplPodaci(p, CLAN_IZNOS), k = KLUB_PODACI, i = fmt(u.iznos);
+
+const uplIzbor = () => { const aktivne = PLAYERS.filter((p) => !p.neaktivna); if (!state.uplSel) state.uplSel = new Set(aktivne.filter((p) => p.clanarina !== 'ok').map((p) => p.id)); return aktivne; };
+const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = sve.filter((p) => sel.has(p.id)), zbroj = odabrane.reduce((z, p) => z + uplIznosP(p), 0), grupe = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke'];
+  return `<h2 style="margin:28px 0 6px">Uplatnice za članarinu</h2><div class="sub" style="margin-bottom:12px">Izrada uplatnica za sve odabrane članice odjednom. Poziv na broj: šifra člana-godina-mjesec.</div>
+  <div class="card stack" style="margin-bottom:14px"><div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-end">
+    <div><div class="meta">Mjesec</div><b>${UPL_MJ.naziv} ${UPL_MJ.god}.</b></div><div><div class="meta">Dospijeće</div><b>${UPL_MJ.rok}</b></div>
+    <div class="grow"></div><div style="text-align:right"><div class="meta">Odabrano</div><b>${odabrane.length} od ${sve.length} članica · ${fmt(zbroj)} €</b></div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><span class="meta">Odaberi:</span><button class="chip ${odabrane.length === sve.length ? 'navy' : ''}" data-uplgr="sve">Sve</button><button class="chip" data-uplgr="neplacene">Neplaćene</button>${grupe.map((g) => `<button class="chip" data-uplgr="${g}">${g}</button>`).join('')}<button class="chip" data-uplgr="nitko">Poništi</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-uplsve ${odabrane.length ? '' : 'disabled'}>${ic('download', 18)} Preuzmi sve uplatnice (PDF)</button><button class="btn red" data-uplposalji ${odabrane.length ? '' : 'disabled'}>${ic('bell', 18)} Pošalji roditeljima (${odabrane.length})</button></div></div>
+  <div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th></th><th>Šifra</th><th>Članica</th><th>Platitelj (roditelj)</th><th>Trening grupa</th><th>Iznos</th><th>Poziv na broj</th><th>Članarina</th><th></th></tr></thead><tbody>${sve.map((p) => `<tr><td><input type="checkbox" data-uplsel="${p.id}" ${sel.has(p.id) ? 'checked' : ''}></td><td>${p.sifra}</td><td><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>${p.grupe.join(', ')}</td><td><input class="upl-iz" data-upliz="${p.id}" value="${fmt(uplIznosP(p))}" inputmode="decimal"> €</td><td>${uplPodaci(p, uplIznosP(p)).poziv}</td><td>${clanDot(p)}</td><td><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></td></tr>`).join('')}</tbody></table></div>`; };
+const uplatnicaHtml = (p) => { const u = uplPodaci(p, uplIznosP(p)), k = KLUB_PODACI, i = fmt(u.iznos);
   return `<div class="upl" id="uplPrint">
     <div class="upl-head"><img src="assets/falcons-emblem.svg" alt=""><div>${k.naziv}<br>${k.adresa}<br>${k.grad}<br>OIB: ${k.oib}</div></div>
     <table class="upl-tab"><tr><th colspan="2">Podaci o dugovanju</th></tr>
@@ -754,7 +777,7 @@ const uplatnicaHtml = (p) => { const u = uplPodaci(p, CLAN_IZNOS), k = KLUB_PODA
     <div class="upl-slip"><div class="us-l"><div class="us-pl">${u.platitelj}</div><div class="us-pr">${k.naziv}, ${k.adresa}, ${k.grad}</div><div class="us-bc">${uplBarkod(u)}</div><img class="us-logo" src="assets/falcons-emblem.svg" alt=""></div>
       <div class="us-m"><div class="us-cur">EUR</div><div class="us-iz">${i}</div><div class="us-iban">${k.iban}</div><div class="us-poz"><span>${u.model}</span>${u.poziv}</div><div class="us-opis">${u.opis}</div></div>
       <div class="us-r"><div class="us-iz2">EUR ${i}</div><div>${u.platitelj}</div><div class="us-iban2">${k.iban}</div><div>${u.model} &nbsp; ${u.poziv}</div><div class="us-opis2">${u.opis}</div><img class="us-logo" src="assets/falcons-emblem.svg" alt=""></div></div></div>`; };
-const uplSheet = (id) => { const p = PLAYERS.find((x) => x.id === id); if (!p) return; modal(`<div class="row spread" style="margin-bottom:12px"><h3 style="margin:0">Uplatnica · ${p.ime}</h3><div class="row" style="gap:8px"><button class="btn" data-uplprint>${ic('download', 18)} Preuzmi / isprintaj PDF</button><button class="btn ghost" data-close>Zatvori</button></div></div><div class="meta" style="margin-bottom:10px">Izgled kao u Relagu. Barkod je 2D (HUB3, PDF417): u bankarskoj aplikaciji se skenira i popunjava uplatu. Poziv na broj = šifra člana - godina - mjesec. <span class="proto-only">Prototip: izmišljeni IBAN, OIB i iznos.</span></div>${uplatnicaHtml(p)}`); const m = document.querySelector('.modal .sheet'); if (m) m.style.maxWidth = '900px'; };
+const uplSheet = (id) => { const p = PLAYERS.find((x) => x.id === id); if (!p) return; document.body.classList.remove('upl-sve'); modal(`<div class="row spread" style="margin-bottom:12px"><h3 style="margin:0">Uplatnica · ${p.ime}</h3><div class="row" style="gap:8px"><button class="btn" data-uplprint>${ic('download', 18)} Preuzmi / isprintaj PDF</button><button class="btn ghost" data-close>Zatvori</button></div></div><div class="meta" style="margin-bottom:10px">Izgled kao u Relagu. Barkod je 2D (HUB3, PDF417): u bankarskoj aplikaciji se skenira i popunjava uplatu. Poziv na broj = šifra člana - godina - mjesec. <span class="proto-only">Prototip: izmišljeni IBAN, OIB i iznos.</span></div>${uplatnicaHtml(p)}`); const m = document.querySelector('.modal .sheet'); if (m) m.style.maxWidth = '900px'; };
 const gd = (dob) => SEZONA_POC - dob; // godište osobe koja na početku sezone ima `dob` godina (po godištu: siječanj–prosinac)
 const MOMCADI = [
   { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: gd(14) },
@@ -1817,6 +1840,7 @@ function treningTablica() {
 const MAIL_PRIM = { ...SAMPLE, ime: 'Tia', prezime: 'Lončar', email: 'loncar.tia@example.com', dodijeljeno: 'U14', status: 'odobreno', roditelji: ['loncar.tia@example.com'], emailIgr: 'tia.loncar@example.com', razlog: 'Duplikat prijave' };
 const MAIL_IGR = { ...MAIL_PRIM, tip: 'igr', email: 'tia.loncar@example.com' };
 const MAIL_PREDLOSCI = [
+  { sk: 'Članarina', naziv: 'Uplatnica za članarinu', kada: 'Kad admin pošalje uplatnice za mjesec (jedan mail po djetetu, PDF u privitku)', tko: 'Roditelji', fn: () => uplatnicaMail(PLAYERS[0]) },
   { sk: 'Registracija roditelja', naziv: 'Zaprimili smo prijavu', kada: 'Odmah nakon slanja javnog obrasca', tko: 'Roditelj', fn: () => primljenoMail(MAIL_PRIM) },
   { sk: 'Registracija roditelja', naziv: 'Prijava je potvrđena', kada: 'Admin potvrdi prijavu (novi roditelj); link vrijedi 7 dana', tko: 'Roditelj', fn: () => mailPreview(MAIL_PRIM) },
   { sk: 'Registracija roditelja', naziv: 'Djevojčica dodana na postojeći račun', kada: 'Admin potvrdi prijavu za roditelja koji već ima račun', tko: 'Roditelj 1 i roditelj 2', fn: () => mailPreview({ ...MAIL_PRIM, postojeci: true }) },
@@ -2056,8 +2080,7 @@ const ADMIN = {
       { id: 'platitelj', label: 'Platitelj', val: (u) => u.platitelj, html: (u) => `<b>${u.platitelj}</b>` }, { id: 'dat', label: 'Datum', val: (u) => u.dat }, { id: 'opis', label: 'Opis', val: (u) => u.opis },
       { id: 'iznos', label: 'Iznos', val: (u) => parseFloat(String(u.iznos).replace(',', '.')) || 0, html: (u) => `${u.iznos} €` }, { id: 'clan', label: 'Sparena članica', val: (u) => u.clan },
       { id: 'st', label: 'Status', val: (u) => ({ ok: 'Spareno', review: 'Za pregled' }[u.st] || 'Preskočeno'), html: (u) => (u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'review' ? chip('Za pregled', 'warn') : chip('Preskočeno')) }], rows: UPLATE })}
-    <h2 style="margin:28px 0 6px">Uplatnice</h2><div class="sub" style="margin-bottom:12px">Članarina za ${UPL_MJ.naziv} ${UPL_MJ.god}. · poziv na broj: šifra člana-godina-mjesec</div>
-    <div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Platitelj</th><th>Iznos</th><th>Poziv na broj</th><th></th></tr></thead><tbody>${PLAYERS.filter((p) => !p.neaktivna).map((p) => `<tr><td>${p.sifra}</td><td>${p.ime}</td><td>${platiteljTxt(p)}</td><td>${fmt(CLAN_IZNOS)} €</td><td>${uplPodaci(p, CLAN_IZNOS).poziv}</td><td><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></td></tr>`).join('')}</tbody></table></div>`,
+    ${uplAdmin()}`,
 };
 
 /* ---------- usmjeravanje i prikaz ---------- */
@@ -2736,6 +2759,10 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
   const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
   if (e.target.closest('[data-uplatnica]')) { uplSheet(+e.target.closest('[data-uplatnica]').dataset.uplatnica); return; }
+  if (e.target.closest('[data-uplgr]')) { const g = e.target.closest('[data-uplgr]').dataset.uplgr, sve = uplIzbor(); state.uplSel = new Set(sve.filter((p) => g === 'sve' ? true : g === 'nitko' ? false : g === 'neplacene' ? p.clanarina !== 'ok' : p.grupe.includes(g)).map((p) => p.id)); render(); return; }
+  if (e.target.closest('[data-uplsve]')) { const l = uplIzbor().filter((p) => state.uplSel.has(p.id)); modal(`<div class="row spread" style="margin-bottom:12px"><h3 style="margin:0">Uplatnice · ${l.length}</h3><div class="row" style="gap:8px"><button class="btn" data-uplprint>${ic('download', 18)} Preuzmi / isprintaj PDF</button><button class="btn ghost" data-close>Zatvori</button></div></div><div class="meta" style="margin-bottom:10px">Sve uplatnice u jednom PDF-u (svaka na svojoj stranici). <span class="proto-only">Prototip: ispis preglednika.</span></div><div id="uplPrintSve">${l.map((p) => uplatnicaHtml(p).replace('id="uplPrint"', 'class2="x"').replace('class="upl"', 'class="upl upl-str"')).join('')}</div>`); const m = document.querySelector('.modal .sheet'); if (m) m.style.maxWidth = '900px'; document.body.classList.add('upl-sve'); return; }
+  if (e.target.closest('[data-uplposalji]')) { const l = uplIzbor().filter((p) => state.uplSel.has(p.id)); modal(`<h3 style="margin:0 0 8px">Pošalji uplatnice roditeljima</h3><div class="meta" style="margin-bottom:10px">Članarina za ${UPL_MJ.naziv} ${UPL_MJ.god}. · ${l.length} uplatnica · ukupno ${fmt(l.reduce((z, p) => z + uplIznosP(p), 0))} €. Svaki roditelj dobiva e-mail (PDF u privitku) i obavijest u aplikaciji; roditelj s više djece dobiva po jedan mail za svako dijete. Primjer maila:</div>${l.length ? uplatnicaMail(l[0]) : ''}<div class="row" style="gap:8px;margin-top:14px"><button class="btn red grow" data-uplposalji2>Pošalji ${l.length} uplatnica</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
+  if (e.target.closest('[data-uplposalji2]')) { const l = uplIzbor().filter((p) => state.uplSel.has(p.id)); l.forEach((p) => { if (p.id === PLAYERS[0].id) notify('roditelj', `Uplatnica za članarinu · ${UPL_MJ.naziv}`, `Uplatnica za ${p.ime.split(' ')[0]} je spremna: ${fmt(uplIznosP(p))} €, dospijeva ${UPL_MJ.rok}`); }); closeModal(); toast(`Poslano ${l.length} uplatnica roditeljima`); return; }
   if (e.target.closest('[data-uplpl]')) { const d = rodDjeca(), p = d.find((x) => x.id === state.clDijete) || d[0]; state.uplPl = state.uplPl || {}; state.uplPl[p.id] = !state.uplPl[p.id]; render(); return; }
   if (e.target.closest('[data-uplvise]')) { state.rodDvoje = !state.rodDvoje; state.clDijete = 1; render(); return; }
   if (e.target.closest('[data-cldij]')) { state.clDijete = +e.target.closest('[data-cldij]').dataset.cldij; render(); return; }
@@ -2891,3 +2918,7 @@ document.addEventListener('click', (e) => {
     closeModal(); render(); toastIn(`${o.ime}: grupe spremljene`); }
 });
 document.addEventListener('change', (e) => { const c = e.target.closest && e.target.closest('[data-osbg]'); if (c) c.closest('label').classList.toggle('on', c.checked); });
+
+document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
+  if (t.dataset.uplsel) { const id = +t.dataset.uplsel; if (t.checked) state.uplSel.add(id); else state.uplSel.delete(id); render(); return; }
+  if (t.dataset.upliz) { const v = parseFloat(String(t.value).replace(',', '.')); state.uplIznos = state.uplIznos || {}; if (v >= 0) state.uplIznos[+t.dataset.upliz] = Math.round(v * 100) / 100; render(); } });

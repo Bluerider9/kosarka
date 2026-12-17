@@ -1525,3 +1525,6 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 
 .cl-djeca{display:flex;gap:8px;margin-bottom:12px}.cl-djeca button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line,#e3e6ee);background:#fff;font-weight:700;color:var(--navy,#182454)}
 .cl-djeca button.on{background:var(--navy,#182454);color:#fff;border-color:var(--navy,#182454)}.cl-dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#e0a21b}
+
+.upl-iz{width:64px;text-align:right;border:1px solid var(--line,#e3e6ee);border-radius:8px;padding:4px 6px;font:inherit}
+@media print{body.upl-sve #uplPrintSve,body.upl-sve #uplPrintSve *{visibility:visible}body.upl-sve #uplPrintSve{position:absolute;left:0;top:0;width:100%}.upl-str{border:0;page-break-after:always}}
