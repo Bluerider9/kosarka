@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.185'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.186'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -3037,5 +3037,5 @@ document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset)
 document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset || t.dataset.izvq === undefined) return; const q = t.value.trim().toLowerCase(), rs = $('#izvkRes'); if (!rs) return; state.izvPick = null;
   if (!q) { rs.innerHTML = ''; return; }
   const l = PLAYERS.filter((p) => !p.neaktivna && p.ime.toLowerCase().includes(q)).slice(0, 5);
-  rs.innerHTML = l.length ? l.map((p) => `<button type="button" class="izv-it" style="display:flex;align-items:center;gap:10px;margin-bottom:4px" data-izvpick="${p.ime}">${av(p, 'sm')}<span class="grow" style="text-align:left"><b>${p.ime}</b><span class="meta"> · ${p.grupe.join(', ')} · ${fmt(uplIznosP(p))} €</span></span></button>`).join('') : '<div class="meta">Nema članice s tim imenom.</div>'; });
+  rs.innerHTML = l.length ? l.map((p) => `<button type="button" class="izv-it" style="display:block;width:100%;padding:8px 12px;margin-bottom:4px" data-izvpick="${p.ime}"><span style="text-align:left"><b>${p.ime}</b><span class="meta"> · ${p.grupe.join(', ')} · ${fmt(uplIznosP(p))} €</span></span></button>`).join('') : '<div class="meta">Nema članice s tim imenom.</div>'; });
 document.addEventListener('change', (e) => { const t = e.target; if (t.name === 'izvk') { state.izvPick = null; const q = $('#izvkQ'), rs = $('#izvkRes'); if (q) q.value = ''; if (rs) rs.innerHTML = ''; } });
