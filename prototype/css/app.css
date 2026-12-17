@@ -1653,3 +1653,7 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-hit{cursor:default}.cl-hl{fill:transparent}.cl-hit:hover .cl-hl{fill:rgba(24,36,84,.06)}
 .cl-tt{display:none;pointer-events:none}.cl-hit:hover .cl-tt{display:block}.cl-tt rect{fill:#182454}
 .cl-tt1{font-size:8px;fill:#B4C0CC;font-weight:600}.cl-tt2{font-size:10px;font-weight:800;fill:#fff}.cl-tt2.neg{fill:#ff8c8c}.cl-tt2.nula{fill:#7be0a4}
+
+.admin .main .cl-grafovi .cl-dugkart b.nula{color:#3fae6e}
+.cl-ceka{font-size:11px;margin-top:2px}
+.cl-dugbtn{align-self:flex-start;margin-top:8px;font:inherit;font-size:12px;font-weight:700;color:var(--navy);background:none;border:0;padding:0;cursor:pointer}.cl-dugbtn:hover{text-decoration:underline}
