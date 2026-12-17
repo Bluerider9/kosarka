@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.192'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.193'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -819,7 +819,7 @@ const uplPoslano = () => { if (!state.uplPos) state.uplPos = new Set(PLAYERS.fil
 const clKockeZagl = () => `<div class="cl-kocke cl-zagl"><div class="cl-gr"><b class="cl-god-l">${SEZONA_POC}</b><div class="cl-kocke">${SEZ_MJ.slice(0, 4).map(([n, k]) => `<span title="${n}">${k}</span>`).join('')}</div></div><b class="cl-god"></b><div class="cl-gr"><b class="cl-god-l">${SEZONA_POC + 1}</b><div class="cl-kocke">${SEZ_MJ.slice(4).map(([n, k]) => `<span title="${n}">${k}</span>`).join('')}</div></div></div>`;
 // Pregled članarina = sve izrađene i poslane članarine (uplatnice) sa statusom
 const uplStatus = (p) => !uplPoslano().has(p.id) ? ['izr', 'Izrađena', 'navy'] : p.clanarina === 'ok' ? ['pl', 'Plaćeno', 'ok'] : p.clanarina === 'late' ? ['kas', 'Kasni', 'danger'] : ['pos', 'Poslana', 'warn'];
-const clanPregledTablica = () => { const l = PLAYERS.filter((p) => !p.neaktivna && uplJeIzr(p.id)), F = [['sve', 'Sve'], ['izr', 'Izrađena'], ['pos', 'Poslana'], ['pl', 'Plaćeno'], ['kas', 'Kasni']], f = state.clF || 'sve', br = (k) => k === 'sve' ? l.length : l.filter((p) => uplStatus(p)[0] === k).length, vid = l.filter((p) => f === 'sve' || uplStatus(p)[0] === f);
+const clanPregledTablica = () => { const l = PLAYERS.filter((p) => !p.neaktivna && uplPoslano().has(p.id)), F = [['sve', 'Sve'], ['pos', 'Poslana'], ['pl', 'Plaćeno'], ['kas', 'Kasni']], f = state.clF || 'sve', br = (k) => k === 'sve' ? l.length : l.filter((p) => uplStatus(p)[0] === k).length, vid = l.filter((p) => f === 'sve' || uplStatus(p)[0] === f);
   return `<div class="cl-legenda cl-leg-gore" style="gap:8px">${F.map(([k, n]) => `<button type="button" class="chip ${f === k ? 'on' : ''}" data-clf="${k}">${n} ${br(k)}</button>`).join('')}</div>
   <div class="card fill" style="padding:0"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Platitelj (roditelj)</th><th>Trening grupa</th><th>Mjesec</th><th>Iznos</th><th>Poziv na broj</th><th>Dospijeće</th><th>Status</th><th></th></tr></thead><tbody>${vid.length ? vid.map((p) => { const st = uplStatus(p); return `<tr><td class="cl-navy">${p.sifra}</td><td class="cl-navy"><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>${p.grupe.join(', ')}</td><td style="white-space:nowrap">${UPL_MJ.naziv} ${UPL_MJ.god}.</td><td style="white-space:nowrap"><b>${fmt(uplIznosP(p))} €</b></td><td>${uplPodaci(p, uplIznosP(p)).poziv}</td><td>${UPL_MJ.rok}</td><td>${chip(st[1], st[2])}</td><td><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></td></tr>`; }).join('') : '<tr><td colspan="10" style="text-align:center;padding:28px;color:#6b7686">Nema članarina s ovim statusom.</td></tr>'}</tbody></table></div>`; };
 const clanPregled = () => { const akt = PLAYERS.filter((p) => !p.neaktivna && uplPoslano().has(p.id)), br = (st) => akt.filter((p) => clMj(p)[2] === st).length, kasni = akt.filter((p) => p.clanarina === 'late');
