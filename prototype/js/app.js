@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.145'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.146'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1176,15 +1176,15 @@ const SCREENS = {
   'roditelj-clanarina': () => ({
     header: mHeader('Članarina', 'Uplatnice i povijest'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'clanarina'),
-    body: ((p, u, k) => `<div class="card stack"><div class="row spread"><div class="section-title" style="padding:0">Uplatnica · ${UPL_MJ.naziv} ${UPL_MJ.god}.</div>${clan('due')}</div>
+    body: `<button class="btn ghost sm proto-only" data-uplpl style="margin-bottom:10px">Prototip: ${state.uplPlacena ? 'prikaži neplaćeno' : 'prikaži plaćeno'}</button>` + (state.uplPlacena ? '' : ((p, u, k) => `<div class="card stack"><div class="row spread"><div class="section-title" style="padding:0">Uplatnica · ${UPL_MJ.naziv} ${UPL_MJ.god}.</div>${clan('due')}</div>
         <div class="meta">${p.ime} · dospijeva ${UPL_MJ.rok}</div>
         <div class="upl-m"><div><span>Iznos</span><b>EUR ${fmt(u.iznos)}</b></div><div><span>Primatelj</span><b>${k.naziv}</b></div><div><span>IBAN</span><b>${k.iban}</b></div><div><span>Model i poziv na broj</span><b>${u.model} ${u.poziv}</b></div><div><span>Opis plaćanja</span><b>${u.opis}</b></div></div>
         <div class="upl-bc">${uplBarkod(u)}<small>2D barkod: skeniraj u bankarskoj aplikaciji (s računala ili ispisa)</small></div>
         <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice">${ic('download', 18)} Preuzmi uplatnicu (PDF)</button>
-        <button class="btn ghost block" data-uplbc>${ic('download', 18)} Preuzmi 2D barkod (slika)</button></div>`)(PLAYERS[0], uplPodaci(PLAYERS[0], CLAN_IZNOS), KLUB_PODACI) + `
+        <button class="btn ghost block" data-uplbc>${ic('download', 18)} Preuzmi 2D barkod (slika)</button></div>`)(PLAYERS[0], uplPodaci(PLAYERS[0], CLAN_IZNOS), KLUB_PODACI)) + `
       <div class="section-title">Povijest</div>
-      <div class="card"><div class="list">${[['Studeni 2026.', 'Ana', 35, 'ok'], ['Listopad 2026.', 'Ana', 35, 'ok']].map(([m, k, i, s]) =>
-        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${k}</div></div><b>${i} €</b>${clan(s)}</div>`).join('')}</div></div>`,
+      <div class="card"><div class="list">${[...(state.uplPlacena ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, 'Ana', 35, 'ok']] : []), ['Studeni 2026.', 'Ana', 35, 'ok'], ['Listopad 2026.', 'Ana', 35, 'ok']].map(([m, k, i, s]) =>
+        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${k}</div></div><b>${i} €</b>${clan(s)}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
   }),
   'roditelj-potvrde': () => ({
     header: mHeader('Potvrde', 'Potvrda o članstvu u klubu'),
@@ -2731,6 +2731,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
   const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
   if (e.target.closest('[data-uplatnica]')) { uplSheet(+e.target.closest('[data-uplatnica]').dataset.uplatnica); return; }
+  if (e.target.closest('[data-uplpl]')) { state.uplPlacena = !state.uplPlacena; render(); return; }
   if (e.target.closest('[data-uplbc]')) { const sv = document.querySelector('.upl-bc svg'); if (!sv) return; const x = new XMLSerializer().serializeToString(sv), im = new Image();
     im.onload = () => { const c = document.createElement('canvas'), k = 3; c.width = (im.width || 400) * k; c.height = (im.height || 120) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
       const a = document.createElement('a'); a.download = `uplatnica-barkod-${PLAYERS[0].sifra}-${UPL_MJ.god}-${String(UPL_MJ.mj).padStart(2, '0')}.png`; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); toastIn('2D barkod preuzet kao slika'); };
