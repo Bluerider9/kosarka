@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.146'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.147'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1183,8 +1183,8 @@ const SCREENS = {
         <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice">${ic('download', 18)} Preuzmi uplatnicu (PDF)</button>
         <button class="btn ghost block" data-uplbc>${ic('download', 18)} Preuzmi 2D barkod (slika)</button></div>`)(PLAYERS[0], uplPodaci(PLAYERS[0], CLAN_IZNOS), KLUB_PODACI)) + `
       <div class="section-title">Povijest</div>
-      <div class="card"><div class="list">${[...(state.uplPlacena ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, 'Ana', 35, 'ok']] : []), ['Studeni 2026.', 'Ana', 35, 'ok'], ['Listopad 2026.', 'Ana', 35, 'ok']].map(([m, k, i, s]) =>
-        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${k}</div></div><b>${i} €</b>${clan(s)}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
+      <div class="card"><div class="list">${[...(state.uplPlacena ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, 'Marija Horvat', 35, 'ok']] : []), ['Studeni 2026.', 'Marija Horvat', 35, 'ok'], ['Listopad 2026.', 'Tomislav Horvat', 35, 'ok']].map(([m, k, i, s]) =>
+        `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">Platitelj: ${k}</div></div><b>${i} €</b>${clan(s)}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
   }),
   'roditelj-potvrde': () => ({
     header: mHeader('Potvrde', 'Potvrda o članstvu u klubu'),
