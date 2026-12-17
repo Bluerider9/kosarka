@@ -1532,3 +1532,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-kocke{display:flex;gap:4px}.ck{display:inline-block;width:20px;height:20px;border-radius:5px;background:#e6e9f0}.ck.ok{background:#3fae6e}.ck.open{background:#f0b64e}.ck.late{background:#c04848}.ck.fut{background:#e6e9f0}
 .cl-zagl{margin-top:4px}.cl-zagl span{width:20px;text-align:center;font-size:10px;color:var(--muted,#667);font-weight:700}
 .cl-legenda{display:flex;gap:16px;margin:-12px 0 24px;font-size:12px;color:var(--muted,#667)}.cl-legenda span{display:flex;align-items:center;gap:6px}.cl-legenda .ck{width:14px;height:14px;border-radius:4px}
+
+.cl-god{width:2px;align-self:stretch;min-height:20px;background:#9aa3b5;border-radius:1px;margin:0 2px}.cl-zagl .cl-god{min-height:12px}
