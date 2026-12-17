@@ -1662,3 +1662,12 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .admin .main .cl-grafovi .cl-dugbtn{align-self:center;margin-top:10px;padding:6px 22px;color:#fff;text-decoration:none}
 .admin .main .cl-grafovi .cl-dugbtn{background:var(--navy);border:0;border-radius:999px;font-weight:700}.admin .main .cl-grafovi .cl-dugbtn:hover{filter:brightness(1.15);text-decoration:none}
 .mail-bc svg{width:100%;height:auto;display:block}
+.izv-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;min-height:0;flex:1}
+.izv-list{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.izv-it{text-align:left;background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--text);display:flex;flex-direction:column;gap:2px}
+.izv-it:hover{border-color:var(--navy)}.izv-it.on{background:var(--navy);border-color:var(--navy);color:#fff}.izv-it.on .meta{color:#c9d1ea}
+.izv-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e3e8ef}
+.izv-det{display:flex;flex-direction:column;overflow:auto}
+.cl-up{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+.izv-grid{grid-template-columns:290px minmax(0,1fr);height:calc(100vh - 330px);min-height:300px;flex:none}
+.izv-it b{white-space:nowrap}.izv-it .meta{white-space:nowrap}

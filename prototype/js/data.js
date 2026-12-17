@@ -57,12 +57,22 @@ const TRENINZI = {
 };
 
 const UPLATE = [
-  { dat: '24.11.', platitelj: 'MARIJA HORVAT', opis: 'Članarina studeni - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
-  { dat: '24.11.', platitelj: 'P KOVAC', opis: 'clanarina Mia', iznos: 35, st: 'ok', clan: 'Mia Kovač' },
-  { dat: '24.11.', platitelj: 'JOSIP MARIC', opis: 'Petra studeni', iznos: 35, st: 'ok', clan: 'Petra Marić' },
-  { dat: '23.11.', platitelj: 'D MATIC', opis: 'članarina 11/2026', iznos: 30, st: 'review', clan: 'Više podudaranja (Lea / Luka Matić)' },
-  { dat: '23.11.', platitelj: 'ZAGREB D.O.O.', opis: 'Donacija', iznos: 200, st: 'none', clan: 'Nije članarina' },
-  { dat: '22.11.', platitelj: 'E KNEZEVIC', opis: 'Marta Knezevic 11', iznos: 35, st: 'ok', clan: 'Marta Knežević' },
+  { izv: '47/2026', dat: '24.11.', platitelj: 'MARIJA HORVAT', opis: 'Članarina studeni - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
+  { izv: '47/2026', dat: '24.11.', platitelj: 'P KOVAC', opis: 'clanarina Mia', iznos: 35, st: 'ok', clan: 'Mia Kovač' },
+  { izv: '47/2026', dat: '24.11.', platitelj: 'JOSIP MARIC', opis: 'Petra studeni', iznos: 35, st: 'ok', clan: 'Petra Marić' },
+  { izv: '46/2026', dat: '23.11.', platitelj: 'D MATIC', opis: 'članarina 11/2026', iznos: 30, st: 'review', clan: 'Više podudaranja (Lea / Luka Matić)' },
+  { izv: '46/2026', dat: '23.11.', platitelj: 'ZAGREB D.O.O.', opis: 'Donacija', iznos: 200, st: 'none', clan: 'Nije članarina' },
+  { izv: '46/2026', dat: '22.11.', platitelj: 'E KNEZEVIC', opis: 'Marta Knezevic 11', iznos: 35, st: 'ok', clan: 'Marta Knežević' },
+  { izv: '45/2026', dat: '17.11.', platitelj: 'IVAN JURIC', opis: 'Ivana studeni', iznos: 35, st: 'ok', clan: 'Ivana Jurić' },
+  { izv: '45/2026', dat: '16.11.', platitelj: 'T NOVAK', opis: 'clanarina Sara', iznos: 35, st: 'ok', clan: 'Sara Novak' },
+  { izv: '44/2026', dat: '10.11.', platitelj: 'IVANA BABIC', opis: 'Lana 11/2026', iznos: 35, st: 'ok', clan: 'Lana Babić' },
+  { izv: '44/2026', dat: '09.11.', platitelj: 'MARIJA HORVAT', opis: 'Članarina listopad - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
+];
+const IZVODI = [
+  { br: '47/2026', dat: '24.11.2026.', uvezen: 'uvezen 24.11.2026. u 09:12' },
+  { br: '46/2026', dat: '23.11.2026.', uvezen: 'uvezen 23.11.2026. u 08:40' },
+  { br: '45/2026', dat: '17.11.2026.', uvezen: 'uvezen 17.11.2026. u 09:05' },
+  { br: '44/2026', dat: '10.11.2026.', uvezen: 'uvezen 10.11.2026. u 08:58' },
 ];
 
 // Novosti za roditelje (grupa: 'Svi' ili naziv grupe). citalo = koliko je roditelja otvorilo objavu.
