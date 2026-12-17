@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.197'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.198'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -976,16 +976,16 @@ function adminProfil(p) {
 </div>`;
   const osn = kart('Osobni podaci', kv('Datum rođenja', d.rod) + kv('Adresa', d.adresa) + kv('OIB', d.oib) + kv('Šifra člana', p.sifra) + kv('Članica od', d.od))
     + kart('Roditelj / kontakt', kv('Ime', p.roditelj) + kv('Mobitel', d.mob) + kv('E-mail', d.email))
-    + obiteljKartica(p, 'admin').replace('pf-sec wide', 'pf-sec apf-k')
-    + kart('Veličine (Ormar)', kv('Veličina majice', vl.majica || '—') + kv('Veličina noge', vl.noga || '—'))
+    + obiteljKartica(p, 'admin').replace('pf-sec wide', 'pf-sec apf-k');
+  const ost = kart('Veličine (Ormar)', kv('Veličina majice', vl.majica || '—') + kv('Veličina noge', vl.noga || '—'))
     + kart('Potvrde i privole', kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`) + kv('Pravila privatnosti', 'prihvaćeno 2023.') + kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana'), `<div class="apf-btns"><button class="btn ghost sm" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button></div>`)
-    + kart('Falcoini', kv('Stanje', fc(FALCOINI[p.id] || 0)));
+    + kart('Falcoini', kv('Stanje', fc(FALCOINI[p.id] || 0)) + (p.id === IGR_ID ? FALCOIN_POVIJEST.slice(0, 8).map((t) => kv(`${t.dat} · ${t.opis}`, `${t.iznos > 0 ? '+' : ''}${fmt(t.iznos)} FLC`)).join('') : kv('Povijest', 'nema zapisa u prototipu')));
   const grp = kart('Trening grupe', p.grupe.map((g) => { const gr = GROUPS.find((x) => x.ime === g); return kv(g, gr ? gr.raspored : ''); }).join('') + kv('Trener', (GROUPS.find((x) => x.ime === p.grupe[0]) || {}).trener || '—'))
     + kart('Natjecateljske grupe (momčadi)', skola ? kv('Utakmice', 'škola košarke: bez natjecanja') : kv('Kategorija po godištu', kategorija(p)) + kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') + kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—') + (p.hks ? kv('HKS iskaznica', p.hks) : '') + (p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''));
   const cl = kart('Članarina', kv('Status', clan(p.clanarina)) + kv('Stanje dugovanja', dug > 0 ? `<span class="apf-dug">${fmt(dug)} €</span>` : '0,00 €') + kv('Zadnja uplata', d.zadnjaUplata)
       + `<div class="apf-kock">${clKockeZagl()}${clKocke(p)}</div>`, `<div class="apf-btns"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button><button class="btn ghost sm" data-toast="Povijest uplata — sljedeći korak">Povijest uplata</button></div>`);
-  const tab = state.apfTab || 'osnovno', TB = [['osnovno', 'Osnovno'], ['clanarina', 'Članarina'], ['grupe', 'Grupe']];
-  const tijelo = { osnovno: osn, clanarina: cl, grupe: grp }[tab];
+  const tab = state.apfTab || 'osnovno', TB = [['osnovno', 'Osnovno'], ['clanarina', 'Članarina'], ['grupe', 'Grupe'], ['ostalo', 'Ostalo']];
+  const tijelo = { osnovno: osn, clanarina: cl, grupe: grp, ostalo: ost }[tab];
   return hero + `<div class="baza-tabs apf-tabs">${TB.map(([k, n]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-apftab="${k}">${n}</button>`).join('')}<span class="apf-akc"><button class="btn sm" data-toast="Uređivanje profila — sljedeći korak">${ic('edit', 16)} Uredi podatke</button><button class="btn ghost sm" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></span></div><div class="apf-cols">${tijelo}</div>`;
 }
 const profilIgr = () => PLAYERS.find((x) => x.id === state.profil) || PLAYERS[0];
