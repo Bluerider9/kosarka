@@ -1661,3 +1661,4 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .admin .main .cl-grafovi .cl-ceka{font-size:11px;white-space:nowrap}
 .admin .main .cl-grafovi .cl-dugbtn{align-self:center;margin-top:10px;padding:6px 22px;color:#fff;text-decoration:none}
 .admin .main .cl-grafovi .cl-dugbtn{background:var(--navy);border:0;border-radius:999px;font-weight:700}.admin .main .cl-grafovi .cl-dugbtn:hover{filter:brightness(1.15);text-decoration:none}
+.mail-bc svg{width:100%;height:auto;display:block}
