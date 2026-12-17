@@ -1614,3 +1614,7 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
   .admin .main > .cal-rokovi { max-width: none; padding: 8px 14px; }
   .admin .main > .cal-rokovi ul { display: flex; flex-wrap: wrap; gap: 4px 22px; list-style: none; }
 }
+
+.admin .main > .cl-dva.cl-jedan{grid-template-columns:minmax(0,1fr)}
+.cl-up{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px}
+.cl-up .baza-wrap{flex:1 1 auto;min-height:0}
