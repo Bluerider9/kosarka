@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.199'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.200'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2150,7 +2150,7 @@ const ADMIN = {
       <button class="btn ghost" data-pozivi>Pošalji pozive</button>
       <button class="btn" data-toast="Obrazac za novu članicu — sljedeći korak">${ic('plus', 18)} Nova članica</button></div>
     ${regTraka()}
-    <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži po imenu…" value="${state.clQ || ''}"></label><div class="cl-legenda" style="margin-left:auto"><span><i class="ck ok"></i> Plaćeno</span><span><i class="ck open"></i> Čeka uplatu</span><span><i class="ck late"></i> Kasni</span><span><i class="ck fut"></i> Još nije</span></div></div>
+    <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži…" value="${state.clQ || ''}"></label><div class="cl-legenda" style="margin-left:auto"><span><i class="ck ok"></i> Plaćeno</span><span><i class="ck open"></i> Čeka uplatu</span><span><i class="ck late"></i> Kasni</span><span><i class="ck fut"></i> Još nije</span></div></div>
     ${pogled('clanovi', { lepeza: false, bezPrikaza: true, lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
       rows: PLAYERS.filter((p) => !p.neaktivna && p.ime.toLowerCase().includes((state.clQ || '').toLowerCase())),
       cols: [{ id: 'sifra', label: 'Šifra', val: (p) => p.sifra, html: (p) => `<span class="meta">${p.sifra}</span>` }, { id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
