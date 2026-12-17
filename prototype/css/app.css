@@ -1639,3 +1639,12 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .admin .main .cl-grafovi .cl-red b{font-size:12.5px !important}
 .cl-grafovi .card:nth-child(1) .cl-red{grid-template-columns:1fr}
 .cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(170px,.5fr)}
+
+.cl-red b.cl-prazno,.cl-red b.cl-prazno em{color:#a9b0c0 !important;font-weight:600}
+.cl-red{grid-auto-flow:column;grid-template-rows:repeat(5,auto)}
+.cl-grafovi .card:nth-child(n) .cl-red{grid-template-columns:1fr 1fr}
+.cl-red span{min-width:52px}
+.cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr) minmax(160px,.45fr)}
+.cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(150px,.4fr)}.cl-red{column-gap:14px}
+.cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(140px,.32fr)}.admin .main .cl-grafovi .cl-red b{font-size:12px !important}.cl-red{column-gap:10px}.cl-red div{gap:6px}
+.cl-grafovi:has(.cl-red){grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr) minmax(175px,.5fr)}.admin .main .cl-grafovi .cl-dugkart b{font-size:24px !important;white-space:nowrap}.cl-grafovi .card{padding:10px 12px}
