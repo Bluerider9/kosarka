@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.190'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.191'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1980,7 +1980,9 @@ const MAIL_PREDLOSCI = [
   { sk: 'Prijatelji kluba', naziv: 'Registracija je istekla', kada: '7 dana bez potvrde; račun se briše', tko: 'Prijatelj kluba', fn: () => fanIstekloMail('Ivo') },
 ];
 const mailPredmet = (h) => { const m = /Predmet:\s*([^<]*)/.exec(h); return m ? m[1].trim() : '—'; };
-const mailovi_Tablica = () => pogled('klub-mailovi', { lepeza: false, samoTablica: true, lnaslov: 'E-mailovi', title: 'naziv', empty: 'Nema mailova.', rows: MAIL_PREDLOSCI, lsub: (r) => r.tko,
+const mailSkupine = () => [...new Set(MAIL_PREDLOSCI.map((m) => m.sk))];
+const mailChips = () => { const sel = state.mailSk || 'sve'; return `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${['sve', ...mailSkupine()].map((g) => `<button type="button" class="chip-btn${sel === g ? ' on' : ''}" data-mailsk="${g}">${g === 'sve' ? 'Sve' : g} <span style="opacity:.6">${g === 'sve' ? MAIL_PREDLOSCI.length : MAIL_PREDLOSCI.filter((m) => m.sk === g).length}</span></button>`).join('')}</div>`; };
+const mailovi_Tablica = () => mailChips() + pogled('klub-mailovi', { lepeza: false, samoTablica: true, lnaslov: 'E-mailovi', title: 'naziv', empty: 'Nema mailova.', rows: MAIL_PREDLOSCI.filter((m) => !state.mailSk || state.mailSk === 'sve' || m.sk === state.mailSk), lsub: (r) => r.tko,
   cols: [{ id: 'naziv', label: 'E-mail', val: (r) => r.naziv, html: (r) => `<b>${r.naziv}</b>` }, { id: 'sk', label: 'Skupina', val: (r) => r.sk, html: (r) => chip(r.sk, 'navy') },
     { id: 'kada', label: 'Kada se šalje', val: (r) => r.kada }, { id: 'tko', label: 'Primatelj', val: (r) => r.tko },
     { id: 'pred', label: 'Predmet', val: (r) => { try { return mailPredmet(r.fn()); } catch (x) { return '—'; } } },
@@ -2655,6 +2657,7 @@ document.addEventListener('click', (e) => {
     <button class="btn block" data-protspremi>Spremi klub</button><button class="btn ghost block" data-close>Odustani</button>`); return; }
   if (e.target.closest('[data-protspremi]')) { const n = $('#protNaziv').value.trim(); if (!n) { toastIn('Upiši naziv kluba'); return; } PROTIVNICI.push({ id: Date.now(), naziv: n, grad: $('#protGrad').value.trim() || '—', logo: state.protNoviLogo || null, dvorane: [...document.querySelectorAll('.protdvn')].map((x) => x.value.trim()) }); closeModal(); render(); toastIn('Klub dodan'); return; }
   const mailPogl = (i) => { const m = MAIL_PREDLOSCI[i]; modal(`<div class="meta" style="margin-bottom:10px"><b>${m.naziv}</b> · ${m.kada} · primatelj: ${m.tko}</div>${m.fn()}<div class="row" style="gap:8px;margin-top:14px">${m.ured ? `<button class="btn red grow" data-mailured="${i}">Uredi tekst</button>` : ''}<button class="btn ghost grow" data-close>Zatvori</button></div>`); };
+  const msk = e.target.closest('[data-mailsk]'); if (msk) { state.mailSk = msk.dataset.mailsk; render(); return; }
   const mpr = e.target.closest('[data-mailpred]'); if (mpr) { mailPogl(+mpr.dataset.mailpred); return; }
   const mur = e.target.closest('[data-mailured]'); if (mur) { const i = +mur.dataset.mailured, k = MAIL_PREDLOSCI[i].ured, t = MAIL_TXT[k], fld = (id, l, v, ta) => `<label class="meta" style="display:block;margin:10px 0 4px">${l}</label>${ta ? `<textarea id="mu-${id}" class="input" rows="4" style="width:100%">${v.replace(/</g, '&lt;')}</textarea>` : `<input id="mu-${id}" class="input" style="width:100%" value="${v.replace(/"/g, '&quot;')}">`}`;
     modal(`<h3 style="margin:0 0 4px">Uredi: ${MAIL_PREDLOSCI[i].naziv}</h3><div class="meta">Mjesta koja se sama popune: {ime} {ime1} (samo ime) {mjesec} {godina} {rok}${k === 'dug' ? ' {ukupno}' : ''}. U tekstu se može koristiti <b>&lt;b&gt;podebljano&lt;/b&gt;</b>. Tablica s podacima i barkod ostaju uvijek isti.</div>${fld('predmet', 'Predmet', t.predmet)}${fld('ikona', 'Ikona (stoji na početku i na kraju naslova)', t.ikona)}${fld('naslov', 'Naslov', t.naslov)}${fld('uvod', 'Uvodni tekst', t.uvod, 1)}${fld('kraj', 'Završni tekst', t.kraj, 1)}<div class="row" style="gap:8px;margin-top:14px"><button class="btn red grow" data-mailspremi="${i}">Spremi</button><button class="btn ghost" data-mailzad="${i}">Vrati zadano</button><button class="btn ghost" data-mailpred="${i}">Odustani</button></div>`); return; }
