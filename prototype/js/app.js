@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.198'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.199'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -983,7 +983,8 @@ function adminProfil(p) {
   const grp = kart('Trening grupe', p.grupe.map((g) => { const gr = GROUPS.find((x) => x.ime === g); return kv(g, gr ? gr.raspored : ''); }).join('') + kv('Trener', (GROUPS.find((x) => x.ime === p.grupe[0]) || {}).trener || '—'))
     + kart('Natjecateljske grupe (momčadi)', skola ? kv('Utakmice', 'škola košarke: bez natjecanja') : kv('Kategorija po godištu', kategorija(p)) + kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') + kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—') + (p.hks ? kv('HKS iskaznica', p.hks) : '') + (p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''));
   const cl = kart('Članarina', kv('Status', clan(p.clanarina)) + kv('Stanje dugovanja', dug > 0 ? `<span class="apf-dug">${fmt(dug)} €</span>` : '0,00 €') + kv('Zadnja uplata', d.zadnjaUplata)
-      + `<div class="apf-kock">${clKockeZagl()}${clKocke(p)}</div>`, `<div class="apf-btns"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button><button class="btn ghost sm" data-toast="Povijest uplata — sljedeći korak">Povijest uplata</button></div>`);
+      + `<div class="apf-kock">${clKockeZagl()}${clKocke(p)}</div>`, `<div class="apf-btns"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></div>`)
+    + kart('Povijest uplata', (() => { const u = UPLATE.filter((x) => x.clan === p.ime && x.st === 'ok'); return u.length ? u.slice().reverse().map((x) => kv(`${x.opis.replace(/ - .*/, '')} · ${x.platitelj.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase())} · uplaćeno ${x.dat}2026.`, `<span class="apf-plus">${fmt(x.iznos)} €</span>`)).join('') : kv('Uplate', 'nema uplata u prototipu'); })());
   const tab = state.apfTab || 'osnovno', TB = [['osnovno', 'Osnovno'], ['clanarina', 'Članarina'], ['grupe', 'Grupe'], ['ostalo', 'Ostalo']];
   const tijelo = { osnovno: osn, clanarina: cl, grupe: grp, ostalo: ost }[tab];
   return hero + `<div class="baza-tabs apf-tabs">${TB.map(([k, n]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-apftab="${k}">${n}</button>`).join('')}<span class="apf-akc"><button class="btn sm" data-toast="Uređivanje profila — sljedeći korak">${ic('edit', 16)} Uredi podatke</button><button class="btn ghost sm" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></span></div><div class="apf-cols">${tijelo}</div>`;
