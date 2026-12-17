@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.187'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.188'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -300,6 +300,21 @@ function uplatnicaMail(p) {
     <table style="margin:14px auto;text-align:left;font-size:14px;border-collapse:collapse"><tr><td style="padding:4px 12px;color:#6b7686">Iznos</td><td><b>EUR ${fmt(u.iznos)}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Primatelj</td><td><b>${KLUB_PODACI.naziv}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">IBAN</td><td><b>${KLUB_PODACI.iban}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Model i poziv na broj</td><td><b>${u.model} ${u.poziv}</b></td></tr><tr><td style="padding:4px 12px;color:#6b7686">Opis plaćanja</td><td><b>${u.opis}</b></td></tr></table>
     <div style="margin:14px auto;max-width:260px"><div style="font-size:12px;color:#6b7686;margin-bottom:6px">2D barkod za uplatu</div><div class="mail-bc" style="background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:10px;line-height:0">${uplBarkod(u)}</div><div style="font-size:11px;color:#6b7686;margin-top:6px;line-height:1.4">Skeniraj ga u aplikaciji svoje banke i uplata se popuni sama.</div></div>
     <p>Svi podaci za uplatu su i u aplikaciji, u dijelu Članarina, a u privitku ovog e-maila je uplatnica u PDF-u.</p>
+    <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
+    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
+}
+const DUG_MJ = [[10, 'Listopad', 2026, '31.10.2026.'], [11, 'Studeni', 2026, '30.11.2026.']]; // neplaćeni prethodni mjeseci (primjer)
+function dugovanjeMail(p) {
+  const iz = uplIznosP(p), blok = DUG_MJ.map(([m, n, g, rok]) => { const u = { ...uplPodaci(p, iz), poziv: `${p.sifra}-${g}-${String(m).padStart(2, '0')}`, opis: `Članarina za ${n}  Dospijeće: ${rok}` };
+    return `<div style="border:1px solid #e3e8ef;border-radius:12px;padding:12px;margin:12px 0;text-align:left"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${n} ${g}.</b><span style="color:#C04848;font-weight:700">dospjelo ${rok}</span></div>
+      <table style="font-size:13px;border-collapse:collapse"><tr><td style="padding:2px 10px 2px 0;color:#6b7686">Iznos</td><td><b>EUR ${fmt(u.iznos)}</b></td></tr><tr><td style="padding:2px 10px 2px 0;color:#6b7686">Model i poziv na broj</td><td><b>${u.model} ${u.poziv}</b></td></tr><tr><td style="padding:2px 10px 2px 0;color:#6b7686">Opis plaćanja</td><td><b>${u.opis}</b></td></tr></table>
+      <div style="margin:10px auto 0;max-width:240px;background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:8px;line-height:0">${uplBarkod(u)}</div></div>`; }).join('');
+  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
+    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Neplaćena članarina – ${p.ime.split(' ')[0]}</div>
+    <h2>⏰ Neplaćena članarina ⏰</h2>
+    <p>Za <b>${p.ime}</b> nismo zaprimili uplatu članarine za sljedeće mjesece (ukupno <b>EUR ${fmt(iz * DUG_MJ.length)}</b>). Uz svaki mjesec je njegova uplatnica s 2D barkodom.</p>
+    ${blok}
+    <p>Ako ste članarinu u međuvremenu uplatili, zanemarite ovaj e-mail. Podaci su i u aplikaciji, u dijelu Članarina.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
@@ -838,6 +853,8 @@ const uplAuto = () => { const c = uplAutoCfg(), dr = state.uplDraft || c, t = ne
     <div class="meta">Uplatnice za tekući mjesec šalju se <input class="upl-dan" type="number" min="1" max="28" data-uplcfg="d1" value="${dr.d1}">. u mjesecu svim aktivnim članicama. Dugovanja za <b>prethodne</b> mjesece šalju se <input class="upl-dan" type="number" min="1" max="28" data-uplcfg="d2" value="${dr.d2}">. u mjesecu (jedan mail s popisom mjeseci, uz svaki mjesec njegova uplatnica). Članarina se plaća rujan–lipanj.</div>
     ${c.on ? `<div class="row" style="gap:16px;flex-wrap:wrap"><div class="chip navy">${fmtD(d1 < d2 ? d1 : d2)} · ${d1 < d2 ? `uplatnice za ${mjN}: ${br} članica` + bez : `dugovanja: ${dug} članica`}</div><div class="chip">${fmtD(d1 < d2 ? d2 : d1)} · ${d1 < d2 ? `dugovanja: ${dug} članica` : `uplatnice za ${mjN}: ${br} članica` + bez}</div></div>` : '<div class="meta">Automatsko slanje je isključeno: uplatnice se šalju samo ručno.</div>'}
     <div class="row" style="gap:10px;align-items:center"><button class="btn" data-uplspremi ${state.uplDraft && JSON.stringify(state.uplDraft) !== JSON.stringify(c) ? '' : 'disabled'}>Spremi postavke</button><span class="meta" data-uplspinfo>${state.uplDraft && JSON.stringify(state.uplDraft) !== JSON.stringify(c) ? 'Imaš nespremljene izmjene.' : 'Sve je spremljeno.'}</span></div></div>`; };
+const uplMailKartice = () => { const p = PLAYERS.find((x) => x.clanarina === 'late') || PLAYERS[0], kart = (naslov, kada, html) => `<div class="card" style="display:flex;flex-direction:column;min-height:0"><b>${naslov}</b><div class="meta" style="margin:4px 0 10px">${kada}</div><div class="upl-mailbox">${html}</div></div>`;
+  return `<div class="upl-mailovi">${kart('E-mail: nova članarina', 'Šalje se uz svaku novu uplatnicu (automatski 5. u mjesecu ili ručno iz Izrade): jedan mail po djetetu, PDF u privitku.', uplatnicaMail(p))}${kart('E-mail: dugovanje', 'Šalje se 25. u mjesecu ili ručno iz Dugovanja: jedan mail s popisom neplaćenih mjeseci i uplatnicom za svaki. Tko je platio, ne dobiva ništa.', dugovanjeMail(p))}</div>`; };
 const uplIzr = () => (state.uplIzr = state.uplIzr || new Set());
 const uplJeIzr = (id) => uplIzr().has(id) || uplPoslano().has(id);
 const uplIzbor = () => { const aktivne = PLAYERS.filter((p) => !p.neaktivna); if (!state.uplSel) state.uplSel = new Set(aktivne.filter((p) => !uplPoslano().has(p.id)).map((p) => p.id)); return aktivne.filter((p) => !uplPoslano().has(p.id)); }; // u Izradi ostaju samo još neposlane (poslane su u Pregledu članarina)
@@ -1934,6 +1951,7 @@ const MAIL_PRIM = { ...SAMPLE, ime: 'Tia', prezime: 'Lončar', email: 'loncar.ti
 const MAIL_IGR = { ...MAIL_PRIM, tip: 'igr', email: 'tia.loncar@example.com' };
 const MAIL_PREDLOSCI = [
   { sk: 'Članarina', naziv: 'Uplatnica za članarinu', kada: 'Kad admin pošalje uplatnice za mjesec (jedan mail po djetetu, PDF u privitku)', tko: 'Roditelji', fn: () => uplatnicaMail(PLAYERS[0]) },
+  { sk: 'Članarina', naziv: 'Neplaćena članarina (dugovanje)', kada: '25. u mjesecu ili ručno iz Dugovanja: jedan mail s popisom neplaćenih mjeseci i uplatnicom za svaki', tko: 'Roditelji', fn: () => dugovanjeMail(PLAYERS.find((p) => p.clanarina === 'late') || PLAYERS[0]) },
   { sk: 'Registracija roditelja', naziv: 'Zaprimili smo prijavu', kada: 'Odmah nakon slanja javnog obrasca', tko: 'Roditelj', fn: () => primljenoMail(MAIL_PRIM) },
   { sk: 'Registracija roditelja', naziv: 'Prijava je potvrđena', kada: 'Admin potvrdi prijavu (novi roditelj); link vrijedi 7 dana', tko: 'Roditelj', fn: () => mailPreview(MAIL_PRIM) },
   { sk: 'Registracija roditelja', naziv: 'Djevojčica dodana na postojeći račun', kada: 'Admin potvrdi prijavu za roditelja koji već ima račun', tko: 'Roditelj 1 i roditelj 2', fn: () => mailPreview({ ...MAIL_PRIM, postojeci: true }) },
@@ -2165,7 +2183,7 @@ const ADMIN = {
       cols: [{ id: 'ime', label: 'Trening grupa', val: (g) => g.ime, html: (g) => `<b>${g.ime}</b>` }, { id: 'trener', label: 'Trener', val: (g) => g.trener }, { id: 'cl', label: 'Članica', val: (g) => g.cl, html: (g) => chip(g.cl + ' članica', 'navy') }, { id: 'rasp', label: 'Raspored', val: (g) => g.raspored }] })}`,
   raspored: () => adminKalendar(),
   clanarine: () => { const t = state.clTab || 'pregled', nazivi = { pregled: ['Pregled članarina', 'Sve izrađene i poslane članarine sa statusom (status po mjesecima je u Aktivnim članovima)'], uplate: ['Izvodi', 'Uvezeni Erste izvodi po broju izvoda'], izrada: ['Izrada članarina', 'Uplatnice za mjesec: odabir članica, preuzimanje i slanje roditeljima'], dugovanja: ['Dugovanja', 'Tko kasni s članarinom i koliko'], postavke: ['Postavke članarina', 'Automatsko slanje uplatnica i dugovanja'] }[t];
-    return `<div class="page-head"><div><h1>${nazivi[0]}</h1><div class="sub">${nazivi[1]}</div></div></div>` + (t === 'izrada' ? uplAdmin() : t === 'uplate' ? `<div class="cl-up">${clanUplate()}</div>` : t === 'dugovanja' ? dugovanjaAdmin() : t === 'postavke' ? uplAuto() : clanPregled()); },
+    return `<div class="page-head"><div><h1>${nazivi[0]}</h1><div class="sub">${nazivi[1]}</div></div></div>` + (t === 'izrada' ? uplAdmin() : t === 'uplate' ? `<div class="cl-up">${clanUplate()}</div>` : t === 'dugovanja' ? dugovanjaAdmin() : t === 'postavke' ? uplAuto() + uplMailKartice() : clanPregled()); },
 };
 
 /* ---------- usmjeravanje i prikaz ---------- */
