@@ -49,6 +49,8 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 ## Poslovna pravila koja treba poštovati
 
+- **Šifra člana (iz Relaga, 17.12.):** svaki član ima šifru = **godina sezone upisa (4 znamenke) + redni broj člana** (npr. **2026303**: upisana 2026., 303. član po redu; zadnja registrirana je 2026303). Pri migraciji se postojeće šifre **preuzimaju nepromijenjene**, a nove se generiraju automatski (nastavak niza). **Otvoreno:** redni broj se, čini se, ne resetira svake godine (provjeriti na starijim članovima), je li uvijek 3 znamenke, i hoće li se šifra prikazivati na profilu (admin), u Članovima i na potvrdi. Samo struktura, osobni podaci iz Relaga se ne kopiraju.
+
 - Igračica može biti u **više grupa** istovremeno (članstvo više-na-više).
 - Kategorija na potvrdi određuje se **po godini rođenja**, ne po grupi; granice su
   specifične za sezonu i provjeravaju se svake sezone. Iznimka: škole košarke (partnerske
