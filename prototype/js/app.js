@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.200'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.201'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2152,7 +2152,7 @@ const ADMIN = {
     ${regTraka()}
     <div class="toolbar"><label class="search">${ic('search', 18)}<input id="q" placeholder="Pretraži…" value="${state.clQ || ''}"></label><div class="cl-legenda" style="margin-left:auto"><span><i class="ck ok"></i> Plaćeno</span><span><i class="ck open"></i> Čeka uplatu</span><span><i class="ck late"></i> Kasni</span><span><i class="ck fut"></i> Još nije</span></div></div>
     ${pogled('clanovi', { lepeza: false, bezPrikaza: true, lnaslov: 'Igračice', lav: (p) => av(p, 'sm'), lsub: (p) => p.grupe.join(' · ') + ' · ' + p.god + '.', lchip: (p) => clan(p.clanarina), title: 'ime', attr: (p) => `data-profil="${p.id}"`, empty: 'Nema članica za ovaj filter.',
-      rows: PLAYERS.filter((p) => !p.neaktivna && p.ime.toLowerCase().includes((state.clQ || '').toLowerCase())),
+      rows: PLAYERS.filter((p) => !p.neaktivna && [p.ime, p.sifra, p.god, matMomcad(p), (p.grupe || []).join(' ')].join(' ').toLowerCase().includes((state.clQ || '').trim().toLowerCase())),
       cols: [{ id: 'sifra', label: 'Šifra', val: (p) => p.sifra, html: (p) => `<span class="meta">${p.sifra}</span>` }, { id: 'ime', label: 'Ime', val: (p) => p.ime, html: (p) => `<div class="who">${av(p, 'sm')}${p.ime}</div>` }, { id: 'god', label: 'Godište', val: (p) => p.god, html: (p) => `${p.god}.` },
         { id: 'grupe', label: 'Trening grupa', val: (p) => p.grupe.join(', '), html: (p) => p.grupe.map((x) => chip(x, 'navy')).join(' ') }, { id: 'momcad', label: 'Momčad', val: (p) => matMomcad(p), html: (p) => matMomcad(p) === '—' ? '—' : chip(matMomcad(p), 'navy') }, { id: 'dug', label: 'Stanje dugovanja', val: (p) => clDug(p), html: (p) => clDug(p) > 0 ? `<b style="color:#C04848">${fmt(clDug(p))} €</b>` : '<span class="meta">0,00 €</span>' },
         { id: 'clan', label: 'Članarina', th: clKockeZagl(), val: (p) => CLANARINA[p.clanarina].label, html: (p) => clKocke(p) }] })}`,
