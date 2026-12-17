@@ -1538,3 +1538,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-god{background:var(--navy,#182454)!important;width:3px!important}
 .cl-zagl{align-items:flex-end}.cl-zagl .cl-god{min-height:34px}
 .cl-gr{display:flex;flex-direction:column;align-items:center;gap:2px}.cl-god-l{font-size:12px;color:var(--navy,#182454);letter-spacing:.04em}
+
+.cl-navy{color:var(--navy,#182454)!important}
