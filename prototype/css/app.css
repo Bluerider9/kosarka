@@ -1623,3 +1623,11 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .cl-jedan .tbl th:nth-child(1){width:130px}.cl-jedan .tbl th:nth-child(2){width:240px}.cl-jedan .tbl th:nth-child(3){width:180px}
 .cl-jedan .cl-kocke .ck{width:26px;height:26px;border-radius:7px}
 .cl-jedan .cl-zagl span{width:26px}
+
+.cl-grafovi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(170px,.6fr);gap:12px;margin-bottom:14px}
+.cl-grafovi .card{padding:10px 14px;min-width:0}
+.cl-gh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:2px}.cl-gh b{color:var(--navy);font-weight:800}
+.cl-gl{display:flex;gap:10px;font-size:11px;color:var(--muted,#667)}.cl-gl span{display:flex;align-items:center;gap:4px}.cl-gl i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cl-graf{width:100%;height:auto;max-height:130px;display:block}.cl-gv{font-size:8px;font-weight:700;fill:#182454}.cl-gm{font-size:9px;fill:#8a93a6;font-weight:600}
+.cl-dugkart{display:flex;flex-direction:column;justify-content:center}.cl-dugkart b{font-size:28px;color:var(--red,#c04848)}
+.admin .main .cl-grafovi .cl-dugkart b{font-size:28px !important}.admin .main .cl-grafovi .cl-gh b{font-size:12px !important}
