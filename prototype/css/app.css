@@ -1618,3 +1618,8 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .admin .main > .cl-dva.cl-jedan{grid-template-columns:minmax(0,1fr)}
 .cl-up{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px}
 .cl-up .baza-wrap{flex:1 1 auto;min-height:0}
+
+.cl-legenda.cl-leg-gore{margin:0;justify-content:flex-end;gap:18px;padding:0 4px}
+.cl-jedan .tbl th:nth-child(1){width:130px}.cl-jedan .tbl th:nth-child(2){width:240px}.cl-jedan .tbl th:nth-child(3){width:180px}
+.cl-jedan .cl-kocke .ck{width:26px;height:26px;border-radius:7px}
+.cl-jedan .cl-zagl span{width:26px}
