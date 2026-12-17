@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-17.158'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-17.159'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -802,7 +802,6 @@ const uplAuto = () => { const c = uplAutoCfg(), t = new Date(_danas.getFullYear(
 const uplIzbor = () => { const aktivne = PLAYERS.filter((p) => !p.neaktivna); if (!state.uplSel) state.uplSel = new Set(aktivne.filter((p) => !uplPoslano().has(p.id)).map((p) => p.id)); return aktivne; };
 const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = sve.filter((p) => sel.has(p.id)), zbroj = odabrane.reduce((z, p) => z + uplIznosP(p), 0), grupe = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke'];
   return `<h2 style="margin:28px 0 6px">Uplatnice za članarinu</h2><div class="sub" style="margin-bottom:12px">Izrada uplatnica za sve odabrane članice odjednom. Poziv na broj: šifra člana-godina-mjesec.</div>
-  ${uplAuto()}
   <div class="card stack" style="margin-bottom:14px"><div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-end">
     <div><div class="meta">Mjesec</div><b>${UPL_MJ.naziv} ${UPL_MJ.god}.</b></div><div><div class="meta">Dospijeće</div><b>${UPL_MJ.rok}</b></div>
     <div class="grow"></div><div style="text-align:right"><div class="meta">Odabrano</div><b>${odabrane.length} od ${sve.length} članica · ${fmt(zbroj)} €</b></div></div>
@@ -2114,8 +2113,8 @@ const ADMIN = {
   __grupeTijelo: () => `${pogled('grupe', { lepeza: false, samoTablica: true, lnaslov: 'Trening grupe', title: 'ime', empty: 'Nema trening grupa.', rows: GROUPS, lsub: (g) => g.trener + ' · ' + g.cl + ' članica', lchip: (g) => chip(g.raspored, ''),
       cols: [{ id: 'ime', label: 'Trening grupa', val: (g) => g.ime, html: (g) => `<b>${g.ime}</b>` }, { id: 'trener', label: 'Trener', val: (g) => g.trener }, { id: 'cl', label: 'Članica', val: (g) => g.cl, html: (g) => chip(g.cl + ' članica', 'navy') }, { id: 'rasp', label: 'Raspored', val: (g) => g.raspored }] })}`,
   raspored: () => adminKalendar(),
-  clanarine: () => { const t = state.clTab || 'pregled', nazivi = { pregled: ['Pregled članarina', 'Status po mjesecima, uvoz bankovnog izvoda i uplate'], izrada: ['Izrada članarina', 'Uplatnice za mjesec: odabir članica, preuzimanje i slanje roditeljima'], dugovanja: ['Dugovanja', 'Tko kasni s članarinom i koliko'] }[t];
-    return `<div class="page-head"><div><h1>${nazivi[0]}</h1><div class="sub">${nazivi[1]}</div></div></div>` + (t === 'izrada' ? uplAdmin() : t === 'dugovanja' ? dugovanjaAdmin() : clanPregled()); },
+  clanarine: () => { const t = state.clTab || 'pregled', nazivi = { pregled: ['Pregled članarina', 'Status po mjesecima, uvoz bankovnog izvoda i uplate'], izrada: ['Izrada članarina', 'Uplatnice za mjesec: odabir članica, preuzimanje i slanje roditeljima'], dugovanja: ['Dugovanja', 'Tko kasni s članarinom i koliko'], postavke: ['Postavke članarina', 'Automatsko slanje uplatnica i dugovanja'] }[t];
+    return `<div class="page-head"><div><h1>${nazivi[0]}</h1><div class="sub">${nazivi[1]}</div></div></div>` + (t === 'izrada' ? uplAdmin() : t === 'dugovanja' ? dugovanjaAdmin() : t === 'postavke' ? uplAuto() : clanPregled()); },
 };
 
 /* ---------- usmjeravanje i prikaz ---------- */
@@ -2161,7 +2160,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 provjeriVerziju();
 
 // Podmeni admin izbornika (17.12.): podrubrike su u bočnom izborniku; podmeni se otvara kad je stavka odabrana, a prva podrubrika se prikaže sama
-const CL_TABOVI = [['pregled', 'Pregled članarina'], ['izrada', 'Izrada članarina'], ['dugovanja', 'Dugovanja']];
+const CL_TABOVI = [['pregled', 'Pregled članarina'], ['izrada', 'Izrada članarina'], ['dugovanja', 'Dugovanja'], ['postavke', 'Postavke članarina']];
 const ADMIN_SUB = {
   clanarine: { atr: 'cltab', stavke: () => CL_TABOVI.map(([k, l]) => [k, l, k === 'dugovanja' ? PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late').length : null]), tren: () => state.clTab || 'pregled', prvi: () => { state.clTab = 'pregled'; } },
   klub: { atr: 'klubtab', stavke: () => KLUB_TABOVI.map(([k, l, n]) => [k, l, n()]), tren: () => state.klubTab || 'grupe', prvi: () => { state.klubTab = KLUB_TABOVI[0][0]; } },
