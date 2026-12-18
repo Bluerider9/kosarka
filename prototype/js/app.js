@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.216'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.217'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -898,6 +898,12 @@ const lijNaziv = (p, dat) => `${p.ime}_${dat || 'dd.mm.gggg'}.jpg`;
 const lijZa = (p) => LIJ_PREGLEDI.filter((x) => x.igr === p.id).sort((a, b) => dKey2(b.dat).localeCompare(dKey2(a.dat)));
 const dKey2 = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
 const lijRedovi = (p, admin) => { const l = lijZa(p); return l.length ? l.map((x) => `<div class="lij-row"><div class="grow"><b>${x.dat}.</b><div class="meta">${x.naziv} · učitao/la ${x.ucitao}, ${x.ucitano}.</div></div><button class="btn ghost sm" data-lijdl="${LIJ_PREGLEDI.indexOf(x)}" aria-label="Preuzmi">${ic('download', 16)}</button></div>`).join('') : '<div class="meta">Još nije učitan nijedan pregled.</div>'; };
+const dPlus = (d, n) => { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; };
+const dParse = (t) => new Date(+t.slice(6), +t.slice(3, 5) - 1, +t.slice(0, 2));
+const lijDoGodina = (dat) => { const dd = +dat.slice(0, 2), mm = +dat.slice(3, 5), g = +dat.slice(6) + 1; const x = new Date(g, mm - 1, dd); return dTxt(x.getMonth() !== mm - 1 ? new Date(g, mm - 1, dd - 1) : x); }; // pregled vrijedi točno godinu dana
+const LIJ_DANI = 30;
+const lijIstek = () => { lijSeedF(); const dan = new Date(); dan.setHours(0, 0, 0, 0); const sve = PLAYERS.filter((p) => !p.neaktivna && !p.grupe.includes('Škola košarke') && p.lijecnicki).map((p) => ({ p, do: p.lijecnicki, d: Math.round((dParse(p.lijecnicki) - dan) / 864e5) })); return { uskoro: sve.filter((x) => x.d >= 0 && x.d <= LIJ_DANI).sort((a, b) => a.d - b.d), isteklo: sve.filter((x) => x.d < 0).sort((a, b) => b.d - a.d) }; };
+let lijSeed = false; const lijSeedF = () => { if (lijSeed) return; lijSeed = true; const z = [12, -6, 27, 44, 190], ig = PLAYERS.filter((p) => p.id !== PLAYERS[0].id && !p.neaktivna && !p.grupe.includes('Škola košarke')); ig.slice(0, z.length).forEach((p, i) => { if (!p.lijecnicki) p.lijecnicki = dTxt(dPlus(new Date(), z[i])); }); }; // prototip: izmišljeni rokovi liječničkih
 const MOMCADI = [
   { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: gd(14) },
   { id: 'jun', naziv: 'U18', lige: ['Juniorska liga'], star: gd(17), mlad: null },
@@ -2221,7 +2227,8 @@ const ADMIN = {
       <div class="stat"><div class="lbl">Ukupno članova</div><div class="val">${PLAYERS.length}</div><div class="hint">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih</div></div>
       <div class="stat gold"><div class="lbl">Grupe</div><div class="val">9</div><div class="hint">5 kategorija</div></div>
       <div class="stat silver"><div class="lbl">Dolaznost (tjedan)</div><div class="val">84%</div><div class="hint">prosjek svih grupa</div></div>
-      <div class="stat red"><div class="lbl">Dospjele članarine</div><div class="val">14</div><div class="hint">420 € ukupno</div></div></div>
+      <div class="stat red"><div class="lbl">Dospjele članarine</div><div class="val">14</div><div class="hint">420 € ukupno</div></div>
+      <div class="stat ${lijIstek().isteklo.length ? 'red' : 'gold'} stat-btn" data-lijist role="button" tabindex="0"><div class="lbl">Liječnički ističu (${LIJ_DANI} dana)</div><div class="val">${lijIstek().uskoro.length}</div><div class="hint">${lijIstek().isteklo.length ? lijIstek().isteklo.length + ' već isteklo · ' : ''}klikni za popis</div></div></div>
     <div class="grid-2">
       <div class="card"><h3 style="margin-bottom:16px">Današnji treninzi</h3><div class="list">${TRENINZI[TODAY].map((t) => trenRow(t, chip('trener: ' + GROUPS.find((g) => g.ime === t.g).trener.split(' ')[0], ''))).join('')}</div></div>
       <div class="card stack"><h3>Zadnji uvoz izvoda</h3><div class="meta">Ponedjeljak, 23.11. · Erste (WRI)</div>
@@ -3007,6 +3014,9 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-izvdel2]')) { const br = e.target.closest('[data-izvdel2]').dataset.izvdel2; for (let k = UPLATE.length - 1; k >= 0; k--) if (String(UPLATE[k].izv) === br) UPLATE.splice(k, 1); const ix = IZVODI.findIndex((x) => String(x.br) === br); if (ix >= 0) IZVODI.splice(ix, 1); closeModal(); render(); toast(`Izvod br. ${br} je obrisan`); return; }
   const apT = e.target.closest('[data-apftab]'); if (apT) { state.apfTab = apT.dataset.apftab; render(); return; }
   const apE = e.target.closest('[data-apfedit]'); if (apE) { const [i, k] = apE.dataset.apfedit.split('|'); apfEditSheet(PLAYERS.find((x) => x.id === +i), +k); return; }
+  if (e.target.closest('[data-lijist]')) { const { uskoro, isteklo } = lijIstek(), red = (x) => `<div class="lij-row" data-lijprof="${x.p.id}" role="button" style="cursor:pointer"><div class="grow"><b>${x.p.ime}</b><div class="meta">${x.p.grupe.join(', ')} · vrijedi do ${x.do}.</div></div>${x.d < 0 ? chip('isteklo prije ' + (-x.d) + ' d', 'danger') : chip(x.d === 0 ? 'ističe danas' : 'za ' + x.d + ' d', x.d <= 14 ? 'warn' : 'navy')}</div>`;
+    modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Liječnički pregledi</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div><div class="meta" style="margin-bottom:10px">Pregled vrijedi točno godinu dana. Ističu u idućih ${LIJ_DANI} dana: <b>${uskoro.length}</b>.</div>${uskoro.length ? uskoro.map(red).join('') : '<div class="meta">Nijedan pregled ne ističe u idućih ' + LIJ_DANI + ' dana.</div>'}${isteklo.length ? `<h4 style="margin:16px 0 4px;color:var(--red)">Već istekli (${isteklo.length})</h4>${isteklo.map(red).join('')}` : ''}<div class="meta" style="margin-top:10px">Klik na red otvara profil članice.</div>`); return; }
+  const lPf = e.target.closest('[data-lijprof]'); if (lPf) { closeModal(); state.profil = +lPf.dataset.lijprof; state.apfTab = 'ostalo'; location.hash = 'admin-profil'; return; }
   const lN = e.target.closest('[data-lijnovi]'); if (lN) { state.lijTmp = null; const p = PLAYERS.find((x) => x.id === +lN.dataset.lijnovi) || PLAYERS[0];
     modal(`<h2>Liječnički pregled</h2><div class="meta" style="margin:-4px 0 12px">${p.ime}</div>
       <div class="field"><label>Slika pregleda</label><label class="btn ghost block vid-pick" style="cursor:pointer">${ic('upload', 18)} <span id="lijImeF">Odaberi ili slikaj</span><input type="file" id="lijFile" accept="image/*" hidden></label><div id="lijPrev" class="lij-prev"></div></div>
@@ -3015,7 +3025,7 @@ document.addEventListener('click', (e) => {
       <div class="apf-akc"><button class="btn red block" data-lijsave="${p.id}">Spremi</button><button class="btn ghost block" data-close>Odustani</button></div>`); return; }
   const lS = e.target.closest('[data-lijsave]'); if (lS) { const p = PLAYERS.find((x) => x.id === +lS.dataset.lijsave) || PLAYERS[0], dat = $('#lijDat').value.trim(), er = (m) => { $('#lijErr').textContent = m; };
     if (!state.lijTmp) return er('Odaberi sliku pregleda.'); if (!lijValjan(dat)) return er('Upiši datum pregleda kao dd.mm.gggg (ne može biti u budućnosti).');
-    const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: p.roditelj, ucitano: dTxt() }; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
+    const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: p.roditelj, ucitano: dTxt() }; const novoDo = lijDoGodina(dat); if (!p.lijecnicki || dKey2(novoDo) > dKey2(p.lijecnicki)) p.lijecnicki = novoDo; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
     state.lijTmp = null; closeModal(); render(); toast(`Spremljeno: ${rec.naziv}`); return; }
   const lD = e.target.closest('[data-lijdl]'); if (lD) { const x = LIJ_PREGLEDI[+lD.dataset.lijdl]; if (x) { const a2 = document.createElement('a'); a2.href = x.url; a2.download = x.naziv; a2.click(); toastIn('Preuzeto: ' + x.naziv); } return; }
   const grA = e.target.closest('[data-gradd]'); if (grA) { $('#apfGr').insertAdjacentHTML('beforeend', apfGrRed({ g: GROUPS[0].ime, od: dTxt(), do: null })); return; }
