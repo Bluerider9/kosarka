@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.232'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.233'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -823,9 +823,13 @@ const uplPoslano = () => { if (!state.uplPos) state.uplPos = new Set(PLAYERS.fil
 const clKockeZagl = () => `<div class="cl-kocke cl-zagl"><div class="cl-gr"><b class="cl-god-l">${SEZONA_POC}</b><div class="cl-kocke">${SEZ_MJ.slice(0, 4).map(([n, k]) => `<span title="${n}">${k}</span>`).join('')}</div></div><b class="cl-god"></b><div class="cl-gr"><b class="cl-god-l">${SEZONA_POC + 1}</b><div class="cl-kocke">${SEZ_MJ.slice(4).map(([n, k]) => `<span title="${n}">${k}</span>`).join('')}</div></div></div>`;
 // Pregled članarina = sve izrađene i poslane članarine (uplatnice) sa statusom
 const uplStatus = (p) => !uplPoslano().has(p.id) ? ['izr', 'Izrađena', 'navy'] : p.clanarina === 'ok' ? ['pl', 'Plaćeno', 'ok'] : p.clanarina === 'late' ? ['kas', 'Kasni', 'danger'] : ['pos', 'Poslana', 'warn'];
-const clanPregledTablica = () => { const l = PLAYERS.filter((p) => (!p.neaktivna || p.clanarina === 'late') && uplPoslano().has(p.id)), F = [['sve', 'Sve'], ['pos', 'Poslana'], ['pl', 'Plaćeno'], ['kas', 'Kasni']], f = state.clF || 'sve', br = (k) => k === 'sve' ? l.length : l.filter((p) => uplStatus(p)[0] === k).length, vid = l.filter((p) => f === 'sve' || uplStatus(p)[0] === f);
-  return `<div class="cl-legenda cl-leg-gore" style="gap:8px">${F.map(([k, n]) => `<button type="button" class="chip ${f === k ? 'on' : ''}" data-clf="${k}">${n} ${br(k)}</button>`).join('')}</div>
-  <div class="card fill" style="padding:0"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Platitelj (roditelj)</th><th>Trening grupa</th><th>Mjesec</th><th>Iznos</th><th>Poziv na broj</th><th>Dospijeće</th><th>Status</th><th></th></tr></thead><tbody>${vid.length ? vid.map((p) => { const st = uplStatus(p); return `<tr><td class="cl-navy">${p.sifra}</td><td class="cl-navy"><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>${p.grupe.join(', ')}</td><td style="white-space:nowrap">${UPL_MJ.naziv} ${UPL_MJ.god}.</td><td style="white-space:nowrap"><b>${fmt(uplIznosP(p))} €</b></td><td>${uplPodaci(p, uplIznosP(p)).poziv}</td><td>${UPL_MJ.rok}</td><td>${chip(st[1], st[2])}</td><td><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></td></tr>`; }).join('') : '<tr><td colspan="10" style="text-align:center;padding:28px;color:#6b7686">Nema članarina s ovim statusom.</td></tr>'}</tbody></table></div>`; };
+const CL_ROKOVI = [[9, 'Rujan', 2026, '30.09.2026.'], [10, 'Listopad', 2026, '31.10.2026.'], [11, 'Studeni', 2026, '30.11.2026.'], [12, 'Prosinac', 2026, '31.12.2026.']]; // mjeseci za koje su uplatnice poslane (prototip)
+const clanRedovi = () => { const l = PLAYERS.filter((p) => (!p.neaktivna || p.clanarina === 'late') && uplPoslano().has(p.id)), r = [];
+  l.forEach((p) => { const m = clMj(p); CL_ROKOVI.forEach((x, i) => { const sv = i === 0 ? 'ok' : m[i - 1], k = sv === 'ok' ? ['pl', 'Plaćeno', 'ok'] : sv === 'late' ? ['kas', 'Kasni', 'danger'] : ['pos', 'Poslana', 'warn']; r.push({ p, x, i, k }); }); });
+  return r.sort((a, b) => b.i - a.i || a.p.ime.localeCompare(b.p.ime, 'hr')); };
+const clanPregledTablica = () => { const sve = clanRedovi(), mf = state.clMjF || 'sve', l = sve.filter((r) => mf === 'sve' || String(r.x[0]) === mf), F = [['sve', 'Sve'], ['pos', 'Poslana'], ['pl', 'Plaćeno'], ['kas', 'Kasni']], f = state.clF || 'sve', br = (k) => k === 'sve' ? l.length : l.filter((r) => r.k[0] === k).length, vid = l.filter((r) => f === 'sve' || r.k[0] === f);
+  return `<div class="cl-legenda cl-leg-gore" style="gap:8px;align-items:center">${F.map(([k, n]) => `<button type="button" class="chip ${f === k ? 'on' : ''}" data-clf="${k}">${n} ${br(k)}</button>`).join('')}<span class="meta" style="margin-left:auto">Mjesec:</span><select class="input" data-clmjsel style="width:auto;padding:6px 10px"><option value="sve" ${mf === 'sve' ? 'selected' : ''}>Svi mjeseci</option>${CL_ROKOVI.slice().reverse().map((x) => `<option value="${x[0]}" ${mf === String(x[0]) ? 'selected' : ''}>${x[1]} ${x[2]}.</option>`).join('')}</select></div>
+  <div class="card fill" style="padding:0"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Platitelj (roditelj)</th><th>Trening grupa</th><th>Mjesec</th><th>Iznos</th><th>Poziv na broj</th><th>Dospijeće</th><th>Status</th><th></th></tr></thead><tbody>${vid.length ? vid.map(({ p, x, k }) => `<tr><td class="cl-navy">${p.sifra}</td><td class="cl-navy"><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>${p.grupe.join(', ')}</td><td style="white-space:nowrap">${x[1]} ${x[2]}.</td><td style="white-space:nowrap"><b>${fmt(uplIznosP(p))} €</b></td><td>${p.sifra}-${x[2]}-${String(x[0]).padStart(2, '0')}</td><td>${x[3]}</td><td>${chip(k[1], k[2])}</td><td><button class="btn ghost sm" data-uplatnica="${p.id}" data-uplmj="${x[0]}">Uplatnica</button></td></tr>`).join('') : '<tr><td colspan="10" style="text-align:center;padding:28px;color:#6b7686">Nema članarina s ovim filtrom.</td></tr>'}</tbody></table></div>`; };
 const clanPregled = () => { const akt = PLAYERS.filter((p) => (!p.neaktivna || p.clanarina === 'late') && uplPoslano().has(p.id)), br = (st) => akt.filter((p) => clMj(p)[2] === st).length, kasni = akt.filter((p) => p.clanarina === 'late');
   const ukupnoDug = kasni.reduce((z, p) => z + 2 * uplIznosP(p), 0);
   const stM = (p) => { const m = clMj(p); return SEZ_MJ.map((_, i) => i < 1 ? 'ok' : i < 4 ? m[i - 1] : 'fut'); }, st = akt.map((p) => ({ p, s: stM(p), iz: uplIznosP(p) }));
@@ -3059,7 +3063,7 @@ document.addEventListener('click', (e) => {
   const rs = e.target.closest('[data-rsvp]');
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
   const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
-  if (e.target.closest('[data-uplatnica]')) { uplSheet(+e.target.closest('[data-uplatnica]').dataset.uplatnica); return; }
+  if (e.target.closest('[data-uplatnica]')) { const b = e.target.closest('[data-uplatnica]'), mj = b.dataset.uplmj, x = mj && CL_ROKOVI.find((y) => String(y[0]) === mj), old = { ...UPL_MJ }; if (x) Object.assign(UPL_MJ, { god: x[2], mj: x[0], naziv: x[1], rok: x[3] }); uplSheet(+b.dataset.uplatnica); Object.assign(UPL_MJ, old); return; }
   const dp = e.target.closest('[data-dugpodsj]'); if (dp) { const l = PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late' && (dp.dataset.dugpodsj === 'sve' || +dp.dataset.dugpodsj === p.id)); l.forEach((p) => { if (p.id === PLAYERS[0].id) notify('roditelj', 'Podsjetnik: članarina', `Članarina za ${p.ime.split(' ')[0]} nije plaćena (${fmt(2 * uplIznosP(p))} €).`); }); toast(`Podsjetnik poslan: ${l.length}`); return; }
   if (e.target.closest('[data-uplspremi]')) { if (state.uplDraft) { Object.assign(uplAutoCfg(), state.uplDraft); state.uplDraft = null; } render(); toast('Postavke članarina spremljene'); return; }
   if (e.target.closest('[data-izvpr]')) { state.izvPrikaz = e.target.closest('[data-izvpr]').dataset.izvpr; render(); return; }
@@ -3278,6 +3282,7 @@ document.addEventListener('change', (e) => {
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
   if (t.dataset.uplmj !== undefined) { uplPostaviMj(+t.value); render(); return; }
   if (t.dataset.upldosp !== undefined) { const d = +t.value, m = UPL_MJ.mj, g = UPL_MJ.god; UPL_MJ.rok = `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${g}.`; render(); return; }
+  if (t.dataset.clmjsel !== undefined) { state.clMjF = t.value; render(); return; }
   if (t.dataset.uplgrsel !== undefined) { const g = t.value, sve = uplIzbor(); state.uplGr = g; state.uplSel = new Set(sve.filter((p) => g === 'sve' || p.grupe.includes(g)).map((p) => p.id)); render(); }
 });
 document.addEventListener('change', (e) => { const el = e.target.closest && e.target.closest('[data-pzdone]'); if (!el) return; state.posDone = state.posDone || {}; state.posDone[el.dataset.pzdone] = el.checked; render(); });
