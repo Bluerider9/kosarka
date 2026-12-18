@@ -1758,3 +1758,7 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .dok-vid .memo{zoom:.42;margin:0 auto}
 .fan-utk .row.spread { align-items: flex-start; gap: 10px; }
 .fan-utk .row.spread .chip { white-space: nowrap; flex-shrink: 0; }
+.tr-dan { margin-bottom: 10px; }
+.tr-dh { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #6b7280); margin: 6px 0; }
+.tr-red { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line, #e8ebf2); }
+.tr-red b { min-width: 110px; } .tr-red small { margin-left: auto; }
