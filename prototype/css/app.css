@@ -1737,5 +1737,12 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .memo-tijelo{position:absolute;left:72pt;right:72pt;top:99.25pt;bottom:137pt;line-height:1.08;text-align:justify}
 .memo-tijelo p{margin:0 0 8pt}.memo-c{text-align:center}.memo-p{text-align:right;margin-top:40pt}
 @page{size:A4;margin:0}
-@media print{body.memo-print *{visibility:hidden}body.memo-print .memo,body.memo-print .memo *{visibility:visible}body.memo-print .memo{position:absolute;left:0;top:0;box-shadow:none;margin:0;zoom:1}}
+@media print{body.memo-print>*:not(#memoPrintHost){display:none!important}body.memo-print #memoPrintHost,body.memo-print #memoPrintHost *{visibility:visible!important}body.memo-print #memoPrintHost{position:absolute;left:0;top:0}#memoPrintHost .memo{zoom:1;margin:0;box-shadow:none}}
 .memo-wrap .memo{zoom:.62}
+
+.dok-grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start;min-height:0}
+.dok-forma .field{margin-bottom:10px}
+.dok-pregled{min-width:0}.dok-pregled .memo-wrap{max-height:calc(100vh - 190px)}
+.dok-pregled .memo{zoom:.78}
+.memo-tijelo .dok-naslov{text-align:center;font-weight:700;font-size:18pt;line-height:22pt;margin:93.95pt 0 31.2pt}
+.memo-tijelo .dok-p{font-size:12pt;line-height:16.8pt;margin:6pt 0;text-align:justify}

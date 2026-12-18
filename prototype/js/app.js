@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.225'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.226'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -887,6 +887,34 @@ const memorandum = (tijelo) => `<div class="memo"><img class="memo-logo" src="as
   <div class="memo-tijelo">${tijelo}</div><i class="memo-plava"></i>
   <div class="memo-fl"><b>Ženski košarkaški klub Falcons Zagreb</b><br>${KLUB_PODACI.adresa}, 10 090 Zagreb<br><u>info@zkkfalcons.hr</u><br><u>tajnik@zkkfalcons.hr</u></div>
   <div class="memo-fd"><u>www.zkkfalcons.hr</u><br>facebook i instagram: @falconszg<br>OIB: ${MEMO_OIB}<br>IBAN: ${MEMO_IBAN}</div></div>`;
+/* Izrada dokumenta → Ispričnica (18.12.): tekst iz Word predloška kluba, na memorandumu; mijenjaju se učenica (akuzativ), datum (jedan dan ili od–do) i razlog */
+const DOK_DANI_ACC = ['nedjelju', 'ponedjeljak', 'utorak', 'srijedu', 'četvrtak', 'petak', 'subotu'], DOK_DANI_GEN = ['nedjelje', 'ponedjeljka', 'utorka', 'srijede', 'četvrtka', 'petka', 'subote'];
+const DOK_MJ_GEN = ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'prosinca'];
+const DOK_RAZLOZI = ['obveza prema klubu', 'utakmice', 'turnira', 'putovanja na utakmicu'];
+const dokEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const dokAkuz = (t) => String(t).split(/(\s+|-)/).map((r) => (/^[A-ZČĆŽŠĐa-zčćžšđ]+a$/.test(r) ? r.slice(0, -1) + 'u' : r)).join(''); // Dorotea Brkičić → Doroteu Brkičić (provjeriti ručno, polje je uredljivo)
+const dokDat = (t) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec((t || '').trim()); if (!m) return null; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? d : null; };
+const dokDatTxt = (d, gen) => `${gen ? DOK_DANI_GEN[d.getDay()] : DOK_DANI_ACC[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}. ${DOK_MJ_GEN[d.getMonth()]} ${d.getFullYear()}.`;
+const dokDef = () => { const p = PLAYERS.find((x) => !x.neaktivna) || PLAYERS[0]; return { tip: 'ispricnica', igr: p ? String(p.id) : '', ime: p ? dokAkuz(p.ime) : '', dat: dTxt(new Date()), dat2: '', razlog: DOK_RAZLOZI[0] }; };
+const ispricnicaTijelo = (d) => {
+  const a = dokDat(d.dat), b = dokDat(d.dat2);
+  const kada = !a ? '[datum]' : b && b > a ? `od ${dokDatTxt(a, true)} do ${dokDatTxt(b, true)}` : `u ${dokDatTxt(a, false)}`;
+  return `<div class="dok-naslov">ISPRIČNICA</div><p class="dok-p">Kojom želimo ispričati vašu učenicu ${dokEsc(d.ime || '[ime i prezime]')} za izostanak sa nastave ${kada} zbog ${dokEsc(d.razlog || '[razlog]')}.</p><p class="dok-p">&nbsp;</p><p class="dok-p">Unaprijed Vam zahvaljujemo.</p>`;
+};
+const dokNazivDat = (d) => `Ispričnica_${d.ime || 'dokument'}_${(d.dat || '').replace(/\.$/, '')}`.replace(/\s+/g, ' ');
+const dokForma = (d) => {
+  const igr = PLAYERS.filter((p) => !p.neaktivna).sort((x, y) => x.ime.localeCompare(y.ime, 'hr'));
+  return `<div class="card dok-forma"><h3 style="margin-bottom:10px">Ispričnica</h3>
+    <div class="field"><label>Učenica (članica kluba)</label><select class="input" data-dokf="igr"><option value="">Upiši ručno</option>${igr.map((p) => `<option value="${p.id}" ${String(p.id) === d.igr ? 'selected' : ''}>${p.ime}</option>`).join('')}</select></div>
+    <div class="field"><label>Ime i prezime u tekstu (akuzativ, npr. Doroteu Brkičić)</label><input class="input" data-dokf="ime" value="${dokEsc(d.ime)}" autocomplete="off"></div>
+    <div class="row" style="gap:10px"><div class="field grow"><label>Datum izostanka</label><input class="input" data-dokf="dat" data-maska="dat" inputmode="numeric" maxlength="10" placeholder="dd.mm.gggg" value="${d.dat}" autocomplete="off"></div>
+    <div class="field grow"><label>Do datuma (neobavezno)</label><input class="input" data-dokf="dat2" data-maska="dat" inputmode="numeric" maxlength="10" placeholder="dd.mm.gggg" value="${d.dat2}" autocomplete="off"></div></div>
+    <div class="field"><label>Razlog: „zbog …“</label><input class="input" data-dokf="razlog" value="${dokEsc(d.razlog)}" autocomplete="off"><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${DOK_RAZLOZI.map((r) => `<button type="button" class="chip" data-dokrazlog="${r}">${r}</button>`).join('')}</div></div>
+    <div class="meta" style="margin-top:6px">Dan u tjednu i mjesec pišu se sami iz datuma.</div>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-dokpdf>${ic('download', 18)} Preuzmi / isprintaj PDF</button></div></div>`;
+};
+const dokEditor = (d) => `<div class="page-head"><div><button class="btn ghost sm" data-dokback>‹ Dokumenti</button><h1 style="margin-top:6px">Ispričnica</h1><div class="sub">Izmijeni podatke, pregled se osvježava uživo</div></div></div>
+  <div class="dok-grid">${dokForma(d)}<div class="dok-pregled"><div class="memo-wrap" id="dokPregled">${memorandum(ispricnicaTijelo(d))}</div></div></div>`;
 const uplatnicaHtml = (p) => { const u = uplPodaci(p, uplIznosP(p)), k = KLUB_PODACI, i = fmt(u.iznos);
   return `<div class="upl" id="uplPrint">
     <div class="upl-head"><img src="assets/falcons-emblem.svg" alt=""><div>${k.naziv}<br>${k.adresa}<br>${k.grad}<br>OIB: ${k.oib}</div></div>
@@ -2318,11 +2346,10 @@ const ADMIN = {
   __grupeTijelo: () => `${pogled('grupe', { lepeza: false, samoTablica: true, lnaslov: 'Trening grupe', title: 'ime', empty: 'Nema trening grupa.', rows: GROUPS, lsub: (g) => g.trener + ' · ' + g.cl + ' članica', lchip: (g) => chip(g.raspored, ''),
       cols: [{ id: 'ime', label: 'Trening grupa', val: (g) => g.ime, html: (g) => `<b>${g.ime}</b>` }, { id: 'trener', label: 'Trener', val: (g) => g.trener }, { id: 'cl', label: 'Članica', val: (g) => g.cl, html: (g) => chip(g.cl + ' članica', 'navy') }, { id: 'rasp', label: 'Raspored', val: (g) => g.raspored }] })}`,
   raspored: () => adminKalendar(),
-  dokumenti: () => `<div class="page-head"><div><h1>Izrada dokumenta</h1><div class="sub">Dokumenti koje klub izrađuje i šalje igračicama i roditeljima</div></div><div class="grow"></div>
-    <button class="btn" data-toast="Novi dokument — gradimo korak po korak">${ic('plus', 18)} Novi dokument</button></div>
+  dokumenti: () => { if (state.dok) return dokEditor(state.dok); return `<div class="page-head"><div><h1>Izrada dokumenta</h1><div class="sub">Dokumenti koje klub izrađuje i šalje igračicama i roditeljima</div></div></div>
     <div class="card"><div class="row" style="gap:12px;align-items:flex-start">${ic('file', 24)}<div><b>Potvrda o članstvu</b><div class="meta">Izrađuje se automatski za sve članice; roditelj je preuzima u Dokumentima. Ne treba je ručno izrađivati.</div></div></div></div>
-    <div class="card" style="margin-top:12px"><div class="row spread"><div><b>Memorandum kluba</b><div class="meta">Svi dokumenti koje klub izrađuje idu na memorandumu (logo, naziv i #zbognjih gore, podaci kluba dolje).</div></div><button class="btn ghost sm" data-memoprev>Pogledaj predložak</button></div></div>
-    <div class="card" style="margin-top:12px;text-align:center;padding:36px 20px"><b>Još nema dokumenata za izradu</b><div class="meta" style="margin-top:6px">Ovdje će stajati dokumenti (špranca i sl.) koje admin izrađuje i šalje igračicama i roditeljima. Dodajemo ih jedan po jedan.</div></div>`,
+    <div class="card" style="margin-top:12px"><div class="row spread"><div class="row" style="gap:12px;align-items:flex-start">${ic('file', 24)}<div><b>Ispričnica</b><div class="meta">Ispričnica za školu: učenica, datum izostanka i razlog.</div></div></div><button class="btn sm" data-dokotvori="ispricnica">Izradi</button></div></div>
+    <div class="card" style="margin-top:12px"><div class="row spread"><div><b>Memorandum kluba</b><div class="meta">Svi dokumenti koje klub izrađuje idu na memorandumu (logo, naziv i #zbognjih gore, podaci kluba dolje).</div></div><button class="btn ghost sm" data-memoprev>Pogledaj predložak</button></div></div>`; },
   clanarine: () => { const t = state.clTab || 'pregled', nazivi = { pregled: ['Pregled članarina', 'Sve izrađene i poslane članarine sa statusom (status po mjesecima je u Aktivnim članovima)'], uplate: ['Izvodi', 'Uvezeni Erste izvodi po broju izvoda'], izrada: ['Izrada članarina', 'Uplatnice za mjesec: odabir članica, preuzimanje i slanje roditeljima'], dugovanja: ['Dugovanja', 'Tko kasni s članarinom i koliko'], postavke: ['Postavke članarina', 'Automatsko slanje uplatnica i dugovanja'] }[t];
     return `<div class="page-head"><div><h1>${nazivi[0]}</h1><div class="sub">${nazivi[1]}</div></div></div>` + (t === 'izrada' ? uplAdmin() : t === 'uplate' ? `<div class="cl-up">${clanUplate()}</div>` : t === 'dugovanja' ? dugovanjaAdmin() : t === 'postavke' ? uplAuto() : clanPregled()); },
 };
@@ -3061,6 +3088,10 @@ document.addEventListener('click', (e) => {
     const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: p.roditelj, ucitano: dTxt(), st: 'ceka' }; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
     state.lijTmp = null; notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je učitao/la liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); closeModal(); render(); toast(`Poslano klubu na potvrdu: ${rec.naziv}`); return; }
   if (e.target.closest('[data-memoprev]')) { modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-lg)">Memorandum kluba</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div><div class="memo-wrap">${memorandum('<p class="memo-c"><b>NASLOV DOKUMENTA</b></p><p>Ovdje stoji tekst dokumenta.</p><p class="memo-p">Mislav Kokotović, predsjednik kluba</p>')}</div>`); return; }
+  if (e.target.closest('[data-dokotvori]')) { state.dok = dokDef(); render(); return; }
+  if (e.target.closest('[data-dokback]')) { state.dok = null; render(); return; }
+  const dRz = e.target.closest('[data-dokrazlog]'); if (dRz && state.dok) { state.dok.razlog = dRz.dataset.dokrazlog; const f = document.querySelector('[data-dokf="razlog"]'); if (f) f.value = state.dok.razlog; dokOsvjezi(); return; }
+  if (e.target.closest('[data-dokpdf]') && state.dok) { const host = document.createElement('div'); host.id = 'memoPrintHost'; host.innerHTML = memorandum(ispricnicaTijelo(state.dok)); document.body.appendChild(host); document.body.classList.add('memo-print'); const naslov = document.title; document.title = dokNazivDat(state.dok); const gotovo = () => { document.body.classList.remove('memo-print'); host.remove(); document.title = naslov; window.removeEventListener('afterprint', gotovo); }; window.addEventListener('afterprint', gotovo); setTimeout(() => window.print(), 50); return; }
   const lO = e.target.closest('[data-lijopen]'); if (lO) { e.preventDefault(); const x = LIJ_PREGLEDI[+lO.dataset.lijopen]; if (x && x.url) { const b = x.url.split(','), m = /:(.*?);/.exec(b[0]), bin = atob(b[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); window.open(URL.createObjectURL(new Blob([u8], { type: m ? m[1] : 'image/jpeg' })), '_blank'); } return; }
   const lD = e.target.closest('[data-lijdl]'); if (lD) { const x = LIJ_PREGLEDI[+lD.dataset.lijdl]; if (x) { const a2 = document.createElement('a'); a2.href = x.url; a2.download = x.naziv; a2.click(); toastIn('Preuzeto: ' + x.naziv); } return; }
   const grA = e.target.closest('[data-gradd]'); if (grA) { $('#apfGr').insertAdjacentHTML('beforeend', apfGrRed({ g: GROUPS[0].ime, od: dTxt(), do: null })); return; }
@@ -3184,6 +3215,9 @@ document.addEventListener('input', (e) => {
   }
   if (e.target.id === 'q') { state.clQ = e.target.value; const p = e.target.selectionStart; render(); const n = $('#q'); if (n) { n.focus(); n.setSelectionRange(p, p); } }
 });
+const dokOsvjezi = () => { const n = document.getElementById('dokPregled'); if (n && state.dok) n.innerHTML = memorandum(ispricnicaTijelo(state.dok)); };
+document.addEventListener('input', (e) => { const f = e.target.dataset && e.target.dataset.dokf; if (!f || !state.dok || f === 'igr') return; state.dok[f] = e.target.value; dokOsvjezi(); });
+document.addEventListener('change', (e) => { if (!(e.target.dataset && e.target.dataset.dokf === 'igr') || !state.dok) return; state.dok.igr = e.target.value; const p = PLAYERS.find((x) => String(x.id) === e.target.value); if (p) { state.dok.ime = dokAkuz(p.ime); const f = document.querySelector('[data-dokf="ime"]'); if (f) f.value = state.dok.ime; } dokOsvjezi(); });
 window.addEventListener('hashchange', render);
 lijSeedF();
 render();
