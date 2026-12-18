@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.218'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.219'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2229,7 +2229,7 @@ const ADMIN = {
       ...[0, 1, 2].map((i) => ({ id: 'dv' + i, label: 'Dvorana ' + (i + 1), val: (k) => (k.dvorane && k.dvorane[i]) || '', html: (k) => `<input class="input" data-protdv="${k.id}-${i}" placeholder="Dvorana ${i + 1}" value="${(k.dvorane && k.dvorane[i]) || ''}" style="min-width:140px">` })),
       { id: 'logo', label: 'Logotip', val: (k) => (k.logo ? 1 : 0), html: (k) => `<div class="row" style="gap:6px"><label class="btn ghost sm">${ic('upload', 16)} ${k.logo ? 'Promijeni' : 'Učitaj'}<input type="file" accept="image/*" hidden data-protlogo="${k.id}"></label>${k.logo ? `<button class="btn ghost sm" data-protukloni="${k.id}">Ukloni</button>` : ''}</div>` }] }),
   prijave: () => ADMIN.clanovi(),
-  pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div></div>${lijAlert()}${dgIzmjeneAlert()}${izazovPodsjetnik()}
+  pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div><div class="grow"></div><button class="btn ghost sm proto-only" data-lijsim>Prototip: simuliraj učitan liječnički</button></div>${lijAlert()}${dgIzmjeneAlert()}${izazovPodsjetnik()}
     <div class="stats">
       <div class="stat"><div class="lbl">Ukupno članova</div><div class="val">${PLAYERS.length}</div><div class="hint">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih</div></div>
       <div class="stat gold"><div class="lbl">Grupe</div><div class="val">9</div><div class="hint">5 kategorija</div></div>
@@ -3024,6 +3024,11 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-lijist]')) { const { uskoro, isteklo } = lijIstek(), red = (x) => `<div class="lij-row" data-lijprof="${x.p.id}" role="button" style="cursor:pointer"><div class="grow"><b>${x.p.ime}</b><div class="meta">${x.p.grupe.join(', ')} · vrijedi do ${x.do}.</div></div>${x.d < 0 ? chip('isteklo prije ' + (-x.d) + ' d', 'danger') : chip(x.d === 0 ? 'ističe danas' : 'za ' + x.d + ' d', x.d <= 14 ? 'warn' : 'navy')}</div>`;
     modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Liječnički pregledi</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div><div class="meta" style="margin-bottom:10px">Pregled vrijedi točno godinu dana. Ističu u idućih ${LIJ_DANI} dana: <b>${uskoro.length}</b>.</div>${uskoro.length ? uskoro.map(red).join('') : '<div class="meta">Nijedan pregled ne ističe u idućih ' + LIJ_DANI + ' dana.</div>'}${isteklo.length ? `<h4 style="margin:16px 0 4px;color:var(--red)">Već istekli (${isteklo.length})</h4>${isteklo.map(red).join('')}` : ''}<div class="meta" style="margin-top:10px">Klik na red otvara profil članice.</div>`); return; }
   const lPf = e.target.closest('[data-lijprof]'); if (lPf) { closeModal(); state.profil = +lPf.dataset.lijprof; state.apfTab = 'ostalo'; location.hash = 'admin-profil'; return; }
+  if (e.target.closest('[data-lijsim]')) { const kand = PLAYERS.filter((p) => !p.neaktivna && !p.grupe.includes('Škola košarke') && !LIJ_PREGLEDI.some((x) => x.igr === p.id && x.st === 'ceka')); const p = kand[0]; if (!p) { toastIn('Svi imaju pregled na čekanju'); return; }
+    const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#182454'; g.font = 'bold 30px sans-serif'; g.fillText('LIJEČNIČKA POTVRDA', 120, 90); g.font = '20px sans-serif'; g.fillText('(primjer za prototip)', 190, 125); g.fillStyle = '#b4c0cc'; for (let y = 190; y < 700; y += 38) g.fillRect(60, y, 480, 3);
+    g.fillStyle = '#182454'; g.font = '22px sans-serif'; g.fillText(p.ime, 60, 175); g.fillText('Sposobna za bavljenje košarkom.', 60, 740);
+    const dat = dTxt(dPlus(new Date(), -2)), rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: c.toDataURL('image/jpeg', 0.85), ucitao: p.roditelj, ucitano: dTxt(), st: 'ceka' }; LIJ_PREGLEDI.push(rec);
+    notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je učitao/la liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); render(); toastIn(`Simulirano: ${p.ime} (${rec.naziv})`); return; }
   const lRv = e.target.closest('[data-lijrev]'); if (lRv) { const x = LIJ_PREGLEDI[+lRv.dataset.lijrev]; if (x) { const p = PLAYERS.find((q) => q.id === x.igr);
     modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Pregled liječničkog</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
       <div class="meta" style="margin-bottom:8px"><b>${x.ime}</b> · pregled obavljen <b>${x.dat}.</b> · učitao/la ${x.ucitao}, ${x.ucitano}.</div><img src="${x.url}" alt="" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#f4f6fa">
