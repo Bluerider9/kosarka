@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-19.259'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-19.260'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -700,7 +700,7 @@ const utkStatus2 = (kao) => { const rod = kao === 'roditelj', o = state.utkOdg2;
 const utkSazetak = (kao, ime = 'Ana') => { const [t, c] = utkStatus(kao), dr = utkDruge(IGR_ID);
   return `<button type="button" class="utk-sum ${kao === 'roditelj' ? 'par-train' : 'card'}" data-utksheet="${kao}">
     <div class="row spread"><div class="meta">Iduće utakmice${dr.length ? ' · ' + (dr.length + 1) : ''}</div><span class="utk-open">Detalji ${ic('chev', 16)}</span></div>
-    ${dr.length ? `<div class="meta" style="text-align:left;margin-top:6px">${UTAKMICA.grupa}</div>` : ''}${utkFlags()}<div class="rsvp-msg ${c}">${t}</div>
+    ${dr.length ? `<div class="meta" style="text-align:left;margin-top:6px">${UTAKMICA.grupa} · ${UTAKMICA.natjecanje}</div>` : ''}${utkFlags()}<div class="rsvp-msg ${c}">${t}</div>
     ${dr.map((m) => { const [t2, c2] = utkStatus2(kao); return `<div class="utk-sum2"><div class="meta" style="text-align:left">${m.grupa} · ${m.natjecanje}</div><div class="utk-info"><div class="utk-vs"><span>${m.gost ? 'gostovanje kod' : 'protiv'} <b>${m.protivnik}</b></span></div><div>${m.dat} u ${m.vrijeme} · ${m.dvorana}</div></div><div class="rsvp-msg ${m.sukob && c2 === 'warn' ? 'no' : c2}">${t2}</div></div>`; }).join('')}</button>`; };
 const utkSheet = (kao) => { state.utkSheet = kao; const rod = kao === 'roditelj';
   overlay(`<div class="row spread" style="margin-bottom:10px"><h2>Iduće utakmice:</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div>
