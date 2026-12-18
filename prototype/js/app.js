@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.244'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.245'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1036,7 +1036,7 @@ const grpP = (p) => { if (!p.grpP) { const od = '01.09.' + ((detalji(p).od || ''
 const momIgra = (p) => [...new Set(igraLige(p).map((l) => ligaMomcad(l).naziv))]; // momčadi za koje igra (iz popisa natjecanja)
 const grpSync = (p) => { p.grupe = GROUPS.map((x) => x.ime).filter((n) => grpP(p).some((e) => e.g === n && !e.do)); };
 const grpZatvori = (p, ime, dat) => grpP(p).forEach((e) => { if (e.g === ime && !e.do) e.do = dat; });
-const grpDodaj = (p, ime, dat) => { if (!grpP(p).some((e) => e.g === ime && !e.do)) grpP(p).push({ g: ime, od: dat, do: null }); };
+const grpDodaj = (p, ime, dat) => { if (!grpP(p).some((e) => e.g === ime && !e.do)) { grpP(p).forEach((e) => { if (!e.do && e.g !== ime) e.do = dat; }); grpP(p).push({ g: ime, od: dat, do: null }); } }; // samo jedna aktivna trening grupa: nova zatvara prethodnu
 const APF_POLJA = (p) => {
   const d = detalji(p), vl = velOd(p), pe = (state.pe && state.pe[p.id]) || {};
   return [
@@ -1085,6 +1085,7 @@ function apfSpremi(p, k) {
   else if (k === 4) { const red = [...document.querySelectorAll('#apfGr .apf-grrow')].map((r) => ({ g: r.querySelector('.g').value, od: r.querySelector('.od').value.trim(), do: r.querySelector('.do').value.trim() || null }));
     for (const e of red) { if (!dOk(e.od)) return err(`Grupa ${e.g}: „Od“ upiši kao dd.mm.gggg.`); if (e.do && !dOk(e.do)) return err(`Grupa ${e.g}: „Do“ upiši kao dd.mm.gggg ili ostavi prazno.`); if (e.do && gKey(e.do) < gKey(e.od)) return err(`Grupa ${e.g}: završetak ne može biti prije početka.`); }
     for (const n of GROUPS.map((x) => x.ime)) { if (red.filter((e) => e.g === n && !e.do).length > 1) return err(`Grupa ${n} ima više aktivnih redaka.`); }
+    if (red.filter((e) => !e.do).length > 1) return err('Članica može biti u samo jednoj aktivnoj trening grupi. Na prethodnoj grupi upiši datum „Do“.');
     if (!red.some((e) => !e.do) && !p.neaktivna) return err('Aktivna članica mora biti barem u jednoj trening grupi (jedan redak bez datuma „Do“).');
     p.grpP = red; grpSync(p); }
   else if (k === 5) { const m = [...document.querySelectorAll('input[name=apf_mom]:checked')].map((x) => x.value);
