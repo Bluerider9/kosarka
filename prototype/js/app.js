@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.235'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.236'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -792,8 +792,8 @@ const CL_MJESECI = ['Listopad', 'Studeni', 'Prosinac'];
 const clMj = (p) => p.clanarina === 'late' ? ['late', 'late', 'open'] : p.clanarina === 'due' ? ['ok', 'ok', 'open'] : ['ok', 'ok', 'ok']; // stanje po mjesecima (prototip)
 const SEZ_MJ = [['Rujan', 'R'], ['Listopad', 'L'], ['Studeni', 'S'], ['Prosinac', 'P'], ['Siječanj', 'S'], ['Veljača', 'V'], ['Ožujak', 'O'], ['Travanj', 'T'], ['Svibanj', 'S'], ['Lipanj', 'L']]; // članarina se plaća 10 mjeseci: od rujna do lipnja (sezona službeno počinje 1.7., ali srpanj i kolovoz se ne plaćaju)
 const clKocke = (p) => { const m = clMj(p), st = (i) => i < 1 ? 'ok' : i < 4 ? m[i - 1] : UPLATE.some((u) => u.st === 'pre' && u.clan === p.ime && u.mj === i) ? 'ok' : 'fut'; // Ruj plaćeno, Lis–Pro iz stanja, ostalo još nije
-  return `<div class="cl-kocke">${SEZ_MJ.map(([n], i) => { const x = st(i); return `${i === 4 ? '<b class="cl-god"></b>' : ''}<i class="ck ${x}" title="${n}: ${{ ok: 'plaćeno', late: 'kasni', open: 'čeka uplatu', fut: 'još nije' }[x]}"></i>`; }).join('')}</div>`; };
-const clMjChip = (x) => x === 'ok' ? chip('Plaćeno', 'ok') : x === 'late' ? chip('Kasni', 'danger') : chip('Čeka', 'warn');
+  return `<div class="cl-kocke">${SEZ_MJ.map(([n], i) => { const x = st(i); return `${i === 4 ? '<b class="cl-god"></b>' : ''}<i class="ck ${x}" title="${n}: ${{ ok: 'plaćeno', late: 'dugovanje', open: 'čeka uplatu', fut: 'još nije' }[x]}"></i>`; }).join('')}</div>`; };
+const clMjChip = (x) => x === 'ok' ? chip('Plaćeno', 'ok') : x === 'late' ? chip('Dugovanje', 'danger') : chip('Čeka', 'warn');
 const izvIznos = (l) => l.reduce((z, u) => z + (+u.iznos || 0), 0);
 const izvStavke = (br) => UPLATE.filter((u) => String(u.izv) === String(br));
 const izvRev = (br) => izvStavke(br).filter((u) => u.st === 'review').length;
@@ -817,12 +817,12 @@ const clanUplate = () => clanUplatePopis();
 const uplPoslano = () => { if (!state.uplPos) state.uplPos = new Set(PLAYERS.filter((p) => p.clanarina !== 'due').map((p) => p.id)); return state.uplPos; }; // kome je uplatnica za mjesec već poslana (prototip: ok i kasne; "čeka" još ne)
 const clKockeZagl = () => `<div class="cl-kocke cl-zagl"><div class="cl-gr"><b class="cl-god-l">${SEZONA_POC}</b><div class="cl-kocke">${SEZ_MJ.slice(0, 4).map(([n, k]) => `<span title="${n}">${k}</span>`).join('')}</div></div><b class="cl-god"></b><div class="cl-gr"><b class="cl-god-l">${SEZONA_POC + 1}</b><div class="cl-kocke">${SEZ_MJ.slice(4).map(([n, k]) => `<span title="${n}">${k}</span>`).join('')}</div></div></div>`;
 // Pregled članarina = sve izrađene i poslane članarine (uplatnice) sa statusom
-const uplStatus = (p) => !uplPoslano().has(p.id) ? ['izr', 'Izrađena', 'navy'] : p.clanarina === 'ok' ? ['pl', 'Plaćeno', 'ok'] : p.clanarina === 'late' ? ['kas', 'Kasni', 'danger'] : ['pos', 'Poslana', 'warn'];
+const uplStatus = (p) => !uplPoslano().has(p.id) ? ['izr', 'Izrađena', 'navy'] : p.clanarina === 'ok' ? ['pl', 'Plaćeno', 'ok'] : p.clanarina === 'late' ? ['kas', 'Dugovanje', 'danger'] : ['pos', 'Poslana', 'warn'];
 const CL_ROKOVI = [[9, 'Rujan', 2026, '30.09.2026.'], [10, 'Listopad', 2026, '31.10.2026.'], [11, 'Studeni', 2026, '30.11.2026.'], [12, 'Prosinac', 2026, '31.12.2026.']]; // mjeseci za koje su uplatnice poslane (prototip)
 const clanRedovi = () => { const l = PLAYERS.filter((p) => (!p.neaktivna || p.clanarina === 'late') && uplPoslano().has(p.id)), r = [];
-  l.forEach((p) => { const m = clMj(p); CL_ROKOVI.forEach((x, i) => { const sv = i === 0 ? 'ok' : m[i - 1], k = sv === 'ok' ? ['pl', 'Plaćeno', 'ok'] : sv === 'late' ? ['kas', 'Kasni', 'danger'] : ['pos', 'Poslana', 'warn']; r.push({ p, x, i, k }); }); });
+  l.forEach((p) => { const m = clMj(p); CL_ROKOVI.forEach((x, i) => { const sv = i === 0 ? 'ok' : m[i - 1], k = sv === 'ok' ? ['pl', 'Plaćeno', 'ok'] : sv === 'late' ? ['kas', 'Dugovanje', 'danger'] : ['pos', 'Poslana', 'warn']; r.push({ p, x, i, k }); }); });
   return r.sort((a, b) => b.i - a.i || a.p.ime.localeCompare(b.p.ime, 'hr')); };
-const clanPregledTablica = () => { const sve = clanRedovi(), mf = state.clMjF || 'sve', l = sve.filter((r) => mf === 'sve' || String(r.x[0]) === mf), F = [['sve', 'Sve'], ['pos', 'Poslana'], ['pl', 'Plaćeno'], ['kas', 'Kasni']], f = state.clF || 'sve', br = (k) => k === 'sve' ? l.length : l.filter((r) => r.k[0] === k).length, vid = l.filter((r) => f === 'sve' || r.k[0] === f);
+const clanPregledTablica = () => { const sve = clanRedovi(), mf = state.clMjF || 'sve', l = sve.filter((r) => mf === 'sve' || String(r.x[0]) === mf), F = [['sve', 'Sve'], ['pos', 'Poslana'], ['pl', 'Plaćeno'], ['kas', 'Dugovanje']], f = state.clF || 'sve', br = (k) => k === 'sve' ? l.length : l.filter((r) => r.k[0] === k).length, vid = l.filter((r) => f === 'sve' || r.k[0] === f);
   return `<div class="cl-legenda cl-leg-gore" style="gap:8px;align-items:center">${F.map(([k, n]) => `<button type="button" class="chip ${f === k ? 'on' : ''}" data-clf="${k}">${n} ${br(k)}</button>`).join('')}<span class="meta" style="margin-left:auto">Mjesec:</span><select class="input" data-clmjsel style="width:auto;min-width:160px;padding:7px 34px 7px 12px;font-size:13px;font-weight:600"><option value="sve" ${mf === 'sve' ? 'selected' : ''}>Svi mjeseci</option>${CL_ROKOVI.slice().reverse().map((x) => `<option value="${x[0]}" ${mf === String(x[0]) ? 'selected' : ''}>${x[1]} ${x[2]}.</option>`).join('')}</select></div>
   <div class="card fill" style="padding:0"><table class="tbl"><thead><tr><th>Šifra</th><th>Članica</th><th>Platitelj (roditelj)</th><th>Trening grupa</th><th>Mjesec</th><th>Iznos</th><th>Poziv na broj</th><th>Dospijeće</th><th>Status</th><th></th></tr></thead><tbody>${vid.length ? vid.map(({ p, x, k }) => `<tr><td class="cl-navy">${p.sifra}</td><td class="cl-navy"><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>${p.grupe.join(', ')}</td><td style="white-space:nowrap">${x[1]} ${x[2]}.</td><td style="white-space:nowrap"><b>${fmt(uplIznosP(p))} €</b></td><td>${p.sifra}-${x[2]}-${String(x[0]).padStart(2, '0')}</td><td>${x[3]}</td><td>${chip(k[1], k[2])}</td><td><button class="btn ghost sm" data-uplatnica="${p.id}" data-uplmj="${x[0]}">Uplatnica</button></td></tr>`).join('') : '<tr><td colspan="10" style="text-align:center;padding:28px;color:#6b7686">Nema članarina s ovim filtrom.</td></tr>'}</tbody></table></div>`; };
 const clanPregled = () => { const akt = PLAYERS.filter((p) => (!p.neaktivna || p.clanarina === 'late') && uplPoslano().has(p.id)), br = (st) => akt.filter((p) => clMj(p)[2] === st).length, kasni = akt.filter((p) => p.clanarina === 'late');
@@ -1093,7 +1093,7 @@ function adminProfil(p) {
   const d = detalji(p), vl = velOd(p), dug = clDug(p), nat = smijeIgrati(p), igra = igraLige(p), skola = p.grupe.includes('Škola košarke');
   const EDIT_K = ['Osobni podaci', 'Roditelj / kontakt', 'Veličine (Ormar)', 'Potvrde i privole', 'Trening grupe', 'Natjecateljske grupe (momčadi)', 'HKS i liječnički pregled'];
   const kart = (naslov, tijelo, extra = '') => `<div class="card pf-sec apf-k${naslov === 'Povijest uplata' ? ' apf-wide' : ''}">${EDIT_K.includes(naslov) ? `<button type="button" class="apf-ed" aria-label="Uredi" data-apfedit="${p.id}|${EDIT_K.indexOf(naslov)}">${ic('edit', 16)}</button>` : ''}<h4>${naslov}</h4>${tijelo}${extra}</div>`;
-  const clanTxt = p.clanarina === 'ok' ? 'Plaćeno' : p.clanarina === 'late' ? 'Kasni' : 'Čeka uplatu';
+  const clanTxt = p.clanarina === 'ok' ? 'Plaćeno' : p.clanarina === 'late' ? 'Dugovanje' : 'Čeka uplatu';
   const hero = `<a class="link back pf-back" data-go="admin-clanovi">← Aktivni članovi</a>
   <div class="card apf-hero"><div class="pf-av" data-fotoview="${p.id}" data-fotoul="admin" role="button" aria-label="Fotografija">${av(p, 'xl')}<i class="pf-pen">${ic('edit', 16)}</i></div>
     <div class="apf-id"><h2>${p.ime}</h2><div class="row" style="gap:6px;flex-wrap:wrap">${p.grupe.map((x) => chip(x, 'navy')).join('')}${chip(`Šifra ${p.sifra}`)}</div><div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)} · godište ${p.god}.</div></div>
