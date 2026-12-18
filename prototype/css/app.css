@@ -1711,3 +1711,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 
 .apf-akc{display:flex;flex-direction:column;gap:10px;margin-top:18px}.apf-akc .btn{margin:0}
 .apf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-bottom:6px}.apf-grid .field{margin:0;gap:7px}.apf-grid .apf-w{grid-column:1/-1}.apf-grid .input{width:100%;box-sizing:border-box}
+.apf-stats>.apf-akt{justify-content:center;align-items:flex-start;text-align:left;background:#E9F6EE;min-width:150px}.apf-akt .aktiv-chk b{font-size:13px;font-weight:800;line-height:1.2}.apf-akt .aktiv-chk input{accent-color:#1f9d55}.apf-akt.off{background:#f4f6fa}.apf-akt.off .aktiv-chk b{color:var(--muted)}
+.apf-hero{gap:16px}.apf-stats{gap:8px}.apf-stats>div{padding:10px 12px;min-width:84px}.apf-stats>.apf-akt{min-width:0;padding:10px 14px}.apf-id{flex:1 1 200px}.apf-stats{flex:0 0 auto}

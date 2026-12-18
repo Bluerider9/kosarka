@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.206'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.207'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1022,7 +1022,7 @@ function adminProfil(p) {
   const hero = `<a class="link back pf-back" data-go="admin-clanovi">← Aktivni članovi</a>
   <div class="card apf-hero"><div class="pf-av" data-fotoview="${p.id}" data-fotoul="admin" role="button" aria-label="Fotografija">${av(p, 'xl')}<i class="pf-pen">${ic('edit', 16)}</i></div>
     <div class="apf-id"><h2>${p.ime}</h2><div class="row" style="gap:6px;flex-wrap:wrap">${p.grupe.map((x) => chip(x, 'navy')).join('')}${chip(`Šifra ${p.sifra}`)}</div><div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)} · godište ${p.god}.</div></div>
-    <div class="apf-stats"><div><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div><b>${d.treninga}</b><span>Treninga</span></div><div><b class="${dug > 0 ? 'apf-dug' : ''}">${fmt(dug)} €</b><span>Stanje dugovanja</span></div><div><b>${fmt(FALCOINI[p.id] || 0)}</b><span>FLC</span></div></div>
+    <div class="apf-stats"><div><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div><b>${d.treninga}</b><span>Treninga</span></div><div><b class="${dug > 0 ? 'apf-dug' : ''}">${fmt(dug)} €</b><span>Stanje dugovanja</span></div><div><b>${fmt(FALCOINI[p.id] || 0)}</b><span>FLC</span></div><div class="apf-akt ${p.neaktivna ? 'off' : ''}"><label class="aktiv-chk"><input type="checkbox" data-aktivna="${p.id}" ${p.neaktivna ? '' : 'checked'}><b>Aktivna igračica</b></label><span>${p.neaktivna ? 'Neaktivna: nije na popisu aktivnih' : 'Na popisu aktivnih članova'}</span></div></div>
 </div>`;
   const osn = kart('Osobni podaci', kv('Datum rođenja', d.rod) + kv('Adresa', d.adresa) + kv('OIB', d.oib) + kv('Šifra člana', p.sifra) + kv('Članica od', d.od))
     + kart('Roditelj / kontakt', kv('Ime', p.roditelj) + kv('Mobitel', d.mob) + kv('E-mail', d.email))
