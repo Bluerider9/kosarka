@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.242'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.243'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -140,7 +140,7 @@ const av = (p, cls = '') => fotoIgr(p)
 const chip = (t, c = '') => `<span class="chip ${c}">${t}</span>`;
 const clan = (k) => chip(CLANARINA[k].label, CLANARINA[k].cls);
 /* točkica članarine: zeleno plaćeno / žuto čeka uplatu (dospijeće kraj mjeseca) / crveno dugovanje; hover = detalji */
-const CLAN_IZNOS = 35;
+const CLAN_IZNOS = 55;
 const clanDetalj = (p) => p.clanarina === 'late'
   ? { naslov: 'Dugovanje', redci: [['Neplaćeno', 'Listopad, Studeni 2026.'], ['Iznos', fmt(2 * CLAN_IZNOS) + ' €'], ['Kasni', 'od 31.10.2026.']] }
   : p.clanarina === 'due' ? { naslov: 'Čeka uplatu', redci: [['Mjesec', 'Prosinac 2026.'], ['Iznos', fmt(CLAN_IZNOS) + ' €'], ['Dospijeva', '31.12.2026.']] }
@@ -781,7 +781,7 @@ const KLUB_PODACI = { naziv: 'Ženski košarkaški klub Falcons Zagreb', adresa:
 const UPL_MJ = { god: 2026, mj: 12, naziv: 'Prosinac', rok: '31.12.2026.' };
 const rodDjeca = () => (state.rodDvoje ? [PLAYERS[0], PLAYERS.find((x) => x.id === 11)] : [PLAYERS[0]]); // roditelj u prototipu: jedno dijete (Ana); prekidač za primjer s dvoje djece
 const platiteljTxt = (p) => { const r = (p.roditelj || '').split(' '); return r.length > 1 ? `${r.slice(1).join(' ')} ${r[0]}` : (p.roditelj || ''); }; // "Prezime Ime" kao u Relagu
-const GR_IZNOS_ZAD = { 'U12': 35, 'U14': 35, 'U16': 35, 'SEN': 35, 'Škola košarke': 30 };
+const GR_IZNOS_ZAD = { 'U12': 55, 'U14': 55, 'U16': 55, 'SEN': 0, 'Škola košarke': 40 };
 const grIznosMap = () => (state.grIznos = state.grIznos || { ...GR_IZNOS_ZAD });
 const grIznos = (g) => { const m = grIznosMap(); const k = Object.keys(m).find((x) => (g || '').startsWith(x)); return k ? m[k] : CLAN_IZNOS; };
 const sibGratis = (p) => { if (!p.roditelj || p.roditelj === '—' || p.neaktivna) return false; const br = PLAYERS.filter((x) => x.roditelj === p.roditelj && !x.neaktivna).sort((x, y) => x.id - y.id); const ix = br.findIndex((x) => x.id === p.id); return ix >= 2 && (ix + 1) % 3 === 0; }; // svako treće dijete istog roditelja je besplatno
@@ -853,7 +853,7 @@ const dugovanjaAdmin = () => { const l = PLAYERS.filter((p) => p.clanarina === '
 /* Novi član usred mjeseca: admin bira kako se računa članarina za tekući mjesec */
 const UPL_POL = [['cijeli', 'Cijeli mjesec'], ['pola', 'Pola mjeseca'], ['preskoci', 'Preskoči tekući mjesec']];
 const uplPolIznos = (k, iznos) => k === 'pola' ? Math.round(iznos * 50) / 100 : k === 'preskoci' ? 0 : iznos;
-const uplPolBlok = (p) => { if (p.veza || p.postojeci || p.tip === 'r2') return ''; const iz = (p.grupa || '').startsWith('Škola') ? 30 : CLAN_IZNOS;
+const uplPolBlok = (p) => { if (p.veza || p.postojeci || p.tip === 'r2') return ''; const iz = (p.grupa || '').startsWith('Škola') ? grIznos('Škola') : CLAN_IZNOS;
   return `<div class="field" style="margin-top:16px"><label>Članarina za tekući mjesec (${UPL_MJ.naziv})</label><div class="stack" style="gap:6px">${UPL_POL.map(([k, l], i) => `<label class="row" style="gap:8px;align-items:center;font-weight:500"><input type="radio" name="uplpol" value="${k}" ${i === 0 ? 'checked' : ''}> ${l} <span class="meta">${k === 'preskoci' ? '(prva uplatnica stiže idući mjesec)' : '(' + fmt(uplPolIznos(k, iz)) + ' €)'}</span></label>`).join('')}</div><div class="meta" style="margin-top:4px">Uplatnica se šalje odmah nakon potvrde; od idućeg mjeseca redovito 5. u mjesecu.</div></div>`; };
 
 const uplAutoCfg = () => (state.uplCfg = state.uplCfg || { on: true, d1: 5, d2: 25 });
@@ -2783,7 +2783,7 @@ document.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const p = prijave.find((x) => x.id === +act.dataset.id);
-    if (act.dataset.act === 'odobri') { if (!p.postojeci && p.tip !== 'r2' && !p.sifra) { p.sifra = sifraSlj(); PRIJAVE_SIFRE.push(p.sifra); const r = document.querySelector('input[name=uplpol]:checked'); p.uplPol = r ? r.value : 'cijeli'; } p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena.${p.sifra ? ` Šifra člana: <b>${p.sifra}</b>.` : ''}${p.uplPol ? ` Članarina za ${UPL_MJ.naziv}: <b>${({ cijeli: 'cijeli mjesec', pola: 'pola mjeseca', preskoci: 'preskočena (prva uplatnica idući mjesec)' })[p.uplPol]}</b>${p.uplPol === 'preskoci' ? '' : ` (${fmt(uplPolIznos(p.uplPol, (p.grupa || '').startsWith('Škola') ? 30 : CLAN_IZNOS))} €, uplatnica poslana roditelju)`}.` : ''} Ovaj e-mail je poslan na ${p.postojeci ? obiteljMailovi(p).map((e) => `<b>${e}</b>`).join(' i ') : `<b>${p.email}</b>`}:</div>${mailPreview(p)}${p.postojeci ? '' : ''}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
+    if (act.dataset.act === 'odobri') { if (!p.postojeci && p.tip !== 'r2' && !p.sifra) { p.sifra = sifraSlj(); PRIJAVE_SIFRE.push(p.sifra); const r = document.querySelector('input[name=uplpol]:checked'); p.uplPol = r ? r.value : 'cijeli'; } p.status = 'odobreno'; p.dodijeljeno = $('#dodjela') ? $('#dodjela').value : undefined; state.loginEmail = p.email; render(); modal(`<div class="meta" style="margin-bottom:10px">✓ Prijava potvrđena.${p.sifra ? ` Šifra člana: <b>${p.sifra}</b>.` : ''}${p.uplPol ? ` Članarina za ${UPL_MJ.naziv}: <b>${({ cijeli: 'cijeli mjesec', pola: 'pola mjeseca', preskoci: 'preskočena (prva uplatnica idući mjesec)' })[p.uplPol]}</b>${p.uplPol === 'preskoci' ? '' : ` (${fmt(uplPolIznos(p.uplPol, (p.grupa || '').startsWith('Škola') ? grIznos('Škola') : CLAN_IZNOS))} €, uplatnica poslana roditelju)`}.` : ''} Ovaj e-mail je poslan na ${p.postojeci ? obiteljMailovi(p).map((e) => `<b>${e}</b>`).join(' i ') : `<b>${p.email}</b>`}:</div>${mailPreview(p)}${p.postojeci ? '' : ''}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); }
     else if (act.dataset.act === 'odbij') {
       const RAZLOZI = ['Duplikat prijave', 'Nepotpuni ili neispravni podaci', 'Neispravan OIB', 'Nema slobodnih mjesta u grupi', 'Izvan dobne granice', 'Roditelj je odustao'];
       modal(`<h2 style="font-size:var(--fs-xl);margin-bottom:4px">Odbij registraciju</h2><div class="meta" style="margin-bottom:14px">${p.ime} ${p.prezime} · ${p.email}</div>
