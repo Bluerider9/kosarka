@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.222'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.223'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -882,9 +882,10 @@ const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = 
     <div class="row" style="gap:8px;flex-wrap:wrap">${nIzr < odabrane.length ? `<button class="btn" data-uplizradi>${ic('check', 18)} Izradi članarine (${odabrane.length - nIzr})</button>` : ''}<button class="btn ghost" data-uplsve ${nIzr ? '' : 'disabled'}>${ic('download', 18)} Preuzmi uplatnice (PDF)</button><button class="btn red" data-uplposalji ${nIzr ? '' : 'disabled'}>${ic('bell', 18)} Pošalji roditeljima (${nIzr})</button><span class="meta">${odabrane.length ? (nIzr === odabrane.length ? 'Sve odabrane su izrađene: pošalji ih roditeljima.' : '1. Izradi članarine, 2. pošalji roditeljima (e-mail i/ili aplikacija).') : 'Odaberi članice.'}</span></div></div>
   <div class="card fill" style="padding:0"><table class="tbl"><thead><tr><th></th><th>Šifra</th><th>Članica</th><th>Platitelj (roditelj)</th><th>Trening grupa</th><th>Iznos</th><th>Poziv na broj</th><th>Uplatnica</th><th></th></tr></thead><tbody>${vidljive.length ? '' : `<tr><td colspan="9" style="text-align:center;padding:28px;color:#6b7686">Nema članica za izradu: sve su članarine poslane. Pogledaj ih u Pregledu članarina.</td></tr>`}${vidljive.map((p) => `<tr><td><input type="checkbox" data-uplsel="${p.id}" ${sel.has(p.id) ? 'checked' : ''}></td><td>${p.sifra}</td><td><b>${p.ime}</b></td><td>${platiteljTxt(p)}</td><td>${p.grupe.join(', ')}</td><td><input class="upl-iz" data-upliz="${p.id}" value="${fmt(uplIznosP(p))}" inputmode="decimal"> €</td><td>${uplPodaci(p, uplIznosP(p)).poziv}</td><td>${uplPoslano().has(p.id) ? chip('Poslana', 'ok') : uplIzr().has(p.id) ? chip('Izrađena', 'navy') : chip('Nije izrađena', 'warn')}</td><td>${uplJeIzr(p.id) ? `<button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`; };
 /* Memorandum kluba (18.12.): svi dokumenti koje klub izrađuje idu na ovom predlošku (A4: logo + naziv + #zbognjih gore, podaci kluba dolje; izgled iz Word predloška kluba) */
-const memorandum = (tijelo) => `<div class="memo"><div class="memo-head"><img src="${LOGO}" alt=""><div class="memo-naslov"><b>ŽENSKI KOŠARKAŠKI KLUB FALCONS ZAGREB</b><b>#zbognjih</b></div></div>
-  <div class="memo-tijelo">${tijelo}</div>
-  <div class="memo-foot"><div><b>${KLUB_PODACI.naziv}</b><br>${KLUB_PODACI.adresa}, 10 090 Zagreb<br>info@zkkfalcons.hr<br>tajnik@zkkfalcons.hr</div><div class="memo-d">www.zkkfalcons.hr<br>facebook i instagram: @falconszg<br>OIB: ${KLUB_PODACI.oib}<br>IBAN: ${KLUB_PODACI.iban}</div></div></div>`;
+const memorandum = (tijelo) => `<div class="memo"><img class="memo-logo" src="assets/memorandum-logo.png" alt=""><div class="memo-t1">ŽENSKI KOŠARKAŠKI KLUB FALCONS ZAGREB</div><div class="memo-t2">#zbognjih</div><i class="memo-red"></i>
+  <div class="memo-tijelo">${tijelo}</div><i class="memo-plava"></i>
+  <div class="memo-fl"><b>Ženski košarkaški klub Falcons Zagreb</b><br>${KLUB_PODACI.adresa}, 10 090 Zagreb<br><u>info@zkkfalcons.hr</u><br><u>tajnik@zkkfalcons.hr</u></div>
+  <div class="memo-fd"><u>www.zkkfalcons.hr</u><br>facebook i instagram: @falconszg<br>OIB: ${KLUB_PODACI.oib}<br>IBAN: ${KLUB_PODACI.iban}</div></div>`;
 const uplatnicaHtml = (p) => { const u = uplPodaci(p, uplIznosP(p)), k = KLUB_PODACI, i = fmt(u.iznos);
   return `<div class="upl" id="uplPrint">
     <div class="upl-head"><img src="assets/falcons-emblem.svg" alt=""><div>${k.naziv}<br>${k.adresa}<br>${k.grad}<br>OIB: ${k.oib}</div></div>

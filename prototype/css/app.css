@@ -1722,12 +1722,20 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 
 .lij-link{color:var(--navy);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}.lij-link:hover{color:var(--red)}
 
-/* memorandum kluba */
-.memo-wrap{max-height:70vh;overflow:auto;background:#e9ecf3;padding:14px;border-radius:12px}
-.memo{width:595px;min-height:842px;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(24,36,84,.18);display:flex;flex-direction:column;padding:28px 44px 22px;font-family:Calibri,Carlito,Montserrat,Arial,sans-serif;color:#000;font-size:12px;transform-origin:top center}
-.memo-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #d5232b;padding-bottom:6px}
-.memo-head img{width:78px;height:auto}.memo-naslov{flex:1;text-align:center;font-size:15px;display:flex;flex-direction:column}
-.memo-tijelo{flex:1;padding:70px 6px 30px;line-height:1.5}.memo-c{text-align:center}.memo-p{text-align:right;margin-top:40px}
-.memo-foot{border-top:2px solid #4a6fd8;padding-top:6px;display:flex;justify-content:space-between;font-size:10.5px;line-height:1.4}.memo-d{text-align:right}
-@media print{body.memo-print *{visibility:hidden}body.memo-print .memo,body.memo-print .memo *{visibility:visible}body.memo-print .memo{position:absolute;left:0;top:0;box-shadow:none}}
-.memo-wrap{max-height:78vh}.memo-wrap .memo{zoom:.72}
+/* memorandum kluba: točno prema Word predlošku kluba (A4, Calibri; mjere u pt iz header1/footer1) */
+.memo-wrap{max-height:78vh;overflow:auto;background:#e9ecf3;padding:14px;border-radius:12px}
+.memo{position:relative;width:595.3pt;height:841.9pt;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(24,36,84,.18);font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;font-size:11pt;color:#000;overflow:hidden}
+.memo *{box-sizing:border-box}
+.memo-logo{position:absolute;left:72pt;top:26.4pt;width:64.4pt;height:54pt}
+.memo-t1{position:absolute;right:72pt;top:35.4pt;font-weight:700;font-size:16pt;line-height:19.5pt;white-space:nowrap}
+.memo-t2{position:absolute;right:157.4pt;top:55pt;font-weight:700;font-size:16pt;line-height:19.5pt}
+.memo-red{position:absolute;left:72pt;top:81.4pt;width:450pt;height:2.25pt;background:#FF0000}
+.memo-plava{position:absolute;left:72pt;top:708.9pt;width:450pt;height:2.25pt;background:#4472C4}
+.memo-fl,.memo-fd{position:absolute;top:718.1pt;font-size:11pt;line-height:13.4pt;white-space:nowrap}
+.memo-fl{left:77.5pt}.memo-fd{right:77.8pt;text-align:right}
+.memo u{color:#0563C1}
+.memo-tijelo{position:absolute;left:72pt;right:72pt;top:99.25pt;bottom:137pt;line-height:1.08;text-align:justify}
+.memo-tijelo p{margin:0 0 8pt}.memo-c{text-align:center}.memo-p{text-align:right;margin-top:40pt}
+@page{size:A4;margin:0}
+@media print{body.memo-print *{visibility:hidden}body.memo-print .memo,body.memo-print .memo *{visibility:visible}body.memo-print .memo{position:absolute;left:0;top:0;box-shadow:none;margin:0;zoom:1}}
+.memo-wrap .memo{zoom:.62}
