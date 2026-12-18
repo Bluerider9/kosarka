@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.219'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.220'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2175,7 +2175,7 @@ function bazaScreen() {
   return `<div class="page-head"><div><h1>Baza</h1><div class="sub">Sve tablice na jednom mjestu — svaki tab je jedna tablica u bazi</div></div><div class="grow"></div>
     <button class="btn ghost" data-bazacsv>${ic('file', 18)} Izvezi CSV</button><button class="btn" ${t[0] === 'zadaci' ? 'data-pznovi' : 'data-toast="Novi redak — sljedeći korak"'}>${ic('plus', 18)} Novi redak</button></div>
     <div class="baza-bar"><input class="input" id="bazaQ" placeholder="Traži u tablici ${t[1]}…" value="${state.bazaQ || ''}"><span class="meta">${rows.length} redaka · tablica <b>${t[0]}</b></span></div>
-    ${t[0] === 'zadaci' ? poslovTablica(q) : pogled('baza-' + t[0], { lepeza: false, cols: t[2].map((c, ci) => ({ id: c, label: c.replace(/_/g, ' '), val: (r) => r[ci], ...(c === 'aktivna' ? { html: (r) => `<label class="aktiv-chk ${r[ci] === 'da' ? '' : 'off'}"><input type="checkbox" data-aktivna="${r[0]}" ${r[ci] === 'da' ? 'checked' : ''}><span>${r[ci] === 'da' ? 'aktivna' : 'neaktivna'}</span></label>` } : {}) })), rows, lnaslov: t[1], title: t[2][t[2][0] === 'id' ? 1 : 0], empty: 'Nema redaka.' })}`;
+    ${t[0] === 'zadaci' ? poslovTablica(q) : pogled('baza-' + t[0], { lepeza: false, cols: t[2].map((c, ci) => ({ id: c, label: c.replace(/_/g, ' '), val: (r) => r[ci], ...(c === 'naziv_datoteke' ? { html: (r) => `<a href="#" class="lij-link" data-lijopen="${r[0] - 1}" title="Otvori sliku">${r[ci]}</a>` } : {}), ...(c === 'aktivna' ? { html: (r) => `<label class="aktiv-chk ${r[ci] === 'da' ? '' : 'off'}"><input type="checkbox" data-aktivna="${r[0]}" ${r[ci] === 'da' ? 'checked' : ''}><span>${r[ci] === 'da' ? 'aktivna' : 'neaktivna'}</span></label>` } : {}) })), rows, lnaslov: t[1], title: t[2][t[2][0] === 'id' ? 1 : 0], empty: 'Nema redaka.' })}`;
 }
 /* Nove registracije (javni obrazac) stoje na vrhu Članova dok ne budu potvrđene; nakon potvrde nestaju i članica je u tablici */
 const regTraka = () => {
@@ -3049,6 +3049,7 @@ document.addEventListener('click', (e) => {
     if (!state.lijTmp) return er('Odaberi sliku pregleda.'); if (!lijValjan(dat)) return er('Upiši datum pregleda kao dd.mm.gggg (ne može biti u budućnosti).');
     const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: p.roditelj, ucitano: dTxt(), st: 'ceka' }; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
     state.lijTmp = null; notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je učitao/la liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); closeModal(); render(); toast(`Poslano klubu na potvrdu: ${rec.naziv}`); return; }
+  const lO = e.target.closest('[data-lijopen]'); if (lO) { e.preventDefault(); const x = LIJ_PREGLEDI[+lO.dataset.lijopen]; if (x && x.url) { const b = x.url.split(','), m = /:(.*?);/.exec(b[0]), bin = atob(b[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); window.open(URL.createObjectURL(new Blob([u8], { type: m ? m[1] : 'image/jpeg' })), '_blank'); } return; }
   const lD = e.target.closest('[data-lijdl]'); if (lD) { const x = LIJ_PREGLEDI[+lD.dataset.lijdl]; if (x) { const a2 = document.createElement('a'); a2.href = x.url; a2.download = x.naziv; a2.click(); toastIn('Preuzeto: ' + x.naziv); } return; }
   const grA = e.target.closest('[data-gradd]'); if (grA) { $('#apfGr').insertAdjacentHTML('beforeend', apfGrRed({ g: GROUPS[0].ime, od: dTxt(), do: null })); return; }
   const grD = e.target.closest('[data-grdel]'); if (grD) { grD.closest('.apf-grrow').remove(); return; }
