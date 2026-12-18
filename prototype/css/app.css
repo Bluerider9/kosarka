@@ -1252,7 +1252,7 @@ table.baza.liga .input { padding: 6px 8px; font-size: var(--fs-xs); min-width: 1
 .news-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Novosti (mobitel): slika u desnom kutu koja se blurom topi u bijelu podlogu s informacijama */
-.card.news { position: relative; overflow: hidden; display: block; min-height: 104px; padding: 0; }
+.card.news { position: relative; overflow: hidden; display: block; min-height: 104px; flex-shrink: 0; padding: 0; }
 .card.news .news-img { position: absolute; inset: 0 0 0 auto; width: 54%; margin: 0; border-radius: 0; aspect-ratio: auto; pointer-events: none; }
 .card.news .news-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card.news .news-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, #fff 0, rgba(255,255,255,.85) 18%, rgba(255,255,255,.3) 40%, rgba(255,255,255,0) 62%); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask-image: linear-gradient(to right, #000 0, #000 28%, transparent 62%); mask-image: linear-gradient(to right, #000 0, #000 28%, transparent 62%); }
@@ -1756,3 +1756,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .dok-rez-i .meta{margin-left:auto}
 .dok-vid{max-height:60vh;overflow:auto;background:#e9ecf4;border-radius:12px;padding:8px}
 .dok-vid .memo{zoom:.42;margin:0 auto}
+.fan-utk .row.spread { align-items: flex-start; gap: 10px; }
+.fan-utk .row.spread .chip { white-space: nowrap; flex-shrink: 0; }
