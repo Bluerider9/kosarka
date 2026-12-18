@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.215'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.216'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -892,6 +892,12 @@ const uplatnicaHtml = (p) => { const u = uplPodaci(p, uplIznosP(p)), k = KLUB_PO
       <div class="us-r"><div class="us-iz2">EUR ${i}</div><div>${u.platitelj}</div><div class="us-iban2">${k.iban}</div><div>${u.model} &nbsp; ${u.poziv}</div><div class="us-opis2">${u.opis}</div><img class="us-logo" src="assets/falcons-emblem.svg" alt=""></div></div></div>`; };
 const uplSheet = (id) => { const p = PLAYERS.find((x) => x.id === id); if (!p) return; document.body.classList.remove('upl-sve'); modal(`<div class="row spread" style="margin-bottom:12px"><h3 style="margin:0">Uplatnica · ${p.ime}</h3><div class="row" style="gap:8px"><button class="btn" data-uplprint>${ic('download', 18)} Preuzmi / isprintaj PDF</button><button class="btn ghost" data-close>Zatvori</button></div></div><div class="meta" style="margin-bottom:10px">Izgled kao u Relagu. Barkod je 2D (HUB3, PDF417): u bankarskoj aplikaciji se skenira i popunjava uplatu. Poziv na broj = šifra člana - godina - mjesec. <span class="proto-only">Prototip: izmišljeni IBAN, OIB i iznos.</span></div>${uplatnicaHtml(p)}`); const m = document.querySelector('.modal .sheet'); if (m) m.style.maxWidth = '900px'; };
 const gd = (dob) => SEZONA_POC - dob; // godište osobe koja na početku sezone ima `dob` godina (po godištu: siječanj–prosinac)
+const LIJ_PREGLEDI = []; // baza liječničkih pregleda: {igr, ime, dat, naziv, url, ucitao, ucitano}
+const lijValjan = (t) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getFullYear() === +m[3] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] && d <= new Date() && +m[3] >= 2000; };
+const lijNaziv = (p, dat) => `${p.ime}_${dat || 'dd.mm.gggg'}.jpg`;
+const lijZa = (p) => LIJ_PREGLEDI.filter((x) => x.igr === p.id).sort((a, b) => dKey2(b.dat).localeCompare(dKey2(a.dat)));
+const dKey2 = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
+const lijRedovi = (p, admin) => { const l = lijZa(p); return l.length ? l.map((x) => `<div class="lij-row"><div class="grow"><b>${x.dat}.</b><div class="meta">${x.naziv} · učitao/la ${x.ucitao}, ${x.ucitano}.</div></div><button class="btn ghost sm" data-lijdl="${LIJ_PREGLEDI.indexOf(x)}" aria-label="Preuzmi">${ic('download', 16)}</button></div>`).join('') : '<div class="meta">Još nije učitan nijedan pregled.</div>'; };
 const MOMCADI = [
   { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: gd(14) },
   { id: 'jun', naziv: 'U18', lige: ['Juniorska liga'], star: gd(17), mlad: null },
@@ -1045,7 +1051,7 @@ function adminProfil(p) {
     + obiteljKartica(p, 'admin').replace('pf-sec wide', 'pf-sec apf-k');
   const ost = kart('HKS i liječnički pregled', kv('HKS iskaznica', p.hks || '—') + kv('Liječnički pregled do', p.lijecnicki || '—'))
     + kart('Veličine (Ormar)', kv('Veličina majice', vl.majica || '—') + kv('Veličina noge', vl.noga || '—'))
-    + kart('Potvrde i privole', kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`) + kv('Pravila privatnosti', `prihvaćeno ${(((state.pe || {})[p.id] || {}).privatnost) || '2023'}.`) + kv('Privola za fotografije', (((state.pe || {})[p.id] || {}).fotoPrivola) === false ? 'nije dana' : (p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')), `<div class="apf-btns"><button class="btn ghost sm" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button></div>`)
+    + kart('Potvrde i privole', kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`) + kv('Pravila privatnosti', `prihvaćeno ${(((state.pe || {})[p.id] || {}).privatnost) || '2023'}.`) + kv('Privola za fotografije', (((state.pe || {})[p.id] || {}).fotoPrivola) === false ? 'nije dana' : (p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')) + `<div class="apf-sub">Liječnički pregled (učitao roditelj)</div><div class="lij-list">${lijRedovi(p, true)}</div>`, `<div class="apf-btns"><button class="btn ghost sm" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button></div>`)
     + kart('Falcoini', kv('Stanje', fc(FALCOINI[p.id] || 0)) + (p.id === IGR_ID ? FALCOIN_POVIJEST.slice(0, 8).map((t) => kv(`${t.dat} · ${t.opis}`, `${t.iznos > 0 ? '+' : ''}${fmt(t.iznos)} FLC`)).join('') : kv('Povijest', 'nema zapisa u prototipu')));
   const grpRed = grpP(p).map((e, ix) => ({ e, ix })).sort((a, b) => (a.e.do ? 1 : 0) - (b.e.do ? 1 : 0) || gKey(b.e.do || '01.01.1900').localeCompare(gKey(a.e.do || '01.01.1900')) || gKey(b.e.od).localeCompare(gKey(a.e.od)));
   const grp = kart('Trening grupe', (grpRed.length ? grpRed.map(({ e, ix }) => { const gr = GROUPS.find((x) => x.ime === e.g); return `<div class="grp-row ${e.do ? 'off' : ''}"><label class="aktiv-chk" title="Aktivna u grupi"><input type="checkbox" data-grpakt="${p.id}|${ix}" ${e.do ? '' : 'checked'}></label><div class="grow"><b>${e.g}</b><div class="meta">od ${e.od}. ${e.do ? 'do ' + e.do + '.' : '— još je aktivna'}${gr && !e.do ? ' · ' + gr.raspored : ''}</div></div>${e.do ? chip('Završeno') : chip('Aktivna', 'ok')}</div>`; }).join('') : '<div class="meta">Nije ni u jednoj trening grupi.</div>') + (p.grupe.length ? kv('Trener', (GROUPS.find((x) => x.ime === p.grupe[0]) || {}).trener || '—') : ''))
@@ -1427,11 +1433,17 @@ const SCREENS = {
         `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${pl} · uplaćeno ${dat}</div></div><b>${iznos} €</b>${clan('ok')}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
   }; },
   'roditelj-potvrde': () => ({
-    header: mHeader('Potvrde', 'Potvrda o članstvu u klubu'),
+    header: mHeader('Dokumenti', 'Potvrde, privole i liječnički pregled'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'potvrde'),
-    body: [PLAYERS[0]].map((p) => `<div class="card stack"><div class="row">${av(p)}
+    body: [PLAYERS[0]].map((p) => { const l = lijZa(p); return `<div class="card stack"><div class="row">${av(p)}
       <div class="grow"><h3>${p.ime}</h3><div class="meta">Sezona 2026./2027.</div></div></div>
-      <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF">${ic('download', 18)} Preuzmi potvrdu (PDF)</button></div>`).join(''),
+      <h4 style="margin:4px 0 0">Potvrda o članstvu</h4>
+      <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF">${ic('download', 18)} Preuzmi potvrdu (PDF)</button></div>
+    <div class="card stack"><div class="row spread"><h4 style="margin:0">Liječnički pregled</h4>${l.length ? chip('Učitan ' + l[0].dat + '.', 'ok') : chip('Nije učitan', 'warn')}</div>
+      <div class="meta">Učitaj sliku liječničkog pregleda i upiši datum kada je pregled obavljen. Datoteka se sprema kao <b>Ime Prezime_datum pregleda.jpg</b> i vidi je klub.</div>
+      <button class="btn red block" data-lijnovi="${p.id}">${ic('upload', 18)} Učitaj liječnički pregled</button>
+      ${l.length ? `<div class="lij-list">${lijRedovi(p)}</div>` : ''}</div>
+    <div class="card stack"><h4 style="margin:0">Privole</h4>${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Privola za fotografije', p.foto ? 'dopuštena' : 'dopuštena')}</div>`; }).join(''),
   }),
 
   /* ---------- POČETNA (prijava) ---------- */
@@ -1615,7 +1627,7 @@ const SCREENS = {
     body: rasporedScreen(['U14'], true, [], 'igracica'),
   }),
 };
-const RODITELJ_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'news'], ['clanarina', 'Članarina', 'wallet'], ['potvrde', 'Potvrde', 'file']];
+const RODITELJ_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'news'], ['clanarina', 'Članarina', 'wallet'], ['potvrde', 'Dokumenti', 'file']];
 /* ---------- FAN (navijač): novosti za fanove, raspored i rezultati kluba, Ormar uz plaćanje gotovinom ---------- */
 const FAN_TABS = [['pocetna', 'Početna', 'home'], ['kalendar', 'Kalendar', 'cal'], ['podrska', 'Podrži', 'heart'], ['ormar', 'Ormar', 'bag']];
 const fanIme = () => (FANOVI[0] ? FANOVI[0].ime.trim().split(/\s+/)[0] : '');  /* ime prijatelja kluba (u prototipu: zadnje registrirani) */
@@ -2121,6 +2133,7 @@ const momcadiTablica = () => pogled('klub-momcadi', { lepeza: false, samoTablica
 const FANOVI = [{ id: 1, ime: 'Ivo Matić', email: 'ivo.matic@example.com', dat: '12.11.2026.' }, { id: 2, ime: 'Baka Ruža', email: 'ruza.k@example.com', dat: '18.11.2026.' }, { id: 3, ime: 'Marko Perić', email: 'marko.peric@example.com', dat: '21.11.2026.' }];
 const BAZA = [
   ['clanovi', 'Svi članovi', ['id', 'sifra_clana', 'ime_prezime', 'aktivna', 'godina_rodenja', 'trening_grupe', 'momcadi_smije', 'roditelj', 'clanarina', 'falcoini'], () => PLAYERS.map((p) => [p.id, p.sifra, p.ime, p.neaktivna ? 'ne' : 'da', p.god, p.grupe.join(', '), smijeIgrati(p).map((m) => m.naziv).join(', '), p.roditelj, { ok: 'plaćeno', due: 'dospjela', late: 'kasni' }[p.clanarina] || p.clanarina, FALCOINI[p.id] ?? 0])],
+  ['lijecnicki', 'Liječnički pregledi', ['id', 'igracica', 'datum_pregleda', 'naziv_datoteke', 'ucitao', 'ucitano'], () => LIJ_PREGLEDI.map((x, i) => [i + 1, x.ime, x.dat + '.', x.naziv, x.ucitao, x.ucitano + '.'])],
   ['trening_grupe', 'Trening grupe', ['id', 'naziv', 'treneri', 'clanova', 'raspored'], () => GROUPS.map((g) => [g.id, g.ime, g.trener, g.cl, g.raspored])],
   ['momcadi', 'Momčadi', ['id', 'naziv', 'natjecanja', 'najstarije_godiste', 'najmlade_godiste'], () => MOMCADI.map((m) => [m.id, m.naziv, m.lige.join(', '), m.star ?? '', m.mlad ?? ''])],
   ['osoblje', 'Osoblje', ['ime_prezime', 'funkcija', 'uloga_admin', 'uloga_trener', 'trening_grupe', 'momcadi', 'status'], () => KLUB_OSOBLJE.map((o) => [o.ime, o.uloga, (o.prava || []).includes('admin') ? 'da' : 'ne', (o.prava || []).includes('trener') ? 'da' : 'ne', o.grupe.join(', '), (o.momcadi || []).map((id) => MOMCADI.find((m) => m.id === id).naziv).join(', '), o.status])],
@@ -2608,7 +2621,9 @@ document.addEventListener('change', (e) => {
   if (t.dataset && t.dataset.protlogo) citajSliku(t.files[0], (u) => { PROTIVNICI.find((k) => k.id === +t.dataset.protlogo).logo = u; render(); toastIn('Logotip spremljen'); });
   if (t.dataset && t.dataset.protnovilogo !== undefined) citajSliku(t.files[0], (u) => { state.protNoviLogo = u; const pv = $('#protPrev'); if (pv) pv.innerHTML = `<img class="prot-logo lg" src="${u}">`; });
 });
+document.addEventListener('input', (e) => { if (e.target.id === 'lijDat') { const v = e.target.value.trim(), n = $('#lijNaziv'); if (n) n.textContent = lijNaziv(PLAYERS.find((x) => x.id === +document.querySelector('[data-lijsave]').dataset.lijsave) || PLAYERS[0], /^\d{2}\.\d{2}\.\d{4}$/.test(v) ? v : ''); } });
 document.addEventListener('change', (e) => { const t = e.target, file = t.files && t.files[0]; if (!file) return;
+  if (t.id === 'lijFile') { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height); state.lijTmp = c.toDataURL('image/jpeg', 0.85); $('#lijPrev').innerHTML = `<img src="${state.lijTmp}" alt="">`; $('#lijImeF').textContent = file.name; }; im.src = r.result; }; r.readAsDataURL(file); return; }
   if (t.id === 'novFoto') novFotoObradi(file, (url, w, h) => { state.novFotoTmp = url; const p = $('#novPrev'), i = $('#novFotoInfo');
     if (p) p.innerHTML = `<img src="${url}" alt="">`; if (i) i.innerHTML = `Učitano: ${w} × ${h} px, izrezano na 1280 × 720 px (16:9).${w < 1280 || h < 720 ? ' <b style="color:var(--red)">Slika je manja od preporučene pa može biti mutna.</b>' : ''}`; });
   if (t.dataset && t.dataset.novfoto) novFotoObradi(file, (url) => { const n = NOVOSTI.find((x) => x.id === +t.dataset.novfoto); if (n) { n.foto = url; closeModal(); render(); toastIn('Fotografija objave spremljena'); } }); });
@@ -2992,6 +3007,17 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-izvdel2]')) { const br = e.target.closest('[data-izvdel2]').dataset.izvdel2; for (let k = UPLATE.length - 1; k >= 0; k--) if (String(UPLATE[k].izv) === br) UPLATE.splice(k, 1); const ix = IZVODI.findIndex((x) => String(x.br) === br); if (ix >= 0) IZVODI.splice(ix, 1); closeModal(); render(); toast(`Izvod br. ${br} je obrisan`); return; }
   const apT = e.target.closest('[data-apftab]'); if (apT) { state.apfTab = apT.dataset.apftab; render(); return; }
   const apE = e.target.closest('[data-apfedit]'); if (apE) { const [i, k] = apE.dataset.apfedit.split('|'); apfEditSheet(PLAYERS.find((x) => x.id === +i), +k); return; }
+  const lN = e.target.closest('[data-lijnovi]'); if (lN) { state.lijTmp = null; const p = PLAYERS.find((x) => x.id === +lN.dataset.lijnovi) || PLAYERS[0];
+    modal(`<h2>Liječnički pregled</h2><div class="meta" style="margin:-4px 0 12px">${p.ime}</div>
+      <div class="field"><label>Slika pregleda</label><label class="btn ghost block vid-pick" style="cursor:pointer">${ic('upload', 18)} <span id="lijImeF">Odaberi ili slikaj</span><input type="file" id="lijFile" accept="image/*" hidden></label><div id="lijPrev" class="lij-prev"></div></div>
+      <div class="field"><label>Datum pregleda (dd.mm.gggg)</label><input class="input" id="lijDat" inputmode="numeric" maxlength="10" data-maska="dat" placeholder="dd.mm.gggg" autocomplete="off"></div>
+      <div class="meta" style="margin:8px 0">Naziv datoteke: <b id="lijNaziv">${lijNaziv(p)}</b></div><div id="lijErr" class="meta" style="color:var(--red);min-height:18px"></div>
+      <div class="apf-akc"><button class="btn red block" data-lijsave="${p.id}">Spremi</button><button class="btn ghost block" data-close>Odustani</button></div>`); return; }
+  const lS = e.target.closest('[data-lijsave]'); if (lS) { const p = PLAYERS.find((x) => x.id === +lS.dataset.lijsave) || PLAYERS[0], dat = $('#lijDat').value.trim(), er = (m) => { $('#lijErr').textContent = m; };
+    if (!state.lijTmp) return er('Odaberi sliku pregleda.'); if (!lijValjan(dat)) return er('Upiši datum pregleda kao dd.mm.gggg (ne može biti u budućnosti).');
+    const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: p.roditelj, ucitano: dTxt() }; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
+    state.lijTmp = null; closeModal(); render(); toast(`Spremljeno: ${rec.naziv}`); return; }
+  const lD = e.target.closest('[data-lijdl]'); if (lD) { const x = LIJ_PREGLEDI[+lD.dataset.lijdl]; if (x) { const a2 = document.createElement('a'); a2.href = x.url; a2.download = x.naziv; a2.click(); toastIn('Preuzeto: ' + x.naziv); } return; }
   const grA = e.target.closest('[data-gradd]'); if (grA) { $('#apfGr').insertAdjacentHTML('beforeend', apfGrRed({ g: GROUPS[0].ime, od: dTxt(), do: null })); return; }
   const grD = e.target.closest('[data-grdel]'); if (grD) { grD.closest('.apf-grrow').remove(); return; }
   const apS = e.target.closest('[data-apfsave]'); if (apS) { const [i, k] = apS.dataset.apfsave.split('|'); apfSpremi(PLAYERS.find((x) => x.id === +i), +k); return; }
