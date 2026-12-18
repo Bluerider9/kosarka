@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.213'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.214'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -970,6 +970,8 @@ function profilBody(p, uloga) {
 const dTxt = (d = new Date()) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 const gKey = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
 const grpP = (p) => { if (!p.grpP) { const od = '01.09.' + ((detalji(p).od || '').match(/\d{4}/) || ['2023'])[0]; p.grpP = (p.grupe || []).map((g) => ({ g, od, do: null })); if (p.ime === 'Ana Horvat') p.grpP.unshift({ g: 'Škola košarke', od: '01.09.2022', do: '30.06.2023' }); /* prototip: Ana je prije U14 bila u školi košarke */ } return p.grpP; }; // povijest trening grupa: {g, od, do (null = još aktivna)}
+const momP = (p) => { if (!p.momP) { const g = String(SEZONA_POC); p.momP = [...new Set(igraLige(p).map((l) => ligaMomcad(l).naziv))].map((m) => ({ m, od: '01.09.' + g, do: null })); if (p.ime === 'Ana Horvat') p.momP.unshift({ m: 'U13', od: '01.09.2024', do: '30.06.2025' }); } return p.momP; }; // povijest momčadi: {m, od, do}
+const momAktivna = (p) => momP(p).filter((e) => !e.do).map((e) => e.m);
 const grpSync = (p) => { p.grupe = GROUPS.map((x) => x.ime).filter((n) => grpP(p).some((e) => e.g === n && !e.do)); };
 const grpZatvori = (p, ime, dat) => grpP(p).forEach((e) => { if (e.g === ime && !e.do) e.do = dat; });
 const grpDodaj = (p, ime, dat) => { if (!grpP(p).some((e) => e.g === ime && !e.do)) grpP(p).push({ g: ime, od: dat, do: null }); };
@@ -981,10 +983,12 @@ const APF_POLJA = (p) => {
     { naslov: 'Veličine (Ormar)', izbor: true },
     { naslov: 'Potvrde i privole', polja: [['privatnost', 'Pravila privatnosti prihvaćena (godina)', pe.privatnost || '2023', 'god']], privola: true },
     { naslov: 'Trening grupe', grupe: true },
-    { naslov: 'Natjecateljske grupe (momčadi)', polja: [['hks', 'Broj HKS iskaznice', p.hks || ''], ['lijecnicki', 'Liječnički pregled vrijedi do (dd.mm.gggg)', p.lijecnicki || '', 'dat']], nota: 'Kategorija i „Smije igrati“ računaju se iz godišta, a „Igra za“ iz učitanog popisa natjecanja.' }
+    { naslov: 'Natjecateljske grupe (momčadi)', momcadi: true },
+    { naslov: 'HKS i liječnički pregled', polja: [['hks', 'Broj HKS iskaznice', p.hks || ''], ['lijecnicki', 'Liječnički pregled vrijedi do (dd.mm.gggg)', p.lijecnicki || '', 'dat']] },
   ];
 };
 const apfGrRed = (e) => `<div class="apf-grrow"><select class="input g">${GROUPS.map((x) => `<option ${x.ime === e.g ? 'selected' : ''}>${x.ime}</option>`).join('')}</select><input class="input od" value="${e.od || ''}" inputmode="numeric" maxlength="10" data-maska="dat" placeholder="dd.mm.gggg" autocomplete="off"><input class="input do" value="${e.do || ''}" inputmode="numeric" maxlength="10" data-maska="dat" placeholder="još aktivna" autocomplete="off"><button type="button" class="apf-grdel" data-grdel aria-label="Ukloni redak">${ic('trash', 16)}</button></div>`;
+const apfMomRed = (e) => `<div class="apf-grrow"><select class="input g">${MOMCADI.map((x) => `<option ${x.naziv === e.m ? 'selected' : ''}>${x.naziv}</option>`).join('')}</select><input class="input od" value="${e.od || ''}" inputmode="numeric" maxlength="10" data-maska="dat" placeholder="dd.mm.gggg" autocomplete="off"><input class="input do" value="${e.do || ''}" inputmode="numeric" maxlength="10" data-maska="dat" placeholder="još aktivna" autocomplete="off"><button type="button" class="apf-grdel" data-grdel aria-label="Ukloni redak">${ic('trash', 16)}</button></div>`;
 function apfEditSheet(p, k) {
   const f = APF_POLJA(p)[k], vl = velOd(p), pe = (state.pe && state.pe[p.id]) || {};
   let tijelo = '';
@@ -992,6 +996,7 @@ function apfEditSheet(p, k) {
   if (f.izbor) tijelo += `<label class="vel-row"><span>Veličina majice</span><select id="apf_majica"><option value="">Nije upisana</option>${MAJICE.map((m) => `<option ${m === vl.majica ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
     <label class="vel-row"><span>Veličina noge</span><select id="apf_noga"><option value="">Nije upisana</option>${NOGE.map((m) => `<option ${m === vl.noga ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`;
   if (f.privola) tijelo += `<label class="row" style="gap:10px;margin:6px 0 10px"><input type="checkbox" id="apf_foto" ${pe.fotoPrivola === false ? '' : 'checked'}> <span>Privola za objavu fotografija i videa</span></label>`;
+  if (f.momcadi) tijelo += `<div class="meta" style="margin-bottom:10px">Svaka momčad za koju je članica nastupala ima svoj redak. Prazno polje „Do“ znači da još nastupa. Kategorija i „Smije igrati“ računaju se iz godišta, a „Igra za“ iz učitanog popisa natjecanja.</div><div class="apf-grh"><span>Momčad</span><span>Od</span><span>Do</span><span></span></div><div id="apfGr">${momP(p).slice().sort((a, b) => gKey(a.od).localeCompare(gKey(b.od))).map(apfMomRed).join('')}</div><button type="button" class="btn ghost sm" data-gradd="mom" style="margin:8px 0 4px">+ Dodaj momčad</button>`;
   if (f.grupe) { tijelo += `<div class="meta" style="margin-bottom:10px">Svaka grupa u kojoj je članica bila ima svoj redak. Prazno polje „Do“ znači da je još aktivna. Za prebacivanje iz grupe u grupu upiši datum završetka stare i dodaj novu.</div><div class="apf-grh"><span>Grupa</span><span>Od</span><span>Do</span><span></span></div><div id="apfGr">${grpP(p).slice().sort((a, b) => gKey(a.od).localeCompare(gKey(b.od))).map(apfGrRed).join('')}</div><button type="button" class="btn ghost sm" data-gradd style="margin:8px 0 4px">+ Dodaj grupu</button>`; }
   modal(`<h2>${f.naslov}</h2><div class="meta" style="margin-top:-4px;margin-bottom:10px">${p.ime}</div>${tijelo}${f.nota ? `<div class="meta" style="margin:6px 0 10px">${f.nota}</div>` : ''}<div id="apfErr" class="meta" style="color:#C04848;min-height:18px"></div>
     <div class="apf-akc"><button class="btn red block" data-apfsave="${p.id}|${k}">Spremi</button><button class="btn ghost block" data-close>Odustani</button></div>`);
@@ -1021,13 +1026,17 @@ function apfSpremi(p, k) {
     for (const n of GROUPS.map((x) => x.ime)) { if (red.filter((e) => e.g === n && !e.do).length > 1) return err(`Grupa ${n} ima više aktivnih redaka.`); }
     if (!red.some((e) => !e.do) && !p.neaktivna) return err('Aktivna članica mora biti barem u jednoj trening grupi (jedan redak bez datuma „Do“).');
     p.grpP = red; grpSync(p); }
-  else if (k === 5) { if (v('lijecnicki') && !dOk(v('lijecnicki'))) return err('Datum upiši kao dd.mm.gggg.'); p.hks = v('hks') || undefined; p.lijecnicki = v('lijecnicki') || undefined; }
+  else if (k === 5) { const red = [...document.querySelectorAll('#apfGr .apf-grrow')].map((r) => ({ m: r.querySelector('.g').value, od: r.querySelector('.od').value.trim(), do: r.querySelector('.do').value.trim() || null }));
+    for (const e of red) { if (!dOk(e.od)) return err(`Momčad ${e.m}: „Od“ upiši kao dd.mm.gggg.`); if (e.do && !dOk(e.do)) return err(`Momčad ${e.m}: „Do“ upiši kao dd.mm.gggg ili ostavi prazno.`); if (e.do && gKey(e.do) < gKey(e.od)) return err(`Momčad ${e.m}: završetak ne može biti prije početka.`); }
+    for (const x of MOMCADI) { if (red.filter((e) => e.m === x.naziv && !e.do).length > 1) return err(`Momčad ${x.naziv} ima više aktivnih redaka.`); }
+    p.momP = red; }
+  else if (k === 6) { if (v('lijecnicki') && !dOk(v('lijecnicki'))) return err('Datum upiši kao dd.mm.gggg.'); p.hks = v('hks') || undefined; p.lijecnicki = v('lijecnicki') || undefined; }
   closeModal(); render(); toast(`Spremljeno: ${f.naslov}`); return true;
 }
 /* ---------- admin profil igračice (posebna stranica, 18.12.) ---------- */
 function adminProfil(p) {
   const d = detalji(p), vl = velOd(p), dug = clDug(p), nat = smijeIgrati(p), igra = igraLige(p), skola = p.grupe.includes('Škola košarke');
-  const EDIT_K = ['Osobni podaci', 'Roditelj / kontakt', 'Veličine (Ormar)', 'Potvrde i privole', 'Trening grupe', 'Natjecateljske grupe (momčadi)'];
+  const EDIT_K = ['Osobni podaci', 'Roditelj / kontakt', 'Veličine (Ormar)', 'Potvrde i privole', 'Trening grupe', 'Natjecateljske grupe (momčadi)', 'HKS i liječnički pregled'];
   const kart = (naslov, tijelo, extra = '') => `<div class="card pf-sec apf-k${naslov === 'Povijest uplata' ? ' apf-wide' : ''}">${EDIT_K.includes(naslov) ? `<button type="button" class="apf-ed" aria-label="Uredi" data-apfedit="${p.id}|${EDIT_K.indexOf(naslov)}">${ic('edit', 16)}</button>` : ''}<h4>${naslov}</h4>${tijelo}${extra}</div>`;
   const clanTxt = p.clanarina === 'ok' ? 'Plaćeno' : p.clanarina === 'late' ? 'Kasni' : 'Čeka uplatu';
   const hero = `<a class="link back pf-back" data-go="admin-clanovi">← Aktivni članovi</a>
@@ -1038,12 +1047,14 @@ function adminProfil(p) {
   const osn = kart('Osobni podaci', kv('Datum rođenja', d.rod) + kv('Adresa', d.adresa) + kv('OIB', d.oib) + kv('Šifra člana', p.sifra) + kv('Članica od', d.od))
     + kart('Roditelj / kontakt', kv('Ime', p.roditelj) + kv('Mobitel', d.mob) + kv('E-mail', d.email))
     + obiteljKartica(p, 'admin').replace('pf-sec wide', 'pf-sec apf-k');
-  const ost = kart('Veličine (Ormar)', kv('Veličina majice', vl.majica || '—') + kv('Veličina noge', vl.noga || '—'))
+  const ost = kart('HKS i liječnički pregled', kv('HKS iskaznica', p.hks || '—') + kv('Liječnički pregled do', p.lijecnicki || '—'))
+    + kart('Veličine (Ormar)', kv('Veličina majice', vl.majica || '—') + kv('Veličina noge', vl.noga || '—'))
     + kart('Potvrde i privole', kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`) + kv('Pravila privatnosti', `prihvaćeno ${(((state.pe || {})[p.id] || {}).privatnost) || '2023'}.`) + kv('Privola za fotografije', (((state.pe || {})[p.id] || {}).fotoPrivola) === false ? 'nije dana' : (p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')), `<div class="apf-btns"><button class="btn ghost sm" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button></div>`)
     + kart('Falcoini', kv('Stanje', fc(FALCOINI[p.id] || 0)) + (p.id === IGR_ID ? FALCOIN_POVIJEST.slice(0, 8).map((t) => kv(`${t.dat} · ${t.opis}`, `${t.iznos > 0 ? '+' : ''}${fmt(t.iznos)} FLC`)).join('') : kv('Povijest', 'nema zapisa u prototipu')));
   const grpRed = grpP(p).map((e, ix) => ({ e, ix })).sort((a, b) => (a.e.do ? 1 : 0) - (b.e.do ? 1 : 0) || gKey(b.e.do || '01.01.1900').localeCompare(gKey(a.e.do || '01.01.1900')) || gKey(b.e.od).localeCompare(gKey(a.e.od)));
+  const momRed = momP(p).map((e, ix) => ({ e, ix })).sort((a, b) => (a.e.do ? 1 : 0) - (b.e.do ? 1 : 0) || gKey(b.e.do || '01.01.1900').localeCompare(gKey(a.e.do || '01.01.1900')) || gKey(b.e.od).localeCompare(gKey(a.e.od)));
   const grp = kart('Trening grupe', (grpRed.length ? grpRed.map(({ e, ix }) => { const gr = GROUPS.find((x) => x.ime === e.g); return `<div class="grp-row ${e.do ? 'off' : ''}"><label class="aktiv-chk" title="Aktivna u grupi"><input type="checkbox" data-grpakt="${p.id}|${ix}" ${e.do ? '' : 'checked'}></label><div class="grow"><b>${e.g}</b><div class="meta">od ${e.od}. ${e.do ? 'do ' + e.do + '.' : '— još je aktivna'}${gr && !e.do ? ' · ' + gr.raspored : ''}</div></div>${e.do ? chip('Završeno') : chip('Aktivna', 'ok')}</div>`; }).join('') : '<div class="meta">Nije ni u jednoj trening grupi.</div>') + (p.grupe.length ? kv('Trener', (GROUPS.find((x) => x.ime === p.grupe[0]) || {}).trener || '—') : ''))
-    + kart('Natjecateljske grupe (momčadi)', skola ? kv('Utakmice', 'škola košarke: bez natjecanja') : kv('Kategorija po godištu', kategorija(p)) + kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') + kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—') + kv('HKS iskaznica', p.hks || '—') + kv('Liječnički pregled do', p.lijecnicki || '—'));
+    + kart('Natjecateljske grupe (momčadi)', skola && !momP(p).length ? kv('Utakmice', 'škola košarke: bez natjecanja') : kv('Kategorija po godištu', kategorija(p)) + kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') + kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—') + `<div class="apf-sub">Povijest momčadi</div>` + (momRed.length ? momRed.map(({ e, ix }) => `<div class="grp-row ${e.do ? 'off' : ''}"><label class="aktiv-chk" title="Još nastupa za momčad"><input type="checkbox" data-momakt="${p.id}|${ix}" ${e.do ? '' : 'checked'}></label><div class="grow"><b>${e.m}</b><div class="meta">od ${e.od}. ${e.do ? 'do ' + e.do + '.' : '— još nastupa'}</div></div>${e.do ? chip('Završeno') : chip('Aktivna', 'ok')}</div>`).join('') : '<div class="meta">Nije nastupala ni za jednu momčad.</div>'));
   const cl = kart('Članarina', kv('Status', clan(p.clanarina)) + kv('Stanje dugovanja', dug > 0 ? `<span class="apf-dug">${fmt(dug)} €</span>` : '0,00 €') + kv('Zadnja uplata', d.zadnjaUplata)
       + `<div class="apf-kock">${clKockeZagl()}${clKocke(p)}</div>`, `<div class="apf-btns"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></div>`)
     + kart('Povijest uplata', (() => { const u = UPLATE.filter((x) => x.clan === p.ime && x.st === 'ok'); return u.length ? u.slice().reverse().map((x) => kv(`${x.opis.replace(/ - .*/, '')} · ${x.platitelj.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase())} · uplaćeno ${x.dat}2026.`, `<span class="apf-plus">${fmt(x.iznos)} €</span>`)).join('') : kv('Uplate', 'nema uplata u prototipu'); })());
@@ -2586,6 +2597,7 @@ document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset)
       render();
       potv('Članica je opet aktivna', [[0, 'Nije ni u jednoj trening grupi: dodijeli joj grupu (olovka u kartici Trening grupe, tab Grupe).'], p.clanarina === 'late' ? [0, 'Dug ostaje u Dugovanjima dok se ne podmiri.'] : [1, 'Članarina se može izraditi u Izradi članarina (već je označena).']], `<button class="btn ghost block" data-apfedit="${p.id}|4" style="margin-bottom:10px">Dodijeli trening grupu</button>`); }
     } return; }
+  if (t.dataset.momakt !== undefined) { const [id, ix] = t.dataset.momakt.split('|').map(Number), p = PLAYERS.find((x) => x.id === id), e = p && momP(p)[ix]; if (e) { const dat = dTxt(); if (t.checked) { if (e.do) momP(p).push({ m: e.m, od: dat, do: null }); } else if (!e.do) e.do = dat; render(); toastIn(t.checked ? `${p.ime}: opet nastupa za ${e.m} od ${dat}.` : `${p.ime}: momčad ${e.m} završena ${dat}.`); } return; }
   if (t.dataset.grpakt !== undefined) { const [id, ix] = t.dataset.grpakt.split('|').map(Number), p = PLAYERS.find((x) => x.id === id), e = p && grpP(p)[ix]; if (e) { const dat = dTxt(); if (t.checked) { if (e.do) grpDodaj(p, e.g, dat); } else if (!e.do) e.do = dat; grpSync(p); render(); toastIn(t.checked ? `${p.ime}: opet u grupi ${e.g} od ${dat}.` : `${p.ime}: grupa ${e.g} završena ${dat}.`); } return; }
   if (t.dataset.pogsort !== undefined) { state.pog[t.dataset.pogsort].sort = t.value; render(); }
   if (t.dataset.pogrup !== undefined) { state.pog[t.dataset.pogrup].grupa = t.value; render(); }
@@ -2986,7 +2998,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-izvdel2]')) { const br = e.target.closest('[data-izvdel2]').dataset.izvdel2; for (let k = UPLATE.length - 1; k >= 0; k--) if (String(UPLATE[k].izv) === br) UPLATE.splice(k, 1); const ix = IZVODI.findIndex((x) => String(x.br) === br); if (ix >= 0) IZVODI.splice(ix, 1); closeModal(); render(); toast(`Izvod br. ${br} je obrisan`); return; }
   const apT = e.target.closest('[data-apftab]'); if (apT) { state.apfTab = apT.dataset.apftab; render(); return; }
   const apE = e.target.closest('[data-apfedit]'); if (apE) { const [i, k] = apE.dataset.apfedit.split('|'); apfEditSheet(PLAYERS.find((x) => x.id === +i), +k); return; }
-  const grA = e.target.closest('[data-gradd]'); if (grA) { $('#apfGr').insertAdjacentHTML('beforeend', apfGrRed({ g: GROUPS[0].ime, od: dTxt(), do: null })); return; }
+  const grA = e.target.closest('[data-gradd]'); if (grA) { $('#apfGr').insertAdjacentHTML('beforeend', grA.dataset.gradd === 'mom' ? apfMomRed({ m: MOMCADI[0].naziv, od: dTxt(), do: null }) : apfGrRed({ g: GROUPS[0].ime, od: dTxt(), do: null })); return; }
   const grD = e.target.closest('[data-grdel]'); if (grD) { grD.closest('.apf-grrow').remove(); return; }
   const apS = e.target.closest('[data-apfsave]'); if (apS) { const [i, k] = apS.dataset.apfsave.split('|'); apfSpremi(PLAYERS.find((x) => x.id === +i), +k); return; }
   const cF = e.target.closest('[data-clf]'); if (cF) { state.clF = cF.dataset.clf; render(); return; }
