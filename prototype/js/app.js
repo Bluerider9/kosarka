@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.243'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.244'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -785,7 +785,7 @@ const GR_IZNOS_ZAD = { 'U12': 55, 'U14': 55, 'U16': 55, 'SEN': 0, 'Škola košar
 const grIznosMap = () => (state.grIznos = state.grIznos || { ...GR_IZNOS_ZAD });
 const grIznos = (g) => { const m = grIznosMap(); const k = Object.keys(m).find((x) => (g || '').startsWith(x)); return k ? m[k] : CLAN_IZNOS; };
 const sibGratis = (p) => { if (!p.roditelj || p.roditelj === '—' || p.neaktivna) return false; const br = PLAYERS.filter((x) => x.roditelj === p.roditelj && !x.neaktivna).sort((x, y) => x.id - y.id); const ix = br.findIndex((x) => x.id === p.id); return ix >= 2 && (ix + 1) % 3 === 0; }; // svako treće dijete istog roditelja je besplatno
-const uplIznosP = (p) => (state.uplIznos || {})[p.id] ?? (sibGratis(p) ? 0 : Math.max(...p.grupe.map(grIznos)));
+const uplIznosP = (p) => (state.uplIznos || {})[p.id] ?? (sibGratis(p) ? 0 : grIznos(p.grupe[0]));
 const uplPodaci = (p, iznos) => ({ platitelj: platiteljTxt(p), iznos, model: 'HR00', poziv: `${p.sifra}-${UPL_MJ.god}-${String(UPL_MJ.mj).padStart(2, '0')}`, opis: `Članarina za ${UPL_MJ.naziv}  Dospijeće: ${UPL_MJ.rok}` });
 const hub3 = (u) => ['HRVHUB30', 'EUR', String(Math.round(u.iznos * 100)).padStart(15, '0'), u.platitelj, '', '', KLUB_PODACI.naziv, KLUB_PODACI.adresa, KLUB_PODACI.grad, KLUB_PODACI.iban, u.model, u.poziv, 'OTHR', u.opis, ''].join('\n');
 const uplBarkod = (u) => { try { return window.bwipjs.toSVG({ bcid: 'pdf417', text: hub3(u), eclevel: 4, columns: 9, rowmult: 5, scale: 2 }); } catch (e) { return '<small>Barkod nije dostupan</small>'; } };
