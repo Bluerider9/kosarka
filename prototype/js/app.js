@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.250'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.251'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -325,16 +325,6 @@ function dugovanjeMail(p) {
     <p>${T.uvod}</p>
     ${blok}
     <p>${T.kraj}</p>
-    <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
-    <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
-}
-function uplJavMail(p, tko, datum, rok) {
-  const ime1 = p.ime.split(' ')[0];
-  return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
-    <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Uplata članarine je javljena – ${ime1}</div>
-    <h2>💶 Uplata članarine je javljena 💶</h2>
-    <p><b>${tko}</b> je ${datum} javio/la uplatu članarine za <b>${p.ime}</b> (${UPL_MJ.naziv} ${UPL_MJ.god}.).</p>
-    <p style="background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;text-align:left"><b>Molimo ne uplaćujte ponovno.</b> Uplatu potvrđuje izvod banke. Ako ne stigne do ${rok}, uplatnica se vraća među neplaćene i javit ćemo vam.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
@@ -2148,7 +2138,6 @@ const MAIL_IGR = { ...MAIL_PRIM, tip: 'igr', email: 'tia.loncar@example.com' };
 const MAIL_PREDLOSCI = [
   { sk: 'Članarina', naziv: 'Uplatnica za članarinu', kada: 'Kad admin pošalje uplatnice za mjesec (jedan mail po djetetu, PDF u privitku)', tko: 'Roditelji', ured: 'nova', fn: () => uplatnicaMail(PLAYERS[0]) },
   { sk: 'Članarina', naziv: 'Neplaćena članarina (dugovanje)', kada: '25. u mjesecu ili ručno iz Dugovanja: jedan mail s popisom neplaćenih mjeseci i uplatnicom za svaki', tko: 'Roditelji', ured: 'dug', fn: () => dugovanjeMail(PLAYERS.find((p) => p.clanarina === 'late') || PLAYERS[0]) },
-  { sk: 'Članarina', naziv: 'Uplata članarine je javljena', kada: 'Kad jedan roditelj javi uplatu (Uplatio/la sam): drugi roditelj dobiva mail da ne uplaćuje ponovno', tko: 'Drugi roditelj', fn: () => uplJavMail(PLAYERS[0], 'Tomislav Horvat', '18.12.2026.', '25.12.2026.') },
   { sk: 'Članarina', naziv: 'Uplata nije zaprimljena', kada: 'Javljena uplata nije stigla na izvod u 7 dana: uplatnica se vraća u neplaćeno', tko: 'Roditelji', fn: () => uplNezMail(PLAYERS[0], 'Marija Horvat', '11.12.2026.') },
   { sk: 'Registracija roditelja', naziv: 'Zaprimili smo prijavu', kada: 'Odmah nakon slanja javnog obrasca', tko: 'Roditelj', fn: () => primljenoMail(MAIL_PRIM) },
   { sk: 'Registracija roditelja', naziv: 'Prijava je potvrđena', kada: 'Admin potvrdi prijavu (novi roditelj); link vrijedi 7 dana', tko: 'Roditelj', fn: () => mailPreview(MAIL_PRIM) },
@@ -3183,7 +3172,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-ormtab]')) { state.ormTab = e.target.closest('[data-ormtab]').dataset.ormtab; render(); return; }
   if (e.target.closest('[data-uplav]')) { const id = +e.target.closest('[data-uplav]').dataset.uplav, kd = PLAYERS.find((x) => x.id === id), ime = kd.ime.split(' ')[0], tko = state.uplKoJ || 'Marija Horvat'; modal(`<h3 style="margin:0 0 8px">Javi uplatu</h3><div class="meta" style="margin-bottom:12px">Potvrđuješ da je članarina za ${UPL_MJ.naziv} (${ime}) uplaćena. Drugi roditelj odmah vidi da je uplata javljena i ne može je platiti ponovno. Uplata se potvrđuje kad stigne na izvod banke; ako ne stigne u ${UPL_JAV_DANA} dana, vraća se u neplaćeno.</div><div class="row" style="gap:8px"><button class="btn red grow" data-uplav2="${id}">Da, uplatio/la sam</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
   if (e.target.closest('[data-uplav2]')) { const id = +e.target.closest('[data-uplav2]').dataset.uplav2, kd = PLAYERS.find((x) => x.id === id), ime = kd.ime.split(' ')[0], tko = state.uplKoJ || 'Marija Horvat', d = new Date(), r = new Date(d.getTime() + UPL_JAV_DANA * 864e5); state.uplJav = state.uplJav || {}; state.uplJav[id] = { tko, datum: fmtD(d), rok: fmtD(r), istek: false };
-    if (tko !== 'Marija Horvat') notify('roditelj', 'Uplata članarine je javljena', `${tko} je javio uplatu članarine za ${ime} (${UPL_MJ.naziv}). Ne uplaćuj ponovno.`); closeModal(); render(); toastIn(tko === 'Marija Horvat' ? 'Uplata javljena. Drugi roditelj je obaviješten (aplikacija + e-mail), a admin je vidi u Pregledu članarina.' : 'Uplatu je javio drugi roditelj'); return; }
+    if (tko !== 'Marija Horvat') notify('roditelj', 'Uplata članarine je javljena', `${tko} je javio uplatu članarine za ${ime} (${UPL_MJ.naziv}). Ne uplaćuj ponovno.`); closeModal(); render(); toastIn(tko === 'Marija Horvat' ? 'Uplata javljena. Drugi roditelj je obaviješten u aplikaciji, a admin je vidi u Pregledu članarina.' : 'Uplatu je javio drugi roditelj'); return; }
   if (e.target.closest('[data-uplkoj]')) { state.uplKoJ = state.uplKoJ === 'Tomislav Horvat' ? 'Marija Horvat' : 'Tomislav Horvat'; if (state.uplJav) state.uplJav = {}; render(); return; }
   if (e.target.closest('[data-uplistek]')) { const id = +e.target.closest('[data-uplistek]').dataset.uplistek, j = uplJav(id), kd = PLAYERS.find((x) => x.id === id); if (!j) return; j.istek = true; notify('roditelj', 'Uplata nije zaprimljena', `Uplata članarine za ${kd.ime.split(' ')[0]} (${UPL_MJ.naziv}) koju je javio/la ${j.tko} ${j.datum} nije stigla na izvod u ${UPL_JAV_DANA} dana. Uplatnica je ponovno otvorena; ako je uplaćeno, javi se klubu.`); notify('admin', 'Uplata nije zaprimljena', `${kd.ime}: roditelj je javio uplatu ${j.datum}, ali nije stigla na izvod u ${UPL_JAV_DANA} dana.`); render(); toastIn('Obavijest i e-mail "Uplata nije zaprimljena" poslani roditeljima'); return; }
   if (e.target.closest('[data-uplpl]')) { const d = rodDjeca(), p = d.find((x) => x.id === state.clDijete) || d[0]; state.uplPl = state.uplPl || {}; state.uplPl[p.id] = !state.uplPl[p.id]; render(); return; }
