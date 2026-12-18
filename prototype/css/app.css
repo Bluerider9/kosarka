@@ -1710,3 +1710,4 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .apf-k{position:relative}.apf-ed{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:#E8EAF3;color:var(--navy);display:grid;place-items:center;cursor:pointer}.apf-ed:hover{background:var(--navy);color:#fff}
 
 .apf-akc{display:flex;flex-direction:column;gap:10px;margin-top:18px}.apf-akc .btn{margin:0}
+.apf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-bottom:6px}.apf-grid .field{margin:0;gap:7px}.apf-grid .apf-w{grid-column:1/-1}.apf-grid .input{width:100%;box-sizing:border-box}

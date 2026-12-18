@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.205'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.206'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -970,7 +970,7 @@ function profilBody(p, uloga) {
 const APF_POLJA = (p) => {
   const d = detalji(p), vl = velOd(p), pe = (state.pe && state.pe[p.id]) || {};
   return [
-    { naslov: 'Osobni podaci', polja: [['rod', 'Datum rođenja (dd.mm.gggg)', d.rod.replace(/\.$/, ''), 'dat'], ['adresa', 'Adresa', d.adresa], ['oib', 'OIB', d.oib, 'oib'], ['od', 'Članica od (godina)', d.od.replace(/\.$/, ''), 'god']], nota: `Šifra člana (${p.sifra}) se ne mijenja.` },
+    { naslov: 'Osobni podaci', polja: [['sifra', 'Šifra člana', p.sifra, 'sif'], ['od', 'Članica od (godina)', d.od.replace(/\.$/, ''), 'god'], ['rod', 'Datum rođenja', d.rod.replace(/\.$/, ''), 'dat'], ['oib', 'OIB', d.oib, 'oib'], ['adresa', 'Adresa', d.adresa]], nota: 'Šifra ima 7 znamenki (godina sezone upisa + redni broj) i mora biti jedinstvena. Mijenja se samo iznimno: poziv na broj na uplatnicama prati novu šifru.' },
     { naslov: 'Roditelj / kontakt', polja: [['roditelj', 'Ime i prezime roditelja', p.roditelj], ['mob', 'Mobitel', d.mob], ['email', 'E-mail', d.email, 'mail']] },
     { naslov: 'Veličine (Ormar)', izbor: true },
     { naslov: 'Potvrde i privole', polja: [['privatnost', 'Pravila privatnosti prihvaćena (godina)', pe.privatnost || '2023', 'god']], privola: true },
@@ -981,7 +981,7 @@ const APF_POLJA = (p) => {
 function apfEditSheet(p, k) {
   const f = APF_POLJA(p)[k], vl = velOd(p), pe = (state.pe && state.pe[p.id]) || {};
   let tijelo = '';
-  if (f.polja) tijelo += f.polja.map(([n, l, v, t]) => `<div class="field"><label>${l}</label><input class="input" id="apf_${n}" value="${String(v).replace(/"/g, '&quot;')}" ${t === 'dat' ? 'inputmode="numeric" maxlength="10" data-maska="dat" placeholder="dd.mm.gggg"' : ''} ${t === 'oib' || t === 'god' ? 'inputmode="numeric"' : ''} autocomplete="off"></div>`).join('');
+  if (f.polja) tijelo += '<div class="apf-grid">' + f.polja.map(([n, l, v, t]) => `<div class="field ${['adresa', 'roditelj', 'email', 'hks', 'lijecnicki', 'privatnost'].includes(n) || (f.polja.length % 2 && n === f.polja[f.polja.length - 1][0]) ? 'apf-w' : ''}"><label>${l}</label><input class="input" id="apf_${n}" value="${String(v).replace(/"/g, '&quot;')}" ${t === 'dat' ? 'inputmode="numeric" maxlength="10" data-maska="dat" placeholder="dd.mm.gggg"' : ''} ${t === 'oib' || t === 'god' || t === 'sif' ? 'inputmode="numeric"' : ''} ${t === 'sif' ? 'maxlength="7"' : ''} autocomplete="off"></div>`).join('') + '</div>';
   if (f.izbor) tijelo += `<label class="vel-row"><span>Veličina majice</span><select id="apf_majica"><option value="">Nije upisana</option>${MAJICE.map((m) => `<option ${m === vl.majica ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
     <label class="vel-row"><span>Veličina noge</span><select id="apf_noga"><option value="">Nije upisana</option>${NOGE.map((m) => `<option ${m === vl.noga ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`;
   if (f.privola) tijelo += `<label class="row" style="gap:10px;margin:6px 0 10px"><input type="checkbox" id="apf_foto" ${pe.fotoPrivola === false ? '' : 'checked'}> <span>Privola za objavu fotografija i videa</span></label>`;
@@ -994,11 +994,15 @@ function apfSpremi(p, k) {
   const pe = (state.pe = state.pe || {})[p.id] = (state.pe[p.id] || {});
   const dOk = (x) => /^\d{2}\.\d{2}\.\d{4}$/.test(x);
   if (k === 0) {
+    if (!/^\d{7}$/.test(v('sifra'))) return err('Šifra mora imati 7 znamenki.');
+    const dup = PLAYERS.find((x) => x.id !== p.id && x.sifra === v('sifra'));
+    if (dup) return err(`Šifra ${v('sifra')} već pripada članici ${dup.ime}. Šifra mora biti jedinstvena.`);
+    if (v('sifra') !== p.sifra && PRIJAVE_SIFRE.includes(v('sifra'))) return err(`Šifra ${v('sifra')} već je dodijeljena novoj prijavi.`);
     if (!dOk(v('rod'))) return err('Datum rođenja upiši kao dd.mm.gggg.');
     if (!/^\d{11}$/.test(v('oib'))) return err('OIB mora imati 11 znamenki.');
     if (!/^\d{4}$/.test(v('od'))) return err('Godinu upiši s 4 znamenke.');
     if (!v('adresa')) return err('Upiši adresu.');
-    p.god = +v('rod').slice(6); Object.assign(pe, { rod: v('rod') + '.', oib: v('oib'), adresa: v('adresa'), od: v('od') + '.' });
+    p.sifra = v('sifra'); p.god = +v('rod').slice(6); Object.assign(pe, { rod: v('rod') + '.', oib: v('oib'), adresa: v('adresa'), od: v('od') + '.' });
   } else if (k === 1) {
     if (!v('roditelj')) return err('Upiši ime roditelja.');
     if (!/^\S+@\S+\.\S+$/.test(v('email'))) return err('E-mail nije ispravan.');
