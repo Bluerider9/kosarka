@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.226'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.227'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -514,6 +514,7 @@ const notifCilj = (n, ul = uloga()) => {
   if (n.novost) { const r0 = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (r0) return `${r0}-novosti`; }
   const t = `${n.naslov} ${n.tekst}`.toLowerCase(), r = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (!r) return null;
   if (/^(nova novost|nova anketa|novi rezultat)/.test(n.naslov.toLowerCase())) return `${r}-novosti`;
+  if (/ispričnic/.test(t)) return r === 'roditelj' ? 'roditelj-potvrde' : null;
   if (/liječnič/.test(t)) return r === 'roditelj' ? 'roditelj-potvrde' : null;
   if (/falcoin|izazov|milestone|rad nije|narudžb/.test(t)) return r === 'igracica' ? 'igracica-falcoini' : r === 'trener' ? 'trener-danas' : 'roditelj-pocetna';
   if (/rezultat|novost|anket/.test(t)) return `${r}-novosti`;
@@ -895,23 +896,28 @@ const dokEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 const dokAkuz = (t) => String(t).split(/(\s+|-)/).map((r) => (/^[A-ZČĆŽŠĐa-zčćžšđ]+a$/.test(r) ? r.slice(0, -1) + 'u' : r)).join(''); // Dorotea Brkičić → Doroteu Brkičić (provjeriti ručno, polje je uredljivo)
 const dokDat = (t) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec((t || '').trim()); if (!m) return null; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? d : null; };
 const dokDatTxt = (d, gen) => `${gen ? DOK_DANI_GEN[d.getDay()] : DOK_DANI_ACC[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}. ${DOK_MJ_GEN[d.getMonth()]} ${d.getFullYear()}.`;
-const dokDef = () => { const p = PLAYERS.find((x) => !x.neaktivna) || PLAYERS[0]; return { tip: 'ispricnica', igr: p ? String(p.id) : '', ime: p ? dokAkuz(p.ime) : '', dat: dTxt(new Date()), dat2: '', razlog: DOK_RAZLOZI[0] }; };
+const dokDef = () => ({ tip: 'ispricnica', igr: '', q: '', ime: '', dat: dTxt(new Date()), dat2: '', razlog: DOK_RAZLOZI[0] });
+const DOK_DANA = 7; // poslani dokument ostaje u roditeljevim Dokumentima 7 dana
+const DOK_POSLANI = []; // {id, igr, ime, naziv, tijelo, poslano (ms)}
+const dokOstalo = (x) => Math.ceil((x.poslano + DOK_DANA * 864e5 - Date.now()) / 864e5);
+const dokNorm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const dokRez = (q) => { const k = dokNorm(q).trim().split(/\s+/).filter(Boolean); if (!k.length) return ''; const r = PLAYERS.filter((p) => !p.neaktivna && k.every((w) => dokNorm(p.ime).includes(w))).slice(0, 6); return r.length ? r.map((p) => `<button type="button" class="dok-rez-i" data-dokigr="${p.id}">${av(p)}<span>${p.ime}</span><span class="meta">${(p.grupe || []).join(', ')}</span></button>`).join('') : '<div class="meta" style="padding:8px 10px">Nema članice s tim imenom.</div>'; };
 const ispricnicaTijelo = (d) => {
   const a = dokDat(d.dat), b = dokDat(d.dat2);
   const kada = !a ? '[datum]' : b && b > a ? `od ${dokDatTxt(a, true)} do ${dokDatTxt(b, true)}` : `u ${dokDatTxt(a, false)}`;
   return `<div class="dok-naslov">ISPRIČNICA</div><p class="dok-p">Kojom želimo ispričati vašu učenicu ${dokEsc(d.ime || '[ime i prezime]')} za izostanak sa nastave ${kada} zbog ${dokEsc(d.razlog || '[razlog]')}.</p><p class="dok-p">&nbsp;</p><p class="dok-p">Unaprijed Vam zahvaljujemo.</p>`;
 };
+const dokRodKartica = (p) => { const l = DOK_POSLANI.filter((x) => x.igr === p.id && dokOstalo(x) > 0).reverse(); if (!l.length) return ''; return `<div class="card stack"><h4 style="margin:0">Dokumenti od kluba</h4><div class="meta">Dokument je vidljiv 7 dana od slanja.</div>${l.map((x) => `<div class="lij-row"><div class="grow"><b>${x.tip}</b><div class="meta">Poslano ${x.dan} · još ${dokOstalo(x)} ${dokOstalo(x) === 1 ? 'dan' : 'dana'}</div></div><button class="btn sm" data-dokvidi="${DOK_POSLANI.indexOf(x)}">Otvori</button></div>`).join('')}<button class="proto-only" data-dokistek style="align-self:flex-start">Prototip: prođi 7 dana</button></div>`; };
 const dokNazivDat = (d) => `Ispričnica_${d.ime || 'dokument'}_${(d.dat || '').replace(/\.$/, '')}`.replace(/\s+/g, ' ');
 const dokForma = (d) => {
-  const igr = PLAYERS.filter((p) => !p.neaktivna).sort((x, y) => x.ime.localeCompare(y.ime, 'hr'));
   return `<div class="card dok-forma"><h3 style="margin-bottom:10px">Ispričnica</h3>
-    <div class="field"><label>Učenica (članica kluba)</label><select class="input" data-dokf="igr"><option value="">Upiši ručno</option>${igr.map((p) => `<option value="${p.id}" ${String(p.id) === d.igr ? 'selected' : ''}>${p.ime}</option>`).join('')}</select></div>
+    <div class="field dok-trazi"><label>Učenica (članica kluba)</label><input class="input" data-dokf="trazi" placeholder="Počni upisivati ime ili prezime…" value="${dokEsc(d.q)}" autocomplete="off">${d.igr ? `<div class="meta" style="margin-top:4px;color:var(--ok,#1f8a4c)">✓ Odabrana članica</div>` : ''}<div class="dok-rez" id="dokRez"></div></div>
     <div class="field"><label>Ime i prezime u tekstu (akuzativ, npr. Doroteu Brkičić)</label><input class="input" data-dokf="ime" value="${dokEsc(d.ime)}" autocomplete="off"></div>
     <div class="row" style="gap:10px"><div class="field grow"><label>Datum izostanka</label><input class="input" data-dokf="dat" data-maska="dat" inputmode="numeric" maxlength="10" placeholder="dd.mm.gggg" value="${d.dat}" autocomplete="off"></div>
     <div class="field grow"><label>Do datuma (neobavezno)</label><input class="input" data-dokf="dat2" data-maska="dat" inputmode="numeric" maxlength="10" placeholder="dd.mm.gggg" value="${d.dat2}" autocomplete="off"></div></div>
     <div class="field"><label>Razlog: „zbog …“</label><input class="input" data-dokf="razlog" value="${dokEsc(d.razlog)}" autocomplete="off"><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${DOK_RAZLOZI.map((r) => `<button type="button" class="chip" data-dokrazlog="${r}">${r}</button>`).join('')}</div></div>
-    <div class="meta" style="margin-top:6px">Dan u tjednu i mjesec pišu se sami iz datuma.</div>
-    <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-dokpdf>${ic('download', 18)} Preuzmi / isprintaj PDF</button></div></div>`;
+    <div class="meta" style="margin-top:6px">Dan u tjednu i mjesec pišu se sami iz datuma. Roditelj dobiva dokument u Dokumentima (7 dana), igračica obavijest.</div>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-doksalji>${ic('bell', 18)} Pošalji roditelju i igračici</button></div></div>`;
 };
 const dokEditor = (d) => `<div class="page-head"><div><button class="btn ghost sm" data-dokback>‹ Dokumenti</button><h1 style="margin-top:6px">Ispričnica</h1><div class="sub">Izmijeni podatke, pregled se osvježava uživo</div></div></div>
   <div class="dok-grid">${dokForma(d)}<div class="dok-pregled"><div class="memo-wrap" id="dokPregled">${memorandum(ispricnicaTijelo(d))}</div></div></div>`;
@@ -1486,6 +1492,7 @@ const SCREENS = {
       <div class="grow"><h3>${p.ime}</h3><div class="meta">Sezona 2026./2027.</div></div></div>
       <h4 style="margin:4px 0 0">Potvrda o članstvu</h4>
       <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF">${ic('download', 18)} Preuzmi potvrdu (PDF)</button></div>
+    ${dokRodKartica(p)}
     <div class="card stack"><div class="row spread"><h4 style="margin:0">Liječnički pregled</h4>${l.length ? lijStChip(l[0]) : chip('Nije učitan', 'warn')}</div>
       <div class="meta">Učitaj sliku liječničkog pregleda i upiši datum kada je pregled obavljen. Datoteka se sprema kao <b>Ime Prezime_datum pregleda.jpg</b> i vidi je klub.</div>
       <button class="btn red block" data-lijnovi="${p.id}">${ic('upload', 18)} Učitaj liječnički pregled</button>
@@ -2349,7 +2356,8 @@ const ADMIN = {
   dokumenti: () => { if (state.dok) return dokEditor(state.dok); return `<div class="page-head"><div><h1>Izrada dokumenta</h1><div class="sub">Dokumenti koje klub izrađuje i šalje igračicama i roditeljima</div></div></div>
     <div class="card"><div class="row" style="gap:12px;align-items:flex-start">${ic('file', 24)}<div><b>Potvrda o članstvu</b><div class="meta">Izrađuje se automatski za sve članice; roditelj je preuzima u Dokumentima. Ne treba je ručno izrađivati.</div></div></div></div>
     <div class="card" style="margin-top:12px"><div class="row spread"><div class="row" style="gap:12px;align-items:flex-start">${ic('file', 24)}<div><b>Ispričnica</b><div class="meta">Ispričnica za školu: učenica, datum izostanka i razlog.</div></div></div><button class="btn sm" data-dokotvori="ispricnica">Izradi</button></div></div>
-    <div class="card" style="margin-top:12px"><div class="row spread"><div><b>Memorandum kluba</b><div class="meta">Svi dokumenti koje klub izrađuje idu na memorandumu (logo, naziv i #zbognjih gore, podaci kluba dolje).</div></div><button class="btn ghost sm" data-memoprev>Pogledaj predložak</button></div></div>`; },
+    <div class="card" style="margin-top:12px"><div class="row spread"><div><b>Memorandum kluba</b><div class="meta">Svi dokumenti koje klub izrađuje idu na memorandumu (logo, naziv i #zbognjih gore, podaci kluba dolje).</div></div><button class="btn ghost sm" data-memoprev>Pogledaj predložak</button></div></div>
+    ${DOK_POSLANI.length ? `<h3 style="margin:18px 0 8px">Poslano</h3><div class="card">${DOK_POSLANI.slice().reverse().map((x) => `<div class="lij-row"><div class="grow"><b>${x.naziv}</b><div class="meta">Poslano ${x.dan} · roditelj je vidi ${dokOstalo(x) > 0 ? 'još ' + dokOstalo(x) + ' d' : '— rok od 7 dana je istekao'}</div></div>${chip(dokOstalo(x) > 0 ? 'Poslano' : 'Isteklo', dokOstalo(x) > 0 ? 'ok' : '')}</div>`).join('')}</div>` : ''}`; },
   clanarine: () => { const t = state.clTab || 'pregled', nazivi = { pregled: ['Pregled članarina', 'Sve izrađene i poslane članarine sa statusom (status po mjesecima je u Aktivnim članovima)'], uplate: ['Izvodi', 'Uvezeni Erste izvodi po broju izvoda'], izrada: ['Izrada članarina', 'Uplatnice za mjesec: odabir članica, preuzimanje i slanje roditeljima'], dugovanja: ['Dugovanja', 'Tko kasni s članarinom i koliko'], postavke: ['Postavke članarina', 'Automatsko slanje uplatnica i dugovanja'] }[t];
     return `<div class="page-head"><div><h1>${nazivi[0]}</h1><div class="sub">${nazivi[1]}</div></div></div>` + (t === 'izrada' ? uplAdmin() : t === 'uplate' ? `<div class="cl-up">${clanUplate()}</div>` : t === 'dugovanja' ? dugovanjaAdmin() : t === 'postavke' ? uplAuto() : clanPregled()); },
 };
@@ -3091,6 +3099,19 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-dokotvori]')) { state.dok = dokDef(); render(); return; }
   if (e.target.closest('[data-dokback]')) { state.dok = null; render(); return; }
   const dRz = e.target.closest('[data-dokrazlog]'); if (dRz && state.dok) { state.dok.razlog = dRz.dataset.dokrazlog; const f = document.querySelector('[data-dokf="razlog"]'); if (f) f.value = state.dok.razlog; dokOsvjezi(); return; }
+  const dIg = e.target.closest('[data-dokigr]'); if (dIg && state.dok) { const p = PLAYERS.find((x) => x.id === +dIg.dataset.dokigr); if (p) { state.dok.igr = String(p.id); state.dok.q = p.ime; state.dok.ime = dokAkuz(p.ime); const a = document.querySelector('[data-dokf="trazi"]'), b = document.querySelector('[data-dokf="ime"]'), r = document.getElementById('dokRez'); if (a) a.value = p.ime; if (b) b.value = state.dok.ime; if (r) r.innerHTML = ''; dokOsvjezi(); render(); } return; }
+  if (e.target.closest('[data-doksalji]') && state.dok) { const d = state.dok, p = PLAYERS.find((x) => String(x.id) === d.igr);
+    if (!p) { toastIn('Odaberi učenicu: počni upisivati ime i klikni članicu'); return; } if (!dokDat(d.dat)) { toastIn('Upiši ispravan datum izostanka (dd.mm.gggg)'); return; } if (d.dat2 && !dokDat(d.dat2)) { toastIn('Datum „do“ nije ispravan'); return; } if (!(d.razlog || '').trim()) { toastIn('Upiši razlog'); return; }
+    modal(`<div class="stack"><div class="row spread"><h2 style="font-size:var(--fs-xl)">Pošalji ispričnicu?</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+      <div class="meta">Ispričnica za <b>${p.ime}</b>. Roditelj dobiva obavijest i dokument u Dokumentima (vidljiv 7 dana), igračica dobiva obavijest.</div>
+      <div class="row" style="gap:8px;margin-top:6px"><button class="btn red grow" data-doksalji2>Pošalji</button><button class="btn ghost" data-close>Odustani</button></div></div>`); return; }
+  if (e.target.closest('[data-doksalji2]') && state.dok) { const d = state.dok, p = PLAYERS.find((x) => String(x.id) === d.igr); if (!p) return;
+    DOK_POSLANI.push({ id: DOK_POSLANI.length + 1, igr: p.id, ime: p.ime, tip: 'Ispričnica', naziv: dokNazivDat(d), tijelo: ispricnicaTijelo(d), poslano: Date.now(), dan: dTxt() });
+    notify('roditelj', 'Nova ispričnica', `Klub je poslao ispričnicu za ${p.ime}. Nalazi se u Dokumentima 7 dana.`); notify('igracica', 'Nova ispričnica', 'Klub je tvom roditelju poslao ispričnicu za školu.');
+    closeModal(); state.dok = null; render(); toast('Ispričnica poslana roditelju i igračici'); return; }
+  if (e.target.closest('[data-dokistek]')) { DOK_POSLANI.forEach((x) => { x.poslano -= 8 * 864e5; }); render(); toastIn('Prošlo je 7 dana: dokument više nije vidljiv roditelju'); return; }
+  const dVi = e.target.closest('[data-dokvidi]'); if (dVi) { const x = DOK_POSLANI[+dVi.dataset.dokvidi]; if (x) { state.dokVid = x; modal(`<div class="stack"><div class="row spread"><h2 style="font-size:var(--fs-lg)">${x.tip}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div><div class="dok-vid">${memorandum(x.tijelo)}</div><button class="btn block" data-dokpdf2>${ic('download', 18)} Preuzmi PDF</button></div>`); } return; }
+  if (e.target.closest('[data-dokpdf2]') && state.dokVid) { const x = state.dokVid; const host = document.createElement('div'); host.id = 'memoPrintHost'; host.innerHTML = memorandum(x.tijelo); document.body.appendChild(host); document.body.classList.add('memo-print'); const naslov = document.title; document.title = x.naziv; const gotovo = () => { document.body.classList.remove('memo-print'); host.remove(); document.title = naslov; window.removeEventListener('afterprint', gotovo); }; window.addEventListener('afterprint', gotovo); setTimeout(() => window.print(), 50); return; }
   if (e.target.closest('[data-dokpdf]') && state.dok) { const host = document.createElement('div'); host.id = 'memoPrintHost'; host.innerHTML = memorandum(ispricnicaTijelo(state.dok)); document.body.appendChild(host); document.body.classList.add('memo-print'); const naslov = document.title; document.title = dokNazivDat(state.dok); const gotovo = () => { document.body.classList.remove('memo-print'); host.remove(); document.title = naslov; window.removeEventListener('afterprint', gotovo); }; window.addEventListener('afterprint', gotovo); setTimeout(() => window.print(), 50); return; }
   const lO = e.target.closest('[data-lijopen]'); if (lO) { e.preventDefault(); const x = LIJ_PREGLEDI[+lO.dataset.lijopen]; if (x && x.url) { const b = x.url.split(','), m = /:(.*?);/.exec(b[0]), bin = atob(b[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); window.open(URL.createObjectURL(new Blob([u8], { type: m ? m[1] : 'image/jpeg' })), '_blank'); } return; }
   const lD = e.target.closest('[data-lijdl]'); if (lD) { const x = LIJ_PREGLEDI[+lD.dataset.lijdl]; if (x) { const a2 = document.createElement('a'); a2.href = x.url; a2.download = x.naziv; a2.click(); toastIn('Preuzeto: ' + x.naziv); } return; }
@@ -3216,8 +3237,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'q') { state.clQ = e.target.value; const p = e.target.selectionStart; render(); const n = $('#q'); if (n) { n.focus(); n.setSelectionRange(p, p); } }
 });
 const dokOsvjezi = () => { const n = document.getElementById('dokPregled'); if (n && state.dok) n.innerHTML = memorandum(ispricnicaTijelo(state.dok)); };
-document.addEventListener('input', (e) => { const f = e.target.dataset && e.target.dataset.dokf; if (!f || !state.dok || f === 'igr') return; state.dok[f] = e.target.value; dokOsvjezi(); });
-document.addEventListener('change', (e) => { if (!(e.target.dataset && e.target.dataset.dokf === 'igr') || !state.dok) return; state.dok.igr = e.target.value; const p = PLAYERS.find((x) => String(x.id) === e.target.value); if (p) { state.dok.ime = dokAkuz(p.ime); const f = document.querySelector('[data-dokf="ime"]'); if (f) f.value = state.dok.ime; } dokOsvjezi(); });
+document.addEventListener('input', (e) => { const f = e.target.dataset && e.target.dataset.dokf; if (!f || !state.dok) return; if (f === 'trazi') { state.dok.q = e.target.value; const r = document.getElementById('dokRez'); if (state.dok.igr) { state.dok.igr = ''; state.dok.ime = ''; const b = document.querySelector('[data-dokf="ime"]'); if (b) b.value = ''; dokOsvjezi(); const m = e.target.parentNode.querySelector('.meta'); if (m) m.remove(); } if (r) r.innerHTML = dokRez(e.target.value); return; } state.dok[f] = e.target.value; dokOsvjezi(); });
 window.addEventListener('hashchange', render);
 lijSeedF();
 render();

@@ -1746,3 +1746,12 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .dok-pregled .memo{zoom:.78}
 .memo-tijelo .dok-naslov{text-align:center;font-weight:700;font-size:18pt;line-height:22pt;margin:93.95pt 0 31.2pt}
 .memo-tijelo .dok-p{font-size:12pt;line-height:16.8pt;margin:6pt 0;text-align:justify}
+
+.dok-trazi{position:relative}
+.dok-rez{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(24,36,84,.18);margin-top:2px;overflow:hidden}
+.dok-rez:empty{display:none}
+.dok-rez-i{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;background:none;border:0;text-align:left;font:inherit;cursor:pointer}
+.dok-rez-i:hover{background:#eef1f8}
+.dok-rez-i .meta{margin-left:auto}
+.dok-vid{max-height:60vh;overflow:auto;background:#e9ecf4;border-radius:12px;padding:8px}
+.dok-vid .memo{zoom:.42;margin:0 auto}
