@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.210'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.211'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -967,6 +967,12 @@ function profilBody(p, uloga) {
 
 
 /* ---------- admin profil: uređivanje po karticama (18.12.) ---------- */
+const dTxt = (d = new Date()) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+const gKey = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
+const grpP = (p) => { if (!p.grpP) { const od = '01.09.' + ((detalji(p).od || '').match(/\d{4}/) || ['2023'])[0]; p.grpP = (p.grupe || []).map((g) => ({ g, od, do: null })); } return p.grpP; }; // povijest trening grupa: {g, od, do (null = još aktivna)}
+const grpSync = (p) => { p.grupe = GROUPS.map((x) => x.ime).filter((n) => grpP(p).some((e) => e.g === n && !e.do)); };
+const grpZatvori = (p, ime, dat) => grpP(p).forEach((e) => { if (e.g === ime && !e.do) e.do = dat; });
+const grpDodaj = (p, ime, dat) => { if (!grpP(p).some((e) => e.g === ime && !e.do)) grpP(p).push({ g: ime, od: dat, do: null }); };
 const APF_POLJA = (p) => {
   const d = detalji(p), vl = velOd(p), pe = (state.pe && state.pe[p.id]) || {};
   return [
@@ -985,7 +991,7 @@ function apfEditSheet(p, k) {
   if (f.izbor) tijelo += `<label class="vel-row"><span>Veličina majice</span><select id="apf_majica"><option value="">Nije upisana</option>${MAJICE.map((m) => `<option ${m === vl.majica ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
     <label class="vel-row"><span>Veličina noge</span><select id="apf_noga"><option value="">Nije upisana</option>${NOGE.map((m) => `<option ${m === vl.noga ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`;
   if (f.privola) tijelo += `<label class="row" style="gap:10px;margin:6px 0 10px"><input type="checkbox" id="apf_foto" ${pe.fotoPrivola === false ? '' : 'checked'}> <span>Privola za objavu fotografija i videa</span></label>`;
-  if (f.grupe) tijelo += `<div class="meta" style="margin-bottom:8px">Igračica može biti u više trening grupa. Barem jedna mora ostati odabrana.</div>` + GROUPS.map((g) => `<label class="row" style="gap:10px;padding:8px 0;border-bottom:1px solid var(--silver-100)"><input type="checkbox" name="apf_gr" value="${g.ime}" ${p.grupe.includes(g.ime) ? 'checked' : ''}> <span class="grow"><b>${g.ime}</b><span class="meta"> · ${g.raspored} · ${g.trener}</span></span></label>`).join('');
+  if (f.grupe) { grpSync(p); tijelo += `<div class="meta" style="margin-bottom:8px">Označi grupe u kojima je sada aktivna. Dodavanje bilježi datum početka, a skidanje kvačice datum završetka u povijesti grupa.</div>` + GROUPS.map((g) => `<label class="row" style="gap:10px;padding:8px 0;border-bottom:1px solid var(--silver-100)"><input type="checkbox" name="apf_gr" value="${g.ime}" ${p.grupe.includes(g.ime) ? 'checked' : ''}> <span class="grow"><b>${g.ime}</b><span class="meta"> · ${g.raspored} · ${g.trener}</span></span></label>`).join('') + `<div class="field" style="margin-top:12px;max-width:200px"><label>Datum promjene</label><input class="input" id="apf_dat" value="${dTxt()}" inputmode="numeric" maxlength="10" data-maska="dat" placeholder="dd.mm.gggg" autocomplete="off"></div>`; }
   modal(`<h2>${f.naslov}</h2><div class="meta" style="margin-top:-4px;margin-bottom:10px">${p.ime}</div>${tijelo}${f.nota ? `<div class="meta" style="margin:6px 0 10px">${f.nota}</div>` : ''}<div id="apfErr" class="meta" style="color:#C04848;min-height:18px"></div>
     <div class="apf-akc"><button class="btn red block" data-apfsave="${p.id}|${k}">Spremi</button><button class="btn ghost block" data-close>Odustani</button></div>`);
 }
@@ -1009,7 +1015,9 @@ function apfSpremi(p, k) {
     p.roditelj = v('roditelj'); Object.assign(pe, { mob: v('mob'), email: v('email') });
   } else if (k === 2) { const vl = velOd(p); vl.majica = v('majica') || null; vl.noga = v('noga') || null; }
   else if (k === 3) { if (!/^\d{4}$/.test(v('privatnost'))) return err('Godinu upiši s 4 znamenke.'); pe.privatnost = v('privatnost'); pe.fotoPrivola = $('#apf_foto').checked; }
-  else if (k === 4) { const g = [...document.querySelectorAll('input[name=apf_gr]:checked')].map((x) => x.value); if (!g.length) return err('Odaberi barem jednu trening grupu.'); p.grupe = GROUPS.map((x) => x.ime).filter((x) => g.includes(x)); }
+  else if (k === 4) { const g = [...document.querySelectorAll('input[name=apf_gr]:checked')].map((x) => x.value), dat = v('dat'); if (!dOk(dat)) return err('Datum promjene upiši kao dd.mm.gggg.'); if (!g.length && !p.neaktivna) return err('Aktivna članica mora biti barem u jednoj trening grupi.');
+    for (const n of GROUPS.map((x) => x.ime)) { const akt = grpP(p).find((e) => e.g === n && !e.do); if (akt && !g.includes(n) && gKey(dat) < gKey(akt.od)) return err(`Datum ne može biti prije početka u grupi ${n} (${akt.od}).`); }
+    GROUPS.forEach((x) => { const akt = grpP(p).some((e) => e.g === x.ime && !e.do); if (g.includes(x.ime) && !akt) grpDodaj(p, x.ime, dat); else if (!g.includes(x.ime) && akt) grpZatvori(p, x.ime, dat); }); grpSync(p); }
   else if (k === 5) { if (v('lijecnicki') && !dOk(v('lijecnicki'))) return err('Datum upiši kao dd.mm.gggg.'); p.hks = v('hks') || undefined; p.lijecnicki = v('lijecnicki') || undefined; }
   closeModal(); render(); toast(`Spremljeno: ${f.naslov}`); return true;
 }
@@ -1030,7 +1038,8 @@ function adminProfil(p) {
   const ost = kart('Veličine (Ormar)', kv('Veličina majice', vl.majica || '—') + kv('Veličina noge', vl.noga || '—'))
     + kart('Potvrde i privole', kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`) + kv('Pravila privatnosti', `prihvaćeno ${(((state.pe || {})[p.id] || {}).privatnost) || '2023'}.`) + kv('Privola za fotografije', (((state.pe || {})[p.id] || {}).fotoPrivola) === false ? 'nije dana' : (p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')), `<div class="apf-btns"><button class="btn ghost sm" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button></div>`)
     + kart('Falcoini', kv('Stanje', fc(FALCOINI[p.id] || 0)) + (p.id === IGR_ID ? FALCOIN_POVIJEST.slice(0, 8).map((t) => kv(`${t.dat} · ${t.opis}`, `${t.iznos > 0 ? '+' : ''}${fmt(t.iznos)} FLC`)).join('') : kv('Povijest', 'nema zapisa u prototipu')));
-  const grp = kart('Trening grupe', p.grupe.map((g) => { const gr = GROUPS.find((x) => x.ime === g); return kv(g, gr ? gr.raspored : ''); }).join('') + kv('Trener', (GROUPS.find((x) => x.ime === p.grupe[0]) || {}).trener || '—'))
+  const grpRed = grpP(p).map((e, ix) => ({ e, ix })).sort((a, b) => (a.e.do ? 1 : 0) - (b.e.do ? 1 : 0) || gKey(b.e.do || '01.01.1900').localeCompare(gKey(a.e.do || '01.01.1900')) || gKey(b.e.od).localeCompare(gKey(a.e.od)));
+  const grp = kart('Trening grupe', (grpRed.length ? grpRed.map(({ e, ix }) => { const gr = GROUPS.find((x) => x.ime === e.g); return `<div class="grp-row ${e.do ? 'off' : ''}"><label class="aktiv-chk" title="Aktivna u grupi"><input type="checkbox" data-grpakt="${p.id}|${ix}" ${e.do ? '' : 'checked'}></label><div class="grow"><b>${e.g}</b><div class="meta">od ${e.od}. ${e.do ? 'do ' + e.do + '.' : '— još je aktivna'}${gr && !e.do ? ' · ' + gr.raspored : ''}</div></div>${e.do ? chip('Završeno') : chip('Aktivna', 'ok')}</div>`; }).join('') : '<div class="meta">Nije ni u jednoj trening grupi.</div>') + (p.grupe.length ? kv('Trener', (GROUPS.find((x) => x.ime === p.grupe[0]) || {}).trener || '—') : ''))
     + kart('Natjecateljske grupe (momčadi)', skola ? kv('Utakmice', 'škola košarke: bez natjecanja') : kv('Kategorija po godištu', kategorija(p)) + kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') + kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—') + kv('HKS iskaznica', p.hks || '—') + kv('Liječnički pregled do', p.lijecnicki || '—'));
   const cl = kart('Članarina', kv('Status', clan(p.clanarina)) + kv('Stanje dugovanja', dug > 0 ? `<span class="apf-dug">${fmt(dug)} €</span>` : '0,00 €') + kv('Zadnja uplata', d.zadnjaUplata)
       + `<div class="apf-kock">${clKockeZagl()}${clKocke(p)}</div>`, `<div class="apf-btns"><button class="btn ghost sm" data-uplatnica="${p.id}">Uplatnica</button></div>`)
@@ -2565,15 +2574,16 @@ document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset 
   if (k === 'prot' || k === 'gost' || k === 'zam') { u.dv = utkDvorane(u.gost !== u.zam, u.prot)[0] || ''; ueOsvjezi(); } else if (k === 'vr') { const w = $('#ueWarn'); if (w) w.innerHTML = utkWarnHtml(u.vr); } });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
   if (t.dataset.aktivna !== undefined) { const p = PLAYERS.find((x) => x.id === +t.dataset.aktivna); if (p) {
-    const potv = (naslov, stavke) => modal(`<h2>${naslov}</h2><div class="meta" style="margin:-4px 0 12px">${p.ime} · šifra ${p.sifra}</div><div class="potv-list">${stavke.map(([ok, t]) => `<div class="potv-row"><span class="potv-ic ${ok ? 'ok' : 'w'}">${ok ? '✓' : '!'}</span><span>${t}</span></div>`).join('')}</div><div class="apf-akc"><button class="btn red block" data-close>U redu</button></div>`);
-    if (!t.checked) { const gr = (p.grupe || []).slice(); p.grupePrije = gr.slice(); p.grupe = []; p.neaktivna = true; render();
-      potv('Članica je označena kao neaktivna', [[1, gr.length ? `Izašla je iz trening grupa: <b>${gr.join(', ')}</b> (pamtimo ih za slučaj povratka).` : 'Nije bila ni u jednoj trening grupi.'], [1, 'Više ne dobiva nove uplatnice i nije na popisu Aktivnih članova.'], p.clanarina === 'late' ? [0, `Dug ostaje u Dugovanjima i u podsjetnicima za dugovanja (<b>${fmt(clDug(p))} €</b>).`] : [1, 'Nema dugovanja.']]); }
+    const potv = (naslov, stavke, extra = '') => modal(`<h2>${naslov}</h2><div class="meta" style="margin:-4px 0 12px">${p.ime} · šifra ${p.sifra}</div><div class="potv-list">${stavke.map(([ok, t]) => `<div class="potv-row"><span class="potv-ic ${ok ? 'ok' : 'w'}">${ok ? '✓' : '!'}</span><span>${t}</span></div>`).join('')}</div><div class="apf-akc">${extra}<button class="btn red block" data-close>U redu</button></div>`);
+    if (!t.checked) { const gr = (p.grupe || []).slice(), dat = dTxt(); gr.forEach((n) => grpZatvori(p, n, dat)); grpSync(p); p.neaktivna = true; render();
+      potv('Članica je označena kao neaktivna', [[1, gr.length ? `U povijesti grupa označeno je da je bila aktivna u: <b>${gr.join(', ')}</b> do <b>${dat}.</b>` : 'Nije bila ni u jednoj trening grupi.'], [1, 'Više ne dobiva nove uplatnice i nije na popisu Aktivnih članova.'], p.clanarina === 'late' ? [0, `Dug ostaje u Dugovanjima i u podsjetnicima za dugovanja (<b>${fmt(clDug(p))} €</b>).`] : [1, 'Nema dugovanja.']]); }
     else {
-      p.neaktivna = false; const vrati = (p.grupePrije || []).filter((g) => GROUPS.some((x) => x.ime === g)); if (!(p.grupe || []).length) p.grupe = vrati; delete p.grupePrije;
+      p.neaktivna = false; grpSync(p);
       if (p.clanarina !== 'late') { uplPoslano().delete(p.id); uplIzr().delete(p.id); if (state.uplSel) state.uplSel.add(p.id); }
       render();
-      potv('Članica je opet aktivna', [p.grupe.length ? [1, `Vraćena je u trening grupe: <b>${p.grupe.join(', ')}</b>.`] : [0, 'Nije ni u jednoj trening grupi: dodaj je u profilu (Grupe).'], p.clanarina === 'late' ? [0, 'Dug ostaje u Dugovanjima dok se ne podmiri.'] : [1, 'Članarina se može izraditi u Izradi članarina (već je označena).']]); }
+      potv('Članica je opet aktivna', [[0, 'Nije ni u jednoj trening grupi: dodijeli joj grupu (olovka u kartici Trening grupe, tab Grupe).'], p.clanarina === 'late' ? [0, 'Dug ostaje u Dugovanjima dok se ne podmiri.'] : [1, 'Članarina se može izraditi u Izradi članarina (već je označena).']], `<button class="btn ghost block" data-apfedit="${p.id}|4" style="margin-bottom:10px">Dodijeli trening grupu</button>`); }
     } return; }
+  if (t.dataset.grpakt !== undefined) { const [id, ix] = t.dataset.grpakt.split('|').map(Number), p = PLAYERS.find((x) => x.id === id), e = p && grpP(p)[ix]; if (e) { const dat = dTxt(); if (t.checked) { if (e.do) grpDodaj(p, e.g, dat); } else if (!e.do) e.do = dat; grpSync(p); render(); toastIn(t.checked ? `${p.ime}: opet u grupi ${e.g} od ${dat}.` : `${p.ime}: grupa ${e.g} završena ${dat}.`); } return; }
   if (t.dataset.pogsort !== undefined) { state.pog[t.dataset.pogsort].sort = t.value; render(); }
   if (t.dataset.pogrup !== undefined) { state.pog[t.dataset.pogrup].grupa = t.value; render(); }
   const f = (a) => { const [li, ki] = a.split('-'); return LIGE.find((x) => x.id === li).kola.find((x) => x.k === +ki); };
