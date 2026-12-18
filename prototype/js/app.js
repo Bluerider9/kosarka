@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.247'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.248'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1472,7 +1472,7 @@ const SCREENS = {
     body: rasporedScreen(['U14'], false, ['U14'], 'roditelj'),
   }),
   'roditelj-clanarina': () => { const djeca = rodDjeca(), p = djeca.find((x) => x.id === state.clDijete) || djeca[0], placeno = !!(state.uplPl || {})[p.id], jav = uplJav(p.id), EUR_ = (v) => `EUR ${fmt(v)}`, iznos = uplIznosP(p), u = uplPodaci({ ...p, roditelj: PLAYERS[0].roditelj }, iznos), k = KLUB_PODACI, ime1 = p.ime.split(' ')[0];
-    if (izuz(p)) return { header: mHeader('Članarina', 'Uplatnice i povijest'), tabs: tabbar('roditelj', RODITELJ_TABS, 'clanarina'), body: `${rodDjeca().length > 1 ? `<div class="row" style="gap:8px;margin-bottom:12px">${rodDjeca().map((d) => `<button class="btn ${d.id === p.id ? '' : 'ghost'} sm" data-cldij="${d.id}">${d.ime.split(' ')[0]}</button>`).join('')}</div>` : ''}<div class="card"><div class="row" style="gap:12px;align-items:flex-start">${ic('check', 24)}<div><b>${ime1} je izuzeta od članarine</b><div class="meta">Za nju ne dolaze uplatnice ni podsjetnici i ništa se ne plaća.</div></div></div></div>` };
+    if (izuz(p)) return { header: mHeader('Članarina', 'Uplatnice i povijest'), tabs: tabbar('roditelj', RODITELJ_TABS, 'clanarina'), body: `${rodDjeca().length > 1 ? `<div class="row" style="gap:8px;margin-bottom:12px">${rodDjeca().map((d) => `<button class="btn ${d.id === p.id ? '' : 'ghost'} sm" data-cldij="${d.id}">${d.ime.split(' ')[0]}</button>`).join('')}</div>` : ''}<div class="card"><div class="row" style="gap:12px;align-items:flex-start">${ic('check', 24)}<div><b>${ime1} je izuzeta od članarine</b><div class="meta">Razlog: <b>${p.izuzece}</b>.</div><div class="meta" style="margin-top:4px">Za nju ne dolaze uplatnice ni podsjetnici i ništa se ne plaća.</div></div></div></div>` };
     const povijest = [...(placeno ? [[`${UPL_MJ.naziv} ${UPL_MJ.god}.`, jav ? jav.tko : 'Marija Horvat', jav ? jav.datum : '03.12.2026.']] : []), ['Studeni 2026.', 'Marija Horvat', '02.11.2026.'], ['Listopad 2026.', 'Tomislav Horvat', '05.10.2026.']];
     return {
     header: mHeader('Članarina', 'Uplatnice i povijest'),
