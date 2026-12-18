@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.238'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.239'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2643,6 +2643,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-dgsheet]')) { dgSheet(); return; }
   const v = e.target.closest('[data-dgv]'); if (v && state.dg) { const n = dgNovi(); const o = state.dg; state.dg = Object.assign(n, { d: o.d, v: v.dataset.dgv, obav: o.obav, opis: o.opis }); dgOsvjezi(); return; }
   if (e.target.closest('[data-dgok]')) { dgSpremi(); return; }
+  const iz = e.target.closest('[data-izlaz]'); if (iz) { const [id, ch] = iz.dataset.izlaz.split('|'); const p = PLAYERS.find((x) => x.id === +id); if (p) { closeModal(); izlazDeakt(p, ch); } return; }
   const de = e.target.closest('[data-dgedit]'); if (de) { dgUredi(+de.dataset.dgedit); return; }
   const di = e.target.closest('[data-dgizm]'); if (di) { DG_IZMJENE = DG_IZMJENE.filter((q) => q.id !== +di.dataset.dgizm); render(); return; }
   const dd = e.target.closest('[data-dgdel]'); if (dd) { DOGADAJI = DOGADAJI.filter((x) => x.id !== +dd.dataset.dgdel); render(); toastIn('Događaj je obrisan'); }
@@ -2654,11 +2655,15 @@ document.addEventListener('change', (e) => { const t = e.target; if (!state.dg |
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || t.dataset.ue === undefined || !state.ue) return; const u = state.ue, k = t.dataset.ue;
   if (k === 'zam' || k === 'obav') u[k] = t.checked; else if (k === 'gost') u.gost = t.value === '1'; else u[k] = t.value;
   if (k === 'prot' || k === 'gost' || k === 'zam') { u.dv = utkDvorane(u.gost !== u.zam, u.prot)[0] || ''; ueOsvjezi(); } else if (k === 'vr') { const w = $('#ueWarn'); if (w) w.innerHTML = utkWarnHtml(u.vr); } });
+const izlazDeakt = (p, izbor) => { const gr = (p.grupe || []).slice(), dat = dTxt(); gr.forEach((n) => grpZatvori(p, n, dat)); grpSync(p); p.neaktivna = true;
+  if (izbor === 'nista') { uplPoslano().delete(p.id); uplIzr().delete(p.id); } else if (izbor === 'cijeli') { uplPoslano().add(p.id); }
+  render();
+  modal(`<h2>Članica je označena kao neaktivna</h2><div class="meta" style="margin:-4px 0 12px">${p.ime} · šifra ${p.sifra}</div><div class="potv-list">${[[1, gr.length ? `U povijesti grupa označeno je da je bila aktivna u: <b>${gr.join(', ')}</b> do <b>${dat}.</b>` : 'Nije bila ni u jednoj trening grupi.'], [1, 'Više ne dobiva nove uplatnice i nije na popisu Aktivnih članova.'], izbor === 'nista' ? [1, `Tekući mjesec (${UPL_MJ.naziv}) se ne naplaćuje; uplatnica je povučena.`] : izbor === 'cijeli' ? [0, `Tekući mjesec (${UPL_MJ.naziv}) se naplaćuje u cijelosti: <b>${fmt(uplIznosP(p))} €</b>.`] : [1, 'Tekući mjesec je plaćen.'], p.clanarina === 'late' ? [0, `Dug ostaje u Dugovanjima i u podsjetnicima za dugovanja (<b>${fmt(clDug(p))} €</b>).`] : [1, 'Nema starih dugovanja.']].map(([ok, t]) => `<div class="potv-row"><span class="potv-ic ${ok ? 'ok' : 'w'}">${ok ? '✓' : '!'}</span><span>${t}</span></div>`).join('')}</div><div class="apf-akc"><button class="btn red block" data-close>U redu</button></div>`); };
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
   if (t.dataset.aktivna !== undefined) { const p = PLAYERS.find((x) => x.id === +t.dataset.aktivna); if (p) {
     const potv = (naslov, stavke, extra = '') => modal(`<h2>${naslov}</h2><div class="meta" style="margin:-4px 0 12px">${p.ime} · šifra ${p.sifra}</div><div class="potv-list">${stavke.map(([ok, t]) => `<div class="potv-row"><span class="potv-ic ${ok ? 'ok' : 'w'}">${ok ? '✓' : '!'}</span><span>${t}</span></div>`).join('')}</div><div class="apf-akc">${extra}<button class="btn red block" data-close>U redu</button></div>`);
-    if (!t.checked) { const gr = (p.grupe || []).slice(), dat = dTxt(); gr.forEach((n) => grpZatvori(p, n, dat)); grpSync(p); p.neaktivna = true; render();
-      potv('Članica je označena kao neaktivna', [[1, gr.length ? `U povijesti grupa označeno je da je bila aktivna u: <b>${gr.join(', ')}</b> do <b>${dat}.</b>` : 'Nije bila ni u jednoj trening grupi.'], [1, 'Više ne dobiva nove uplatnice i nije na popisu Aktivnih članova.'], p.clanarina === 'late' ? [0, `Dug ostaje u Dugovanjima i u podsjetnicima za dugovanja (<b>${fmt(clDug(p))} €</b>).`] : [1, 'Nema dugovanja.']]); }
+    if (!t.checked && p.clanarina !== 'ok') { render(); modal(`<h2>Tekući mjesec: ${UPL_MJ.naziv}</h2><div class="meta" style="margin:-4px 0 12px">${p.ime} · šifra ${p.sifra}</div><p style="margin:0 0 14px;font-size:14px">Članarina za tekući mjesec još nije plaćena. Što s njom kad članica izlazi?</p><div class="apf-akc"><button class="btn red block" data-izlaz="${p.id}|cijeli" style="margin-bottom:8px">Cijeli mjesec (${fmt(uplIznosP(p))} €)</button><button class="btn ghost block" data-izlaz="${p.id}|nista" style="margin-bottom:8px">Ništa (ne naplaćuje se)</button><button class="btn ghost block" data-close>Odustani</button></div>`); return; }
+    if (!t.checked) { izlazDeakt(p); }
     else {
       p.neaktivna = false; grpSync(p);
       if (p.clanarina !== 'late') { uplPoslano().delete(p.id); uplIzr().delete(p.id); if (state.uplSel) state.uplSel.add(p.id); }
