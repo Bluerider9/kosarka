@@ -1530,7 +1530,7 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .upl-iz:focus{outline:none;box-shadow:0 0 0 3px rgba(63,174,110,.25)}
 @media print{body.upl-sve #uplPrintSve,body.upl-sve #uplPrintSve *{visibility:visible}body.upl-sve #uplPrintSve{position:absolute;left:0;top:0;width:100%}.upl-str{border:0;page-break-after:always}}
 
-.cl-kocke{display:flex;gap:4px}.ck{display:inline-block;width:20px;height:20px;border-radius:5px;background:#e6e9f0}.ck.ok{background:#3fae6e}.ck.open{background:#f0b64e}.ck.late{background:#c04848}.ck.fut{background:#e6e9f0}
+.cl-kocke{display:flex;gap:4px}.ck{display:inline-block;width:20px;height:20px;border-radius:5px;background:#e6e9f0}.ck.ok{background:#3fae6e}.ck.open{background:#f0b64e}.ck.late{background:#c04848}.ck.fut{background:#e6e9f0}.ck.ex{background:repeating-linear-gradient(45deg,#c9cfdc,#c9cfdc 3px,#e6e9f0 3px,#e6e9f0 6px)}
 .cl-zagl{margin-top:4px}.cl-zagl span{width:20px;text-align:center;font-size:10px;color:var(--muted,#667);font-weight:700}
 .cl-legenda{display:flex;gap:16px;margin:-12px 0 24px;font-size:12px;color:var(--muted,#667)}.cl-legenda span{display:flex;align-items:center;gap:6px}.cl-legenda .ck{width:14px;height:14px;border-radius:4px}
 
