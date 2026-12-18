@@ -126,16 +126,17 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.227'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.228'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
 const badge = (cls = '') => `<div class="logo-badge ${cls}"><img src="${EMBLEM}" alt="ŽKK Falcons Zagreb"></div>`;
 const FOTO = 'assets/primjer-igracica-kvadrat.png'; // u pravoj aplikaciji: fotografija svake igračice
+const FALKO = 'assets/falko-avatar.jpg'; // zadana slika za članice bez učitane fotografije
 const fotoIgr = (p) => (typeof state !== 'undefined' && state.fotoIgr && state.fotoIgr[p.id]) || (p.foto ? FOTO : null);
 const av = (p, cls = '') => fotoIgr(p)
   ? `<div class="avatar ${cls} photo"><img src="${fotoIgr(p)}" alt="${p.ime}"></div>`
-  : `<div class="avatar ${cls}">${ini(p.ime)}</div>`;
+  : `<div class="avatar ${cls} photo falko"><img src="${FALKO}" alt="Falko"></div>`; // bez učitane fotografije: maskota Falko
 const chip = (t, c = '') => `<span class="chip ${c}">${t}</span>`;
 const clan = (k) => chip(CLANARINA[k].label, CLANARINA[k].cls);
 /* točkica članarine: zeleno plaćeno / žuto čeka uplatu (dospijeće kraj mjeseca) / crveno dugovanje; hover = detalji */
