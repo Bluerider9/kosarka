@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.229'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.230'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -791,14 +791,14 @@ const uplBarkod = (u) => { try { return window.bwipjs.toSVG({ bcid: 'pdf417', te
 const CL_MJESECI = ['Listopad', 'Studeni', 'Prosinac'];
 const clMj = (p) => p.clanarina === 'late' ? ['late', 'late', 'open'] : p.clanarina === 'due' ? ['ok', 'ok', 'open'] : ['ok', 'ok', 'ok']; // stanje po mjesecima (prototip)
 const SEZ_MJ = [['Rujan', 'R'], ['Listopad', 'L'], ['Studeni', 'S'], ['Prosinac', 'P'], ['Siječanj', 'S'], ['Veljača', 'V'], ['Ožujak', 'O'], ['Travanj', 'T'], ['Svibanj', 'S'], ['Lipanj', 'L']]; // članarina se plaća 10 mjeseci: od rujna do lipnja (sezona službeno počinje 1.7., ali srpanj i kolovoz se ne plaćaju)
-const clKocke = (p) => { const m = clMj(p), st = (i) => i < 1 ? 'ok' : i < 4 ? m[i - 1] : 'fut'; // Ruj plaćeno, Lis–Pro iz stanja, ostalo još nije
+const clKocke = (p) => { const m = clMj(p), st = (i) => i < 1 ? 'ok' : i < 4 ? m[i - 1] : UPLATE.some((u) => u.st === 'pre' && u.clan === p.ime && u.mj === i) ? 'ok' : 'fut'; // Ruj plaćeno, Lis–Pro iz stanja, ostalo još nije
   return `<div class="cl-kocke">${SEZ_MJ.map(([n], i) => { const x = st(i); return `${i === 4 ? '<b class="cl-god"></b>' : ''}<i class="ck ${x}" title="${n}: ${{ ok: 'plaćeno', late: 'kasni', open: 'čeka uplatu', fut: 'još nije' }[x]}"></i>`; }).join('')}</div>`; };
 const clMjChip = (x) => x === 'ok' ? chip('Plaćeno', 'ok') : x === 'late' ? chip('Kasni', 'danger') : chip('Čeka', 'warn');
 const izvIznos = (l) => l.reduce((z, u) => z + (+u.iznos || 0), 0);
 const izvStavke = (br) => UPLATE.filter((u) => String(u.izv) === String(br));
 const izvRev = (br) => izvStavke(br).filter((u) => u.st === 'review').length;
 const izvStatus = (br) => { const n = izvRev(br); return n ? chip(`Za pregled (${n})`, 'warn') : chip('Obrađen', 'ok'); }; // status izvoda se računa iz stavki
-const izvStChip = (u) => u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'review' ? `<span class="row" style="gap:8px;flex-wrap:nowrap">${chip('Za pregled', 'warn')}<button class="btn red sm" data-izvrev="${UPLATE.indexOf(u)}">Pregledaj</button></span>` : chip('Preskočeno');
+const izvStChip = (u) => u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'pre' ? `<span class="row" style="gap:6px;flex-wrap:wrap">${chip('Preplata', 'warn')}<span class="meta">prebačeno na ${u.prenos}</span></span>` : u.st === 'review' ? `<span class="row" style="gap:8px;flex-wrap:nowrap">${chip('Za pregled', 'warn')}<button class="btn red sm" data-izvrev="${UPLATE.indexOf(u)}">Pregledaj</button></span>` : chip('Preskočeno');
 const izvRevSheet = (u) => { const kand = u.kand || [], ostale = PLAYERS.filter((p) => !p.neaktivna && !kand.some((k) => k.ime === p.ime));
   return `<div class="row spread" style="margin-bottom:8px"><h3 style="margin:0">Pregled uplate</h3><button class="btn ghost" data-close>Zatvori</button></div>
   <div class="card" style="padding:12px;margin-bottom:12px"><div class="row spread"><b>${u.platitelj}</b><b>${fmt(u.iznos)} €</b></div><div class="meta">Datum uplate ${u.dat} · izvod br. ${u.izv}</div><div class="meta">Opis: ${u.opis}</div><div class="meta">Poziv na broj: nije prepoznat</div></div>

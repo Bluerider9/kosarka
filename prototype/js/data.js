@@ -66,7 +66,7 @@ const UPLATE = [
   { izv: '205', dat: '26.11.', platitelj: 'IVAN JURIC', opis: 'Ivana studeni', iznos: 35, st: 'ok', clan: 'Ivana Jurić' },
   { izv: '205', dat: '25.11.', platitelj: 'T NOVAK', opis: 'clanarina Sara', iznos: 35, st: 'ok', clan: 'Sara Novak' },
   { izv: '208', dat: '03.12.', platitelj: 'IVANA BABIC', opis: 'Lana 12/2026', iznos: 35, st: 'ok', clan: 'Lana Babić' },
-  { izv: '208', dat: '02.12.', platitelj: 'MARIJA HORVAT', opis: 'Članarina prosinac - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },
+  { izv: '208', dat: '02.12.', platitelj: 'MARIJA HORVAT', opis: 'Članarina prosinac - Ana Horvat', iznos: 35, st: 'ok', clan: 'Ana Horvat' },  { izv: '209', dat: '04.12.', platitelj: 'TOMISLAV HORVAT', opis: 'Članarina prosinac - Ana Horvat', iznos: 35, st: 'pre', clan: 'Ana Horvat', prenos: 'Siječanj 2027.', mj: 4 },
 ];
 const IZVODI = [
   { br: 209, dat: '4.12.2026.', ucit: '9.12.2026. 14:03', banka: 'ERSTE&STEIERMÄRKISCHE BANK', st: 'Obrađen' },
