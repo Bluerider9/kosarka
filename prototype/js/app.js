@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.204'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.205'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -987,7 +987,7 @@ function apfEditSheet(p, k) {
   if (f.privola) tijelo += `<label class="row" style="gap:10px;margin:6px 0 10px"><input type="checkbox" id="apf_foto" ${pe.fotoPrivola === false ? '' : 'checked'}> <span>Privola za objavu fotografija i videa</span></label>`;
   if (f.grupe) tijelo += `<div class="meta" style="margin-bottom:8px">Igračica može biti u više trening grupa. Barem jedna mora ostati odabrana.</div>` + GROUPS.map((g) => `<label class="row" style="gap:10px;padding:8px 0;border-bottom:1px solid var(--silver-100)"><input type="checkbox" name="apf_gr" value="${g.ime}" ${p.grupe.includes(g.ime) ? 'checked' : ''}> <span class="grow"><b>${g.ime}</b><span class="meta"> · ${g.raspored} · ${g.trener}</span></span></label>`).join('');
   modal(`<h2>${f.naslov}</h2><div class="meta" style="margin-top:-4px;margin-bottom:10px">${p.ime}</div>${tijelo}${f.nota ? `<div class="meta" style="margin:6px 0 10px">${f.nota}</div>` : ''}<div id="apfErr" class="meta" style="color:#C04848;min-height:18px"></div>
-    <button class="btn red block" data-apfsave="${p.id}|${k}">Spremi</button><button class="btn ghost block" data-close>Odustani</button>`);
+    <div class="apf-akc"><button class="btn red block" data-apfsave="${p.id}|${k}">Spremi</button><button class="btn ghost block" data-close>Odustani</button></div>`);
 }
 function apfSpremi(p, k) {
   const f = APF_POLJA(p)[k], v = (n) => ($('#apf_' + n) ? $('#apf_' + n).value.trim() : ''), err = (m) => { $('#apfErr').textContent = m; return false; };
