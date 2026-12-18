@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.231'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.232'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -797,12 +797,11 @@ const clMjChip = (x) => x === 'ok' ? chip('Plaćeno', 'ok') : x === 'late' ? chi
 const izvIznos = (l) => l.reduce((z, u) => z + (+u.iznos || 0), 0);
 const izvStavke = (br) => UPLATE.filter((u) => String(u.izv) === String(br));
 const izvRev = (br) => izvStavke(br).filter((u) => u.st === 'review').length;
-const izvErr = (br) => izvStavke(br).filter((u) => u.st === 'err').length;
-const izvStatus = (br) => { const e = izvErr(br), n = izvRev(br); return e ? chip(`Problem (${e})`, 'danger') : n ? chip(`Za pregled (${n})`, 'warn') : chip('Obrađen', 'ok'); }; // zeleno: sve sparene; žuto: treba pomoć; crveno: ozbiljan problem // status izvoda se računa iz stavki
-const izvStChip = (u) => u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'pre' ? `<span class="row" style="gap:6px;flex-wrap:wrap">${chip('Preplata', 'warn')}<span class="meta">prebačeno na ${u.prenos}</span></span>` : u.st === 'err' ? `<span class="row" style="gap:8px;flex-wrap:nowrap">${chip('Problem', 'danger')}<button class="btn red sm" data-izvrev="${UPLATE.indexOf(u)}">Pregledaj</button></span>` : u.st === 'review' ? `<span class="row" style="gap:8px;flex-wrap:nowrap">${chip('Za pregled', 'warn')}<button class="btn red sm" data-izvrev="${UPLATE.indexOf(u)}">Pregledaj</button></span>` : chip('Preskočeno');
+const izvStatus = (br) => { const n = izvRev(br); return n ? chip(`Za pregled (${n})`, 'warn') : chip('Obrađen', 'ok'); }; // zeleno: sve sparene; žuto: treba pomoć
+const izvStChip = (u) => u.st === 'ok' ? chip('Spareno', 'ok') : u.st === 'pre' ? `<span class="row" style="gap:6px;flex-wrap:wrap">${chip('Preplata', 'warn')}<span class="meta">prebačeno na ${u.prenos}</span></span>` : u.st === 'review' ? `<span class="row" style="gap:8px;flex-wrap:nowrap">${chip('Za pregled', 'warn')}<button class="btn red sm" data-izvrev="${UPLATE.indexOf(u)}">Pregledaj</button></span>` : chip('Preskočeno');
 const izvRevSheet = (u) => { const kand = u.kand || [], ostale = PLAYERS.filter((p) => !p.neaktivna && !kand.some((k) => k.ime === p.ime));
   return `<div class="row spread" style="margin-bottom:8px"><h3 style="margin:0">Pregled uplate</h3><button class="btn ghost" data-close>Zatvori</button></div>
-  <div class="card" style="padding:12px;margin-bottom:12px"><div class="row spread"><b>${u.platitelj}</b><b>${fmt(u.iznos)} €</b></div><div class="meta">Datum uplate ${u.dat} · izvod br. ${u.izv}</div><div class="meta">Opis: ${u.opis}</div><div class="meta">Poziv na broj: nije prepoznat</div></div>${u.st === 'err' ? `<div class="card" style="padding:10px 12px;margin-bottom:12px;border:1px solid #e3a4a4;background:#fdeeee"><b style="color:#b3261e">Ozbiljan problem</b><div class="meta" style="color:#7a1f1a">${u.greska}</div></div>` : ''}
+  <div class="card" style="padding:12px;margin-bottom:12px"><div class="row spread"><b>${u.platitelj}</b><b>${fmt(u.iznos)} €</b></div><div class="meta">Datum uplate ${u.dat} · izvod br. ${u.izv}</div><div class="meta">Opis: ${u.opis}</div><div class="meta">Poziv na broj: nije prepoznat</div></div>
   <div class="section-title" style="padding:0 0 6px">Spari s članicom</div>
   ${kand.map((k, i) => `<label class="row" style="gap:8px;padding:8px 0;border-bottom:1px solid #eef1f5"><input type="radio" name="izvk" value="${k.ime}" ${i === 0 ? 'checked' : ''}><span class="grow"><b>${k.ime}</b><span class="meta"> · članarina ${fmt(k.iznos)} €</span></span>${k.iznos === u.iznos ? chip('Iznos se podudara', 'ok') : chip('Iznos se razlikuje', 'warn')}</label>`).join('')}
   <div style="margin:10px 0 14px"><div class="meta" style="margin-bottom:4px">Druga članica:</div><input class="input" id="izvkQ" data-izvq placeholder="Počni upisivati ime ili prezime…" autocomplete="off"><div id="izvkRes" style="margin-top:6px"></div></div>
