@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.209'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.210'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2565,12 +2565,15 @@ document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset 
   if (k === 'prot' || k === 'gost' || k === 'zam') { u.dv = utkDvorane(u.gost !== u.zam, u.prot)[0] || ''; ueOsvjezi(); } else if (k === 'vr') { const w = $('#ueWarn'); if (w) w.innerHTML = utkWarnHtml(u.vr); } });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
   if (t.dataset.aktivna !== undefined) { const p = PLAYERS.find((x) => x.id === +t.dataset.aktivna); if (p) {
-    if (!t.checked) { p.grupePrije = (p.grupe || []).slice(); p.grupe = []; p.neaktivna = true; render(); toastIn(`${p.ime} je označena kao neaktivna` + (p.clanarina === 'late' ? '; dug ostaje u Dugovanjima' : '')); }
+    const potv = (naslov, stavke) => modal(`<h2>${naslov}</h2><div class="meta" style="margin:-4px 0 12px">${p.ime} · šifra ${p.sifra}</div><div class="potv-list">${stavke.map(([ok, t]) => `<div class="potv-row"><span class="potv-ic ${ok ? 'ok' : 'w'}">${ok ? '✓' : '!'}</span><span>${t}</span></div>`).join('')}</div><div class="apf-akc"><button class="btn red block" data-close>U redu</button></div>`);
+    if (!t.checked) { const gr = (p.grupe || []).slice(); p.grupePrije = gr.slice(); p.grupe = []; p.neaktivna = true; render();
+      potv('Članica je označena kao neaktivna', [[1, gr.length ? `Izašla je iz trening grupa: <b>${gr.join(', ')}</b> (pamtimo ih za slučaj povratka).` : 'Nije bila ni u jednoj trening grupi.'], [1, 'Više ne dobiva nove uplatnice i nije na popisu Aktivnih članova.'], p.clanarina === 'late' ? [0, `Dug ostaje u Dugovanjima i u podsjetnicima za dugovanja (<b>${fmt(clDug(p))} €</b>).`] : [1, 'Nema dugovanja.']]); }
     else {
       p.neaktivna = false; const vrati = (p.grupePrije || []).filter((g) => GROUPS.some((x) => x.ime === g)); if (!(p.grupe || []).length) p.grupe = vrati; delete p.grupePrije;
-      let novo = ''; if (p.clanarina !== 'late') { uplPoslano().delete(p.id); uplIzr().delete(p.id); if (state.uplSel) state.uplSel.add(p.id); novo = ' Članarina se može izraditi u Izradi članarina.'; }
-      render(); toastIn(p.grupe.length ? `${p.ime} je opet aktivna i vraćena u grupu ${p.grupe.join(', ')}.${novo}` : `${p.ime} je opet aktivna, ali nije ni u jednoj trening grupi: dodaj je u profilu (Grupe).${novo}`);
-    } } return; }
+      if (p.clanarina !== 'late') { uplPoslano().delete(p.id); uplIzr().delete(p.id); if (state.uplSel) state.uplSel.add(p.id); }
+      render();
+      potv('Članica je opet aktivna', [p.grupe.length ? [1, `Vraćena je u trening grupe: <b>${p.grupe.join(', ')}</b>.`] : [0, 'Nije ni u jednoj trening grupi: dodaj je u profilu (Grupe).'], p.clanarina === 'late' ? [0, 'Dug ostaje u Dugovanjima dok se ne podmiri.'] : [1, 'Članarina se može izraditi u Izradi članarina (već je označena).']]); }
+    } return; }
   if (t.dataset.pogsort !== undefined) { state.pog[t.dataset.pogsort].sort = t.value; render(); }
   if (t.dataset.pogrup !== undefined) { state.pog[t.dataset.pogrup].grupa = t.value; render(); }
   const f = (a) => { const [li, ki] = a.split('-'); return LIGE.find((x) => x.id === li).kola.find((x) => x.k === +ki); };
