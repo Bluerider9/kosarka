@@ -1728,7 +1728,7 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .memo *{box-sizing:border-box}.memo{font-kerning:none;font-variant-ligatures:none;text-rendering:optimizeSpeed}
 .memo-logo{position:absolute;left:72pt;top:26.4pt;width:64.4pt;height:54pt}
 .memo-t1{position:absolute;right:72pt;top:35.4pt;font-weight:700;font-size:16pt;line-height:19.5pt;white-space:nowrap}
-.memo-t2{position:absolute;right:157.4pt;top:55pt;font-weight:700;font-size:16pt;line-height:19.5pt}
+.memo-t2{position:absolute;right:72pt;top:55pt;font-weight:700;font-size:16pt;line-height:19.5pt}
 .memo-red{position:absolute;left:72pt;top:81.4pt;width:450pt;height:2.25pt;background:#FF0000}
 .memo-plava{position:absolute;left:72pt;top:708.9pt;width:450pt;height:2.25pt;background:#4472C4}
 .memo-fl,.memo-fd{position:absolute;top:718.1pt;font-size:11pt;line-height:13.4pt;white-space:nowrap}
