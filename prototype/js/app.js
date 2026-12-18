@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.248'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.249'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -3081,7 +3081,13 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-regizbor]')) { regIzborSheet(); return; }
   const rgo = e.target.closest('[data-regopt]'); if (rgo) { regIzborOdaberi(rgo.dataset.regopt); return; }
   if (e.target.closest('[data-uplatnica]')) { const b = e.target.closest('[data-uplatnica]'), mj = b.dataset.uplmj, x = mj && CL_ROKOVI.find((y) => String(y[0]) === mj), old = { ...UPL_MJ }; if (x) Object.assign(UPL_MJ, { god: x[2], mj: x[0], naziv: x[1], rok: x[3] }); uplSheet(+b.dataset.uplatnica); Object.assign(UPL_MJ, old); return; }
-  const dp = e.target.closest('[data-dugpodsj]'); if (dp) { const l = PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late' && (dp.dataset.dugpodsj === 'sve' || +dp.dataset.dugpodsj === p.id)); l.forEach((p) => { if (p.id === PLAYERS[0].id) notify('roditelj', 'Podsjetnik: članarina', `Članarina za ${p.ime.split(' ')[0]} nije plaćena (${fmt(2 * uplIznosP(p))} €).`); }); toast(`Podsjetnik poslan: ${l.length}`); return; }
+  const dp = e.target.closest('[data-dugpodsj]'); if (dp) { const l = PLAYERS.filter((p) => !p.neaktivna && p.clanarina === 'late' && (dp.dataset.dugpodsj === 'sve' || +dp.dataset.dugpodsj === p.id)); if (!l.length) return; state.dugPod = l.map((p) => p.id);
+    modal(`<h3 style="margin:0 0 8px">Pošalji podsjetnik za dugovanje</h3><div class="meta" style="margin-bottom:10px">${l.length === 1 ? l[0].ime : l.length + ' članica'} · neplaćeno: ${DUG_MJ.map((m) => m[1]).join(', ')} 2026. · ukupno ${fmt(l.reduce((z, p) => z + uplIznosP(p) * DUG_MJ.length, 0))} €. Roditelj dobiva jedan mail po djetetu: popis neplaćenih mjeseci i uz svaki njegova uplatnica s vlastitim pozivom na broj.</div>
+    <div class="field"><label>Kako poslati</label><div class="stack" style="gap:6px"><label class="row" style="gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="dugKanMail" checked> E-mail (popis mjeseci, uplatnice i 2D barkodovi)</label><label class="row" style="gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="dugKanApp" checked> Obavijest u aplikaciji (push)</label></div></div>
+    <div class="meta" style="margin:10px 0">Primjer maila${l.length > 1 ? ' (za ' + l[0].ime + ')' : ''}:</div>${dugovanjeMail(l[0])}<div class="row" style="gap:8px;margin-top:14px"><button class="btn red grow" data-dugpodsj2>Pošalji podsjetnik (${l.length})</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
+  if (e.target.closest('[data-dugpodsj2]')) { const mail = $('#dugKanMail') ? $('#dugKanMail').checked : true, app = $('#dugKanApp') ? $('#dugKanApp').checked : true; if (!mail && !app) { toast('Odaberi barem jedan način slanja.'); return; } const l = (state.dugPod || []).map((id) => PLAYERS.find((p) => p.id === id)).filter(Boolean);
+    if (app) l.forEach((p) => { if (p.id === PLAYERS[0].id) notify('roditelj', 'Podsjetnik: neplaćena članarina', `Članarina za ${p.ime.split(' ')[0]} nije plaćena (${DUG_MJ.map((m) => m[1]).join(', ')}): ${fmt(uplIznosP(p) * DUG_MJ.length)} €. Uplatnice su u dijelu Članarina.`); });
+    state.dugPod = null; closeModal(); toast(`Podsjetnik poslan: ${l.length} (${[mail && 'e-mail s uplatnicama', app && 'aplikacija'].filter(Boolean).join(' + ')})`); return; }
   if (e.target.closest('[data-uplspremi]')) { if (state.uplDraft) { Object.assign(uplAutoCfg(), state.uplDraft); state.uplDraft = null; } render(); toast('Postavke članarina spremljene'); return; }
   if (e.target.closest('[data-izv]')) { state.izvBr = e.target.closest('[data-izv]').dataset.izv; render(); return; }
   if (e.target.closest('[data-izvdel]')) { const br = e.target.closest('[data-izvdel]').dataset.izvdel; modal(`<h3 style="margin:0 0 8px">Obrisati izvod br. ${br}?</h3><div class="meta" style="margin-bottom:14px">Briše se izvod i njegove uplate (${izvStavke(br).length}). Uplate sparene s članarinama ostaju neplaćene.</div><div class="row" style="gap:8px"><button class="btn red grow" data-izvdel2="${br}">Obriši izvod</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
