@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-18.211'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-18.212'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -969,7 +969,7 @@ function profilBody(p, uloga) {
 /* ---------- admin profil: uređivanje po karticama (18.12.) ---------- */
 const dTxt = (d = new Date()) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 const gKey = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
-const grpP = (p) => { if (!p.grpP) { const od = '01.09.' + ((detalji(p).od || '').match(/\d{4}/) || ['2023'])[0]; p.grpP = (p.grupe || []).map((g) => ({ g, od, do: null })); } return p.grpP; }; // povijest trening grupa: {g, od, do (null = još aktivna)}
+const grpP = (p) => { if (!p.grpP) { const od = '01.09.' + ((detalji(p).od || '').match(/\d{4}/) || ['2023'])[0]; p.grpP = (p.grupe || []).map((g) => ({ g, od, do: null })); if (p.ime === 'Ana Horvat') p.grpP.unshift({ g: 'Škola košarke', od: '01.09.2022', do: '30.06.2023' }); /* prototip: Ana je prije U14 bila u školi košarke */ } return p.grpP; }; // povijest trening grupa: {g, od, do (null = još aktivna)}
 const grpSync = (p) => { p.grupe = GROUPS.map((x) => x.ime).filter((n) => grpP(p).some((e) => e.g === n && !e.do)); };
 const grpZatvori = (p, ime, dat) => grpP(p).forEach((e) => { if (e.g === ime && !e.do) e.do = dat; });
 const grpDodaj = (p, ime, dat) => { if (!grpP(p).some((e) => e.g === ime && !e.do)) grpP(p).push({ g: ime, od: dat, do: null }); };
