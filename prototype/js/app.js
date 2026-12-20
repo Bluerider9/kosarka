@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.269'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.270'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -633,6 +633,7 @@ const utkDolazak = () => state.utkDol || utkDolazakZadano();
 const utkDolazakOk = (v) => { const m = utkMin(v); return m !== null && m < 1440 && /^\d{2}:\d{2}$/.test(v) && +v.slice(3) < 60; };
 const utkOtvoreno2 = () => !!state.utkPopis2; // druga utakmica ima vlastiti popis (drugi trener)
 const utkDolazak2 = (m) => state.utkDol2 || (utkMin(m.vrijeme) === null ? '' : utkMinStr(utkMin(m.vrijeme) - (['U11', 'U12'].includes(m.grupa) ? 45 : 60)));
+const utkPot = () => UTAKMICA.potvrdeno || !!state.utkPopis; // objavljen popis podrazumijeva potvrđenu utakmicu
 const utkOtvoreno = () => !!state.utkPopis; // potvrda dolaska otvara se kad trener objavi popis
 const utkNaPopisu = () => !state.utkOtkaz; // roditelj može unaprijed otkazati igračicu
 const UTK_NAPOMENA = () => `<div class="rsvp-msg warn">Popis igračica za utakmicu još nije objavljen. Kad izađe, ovdje javi dolazi li.</div>`;
@@ -673,7 +674,7 @@ function roditeljUtakmicaPuna(p) {
   const u = UTAKMICA; const ime = p.ime.split(' ')[0];
   let tijelo;
   if (state.utkOtkaz) tijelo = `<div class="rsvp-msg no">Javio si da ${ime} ne može na utakmicu. Neće biti u sastavu.</div><button class="btn ghost block sm" data-utkotkaz="0">Ipak može</button>`;
-  else if (!utkOtvoreno()) tijelo = `${UTAKMICA.potvrdeno ? `<div class="rsvp-msg warn">Popis još nije objavljen. Ako ${ime} ne može, javi odmah da je treneri ne stavljaju na popis.</div>` : ''}<button class="btn ghost block sm" data-utkotkaz="1">${ic('x', 16)} ${ime} ne može na utakmicu</button>`;
+  else if (!utkOtvoreno()) tijelo = `${utkPot() ? `<div class="rsvp-msg warn">Popis još nije objavljen. Ako ${ime} ne može, javi odmah da je treneri ne stavljaju na popis.</div>` : ''}<button class="btn ghost block sm" data-utkotkaz="1">${ic('x', 16)} ${ime} ne može na utakmicu</button>`;
   else tijelo = utkGumbi('data-utkr', 'Dolazi', 'Ne dolazi') + utkPoruka('roditelj');
   return `<div class="par-train"><div class="meta">Iduća utakmica</div>${utkFlags()}${tijelo}</div>${utkDrugaBlok('roditelj')}`;
 }
@@ -692,7 +693,7 @@ function utkTrenerGlavna() {
     ${state.utkOtkaz ? `<div class="utk-skip"><b>Nije u sastavu</b><div class="utk-p"><span>Ana Horvat</span><i class="utk-s no">roditelj javio</i></div></div>` : ''}
     ${b.ceka ? `<button class="btn ghost block sm" data-utkpodsjeti>${ic('bell', 16)} Podsjeti one koje čekaju (${b.ceka})</button>` : ''}</div>`;
 }
-const utkFlags = () => UTAKMICA.potvrdeno
+const utkFlags = () => utkPot()
   ? `<div class="utk-info">${UTAKMICA.protivnik ? `<div class="utk-vs">${protLogo(UTAKMICA.protivnik)}<span>${UTAKMICA.gost ? 'gostovanje kod' : 'protiv'} <b>${UTAKMICA.protivnik}</b></span></div>` : ''}${UTAKMICA.zamjena ? '<div class="utk-zam">Zamjena domaćinstva</div>' : ''}<b>${UTAKMICA.natjecanje}</b><div>${UTAKMICA.datum} u ${UTAKMICA.vrijeme}</div>${utkOtvoreno() ? `<div><b>Dolazak u ${utkDolazak()}</b></div>` : ''}<div>${UTAKMICA.dvorana}</div></div>`
   : `<div class="match-flags"><span>${ic('cal', 14)} Utakmica još nije potvrđena</span></div>`;
 function utakmicaPuna() {
@@ -700,7 +701,7 @@ function utakmicaPuna() {
   return `<div class="card stack tight"><div class="row"><div class="time-block sm"><b>${u.vrijeme}</b><span>Sub</span></div><div class="grow"><div class="meta">Iduća utakmica</div>${u.potvrdeno ? '' : `<h3>${u.natjecanje}</h3><div class="meta">${u.datum} u ${u.vrijeme}</div>`}</div></div>
     ${utkFlags()}
     ${state.utkOtkaz ? `<div class="rsvp-msg no">Nisi u sastavu za ovu utakmicu: roditelj je javio da ne možeš.</div>`
-      : utkOtvoreno() ? `${utkGumbi('data-utk', 'Dolazim', 'Ne dolazim')}${utkPoruka('igracica')}` : UTAKMICA.potvrdeno ? UTK_NAPOMENA() : ''}</div>${utkDrugaBlok('igracica')}`;
+      : utkOtvoreno() ? `${utkGumbi('data-utk', 'Dolazim', 'Ne dolazim')}${utkPoruka('igracica')}` : utkPot() ? UTK_NAPOMENA() : ''}</div>${utkDrugaBlok('igracica')}`;
 }
 
 /* ---------- Iduće utakmice: sažetak na ekranu + prozor s detaljima ---------- */
@@ -712,7 +713,7 @@ const utkStatus2 = (kao) => { const rod = kao === 'roditelj', o = state.utkOdg2;
 const utkSazetak = (kao, ime = 'Ana') => { const [t, c] = utkStatus(kao), dr = utkDruge(IGR_ID);
   return `<button type="button" class="utk-sum ${kao === 'roditelj' ? 'par-train' : 'card'}" data-utksheet="${kao}">
     <div class="row spread"><div class="meta">Iduće utakmice${dr.length ? ' · ' + (dr.length + 1) : ''}</div><span class="utk-open">Detalji ${ic('chev', 16)}</span></div>
-    ${dr.length ? `<div class="meta" style="text-align:left;margin-top:6px">${UTAKMICA.grupa} · ${UTAKMICA.natjecanje}</div>` : ''}${utkFlags()}${UTAKMICA.potvrdeno || state.utkOtkaz ? `<div class="rsvp-msg ${c}">${t}</div>` : ''}
+    ${dr.length ? `<div class="meta" style="text-align:left;margin-top:6px">${UTAKMICA.grupa} · ${UTAKMICA.natjecanje}</div>` : ''}${utkFlags()}${utkPot() || state.utkOtkaz ? `<div class="rsvp-msg ${c}">${t}</div>` : ''}
     ${dr.map((m) => { const [t2, c2] = utkStatus2(kao); return `<div class="utk-sum2"><div class="meta" style="text-align:left">${m.grupa} · ${m.natjecanje}</div><div class="utk-info"><div class="utk-vs"><span>${m.gost ? 'gostovanje kod' : 'protiv'} <b>${m.protivnik}</b></span></div><div>${m.dat} u ${m.vrijeme} · ${m.dvorana}</div></div><div class="rsvp-msg ${m.sukob && c2 === 'warn' ? 'no' : c2}">${t2}</div></div>`; }).join('')}</button>`; };
 const utkSheet = (kao) => { state.utkSheet = kao; const rod = kao === 'roditelj';
   overlay(`<div class="row spread" style="margin-bottom:10px"><h2>Iduće utakmice:</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div>
