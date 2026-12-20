@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.267'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.268'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -646,11 +646,11 @@ const utkDruge = (id, vr = UTAKMICA.vrijeme) => DRUGE_UTAKMICE.filter((m) => m.i
 const utkDvoje = (p) => utkDruge(p.id).map((m) => `<em class="utk-dup ${m.sukob ? 'bad' : ''}">igra i za ${m.grupa} · ${m.vrijeme}</em>`).join('');
 const utkDrugaBlok = (kao) => utkDruge(IGR_ID).map((m) => { const o = state.utkOdg2, ime = 'Ana', mj = `${m.gost ? 'gostovanje kod' : 'protiv'} ${m.protivnik}`, att = kao === 'roditelj' ? 'data-utkr2' : 'data-utk2';
   const upoz = `<div class="rsvp-msg ${m.sukob ? 'no' : 'warn'}">${kao === 'roditelj' ? `${ime} istog dana igra i za U14` : 'Istog dana igraš i za U14'} u ${UTAKMICA.vrijeme}.${m.sukob ? ' Razmak između utakmica je manji od 3 sata.' : ''}</div>`;
-  const poruka = !o ? `<div class="rsvp-msg warn">${kao === 'roditelj' ? `${ime} je pozvana, potvrdite njen dolazak.` : 'U ekipi si, potvrdi svoj dolazak.'}</div>`
+  const poruka = !utkOtvoreno() ? `<div class="rsvp-msg warn">Popis još nije objavljen</div>` : !o ? `<div class="rsvp-msg warn">${kao === 'roditelj' ? `${ime} je pozvana, potvrdite njen dolazak.` : 'U ekipi si, potvrdi svoj dolazak.'}</div>`
     : `<div class="rsvp-msg ${o === 'da' ? 'ok' : 'no'}">${state.utkTko2 === 'roditelj' ? (kao === 'roditelj' ? `Javio si da ${ime} ${o === 'da' ? 'dolazi' : 'ne dolazi'}.` : `Roditelj je javio da ${o === 'da' ? 'dolaziš' : 'ne dolaziš'}.`) : (kao === 'roditelj' ? `${ime} je javila da ${o === 'da' ? 'dolazi' : 'ne dolazi'}.` : `Javila si da ${o === 'da' ? 'dolaziš' : 'ne dolaziš'}.`)}</div>`;
   return `<div class="${kao === 'roditelj' ? 'par-train' : 'card stack tight'}"><div class="meta">Druga utakmica istog dana · ${m.grupa}</div>
     <div class="utk-info"><div class="utk-vs"><span>${mj}</span></div><b>${m.natjecanje}</b><div>${m.dat} u ${m.vrijeme}</div><div>${m.dvorana}</div></div>${upoz}
-    <div class="rsvp"><button class="${o === 'da' ? 'on yes' : ''}" ${att}="da">${ic('check', 18)} ${kao === 'roditelj' ? 'Dolazi' : 'Dolazim'}</button><button class="${o === 'ne' ? 'on no' : ''}" ${att}="ne">${ic('x', 18)} ${kao === 'roditelj' ? 'Ne dolazi' : 'Ne dolazim'}</button></div>${poruka}</div>`; }).join('');
+    ${utkOtvoreno() ? `<div class="rsvp"><button class="${o === 'da' ? 'on yes' : ''}" ${att}="da">${ic('check', 18)} ${kao === 'roditelj' ? 'Dolazi' : 'Dolazim'}</button><button class="${o === 'ne' ? 'on no' : ''}" ${att}="ne">${ic('x', 18)} ${kao === 'roditelj' ? 'Ne dolazi' : 'Ne dolazim'}</button></div>` : ''}${poruka}</div>`; }).join('');
 const utkWarnHtml = (vr) => { const l = UTK_KANDIDATI.flatMap((p) => utkDruge(p.id, vr).map((m) => ({ p, m }))); if (!l.length) return ''; const bad = l.some((x) => x.m.sukob);
       return `<div class="utk-warn ${bad ? 'bad' : ''}"><b>${l.length} ${l.length === 1 ? 'igračica igra' : 'igračice igraju'} i drugu utakmicu istog dana</b>${l.map(({ p, m }) => `<div>${p.ime}: ${m.grupa} · ${m.vrijeme}${m.gost ? ' · gostovanje' : ''}${m.sukob ? ` · <b>razmak ${m.razmak === null ? '' : Math.floor(m.razmak / 60) + ' h ' + (m.razmak % 60) + ' min'} (manje od 3 h)</b>` : ''}</div>`).join('')}<small>Samo upozorenje: termin možeš potvrditi svejedno.</small></div>`; };
 const utkTrenerDvoje = () => { const l = utkPozvane().flatMap((p) => utkDruge(p.id).map((m) => ({ p, m })));
@@ -704,7 +704,7 @@ const utkStatus = (kao) => { const rod = kao === 'roditelj', o = state.utkOdg;
   if (state.utkOtkaz) return [rod ? 'Neće biti u sastavu' : 'Nisi u sastavu', 'no'];
   if (!utkOtvoreno()) return ['Popis još nije objavljen', 'warn'];
   return o === 'da' ? [rod ? 'Dolazi' : 'Dolaziš', 'ok'] : o === 'ne' ? [rod ? 'Ne dolazi' : 'Ne dolaziš', 'no'] : ['Potvrdi dolazak', 'warn']; };
-const utkStatus2 = (kao) => { const rod = kao === 'roditelj', o = state.utkOdg2; return o === 'da' ? [rod ? 'Dolazi' : 'Dolaziš', 'ok'] : o === 'ne' ? [rod ? 'Ne dolazi' : 'Ne dolaziš', 'no'] : ['Potvrdi dolazak', 'warn']; };
+const utkStatus2 = (kao) => { const rod = kao === 'roditelj', o = state.utkOdg2; if (!utkOtvoreno()) return ['Popis još nije objavljen', 'warn']; return o === 'da' ? [rod ? 'Dolazi' : 'Dolaziš', 'ok'] : o === 'ne' ? [rod ? 'Ne dolazi' : 'Ne dolaziš', 'no'] : ['Potvrdi dolazak', 'warn']; };
 const utkSazetak = (kao, ime = 'Ana') => { const [t, c] = utkStatus(kao), dr = utkDruge(IGR_ID);
   return `<button type="button" class="utk-sum ${kao === 'roditelj' ? 'par-train' : 'card'}" data-utksheet="${kao}">
     <div class="row spread"><div class="meta">Iduće utakmice${dr.length ? ' · ' + (dr.length + 1) : ''}</div><span class="utk-open">Detalji ${ic('chev', 16)}</span></div>
