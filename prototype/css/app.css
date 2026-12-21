@@ -1788,3 +1788,6 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .ph-wk{cursor:pointer}.ph-wk .wd-row i{width:14px;height:14px;border-radius:50%;display:block}.ph-wk .wk-detail{padding-top:10px}
 .ph-wk.open{margin-bottom:6px}
 .ph-info .ph-wk .wd-row{gap:4px}.ph-info .ph-wk .wd-row i{width:20px;height:20px}.ph-info .cl-kocke{gap:4px}
+
+.ph-info .ph-wk{margin-top:14px;padding-top:14px;border-top:1px solid var(--line,#e3e8ef)}
+.ph-info{margin-bottom:6px}
