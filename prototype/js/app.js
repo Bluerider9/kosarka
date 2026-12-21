@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.300'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.301'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -619,6 +619,20 @@ function treningKartica() {
     ${poruka}${sutraRed()}</div>`;
 }
 // Treninzi djevojčice od danas nadalje (do 14 dana): danas ako ga ima, inače prvi sljedeći; ispod uvijek idući po redu
+/* Postignuće pored imena igračice (Početna roditelja): jedan box, samo pohvala, bez usporedbe s drugima.
+   Prioritet: bez izostanaka prošli mjesec > niz treninga > dolaznost 90%+ > staž. Ništa ne vrijedi = box se ne prikazuje.
+   Brojke su u prototipu izmišljene (POSTIGNUCE_DATA); u pravoj aplikaciji ih računa poslužitelj. */
+const POSTIGNUCE_DATA = { izostanaka: 0, niz: 12, dolaznost: 94, sezona: 3 };
+const POSTIGNUCA = ['mjesec', 'niz', 'dolaznost', 'staz'];
+const POSTIGNUCE_NAZ = { auto: 'automatski', mjesec: 'bez izostanaka', niz: 'niz treninga', dolaznost: 'dolaznost', staz: 'staž', nista: 'ništa (skriveno)' };
+function igrPostignuce(p) {
+  const d = POSTIGNUCE_DATA, m = state.postignuce || 'auto';
+  if (m === 'nista') return null;
+  const tip = m !== 'auto' ? m : POSTIGNUCA.find((k) => ({ mjesec: d.izostanaka === 0, niz: d.niz >= 5, dolaznost: d.dolaznost >= 90, staz: d.sezona >= 2 })[k]);
+  if (!tip) return null;
+  return { mjesec: { ik: 'check', v: 'Bez izostanaka', t: 'prošli mjesec' }, niz: { ik: 'check', v: `${d.niz} treninga`, t: 'zaredom' }, dolaznost: { ik: 'check', v: `${d.dolaznost}%`, t: 'dolaznost' }, staz: { ik: 'check', v: `${d.sezona}. sezona`, t: 'u Falconsima' } }[tip];
+}
+const postignuceBox = (p) => { const x = igrPostignuce(p); return x ? `<div class="pc-ach"><b>${x.v}</b><span>${x.t}</span></div>` : ''; };
 function rodTrNiz(p, danas = TODAY) {
   const r = [];
   for (let off = 0; off < 14; off++) { const d = (danas + off) % 7; (TRENINZI[d] || []).filter((t) => trZa(p, d, t)).sort((a, b) => a.v.localeCompare(b.v)).forEach((t) => r.push({ off, d, t })); }
@@ -1624,10 +1638,10 @@ const SCREENS = {
     header: mHeader('Bok, Marijo', 'Tvoja igračica'),
     tabs: tabbar('roditelj', RODITELJ_TABS, 'pocetna'),
     body: [PLAYERS[0]].map((p) => `<div class="card stack pcard" style="margin-top:14px">
-        <div class="row pc-top" style="gap:12px">${av(p, 'lg')}<div><div class="pc-name">${p.ime}</div><div class="meta">${p.grupe.join(', ')}</div></div></div>
+        <div class="row pc-top" style="gap:12px">${av(p, 'lg')}<div class="grow"><div class="pc-name">${p.ime}</div><div class="meta">${p.grupe.join(', ')}</div></div>${p.id === IGR_ID ? postignuceBox(p) : ''}</div>
         ${p.id === IGR_ID ? `<div class="ph-info"><div class="ph-r"><span>Članarina</span>${clKocke(p)}</div><div class="week-dots ph-wk" data-tjedan><div class="ph-r wk-head"><span>Dolasci ovaj tjedan</span><div class="wd-row">${tjedanStavke().map((x) => `<i class="${dotCls(x.i, x.t)}"></i>`).join('')}<span class="wd-chev">${ic('chev', 16)}</span></div></div><div class="wk-detail"><div class="list">${tjedanStavke().map((x) => `<div class="row"><i class="${dotCls(x.i, x.t)} big"></i><div class="grow"><h3 style="font-size:var(--fs-sm)">${DANI_PUNO[x.i]} ${23 + x.i}.11. · ${x.t.v}–${x.t.do}</h3><div class="meta">${dolazakTekst(x.i, x.t, true)}</div></div></div>`).join('')}</div></div></div></div>` : `<div style="margin-top:8px">${clan(p.clanarina)}</div>`}
         ${rodTreningBlok(p)}
-        <button class="btn ghost block" data-profil="${p.id}">Profil ${ic('chev', 16)}</button></div>`).join('') +
+        <button class="btn ghost block" data-profil="${p.id}">Profil ${ic('chev', 16)}</button><button class="btn ghost sm proto-only" data-postig>Prototip: postignuće · ${POSTIGNUCE_NAZ[state.postignuce || 'auto']}</button></div>`).join('') +
       `       ${rodSljedece()}
        <div class="card row ${cekaRoditelja().length ? 'ceka-od' : ''}" data-go="roditelj-ormar" style="cursor:pointer"><span class="mapa-ic">${ic('bag', 18)}</span><div class="grow"><h3>Ormar</h3><div class="meta">${cekaRoditelja().length ? `<b style="color:var(--red)">Ana je izabrala artikl — čeka tvoje odobrenje (${cekaRoditelja().length})</b>` : 'Naruči artikl za Anu kao iznenađenje'}</div></div>${ic('chev', 16)}</div>`,
   }),
@@ -3442,6 +3456,7 @@ document.addEventListener('click', (e) => {
   const voz = e.target.closest('[data-utkvozim]'); if (voz) { state.utkVozim = voz.dataset.utkvozim === '1'; const v = utkVozaci(); notify('trener', state.utkVozim ? 'Roditelj može voziti' : 'Roditelj ne može voziti', `Marija Horvat ${state.utkVozim ? 'može voziti' : 'je odustala od vožnje'} na utakmicu ${UTAKMICA.datum}. Vozača: ${Math.min(v, UTAKMICA.auta)} od ${UTAKMICA.auta}.`); render(); toastIn(state.utkVozim ? 'Javljeno: voziš na utakmicu' : 'Vožnja otkazana'); return; }
   const poz = e.target.closest('[data-utkpozovi]'); if (poz) { const id = +poz.dataset.utkpozovi, pl = PLAYERS.find((x) => x.id === id); (state.utkDodatne = state.utkDodatne || []).push(id); render(); toastIn(`${pl.ime} je pozvana na utakmicu`); return; }
   if (e.target.closest('[data-utkpodsjeti]')) { toastIn(`Podsjetnik poslan: ${utkBrojevi().ceka} igračica / roditelja`); notify('igracica', 'Potvrdi dolazak na utakmicu', `Trener čeka tvoj odgovor za utakmicu ${UTAKMICA.datum}.`); notify('roditelj', 'Potvrdite dolazak na utakmicu', `Trener čeka odgovor za utakmicu ${UTAKMICA.datum}.`); return; }
+  if (e.target.closest('[data-postig]')) { const red = ['auto', 'mjesec', 'niz', 'dolaznost', 'staz', 'nista']; state.postignuce = red[(red.indexOf(state.postignuce || 'auto') + 1) % red.length]; render(); return; }
   const rr = e.target.closest('[data-rsvpr]');
   if (rr && !rr.disabled) { state.rsvp = rr.dataset.rsvpr; state.rsvpTko = 'roditelj'; const d = state.rsvp === 'da';
     notify('igracica', d ? 'Roditelj je javio dolazak' : 'Roditelj je javio nedolazak', `Roditelj je javio da ${d ? 'dolaziš' : 'ne dolaziš'} na današnji trening (${DANAS_TRENING.vrijeme}).`);

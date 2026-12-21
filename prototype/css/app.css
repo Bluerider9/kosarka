@@ -1792,3 +1792,8 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .ph-info .ph-wk{margin-top:14px;padding-top:14px;border-top:1px solid var(--line,#e3e8ef)}
 .ph-info{margin-bottom:6px}
 .par-train .rsvp-msg{justify-content:center;text-align:center}
+
+/* postignuće pored imena (Početna roditelja) */
+.pcard .pc-ach{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7px 11px;border-radius:12px;background:linear-gradient(135deg,var(--gold-100),#fff);border:1.5px solid var(--gold);line-height:1.15;max-width:104px}
+.pcard .pc-ach b{font-size:var(--fs-sm);font-weight:900;color:var(--navy)}
+.pcard .pc-ach span{font-size:10px;font-weight:600;color:var(--navy);opacity:.75;margin-top:2px}
