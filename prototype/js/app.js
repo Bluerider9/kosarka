@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.321'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.322'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -616,7 +616,7 @@ function sutraRed() {
   const tekst = lista.length ? lista.map((t) => `${t.v}–${t.do} · ${grupaLabel(t.g)} · ${t.d}`).join(', ') : `nema treninga${sljedeci}`;
   return `<div class="next-day"><b>Sutra, ${DANI_PUNO[sutra].toLowerCase()} ${23 + sutra}.11.</b><span>${tekst}${lista.length && izPokriva(sutra) ? ' · izostanak javljen' : ''}</span></div>`;
 }
-function treningKartica() {
+function treningKarticaOsn() {
   const iz = izPokriva(TODAY); const r = state.rsvp; const otv = rsvpOtvoren() && !iz;
   const poruka = iz ? `<div class="rsvp-msg no">Izostanak javljen: ${state.izostanak.razlog} (${izDo(state.izostanak)})</div>` : r === 'da' ? `<div class="rsvp-msg ok">${ic('check', 16)} ${state.rsvpTko === 'roditelj' ? 'Roditelj je javio da dolaziš.' : 'Javila si da dolaziš.'} Vidimo se!</div>`
     : r === 'ne' ? `<div class="rsvp-msg no">${state.rsvpTko === 'roditelj' ? 'Roditelj je javio da ne dolaziš.' : 'Javila si da ne dolaziš.'}</div>`
@@ -625,6 +625,19 @@ function treningKartica() {
   return `<div class="card stack tight"><div class="row"><div class="time-block gold sm"><b>${DANAS_TRENING.vrijeme}</b><span>Danas</span></div><div class="grow"><div class="meta">Današnji trening</div><h3>${grupaLabel(DANAS_TRENING.grupa)} · ${DANAS_TRENING.dan}</h3><div class="meta">${DANAS_TRENING.dvorana}${iz ? '' : otv ? ` · javi se do ${rsvpRok()}` : ` · prijave zatvorene u ${rsvpRok()}`}</div></div></div>
     <div class="rsvp"><button class="${r === 'da' ? 'on yes' : ''}" data-rsvp="da" ${otv ? '' : 'disabled'}>${ic('check', 18)} Dolazim</button><button class="${r === 'ne' ? 'on no' : ''}" data-rsvp="ne" ${otv ? '' : 'disabled'}>${ic('x', 18)} Ne dolazim</button></div>
     ${poruka}${sutraRed()}</div>`;
+}
+// Današnji trening igračice čita se iz njezine trening grupe i individualnog rasporeda (v.322); bez treninga danas prikazuje sljedeći
+function treningKartica(fiksno) {
+  if (fiksno) return treningKarticaOsn();
+  const n = rodTrNiz(PLAYERS[0]), prvi = n[0];
+  if (prvi && prvi.off === 0) {
+    const sv = { ...DANAS_TRENING };
+    Object.assign(DANAS_TRENING, { grupa: prvi.t.g, vrijeme: prvi.t.v, dvorana: prvi.t.d, dan: `${DANI_PUNO[prvi.d].toLowerCase()} ${rodTrDatum(0)}` });
+    try { return treningKarticaOsn(); } finally { Object.assign(DANAS_TRENING, sv); }
+  }
+  if (!prvi) return `<div class="card stack tight"><div class="meta">Današnji trening</div><h3>Nema treninga</h3><div class="meta">Nisi prijavljena ni na jedan tjedni trening.</div></div>`;
+  const dan = DANI_PUNO[prvi.d].toLowerCase();
+  return `<div class="card stack tight"><div class="row"><div class="time-block gold sm"><b>${prvi.t.v}</b><span>${DANI[prvi.d]}</span></div><div class="grow"><div class="meta">Danas nema treninga · sljedeći</div><h3>${grupaLabel(prvi.t.g)} · ${dan} ${rodTrDatum(prvi.off)}</h3><div class="meta">${prvi.t.d || ''}</div></div></div></div>`;
 }
 // Treninzi djevojčice od danas nadalje (do 14 dana): danas ako ga ima, inače prvi sljedeći; ispod uvijek idući po redu
 /* Postignuće pored imena igračice (Početna roditelja): jedan box, samo pohvala, bez usporedbe s drugima.
@@ -664,7 +677,7 @@ function senDokumenti() {
 }
 function senPocetna() {
   const sv = { ...DANAS_TRENING }; Object.assign(DANAS_TRENING, { grupa: 'SEN', vrijeme: '20:30' });
-  let tk; try { tk = treningKartica(); } finally { Object.assign(DANAS_TRENING, sv); }
+  let tk; try { tk = treningKartica(true); } finally { Object.assign(DANAS_TRENING, sv); }
   tk = tk.replace(/<div class="next-day">[\s\S]*?<\/div>/, '<div class="next-day"><b>Sutra, srijeda 25.11.</b><span>nema treninga · sljedeći četvrtak 20:30–22:00 · OŠ Ante Kovačića</span></div>');
   return tk + senClanarinaKartica() + `<div class="card stack tight"><h3>Iduća utakmica</h3><div class="meta">Seniorke · termin se potvrđuje</div></div>` + senSwitch();
 }
