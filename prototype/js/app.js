@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.317'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.318'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -406,7 +406,7 @@ const NOV_ULOGE = [['roditelj', 'Roditelji'], ['igracica', 'Igračice'], ['trene
 const NOV_GRUPE_ULOGE = { fan: [], roditelj: ['U14'], igracica: ['U14'], trener: ['U12', 'U14'] }; // u prototipu: grupe prijavljene osobe
 const novGrupaOpis = (g) => ({ Svi: 'Sve grupe', Selekcija: 'Selekcija (U12–SEN)', 'Škola košarke': 'Škole košarke' }[g] || g);
 const NOV_MOMC_ULOGE = { fan: [], get roditelj() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, get igracica() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, trener: ['u12', 'u13'] }; // u prototipu: momčadi prijavljene osobe (djevojčica po godištu, trener iz Osoblja)
-const novGrupaPogodi = (g, grupe, mom = []) => g === 'Svi' || (g.startsWith(NOV_MOM) ? mom.includes((MOMCADI.find((m) => NOV_MOM + m.naziv === g) || {}).id) : false) || (g === 'Selekcija' ? grupe.some((x) => SELEKCIJA_GRUPE.includes(x)) : grupe.includes(g));
+const novGrupaPogodi = (g, grupe, mom = []) => g === 'Svi' || (g.startsWith(NOV_MOM) ? mom.includes((MOMCADI.find((m) => NOV_MOM + m.naziv === g) || {}).id) : false) || (g === 'Škola košarke' ? grupe.some(jeSkolaG) : g === 'Selekcija' ? grupe.some((x) => SELEKCIJA_GRUPE.includes(x)) : grupe.includes(g));
 const novUloge = (n) => n.uloge || ['roditelj', 'igracica', 'trener'];
 const novPublika = (n) => `${novGrupaOpis(n.grupa)} · ${novUloge(n).length === 3 && !novUloge(n).includes('fan') ? 'roditelji, igračice, treneri' : NOV_ULOGE.filter(([k]) => novUloge(n).includes(k)).map(([, l]) => l.toLowerCase()).join(', ')}`;
 /* Push obavijest za novost: dobivaju je SVI u klubu kojima je objava namijenjena (Svi = svi; objava za određenu grupu ili skupinu = samo oni). Šalje se pri objavi, ne pri ispravku. */
@@ -414,7 +414,7 @@ const novPrimatelji = (n) => novUloge(n).filter((r) => (r === 'fan' ? n.grupa ==
 const novPush = (n) => { const naslov = n.oznaka === 'Anketa' ? 'Nova anketa' : n.oznaka === 'Rezultat' ? 'Novi rezultat' : 'Nova novost'; const tekst = n.rez ? rezDomGost(n.rez) : n.naslov, nas = n.rez ? `${n.rez.liga.replace(/ liga$/i, '')} · ${n.rez.kolo}. kolo` : naslov; novPrimatelji(n).forEach((r) => { OBAVIJESTI[r] = OBAVIJESTI[r] || []; notify(r, nas, tekst, null, null, n.id); }); };
 function novOd(g, uloge) { if (!uloge.includes('roditelj') && !uloge.includes('igracica')) return uloge.includes('trener') ? 3 : 0;
   const mm = MOMCADI.find((m) => NOV_MOM + m.naziv === g);
-  const base = mm ? PLAYERS.filter((p) => !p.neaktivna && smijeIgrati(p).includes(mm)).length : g === 'Svi' ? 128 : g === 'Selekcija' ? GROUPS.filter((x) => SELEKCIJA_GRUPE.includes(x.ime)).reduce((a, x) => a + x.cl, 0) : (GROUPS.find((x) => x.ime === g) || { cl: 0 }).cl;
+  const base = mm ? PLAYERS.filter((p) => !p.neaktivna && smijeIgrati(p).includes(mm)).length : g === 'Svi' ? 128 : g === 'Selekcija' ? GROUPS.filter((x) => SELEKCIJA_GRUPE.includes(x.ime)).reduce((a, x) => a + x.cl, 0) : g === 'Škola košarke' ? GROUPS.filter((x) => jeSkolaG(x.ime)).reduce((a, x) => a + x.cl, 0) : (GROUPS.find((x) => x.ime === g) || { cl: 0 }).cl;
   return base + (uloge.includes('trener') ? 3 : 0); }
 
 /* ---------- ankete (objava s pitanjem i odgovorima) ---------- */
@@ -1099,7 +1099,7 @@ const uplGodMj = (m) => m >= 9 ? SEZONA_POC : SEZONA_POC + 1;
 const uplZadnji = (m, g) => new Date(g, m, 0).getDate();
 const uplRokovi = (m, g) => { const z = uplZadnji(m, g), pad = (n) => String(n).padStart(2, '0'); return [...[5, 10, 15, 20, 25].map((d) => ({ v: d, t: `${pad(d)}.${pad(m)}.${g}.` })), { v: z, t: `${pad(z)}.${pad(m)}.${g}. (zadnji dan u mjesecu)`, k: `${pad(z)}.${pad(m)}.${g}.` }]; };
 const uplPostaviMj = (m) => { const g = uplGodMj(m); Object.assign(UPL_MJ, { god: g, mj: m, naziv: UPL_MJ_LISTA.find((x) => x[0] === m)[1], rok: `${uplZadnji(m, g)}.${String(m).padStart(2, '0')}.${g}.` }); };
-const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = sve.filter((p) => sel.has(p.id)), zbroj = odabrane.reduce((z, p) => z + uplIznosP(p), 0), nIzr = odabrane.filter((p) => uplJeIzr(p.id)).length, grupe = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke', 'Škola košarke – OŠ A. Kovačić'], gf = state.uplGr || 'sve', vidljive = sve.filter((p) => gf === 'sve' || p.grupe.includes(gf)),
+const uplAdmin = () => { const sve = uplIzbor(), sel = state.uplSel, odabrane = sve.filter((p) => sel.has(p.id)), zbroj = odabrane.reduce((z, p) => z + uplIznosP(p), 0), nIzr = odabrane.filter((p) => uplJeIzr(p.id)).length, grupe = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke – OŠ A. Kovačić'], gf = state.uplGr || 'sve', vidljive = sve.filter((p) => gf === 'sve' || p.grupe.includes(gf)),
     rokovi = uplRokovi(UPL_MJ.mj, UPL_MJ.god), rokTrenutni = rokovi.find((r) => (r.k || r.t) === UPL_MJ.rok) || rokovi[rokovi.length - 1];
   return `<div class="card stack" style="margin-bottom:12px"><div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-end">
     <div class="field" style="margin:0"><label>Mjesec</label><select class="input" data-uplmj>${UPL_MJ_LISTA.map(([m, n]) => `<option value="${m}" ${m === UPL_MJ.mj ? 'selected' : ''}>${n} ${uplGodMj(m)}.</option>`).join('')}</select></div>
@@ -1257,7 +1257,7 @@ function profilBody(p, uloga) {
 /* ---------- admin profil: uređivanje po karticama (18.12.) ---------- */
 const dTxt = (d = new Date()) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 const gKey = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
-const grpP = (p) => { if (!p.grpP) { const od = '01.09.' + ((detalji(p).od || '').match(/\d{4}/) || ['2023'])[0]; p.grpP = (p.grupe || []).map((g) => ({ g, od, do: null })); if (p.ime === 'Ana Horvat') p.grpP.unshift({ g: 'Škola košarke', od: '01.09.2022', do: '30.06.2023' }); /* prototip: Ana je prije U14 bila u školi košarke */ } return p.grpP; }; // povijest trening grupa: {g, od, do (null = još aktivna)}
+const grpP = (p) => { if (!p.grpP) { const od = '01.09.' + ((detalji(p).od || '').match(/\d{4}/) || ['2023'])[0]; p.grpP = (p.grupe || []).map((g) => ({ g, od, do: null })); if (p.ime === 'Ana Horvat') p.grpP.unshift({ g: 'Škola košarke – OŠ A. Kovačić', od: '01.09.2022', do: '30.06.2023' }); /* prototip: Ana je prije U14 bila u školi košarke */ } return p.grpP; }; // povijest trening grupa: {g, od, do (null = još aktivna)}
 const momIgra = (p) => [...new Set(igraLige(p).map((l) => ligaMomcad(l).naziv))]; // momčadi za koje igra (iz popisa natjecanja)
 const grpSync = (p) => { p.grupe = GROUPS.map((x) => x.ime).filter((n) => grpP(p).some((e) => e.g === n && !e.do)); };
 const grpZatvori = (p, ime, dat) => grpP(p).forEach((e) => { if (e.g === ime && !e.do) e.do = dat; });
