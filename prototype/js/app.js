@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.298'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.299'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -626,8 +626,8 @@ function rodTrNiz(p, danas = TODAY) {
 }
 const rodTrDatum = (off) => { const dd = 24 + off; return dd <= 30 ? `${dd}.11.` : `${dd - 30}.12.`; };
 const rodTrBox = (x) => `<div class="row" style="background:var(--silver-100);border-radius:var(--r-md);padding:12px">
-  <div class="time-block gold"><b>${x.t.v}</b><span>${x.off === 0 ? 'Danas' : DANI[x.d]}</span></div>
-  <div class="grow"><h3>${grupaLabel(x.t.g)}</h3><div class="meta" style="text-align:left">${x.t.d || ''} · ${x.off === 0 ? 'danas' : `${DANI_PUNO[x.d].toLowerCase()} ${rodTrDatum(x.off)}`}</div></div></div>`;
+  <div class="time-block gold"><b>${x.t.v}</b><span>${x.off === 0 ? 'Danas' : DANI[x.d]}</span><span style="display:block;font-size:10px;opacity:.8;margin-top:1px">${rodTrDatum(x.off)}</span></div>
+  <div class="grow"><h3>${grupaLabel(x.t.g)}</h3><div class="meta" style="text-align:left">${x.t.d || ''}</div></div></div>`;
 function rodTreningBlok(p, danas = TODAY) {
   const n = rodTrNiz(p, danas), prvi = n[0]; if (!prvi) return '';
   const danasnji = prvi.off === 0, drugi = n[1];
