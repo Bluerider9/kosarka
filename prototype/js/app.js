@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.308'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.309'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1535,6 +1535,14 @@ function izazovTraka() {
   const tekst = rad ? (st === 'odobreno' ? `Ispunjeno · +${fmt(z.nagrada)} ${FLC}` : st === 'čeka' ? 'Čeka odobrenje trenera' : st === 'odbijeno' ? 'Zaključano' : foto ? 'Pošalji fotografiju' : 'Pošalji video') : z.odradeno >= z.cilj ? `Ispunjeno · +${fmt(z.nagrada)} ${FLC}` : `${z.odradeno} od ${z.cilj} treninga`;
   return `<div class="card iz-traka ${pct >= 100 ? 'gotovo' : st === 'odbijeno' ? 'no' : ''}" data-go="igracica-falcoini" role="button" tabindex="0"><div class="row spread"><b>Tjedni izazov · ${z.naslov}</b><span>${tekst}</span></div><div class="iz-bar"><i style="width:${pct}%"></i></div><small>Rok: ${z.do}</small></div>`;
 }
+// izazov igračice ovisi o njezinoj trening grupi: Selekcija (U12–SEN) ili Škola košarke (v.309)
+let _izSelekcija = null;
+function izSkolaPrebaci() {
+  if (!state.igrSkola) { _izSelekcija = { ...IZAZOV }; Object.assign(IZAZOV, IZ_PLAN_SKOLE[0]); }
+  else { Object.keys(IZAZOV).forEach(k => delete IZAZOV[k]); Object.assign(IZAZOV, _izSelekcija); }
+  state.igrSkola = !state.igrSkola; state.video = null; state.izPrikl = false; state.zadFaza = 'aktivan'; render();
+}
+const izSkolaPrekidac = () => `<button class="btn ghost sm proto-only" data-izskola style="margin-top:10px">Prototip: igračica iz ${state.igrSkola ? 'Škole košarke → prikaži Selekciju (U14)' : 'Selekcije (U14) → prikaži Školu košarke'}</button>`;
 function izazovKartica() {
   const z = IZAZOV; const faza = state.zadFaza; const sat = `<button type="button" class="zhist-btn" data-zhist aria-label="Povijest izazova">${ic('clock', 18)}</button>`;
   const nagr = `<div class="row" style="gap:8px;margin-right:34px">${fc(z.nagrada, 16)}${sat}</div>`; const zq = '<button type="button" class="fc-help zq" data-zhelp aria-label="Što je tjedni izazov?">?</button>';
@@ -1856,7 +1864,7 @@ const SCREENS = {
     tabs: tabbar('igracica', IGRACICA_TABS, 'falcoini'),
     body: `<div class="card fc-hero compact"><button type="button" class="fc-help" data-flchelp aria-label="Što je FLC?">?</button><div class="fc-top">${coinSvg(36)}<div class="fc-main"><div class="fc-line"><div class="fc-num">${fmt(saldo())}</div><span class="fc-cur">${FLC}</span></div><small class="fc-eur2">= ${fmt(saldo())} € u Ormaru</small></div><button type="button" class="fc-ormar" data-go="igracica-ormar" aria-label="Uđi u klupski Ormar">${ic('bag', 24)}<span>Ormar</span></button></div>
         <button class="btn red block sm" data-scan>${ic('qr', 18)} Skeniraj QR kod</button></div>
-      ${izazovKartica()}${zeljaKartica()}
+      ${izazovKartica()}${izSkolaPrekidac()}${zeljaKartica()}
       <div class="section-title">Povijest zarađenih FLC-a</div>${falcoiniHistory()}`,
   }),
   'igracica-ormar': () => ({
@@ -3230,6 +3238,7 @@ document.addEventListener('click', (e) => {
     if (i === 0 && state.izPubl === 'skole') IZ_PLAN_SKOLE[0] = z; else if (i === 0) { Object.assign(IZAZOV, z); state.video = null; state.izPrikl = false; notify('igracica', 'Novi tjedni izazov', 'Priključi se i otkrij što te čeka.'); notify('roditelj', 'Novi tjedni izazov', 'Za tvoju igračicu je objavljen novi tjedni izazov.'); } else izPlan()[i] = z;
     toastIn(i === 0 ? 'Izazov je objavljen' : 'Izazov je planiran'); render(); return; }
   const ib = e.target.closest('[data-izbrisi]'); if (ib) { izPlan()[+ib.dataset.izbrisi] = null; state.izTjedan = null; render(); return; }
+  if (e.target.closest('[data-izskola]')) { izSkolaPrebaci(); return; }
   if (e.target.closest('[data-zhelp]')) { overlay(`<h2>Što je tjedni izazov?</h2>
     <p>Svaki tjedan, od <b>ponedjeljka u 00:01 do nedjelje u 12:00</b>, klub igračicama zadaje jedan izazov.</p>
     <p>Priključiti se možeš od nedjelje u 12:01 za idući tjedan, a izazov se priključenima otkriva u ponedjeljak u 00:01. <b>Izazov je tajna.</b> Naziv, opis i nagrada vide se tek kad se priključiš. Napredak se računa od trenutka priključivanja.</p>
