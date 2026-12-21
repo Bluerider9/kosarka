@@ -1774,3 +1774,9 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .iz-traka.gotovo .iz-bar i{background:#4cc38a}
 .iz-traka.no .iz-bar i{background:var(--red)}
 .iz-traka small{color:rgba(255,255,255,.65);font-size:11px}
+
+/* Kalendar kod roditelja */
+.fk-t i.k-ut,.fk-leg i.k-ut{background:#C04848}.fk-t i.k-tu,.fk-leg i.k-tu{background:#F0B64E}.fk-t i.k-pu,.fk-leg i.k-pu{background:#182454}.fk-t i.k-dg,.fk-leg i.k-dg{background:#3aa675}
+.fk-c.sel .fk-t i.k-pu{background:#fff}
+.rk-leg{display:inline-flex;align-items:center;gap:5px;border:0;background:none;font:600 11px Montserrat,sans-serif;color:#6b7488;cursor:pointer;padding:2px 4px}.rk-leg.off{opacity:.35;text-decoration:line-through}
+.rk-k-tu{border-left:4px solid #F0B64E}.rk-k-pu{border-left:4px solid #182454}.rk-k-ut{border-left:4px solid #C04848}.rk-k-dg{border-left:4px solid #3aa675}
