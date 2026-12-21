@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.329'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.330'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -516,7 +516,7 @@ const OBAVIJESTI = {
   roditelj: [{ naslov: 'Ana je ispunila tjedni izazov', tekst: 'Trener je odobrio video. Ana je osvojila 2,00 FLC.', vr: '8.11. 18:00', nova: false, rad: { datoteka: 'sut_ana.mp4', tip: 'video', naslov: 'Snimi svoj šut', nagrada: 2, ok: true, dani: 18 } }], trener: [],
   admin: [{ naslov: 'Tjedni izazov', tekst: 'Planiraj tjedni izazov za idući tjedan najkasnije do nedjelje u 12:00.', vr: 'Danas 08:00', nova: true }, { naslov: 'Nove registracije', tekst: '2 nove registracije čekaju potvrdu.', vr: '23.11. 18:40', nova: true }],
 };
-const uloga = () => location.hash.slice(1).split('-')[0];
+const uloga = () => { const u = location.hash.slice(1).split('-')[0]; return u === 'seniorka' ? 'igracica' : u; }; // Seniorka je igračica bez članarine (21.12., v.330)
 const notify = (za, naslov, tekst, narudzba, rad, novost, foto) => OBAVIJESTI[za].unshift({ naslov, tekst, vr: 'Upravo sada', nova: true, narudzba, rad, novost, foto });
 const novihObavijesti = (u = uloga()) => (OBAVIJESTI[u] || []).filter((n) => n.nova).length;
 const bellBtn = (cls = '', attr = 'data-bell') => `<button class="cog bell ${cls}" ${attr} aria-label="Obavijesti">${ic('bell', 22)}${novihObavijesti() ? `<span class="nb">${novihObavijesti()}</span>` : ''}</button>`;
@@ -659,7 +659,7 @@ const IGR_OBLJETNICE = { rodjendan: { v: 'Rođendan!', t: 'Sretan ti dan, Ana' }
 const IGR_OBL_NAZ = { auto: 'automatski (dolaznost)', rodjendan: 'rođendan', obljetnica: 'godišnjica članstva' };
 /* ---------- Seniorka (18+, vlastiti račun bez roditelja) — prototipni prikaz (21.12., v.307) ---------- */
 const SEN_ID = 12;
-const igrSen = () => uloga() === 'seniorka';
+const igrSen = () => location.hash.slice(1).startsWith('seniorka');
 const senPlayer = () => PLAYERS.find((x) => x.id === SEN_ID);
 const senSwitch = () => '';
 const SENIORKA_TABS = [['pocetna', 'Početna', 'home'], ['profil', 'Profil', 'file']];
@@ -1950,16 +1950,6 @@ const SCREENS = {
     tabs: tabbar('igracica', IGRACICA_TABS, 'falcoini'),
     body: `<button class="btn ghost block sm" data-go="igracica-falcoini">‹ ${SEKCIJA_FALCOIN}</button><div class="card row spread"><span class="meta">Tvoje stanje</span>${fc(saldo(), 20)}</div>${NARUDZBE.map((n, i) => ({ n, i })).filter(({ n }) => n.st === 'čeka djevojčicu').map((x) => `<div class="section-title">Čeka tvoje odobrenje</div>${narudzbaKartica(x, 'dijete')}`).join('')}${NARUDZBE.map((n, i) => ({ n, i })).filter(({ n }) => n.st === 'čeka roditelja' && n.izvor !== 'roditelj').map((x) => narudzbaKartica(x, false)).join('')}${ormarVelStrip()}${ormarGrid()}`,
   }),
-  'seniorka-pocetna': () => ({
-    header: mHeader('Bok, Tena', 'Seniorke · SEN'),
-    tabs: tabbar('seniorka', SENIORKA_TABS, 'pocetna'),
-    body: senPocetna() + `<div class="card stack tight"><h3>Vlastiti račun, bez roditelja</h3><div class="meta">Seniorke imaju zaseban račun koji spaja ono što inače rade roditelj i igračica: dolasci, članarina, dokumenti, Ormar, obavijesti. Ostale ekrane radimo na kraju.</div></div>`,
-  }),
-  'seniorka-profil': () => ({
-    header: mHeader('Moj profil', 'Tena Perić'),
-    tabs: tabbar('seniorka', SENIORKA_TABS, 'profil'),
-    body: profilBody(senPlayer(), 'igracica') + senDokumenti(),
-  }),
   'igracica-profil': () => ({
     header: mHeader('Moj profil', 'Ana Horvat'),
     tabs: tabbar('igracica', IGRACICA_TABS, 'profil'),
@@ -2704,7 +2694,7 @@ const ADMIN = {
 const ROLES = [['start', 'Početna'], ['prijava', 'Javna prijava'], ['trener', 'Trener'], ['roditelj', 'Roditelj'], ['igracica', 'Igračica'], ['seniorka', 'Seniorka'], ['fan', 'Prijatelj kluba'], ['admin', 'Admin (desktop)']];
 const SKRIVENO = ['start', 'prijava', 'roditelj', 'igracica']; // gotovo (13.12.): Početna i Javna prijava skrivene iz prototipne trake; ekrani i kod ostaju (odjava, linkovi iz mailova)
 const GOTOVO = ['start', 'prijava']; // gotovi ekrani: zeleni tabovi u prototipnoj traci (privremeno)
-const DEFAULT_SCREEN = { start: 'login', trener: 'danas', roditelj: 'pocetna', igracica: 'pocetna', fan: 'pocetna', prijava: 'forma', admin: 'pregled' };
+const DEFAULT_SCREEN = { start: 'login', trener: 'danas', roditelj: 'pocetna', igracica: 'pocetna', seniorka: 'pocetna', fan: 'pocetna', prijava: 'forma', admin: 'pregled' };
 const state = { dan: TODAY, bio: false, citanoPo: {}, zelje: [(ORMAR.find((a) => a.ime.startsWith('Ruksak')) || {}).id].filter(Boolean), izPrikl: false, izPriklIduci: false, zadFaza: 'aktivan', izTjedan: null, mfTab: 'izazov', admMj: { y: 2026, m: 10 }, admDan: '2026-11-24', skenirano: false, qrTip: 'utakmica' };
 let toastT;
 
@@ -2755,6 +2745,7 @@ const adminSubHtml = (id) => { const c = ADMIN_SUB[id]; return c ? `<div class="
 // Ponovno crtanje istog ekrana (klik na gumb, kvačicu...) ne smije vratiti stranicu na vrh: pamtimo položaj svih elemenata koji se skrolaju
 let _renderHash = null;
 function render() {
+  { const h = location.hash.slice(1); if (h.startsWith('seniorka-')) state.sen = true; else if (h.startsWith('igracica-') && state.sen) { location.replace('#seniorka-' + h.slice(9)); return; } else if (!h.startsWith('igracica-')) state.sen = false; }
   document.body.dataset.uloga = uloga();
   const hash0 = location.hash.slice(1) || 'trener-danas', app0 = document.getElementById('app'); let skrol = null;
   if (app0 && _renderHash === hash0) { skrol = []; app0.querySelectorAll('*').forEach((el, i) => { if (el.scrollTop > 0) skrol.push([i, el.scrollTop]); }); }
@@ -2775,7 +2766,9 @@ function _render() {
     return;
   }
   stage.className = 'stage';
-  const s = (SCREENS[`${uloga}-${ekran}`] || SCREENS['start-login'])();
+  let s;
+  if (uloga === 'seniorka') { const ig = (SCREENS[`igracica-${ekran}`] || SCREENS['igracica-pocetna'])(), sen = (t) => typeof t === 'string' ? t.replace(/igracica-/g, 'seniorka-').replace(/Ana Horvat/g, 'Tena Perić').replace(/\bAna\b/g, 'Tena') : t; s = { ...ig, header: sen(ig.header), body: sen(ig.body), tabs: sen(ig.tabs) }; if (!ig.bare) s.header = s.header.replace('SEN', 'SEN'); }
+  else s = (SCREENS[`${uloga}-${ekran}`] || SCREENS['start-login'])();
   app.innerHTML = s.bare
     ? `<div class="device">${updTraka()}${s.body}<div class="toast" id="toastIn"></div></div>`
     : `<div class="device">${updTraka()}${s.header}<div class="app-body">${s.body}</div>${s.tabs}<div class="toast" id="toastIn"></div></div>`;
