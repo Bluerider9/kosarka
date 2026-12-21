@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.342'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.343'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1720,7 +1720,7 @@ const SCREENS = {
     header: mHeader('Bok, Ivane', 'Utorak, 24. studenoga'),
     tabs: tabbar('trener', TRENER_TABS, 'danas'),
     body: `<div class="section-title">Danas</div>` +
-      (TRENINZI[TODAY].filter((t) => t.g !== 'SEN').map((t) => `<div class="card stack">${trenRow(t, chip('8 igračica', 'navy'))}
+      (TRENINZI[TODAY].filter((t) => TR_GRUPE.includes(t.g)).map((t) => `<div class="card stack">${trenRow(t, chip('8 igračica', 'navy'))}
         <div class="row" style="gap:10px"><button class="btn grow" data-go="trener-dolasci">${ic('check', 18)} Dolasci</button></div></div>`).join('')) +
       `<div class="section-title">Utakmica</div>` + `<div class="card stack tight" data-go="trener-utakmice" role="button" tabindex="0"><div class="row spread"><div><h3>Iduća utakmica</h3><div class="meta">Pretkadetska liga · ${(UTAKMICA.termin && UTAKMICA.dvorana) ? 'potvrđeno' : 'termin se potvrđuje'}</div></div><span class="link">Otvori ›</span></div></div>` + novostiTeaser('trener') +
       `<div class="section-title">Ovaj tjedan</div>
