@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.332'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.333'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -575,7 +575,8 @@ const utkDanIz = (dat) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})\.?$/.exec(dat.
 const trKljuc = (i, t) => `${i}|${t.v}|${t.g}`;
 const trOd = (p) => p.trOd || (p.trOd = { dodaj: [], preskoci: [] });
 const jeSkolaG = (g) => /^(Škola|ŠK)/.test(g || ''), jeSkolaP = (p) => (p.grupe || []).some(jeSkolaG);
-const trZa = (p, i, t) => { const o = trOd(p), k = trKljuc(i, t); return o.dodaj.includes(k) || (t.g === (p.grupe || [])[0] && !o.preskoci.includes(k)); };
+const trSen = (p) => (p.grupe || [])[0] === 'SEN'; // Seniorke treniraju samo u trening grupi SEN (21.12., v.333)
+const trZa = (p, i, t) => { const o = trOd(p), k = trKljuc(i, t); if (trSen(p)) return t.g === 'SEN' && !o.preskoci.includes(k); return o.dodaj.includes(k) || (t.g === (p.grupe || [])[0] && !o.preskoci.includes(k)); };
 const tjedanStavke = () => DANI.flatMap((d, i) => (TRENINZI[i] || []).filter((t) => trZa(PLAYERS[0], i, t)).map((t) => ({ d, i, t })));
 // Dolasci: škola košarke ima ~8 treninga mjesečno, pa se umjesto tjedna prikazuje mjesec (v.319)
 const MJ_ISHOD = { 9: 'ne', 16: 'kasni' }; // prototip: izmišljeni ishodi prošlih treninga u studenom
@@ -1375,10 +1376,10 @@ function apfSpremi(p, k) {
 function trAdminTab(p) {
   const o = trOd(p), g = (p.grupe || [])[0], skola = (g || '').startsWith('Škola');
   const red = (i, t) => { const k = trKljuc(i, t), on = trZa(p, i, t), svoj = t.g === g, tag = on && !svoj ? chip('uz grupu', 'navy') : !on && svoj ? chip('preskače', 'warn') : '';
-    return `<label class="aktiv-chk tr-red"><input type="checkbox" data-trk="${p.id}" data-trkey="${k}" ${on ? 'checked' : ''}><b>${t.v}–${t.do}</b><span>${grupaLabel(t.g)}</span><small class="meta">${t.d}</small>${tag}</label>`; };
+    return `<label class="aktiv-chk tr-red"><input type="checkbox" data-trk="${p.id}" data-trkey="${k}" ${on ? 'checked' : ''} ${trSen(p) && t.g !== 'SEN' ? 'disabled' : ''}><b>${t.v}–${t.do}</b><span>${grupaLabel(t.g)}</span><small class="meta">${t.d}</small>${tag}</label>`; };
   const dani = DANI_PUNO.map((ime, i) => (TRENINZI[i] || []).length ? `<div class="tr-dan"><div class="tr-dh">${ime}</div>${TRENINZI[i].map((t) => red(i, t)).join('')}</div>` : '').join('');
   const n = DANI.reduce((a, _, i) => a + (TRENINZI[i] || []).filter((t) => trZa(p, i, t)).length, 0);
-  return `<div class="card pf-sec apf-k" style="grid-column:1/-1"><h4>Raspored treninga</h4>${dani}<div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost sm" data-trreset="${p.id}" ${o.dodaj.length || o.preskoci.length ? '' : 'disabled'}>Vrati na trening grupu</button></div></div>`;
+  return `<div class="card pf-sec apf-k" style="grid-column:1/-1"><h4>Raspored treninga</h4>${trSen(p) ? '<div class="meta" style="margin-bottom:8px">Seniorke treniraju samo u trening grupi SEN.</div>' : ''}${dani}<div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost sm" data-trreset="${p.id}" ${o.dodaj.length || o.preskoci.length ? '' : 'disabled'}>Vrati na trening grupu</button></div></div>`;
 }
 function adminProfil(p) {
   const d = detalji(p), vl = velOd(p), dug = clDug(p), nat = smijeIgrati(p), igra = igraLige(p), skola = jeSkolaP(p);
