@@ -716,12 +716,12 @@ i.big { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-to
 .h1-sm { font-size: .6em !important; }
 
 /* dulji izostanak */
-.dot-exc { background: #6f8fe8; }
+.dot-exc { background: #eba39b; }
 .card.izostanak { padding: 12px 14px; gap: 10px; display: flex; flex-direction: column; margin-top: 4px; }
 .card.izostanak h3 { font-size: var(--fs-sm); }
-.card.izostanak.active { border: 2px solid #6f8fe8; background: #eef2ff; }
+.card.izostanak.active { border: 2px solid #eba39b; background: #fdf1ef; }
 .card.izostanak .row > div, .card.izostanak .meta, .card.izostanak h3 { text-align: left; }
-.exc-chip { background: #e6ecff; color: #3552b8; border-radius: 999px; padding: 1px 8px; font-size: 10px; font-weight: 800; vertical-align: middle; }
+.exc-chip { background: #fbe3e0; color: #b4483e; border-radius: 999px; padding: 1px 8px; font-size: 10px; font-weight: 800; vertical-align: middle; }
 
 /* oznake izostanka kod trenera */
 .abs-chip { display: inline-block; margin-top: 3px; border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 800; }
@@ -1152,7 +1152,7 @@ table.baza.liga .input { padding: 6px 8px; font-size: var(--fs-xs); min-width: 1
 .sd-t.r-yes { background: linear-gradient(90deg, #fff, #cdeed9); }
 .sd-t.r-late { background: linear-gradient(90deg, #fff, #fbe4ae); }
 .sd-t.r-no { background: linear-gradient(90deg, #fff, #f3c2c2); }
-.sd-t.r-exc { background: linear-gradient(90deg, #fff, #cfdcf8); }
+.sd-t.r-exc { background: linear-gradient(90deg, #fff, #f7d3d3); }
 .sd-t { margin: 0; }
 .sd.past { opacity: 1; }
 .sd.past .sd-day, .sd.past .sd-t:not([class*="r-"]) { opacity: .55; }
