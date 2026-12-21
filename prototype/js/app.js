@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.373'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.374'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1774,12 +1774,9 @@ const SCREENS = {
     body: `<div class="section-title">Danas</div>` +
       (TRENINZI[TODAY].filter((t) => TR_GRUPE.includes(t.g)).map((t) => `<div class="card stack">${trenRow(t, chip('8 igračica', 'navy'))}
         <div class="row" style="gap:10px"><button class="btn grow" data-dolsheet="danas|${t.v}">${ic('check', 18)} Dolasci</button></div></div>`).join('') || '<div class="card"><div class="meta">Danas nemaš treninga.</div></div>') +
-      `<div class="section-title">Sutra</div>` + ((TRENINZI[(TODAY + 1) % 7] || []).filter((t) => TR_GRUPE.includes(t.g)).map((t) => { const b = dolNajave(t, 'sutra'); return `<div class="card stack" data-dolsheet="sutra|${t.v}" role="button" tabindex="0">${trenRow(t, chip(b.ne.length ? b.ne.length + ' ne dolazi' : 'svi dolaze', b.ne.length ? 'danger' : 'ok'))}
-        <div class="na-bar"><i style="width:${b.uk ? (b.ne.length / b.uk) * 100 : 0}%"></i></div><div class="meta">Javilo da ne ${brG(b.ne.length, 'dolazi', 'dolaze', 'dolazi')}: <b>${b.ne.length}</b> od ${b.uk}</div></div>`; }).join('') || '<div class="card"><div class="meta">Sutra nema treninga tvojih grupa.</div></div>') +
-      `<div class="section-title">Utakmica</div>` + `<div class="card stack tight" data-go="trener-utakmice" role="button" tabindex="0"><div class="row spread"><div><h3>Iduća utakmica</h3><div class="meta">Pretkadetska liga · ${(UTAKMICA.termin && UTAKMICA.dvorana) ? 'potvrđeno' : 'termin se potvrđuje'}</div></div><span class="link">Otvori ›</span></div></div>` +
-      `<div class="section-title">Ovaj tjedan</div>
-       <div class="card"><div class="row spread"><div><h3>Dolaznost</h3><div class="meta">Prosjek tvojih grupa</div></div><b style="font-size:var(--fs-xl);font-weight:900">84%</b></div>
-       <div class="progress" style="margin-top:12px"><i style="width:84%"></i></div></div>`,
+      (() => { const su = (TODAY + 1) % 7, L = (TRENINZI[su] || []).filter((t) => TR_GRUPE.includes(t.g));
+        return `<div class="next-day" style="margin-top:14px"><b>Sutra, ${DANI_PUNO[su].toLowerCase()} ${23 + su}.11.</b>${L.length ? L.map((t) => { const b = dolNajave(t, 'sutra'); return `<span data-dolsheet="sutra|${t.v}" role="button" tabindex="0" style="cursor:pointer">${t.v}–${t.do} · ${grupaLabel(t.g)} · ${t.d} · javilo da ne ${brG(b.ne.length, 'dolazi', 'dolaze', 'dolazi')}: <b>${b.ne.length}</b> od ${b.uk} ›</span>`; }).join('') : '<span>nema treninga tvojih grupa</span>'}</div>`; })() +
+      `<div class="section-title">Utakmice</div>` + [{ ...UTAKMICA, potvrdeno: UTAKMICA.termin && UTAKMICA.dvorana }, { grupa: DRUGE_UTAKMICE[0].grupa, natjecanje: 'Kadetska liga', potvrdeno: false }].map((u) => `<div class="card stack tight" data-go="trener-utakmice" role="button" tabindex="0"><div class="row spread"><div><h3>Iduća utakmica · ${u.natjecanje}</h3><div class="meta">${u.potvrdeno ? 'potvrđeno' : 'termin se potvrđuje'}</div></div><span class="link">Otvori ›</span></div></div>`).join('') + ''
   }),
   'trener-novosti': () => novostiScreen('trener', tabbar('trener', TRENER_TABS, 'novosti')),
   'igracica-novosti': () => novostiScreen('igracica', tabbar('igracica', IGRACICA_TABS, 'novosti')),
