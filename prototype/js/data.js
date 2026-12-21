@@ -3,7 +3,7 @@ const GROUPS = [
   { id: 'u12', ime: 'U12', trener: 'Ivan Petrović', cl: 14, raspored: 'Uto, Čet 16:00' },
   { id: 'u14', ime: 'U14', trener: 'Ivan Petrović', cl: 16, raspored: 'Pon, Uto, Čet 17:30' },
   { id: 'u16', ime: 'U16', trener: 'Maja Šimić', cl: 15, raspored: 'Pon, Sri, Pet 19:00' },
-  { id: 'sen', ime: 'SEN', trener: 'Maja Šimić', cl: 13, raspored: 'Uto, Čet 20:30' },
+  { id: 'sen', ime: 'SEN', trener: 'Maja Šimić', cl: 13, raspored: 'Pon 21:00, Sri 17:00, Čet 21:00' },
   { id: 'skola-ak', ime: 'Škola košarke – OŠ A. Kovačić', trener: 'Luka Barić', cl: 38, raspored: 'Pon 20:00, Sri 19:00' },
 ];
 
@@ -35,13 +35,14 @@ const TRENINZI = {
     { v: '17:30', do: '19:00', g: 'U14', d: 'OŠ Ante Kovačića' },
     { v: '19:00', do: '20:30', g: 'U16', d: 'OŠ Ante Kovačića' },
     { v: '20:00', do: '21:00', g: 'Škola košarke – OŠ A. Kovačić', d: 'OŠ Ante Kovačića' },
+    { v: '21:00', do: '22:30', g: 'SEN', d: 'OŠ Ante Kovačića' },
   ],
   1: [
     { v: '16:00', do: '17:30', g: 'U12', d: 'Dvorana B' },
     { v: '17:30', do: '19:00', g: 'U14', d: 'OŠ Ante Kovačića' },
-    { v: '20:30', do: '22:00', g: 'SEN', d: 'OŠ Ante Kovačića' },
   ],
   2: [
+    { v: '17:00', do: '18:30', g: 'SEN', d: 'Dom košarke' },
     { v: '17:30', do: '19:00', g: 'U14', d: 'OŠ Ante Kovačića' },
     { v: '19:00', do: '20:30', g: 'U16', d: 'OŠ Ante Kovačića' },
     { v: '19:00', do: '20:00', g: 'Škola košarke – OŠ A. Kovačić', d: 'OŠ Ante Kovačića' },
@@ -49,7 +50,7 @@ const TRENINZI = {
   3: [
     { v: '16:00', do: '17:30', g: 'U12', d: 'Dvorana B' },
     { v: '17:30', do: '19:00', g: 'U14', d: 'OŠ Ante Kovačića' },
-    { v: '20:30', do: '22:00', g: 'SEN', d: 'OŠ Ante Kovačića' },
+    { v: '21:00', do: '22:30', g: 'SEN', d: 'OŠ Ante Kovačića' },
   ],
   4: [{ v: '19:00', do: '20:30', g: 'U16', d: 'OŠ Ante Kovačića' }],
   5: [],

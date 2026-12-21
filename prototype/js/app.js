@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.333'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.335'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -577,7 +577,7 @@ const trOd = (p) => p.trOd || (p.trOd = { dodaj: [], preskoci: [] });
 const jeSkolaG = (g) => /^(Škola|ŠK)/.test(g || ''), jeSkolaP = (p) => (p.grupe || []).some(jeSkolaG);
 const trSen = (p) => (p.grupe || [])[0] === 'SEN'; // Seniorke treniraju samo u trening grupi SEN (21.12., v.333)
 const trZa = (p, i, t) => { const o = trOd(p), k = trKljuc(i, t); if (trSen(p)) return t.g === 'SEN' && !o.preskoci.includes(k); return o.dodaj.includes(k) || (t.g === (p.grupe || [])[0] && !o.preskoci.includes(k)); };
-const tjedanStavke = () => DANI.flatMap((d, i) => (TRENINZI[i] || []).filter((t) => trZa(PLAYERS[0], i, t)).map((t) => ({ d, i, t })));
+const tjedanStavke = () => DANI.flatMap((d, i) => (TRENINZI[i] || []).filter((t) => trZa(igrP(), i, t)).map((t) => ({ d, i, t })));
 // Dolasci: škola košarke ima ~8 treninga mjesečno, pa se umjesto tjedna prikazuje mjesec (v.319)
 const MJ_ISHOD = { 9: 'ne', 16: 'kasni' }; // prototip: izmišljeni ishodi prošlih treninga u studenom
 const mjesecStavke = (rod) => { const out = [], kv = { da: 'dot-yes', kasni: 'dot-late', ne: 'dot-no', cekaj: 'dot-wait' };
@@ -613,8 +613,8 @@ function izostanakSheet() {
 }
 const izNote = () => { const d = state.izForm.dana; return d === 0 ? 'Izostanak traje dok ga sama ne završiš. Trener i roditelj dobivaju obavijest.' : `Izostanak do ${23 + TODAY + d - 1}.11. Trener i roditelj dobivaju obavijest.`; };
 function sutraRed() {
-  const sutra = (TODAY + 1) % 7; const lista = (TRENINZI[sutra] || []).filter((t) => trZa(PLAYERS[0], sutra, t));
-  let sljedeci = ''; if (!lista.length) { for (let k = 2; k < 8; k++) { const d = (TODAY + k) % 7; const t = (TRENINZI[d] || []).find((x) => trZa(PLAYERS[0], d, x)); if (t) { sljedeci = ` · sljedeći: ${DANI_PUNO[d].toLowerCase()} ${23 + d}.11. u ${t.v}`; break; } } }
+  const sutra = (TODAY + 1) % 7; const lista = (TRENINZI[sutra] || []).filter((t) => trZa(igrP(), sutra, t));
+  let sljedeci = ''; if (!lista.length) { for (let k = 2; k < 8; k++) { const d = (TODAY + k) % 7; const t = (TRENINZI[d] || []).find((x) => trZa(igrP(), d, x)); if (t) { sljedeci = ` · sljedeći: ${DANI_PUNO[d].toLowerCase()} ${23 + d}.11. u ${t.v}`; break; } } }
   const tekst = lista.length ? lista.map((t) => `${t.v}–${t.do} · ${grupaLabel(t.g)} · ${t.d}`).join(', ') : `nema treninga${sljedeci}`;
   return `<div class="next-day"><b>Sutra, ${DANI_PUNO[sutra].toLowerCase()} ${23 + sutra}.11.</b><span>${tekst}${lista.length && izPokriva(sutra) ? ' · izostanak javljen' : ''}</span></div>`;
 }
@@ -631,7 +631,7 @@ function treningKarticaOsn() {
 // Današnji trening igračice čita se iz njezine trening grupe i individualnog rasporeda (v.322); bez treninga danas prikazuje sljedeći
 function treningKartica(fiksno) {
   if (fiksno) return treningKarticaOsn();
-  const n = rodTrNiz(PLAYERS[0]), prvi = n[0];
+  const n = rodTrNiz(igrP()), prvi = n[0];
   if (prvi && prvi.off === 0) {
     const sv = { ...DANAS_TRENING };
     Object.assign(DANAS_TRENING, { grupa: prvi.t.g, vrijeme: prvi.t.v, dvorana: prvi.t.d, dan: `${DANI_PUNO[prvi.d].toLowerCase()} ${rodTrDatum(0)}` });
@@ -662,6 +662,7 @@ const IGR_OBL_NAZ = { auto: 'automatski (dolaznost)', rodjendan: 'rođendan', ob
 const SEN_ID = 12;
 const igrSen = () => location.hash.slice(1).startsWith('seniorka');
 const senPlayer = () => PLAYERS.find((x) => x.id === SEN_ID);
+const igrP = () => igrSen() ? senPlayer() : PLAYERS[0]; // igračica čija se Početna/Raspored prikazuje
 const senSwitch = () => '';
 const SENIORKA_TABS = [['pocetna', 'Početna', 'home'], ['profil', 'Profil', 'file']];
 function senClanarinaKartica() {
@@ -849,7 +850,7 @@ const utkSazetak = (kao, ime = 'Ana') => { const [t, c] = utkStatus(kao), dr = u
 const utkSheet = (kao) => { state.utkSheet = kao; const rod = kao === 'roditelj';
   overlay(`<div class="row spread" style="margin-bottom:10px"><h2>Iduće utakmice:</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div>
     ${rod ? roditeljUtakmicaPuna(PLAYERS.find((x) => x.id === IGR_ID)) : utakmicaPuna()}`, 'news-sheet'); };
-const utakmicaKartica = () => utkSazetak('igracica');
+const utakmicaKartica = () => igrSen() ? `<div class="card stack tight"><h3>Iduća utakmica</h3><div class="meta">Seniorke · termin se potvrđuje</div></div>` : utkSazetak('igracica');
 const roditeljUtakmica = () => utkSazetak('roditelj');
 
 /* ---------- mobilni zajednički dijelovi ---------- */
@@ -899,7 +900,7 @@ const dgKey = (i) => dKey(2026, 10, 23 + i);
 const dgZaUlogu = (ul, key, p) => DOGADAJI.filter((x) => x.d === key && (x.v === 'dg' ? skolaVidi(x, ul) : x.v === 'tr' ? p.grupe.includes(x.grupa) : smijeIgrati(p).some((m) => m.naziv === x.grupa)));
 const rodMomId = (p) => { const ml = igraLige(p).map((l) => ligaMomcad(l).id); return state.rodMom && ml.includes(state.rodMom) ? state.rodMom : 'ana'; };
 function utkMomcadiKartica() {
-  const p = PLAYERS[0], ime = p.ime.split(' ')[0], sel = rodMomId(p), kratko = (iso) => fanDan(iso).replace(/^(\S{3})\S*/, '$1');
+  const p = igrP(), ime = p.ime.split(' ')[0], sel = rodMomId(p), kratko = (iso) => fanDan(iso).replace(/^(\S{3})\S*/, '$1');
   const lige = igraLige(p), danas = dKey(2026, 10, 24), sve = lige.filter((l) => sel === 'ana' || ligaMomcad(l).id === sel).map((l) => l.kola.map((k) => ({ l, k })));
   // iduća utakmica u svakoj kategoriji (najranija neodigrana), pa sve odigrane od najnovije prema najstarijoj
   const iduce = sve.map((ks) => ks.filter((q) => !q.k.rez && q.k.d >= danas).sort((a, b) => a.k.d.localeCompare(b.k.d))[0]).filter(Boolean).sort((a, b) => a.k.d.localeCompare(b.k.d)), odig = sve.flat().filter((q) => q.k.rez || q.k.d < danas).sort((a, b) => b.k.d.localeCompare(a.k.d)), x = [...iduce, ...odig];
