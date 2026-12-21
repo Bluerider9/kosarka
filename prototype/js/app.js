@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.341'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.342'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1695,7 +1695,7 @@ function ormarGrid() {
       <button class="btn ${ima ? 'red' : 'ghost'} sm block" data-redeem="${a.id}">Izaberi</button></div>`; }).join('')}</div>`;
 }
 /* ---------- TRENER ---------- */
-const TRENER_TABS = [['danas', 'Danas', 'home'], ['dolasci', 'Treninzi', 'check'], ['utakmice', 'Utakmice', 'cup'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news']];
+const TRENER_TABS = [['danas', 'Početna', 'home'], ['dolasci', 'Treninzi', 'check'], ['utakmice', 'Utakmice', 'cup'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news']];
 const najavljeno = (p) => p.id === IGR_ID && state.rsvp === 'ne';
 const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
 const attSeg = (p) => { const s = att[p.id] ? (kasn[p.id] ? 'kasni' : 'da') : 'ne';
@@ -1734,7 +1734,7 @@ const SCREENS = {
     return {
       header: mHeader('QR za dolazak', tip === 'utakmica' ? 'Seniorska utakmica' : ((state.qrNaziv || '').trim() || 'Događaj')),
       tabs: tabbar('trener', TRENER_TABS, 'danas'),
-      body: `<a class="link back pf-back" data-go="trener-danas">← Danas</a>
+      body: `<a class="link back pf-back" data-go="trener-danas">← Početna</a>
         <div class="seg2">${tipovi.map(([k, l]) => `<button type="button" class="${tip === k ? 'on' : ''}" data-qrtip="${k}">${l}</button>`).join('')}</div>
         ${tip === 'dogadjaj' ? `<div class="field"><label>Naziv događaja</label><input class="input" data-qrnaziv placeholder="npr. Turnir u Samoboru" value="${(state.qrNaziv || '').replace(/"/g, '&quot;')}"></div>` : ''}
         <div class="card qr-card"><div class="qr-frame" id="qrKod" data-qrstart>${qrSvg(qrBr)}</div>
