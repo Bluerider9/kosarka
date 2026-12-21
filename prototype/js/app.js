@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.279'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.280'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2825,6 +2825,7 @@ document.addEventListener('change', (e) => {
   if (t.dataset && t.dataset.protlogo) citajSliku(t.files[0], (u) => { PROTIVNICI.find((k) => k.id === +t.dataset.protlogo).logo = u; render(); toastIn('Logotip spremljen'); });
   if (t.dataset && t.dataset.protnovilogo !== undefined) citajSliku(t.files[0], (u) => { state.protNoviLogo = u; const pv = $('#protPrev'); if (pv) pv.innerHTML = `<img class="prot-logo lg" src="${u}">`; });
 });
+document.addEventListener('change', (e) => { if (e.target.id === 'lijDatK') { const v = e.target.value, h = $('#lijDat'); h.value = v ? v.slice(8, 10) + '.' + v.slice(5, 7) + '.' + v.slice(0, 4) : ''; h.dispatchEvent(new Event('input', { bubbles: true })); } });
 document.addEventListener('input', (e) => { if (e.target.id === 'lijDat') { const v = e.target.value.trim(), n = $('#lijNaziv'); if (n) n.textContent = lijNaziv(PLAYERS.find((x) => x.id === +document.querySelector('[data-lijsave]').dataset.lijsave) || PLAYERS[0], /^\d{2}\.\d{2}\.\d{4}$/.test(v) ? v : ''); } });
 document.addEventListener('change', (e) => { const t = e.target, file = t.files && t.files[0]; if (!file) return;
   if (t.id === 'lijFile') { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height); state.lijTmp = c.toDataURL('image/jpeg', 0.85); $('#lijPrev').innerHTML = `<img src="${state.lijTmp}" alt="">`; $('#lijImeF').textContent = file.name; }; im.src = r.result; }; r.readAsDataURL(file); return; }
@@ -3239,7 +3240,7 @@ document.addEventListener('click', (e) => {
   const lN = e.target.closest('[data-lijnovi]'); if (lN) { state.lijTmp = null; const p = PLAYERS.find((x) => x.id === +lN.dataset.lijnovi) || PLAYERS[0];
     modal(`<h2>Liječnički pregled</h2><div class="meta" style="margin:-4px 0 12px">${p.ime}</div>
       <div class="field"><label>Slika pregleda</label><label class="btn ghost block vid-pick" style="cursor:pointer">${ic('upload', 18)} <span id="lijImeF">Odaberi ili slikaj</span><input type="file" id="lijFile" accept="image/*" hidden></label><div id="lijPrev" class="lij-prev"></div></div>
-      <div class="field"><label>Datum pregleda (dd.mm.gggg)</label><input class="input" id="lijDat" inputmode="numeric" maxlength="10" data-maska="dat" placeholder="dd.mm.gggg" autocomplete="off"></div>
+      <div class="field"><label>Datum pregleda</label><input class="input" id="lijDatK" type="date" max="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"><input type="hidden" id="lijDat"></div>
       <div class="meta" style="margin:8px 0">Naziv datoteke: <b id="lijNaziv">${lijNaziv(p)}</b></div><div id="lijErr" class="meta" style="color:var(--red);min-height:18px"></div>
       <div class="apf-akc"><button class="btn red block" data-lijsave="${p.id}">Spremi</button><button class="btn ghost block" data-close>Odustani</button></div>`); return; }
   const lS = e.target.closest('[data-lijsave]'); if (lS) { const p = PLAYERS.find((x) => x.id === +lS.dataset.lijsave) || PLAYERS[0], dat = $('#lijDat').value.trim(), er = (m) => { $('#lijErr').textContent = m; };
