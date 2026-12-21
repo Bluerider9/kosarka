@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.331'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.332'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -914,13 +914,13 @@ function utkMomcadiKartica() {
 /* Kalendar kod roditelja (21.12., samo roditelj; igračica ga nema): utakmice momčadi u kojima igra, turniri, putovanja i događaji unaprijed */
 const RK_VRSTE = [['ut', 'Utakmice'], ['tu', 'Turniri'], ['pu', 'Putovanja'], ['dg', 'Događaji']];
 function rodKalStavke(key) {
-  const p = PLAYERS[0], st = [];
+  const p = igrSen() ? senPlayer() : PLAYERS[0], ul = igrSen() ? 'igracica' : 'roditelj', st = [];
   if (!state.igrSkola) igraLige(p).forEach((l) => l.kola.filter((k) => k.d === key).forEach((k) => { const gl = fanGlavna({ l, k }), pot = gl ? UTAKMICA.potvrdeno : k.potvrdeno;
     st.push({ k: 'ut', gl: !!gl && !k.rez, naslov: `${k.gost ? 'Gostovanje kod' : 'Protiv'} ${k.prot}`, vr: k.rez ? 'odigrano' : pot ? (gl ? UTAKMICA.vrijeme : k.vr) : '', sub: [l.naziv, k.rez ? `Falcons ${k.nasi} : ${k.njihovi}` : pot ? fanTermin({ l, k }) : 'Termin se potvrđuje'] }); }));
   if (state.igrSkola) senDoma().filter((x) => x.d === key).forEach((x) => st.push({ k: 'ut', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, 'Pozvani ste gledati Seniorke'] }));
   DOGADAJI.filter((x) => dgNa(x, key)).forEach((x) => {
-    if (x.v === 'tp' && skolaVidi(x, 'roditelj')) st.push({ k: x.tip === 'putovanje' ? 'pu' : 'tu', naslov: x.naziv, vr: x.vr, raspon: x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d), sub: [x.mjesto && 'Mjesto: ' + x.mjesto, x.vr && 'Polazak / početak: ' + x.vr, x.povratak && 'Povratak: ' + x.povratak, x.smjestaj && 'Smještaj: ' + x.smjestaj, x.opis] });
-    else if ((x.v === 'dg' || (x.v === 'ut' && state.igrSkola)) && skolaVidi(x, 'roditelj')) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, x.opis] });
+    if (x.v === 'tp' && skolaVidi(x, ul)) st.push({ k: x.tip === 'putovanje' ? 'pu' : 'tu', naslov: x.naziv, vr: x.vr, raspon: x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d), sub: [x.mjesto && 'Mjesto: ' + x.mjesto, x.vr && 'Polazak / početak: ' + x.vr, x.povratak && 'Povratak: ' + x.povratak, x.smjestaj && 'Smještaj: ' + x.smjestaj, x.opis] });
+    else if ((x.v === 'dg' || (x.v === 'ut' && state.igrSkola)) && skolaVidi(x, ul)) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, x.opis] });
     else if (!state.igrSkola && x.v === 'ut' && smijeIgrati(p).some((m) => m.naziv === x.grupa)) st.push({ k: 'ut', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] });
     else if (!state.igrSkola && x.v === 'tr' && p.grupe.includes(x.grupa)) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] }); });
   return st;
@@ -973,7 +973,7 @@ function rodKalendar() {
   const grid = cells.map((d) => { if (!d) return '<i class="fk-c empty"></i>'; const key = dKey(y, m, d), u = vid(key);
     return `<button type="button" class="fk-c ${key === danas ? 'today' : ''} ${key === sel ? 'sel' : ''} ${u.length ? 'has' : ''}" data-rodkdan="${key}"><span>${d}</span><span class="fk-t">${[...new Set(u.map((x) => x.k))].map((k) => `<i class="k-${k}"></i>`).join('')}</span></button>`; }).join('');
   const [sy, sm, sd] = sel.split('-').map(Number), du = vid(sel);
-  const buduci = DOGADAJI.filter((x) => x.v === 'tp' && (x.pub || []).includes('roditelji') && (x.d2 || x.d) >= danas && !skr[x.tip === 'putovanje' ? 'pu' : 'tu']).sort((a, b) => a.d.localeCompare(b.d));
+  const buduci = DOGADAJI.filter((x) => x.v === 'tp' && (x.pub || []).includes(igrSen() ? 'igracice' : 'roditelji') && (x.d2 || x.d) >= danas && !skr[x.tip === 'putovanje' ? 'pu' : 'tu']).sort((a, b) => a.d.localeCompare(b.d));
   const kar = (x) => `<div class="card fan-utk rk-k-${x.k}"><div class="row spread"><div class="meta">${x.raspon || (x.vr && x.vr !== 'odigrano' ? x.vr : x.vr || '')}</div>${chip({ ut: 'Utakmica', tu: 'Turnir', pu: 'Putovanje', dg: 'Događaj' }[x.k], x.k === 'ut' ? 'danger' : x.k === 'tu' ? 'warn' : x.k === 'pu' ? 'navy' : 'ok')}</div><div class="utk-vs"><span><b>${x.naslov}</b></span></div>${x.sub.filter(Boolean).map((t) => `<div class="meta">${t}</div>`).join('')}</div>`;
   return `<div class="fk-bar"><button class="btn ghost sm" data-rodkmj="-1" aria-label="Prethodni mjesec">‹</button><h3>${MJESECI[m]} ${y}.</h3><button class="btn ghost sm" data-rodkmj="1" aria-label="Sljedeći mjesec">›</button></div>
     <div class="card fk-card"><div class="fk-head">${DANI.map((x) => `<span>${x}</span>`).join('')}</div><div class="fk-grid">${grid}</div>
@@ -982,12 +982,13 @@ function rodKalendar() {
     ${buduci.length ? `<div class="section-title">Turniri i putovanja koji slijede</div><div class="card">${buduci.map((x) => `<div class="mt" data-rodkdan="${x.d}" role="button" tabindex="0" style="cursor:pointer"><div class="mt-d"><b>${fanDan(x.d)}</b><span>${x.d2 && x.d2 !== x.d ? '– ' + fanDan(x.d2) : ''}</span></div><div class="mt-o"><b>${x.naziv}</b><small>${x.mjesto || ''}</small></div>${chip(x.tip === 'putovanje' ? 'Putovanje' : 'Turnir', x.tip === 'putovanje' ? 'navy' : 'warn')}</div>`).join('')}</div>` : ''}`;
 }
 function rasporedScreen(filterGrupe, tocke = false, tockeGrupe = [], ulogaDg = null) {
+  const PR0 = igrSen() ? senPlayer() : PLAYERS[0];
   const redovi = DANI_PUNO.map((ime, i) => {
-    const lista = (TRENINZI[i] || []).filter((t) => ulogaDg ? trZa(PLAYERS[0], i, t) : (!filterGrupe || filterGrupe.includes(t.g)));
+    const lista = (TRENINZI[i] || []).filter((t) => ulogaDg ? trZa(PR0, i, t) : (!filterGrupe || filterGrupe.includes(t.g)));
     return `<div class="sd ${i === TODAY ? 'today' : ''} ${i < TODAY ? 'past' : ''}"><div class="sd-day"><b>${DANI[i]}</b><span>${23 + i}.11.</span></div>
-      <div class="sd-list">${lista.length || (ulogaDg && dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).length) ? (ulogaDg ? dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).map((x) => `<div class="sd-t"><b>${x.vr}${x.do ? '–' + x.do : ''}</b><span>${x.naziv}</span><small>${x.mjesto || ''}</small></div>`).join('') : '') + lista.map((t) => { const pok = (tocke || tockeGrupe.includes(t.g)) && (i < TODAY || dolazak(i, t) || izPokriva(i)), dc = pok ? dotCls(i, t) : ''; return `<div class="sd-t ${dc ? 'r-' + dc.slice(4) : ''}"><b>${t.v}–${t.do}</b><span>${grupaLabel(t.g)}</span><small>${t.d}</small>${dc ? `<i class="${dc}"></i>` : ''}</div>`; }).join('') : '<div class="sd-none">—</div>'}</div></div>`;
+      <div class="sd-list">${lista.length || (ulogaDg && dgZaUlogu(ulogaDg, dgKey(i), PR0).length) ? (ulogaDg ? dgZaUlogu(ulogaDg, dgKey(i), PR0).map((x) => `<div class="sd-t"><b>${x.vr}${x.do ? '–' + x.do : ''}</b><span>${x.naziv}</span><small>${x.mjesto || ''}</small></div>`).join('') : '') + lista.map((t) => { const pok = (tocke || tockeGrupe.includes(t.g)) && (i < TODAY || dolazak(i, t) || izPokriva(i)), dc = pok ? dotCls(i, t) : ''; return `<div class="sd-t ${dc ? 'r-' + dc.slice(4) : ''}"><b>${t.v}–${t.do}</b><span>${grupaLabel(t.g)}</span><small>${t.d}</small>${dc ? `<i class="${dc}"></i>` : ''}</div>`; }).join('') : '<div class="sd-none">—</div>'}</div></div>`;
   }).join('');
-  if (ulogaDg === 'roditelj') { const pr = state.rodPrik || 'tjedan', tg = `<div class="row rk-tog" style="gap:6px;margin:18px 0 12px;justify-content:center">${[['tjedan', 'Tjedan'], ['kalendar', 'Kalendar']].map(([k, l]) => `<button type="button" class="chip-btn ${pr === k ? 'on' : ''}" data-rodprik="${k}">${l}</button>`).join('')}</div>`; if (pr === 'kalendar') return tg + rodKalendar(); return `${tg}${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${state.igrSkola ? '' : utkMomcadiKartica()}`; }
+  if (ulogaDg === 'roditelj' || (ulogaDg === 'igracica' && igrSen())) { const pr = state.rodPrik || 'tjedan', tg = `<div class="row rk-tog" style="gap:6px;margin:18px 0 12px;justify-content:center">${[['tjedan', 'Tjedan'], ['kalendar', 'Kalendar']].map(([k, l]) => `<button type="button" class="chip-btn ${pr === k ? 'on' : ''}" data-rodprik="${k}">${l}</button>`).join('')}</div>`; if (pr === 'kalendar') return tg + rodKalendar(); return `${tg}${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${state.igrSkola ? '' : utkMomcadiKartica()}`; }
   return `${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${state.igrSkola ? '' : tocke ? izostanakKartica() + utkMomcadiKartica() : tockeGrupe.length ? utkMomcadiKartica() : ''}`;
 }
 
