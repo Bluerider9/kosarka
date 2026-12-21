@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.345'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.346'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1705,8 +1705,8 @@ const dolNajave = (t, kad) => { const lista = PLAYERS.slice(0, 8), da = [], ne =
   return { da, ne, ceka, uk: lista.length }; };
 function dolSheet(key) { state.dolSheet = key; const [kad, vr] = key.split('|'), t = (TRENINZI[kad === 'danas' ? TODAY : (TODAY + 1) % 7] || []).find((x) => TR_GRUPE.includes(x.g) && x.v === vr), b = dolNajave(t, kad), ime = (o) => o.p.ime.split(' ')[0];
   modal(`<h2>${kad === 'danas' ? 'Dolasci' : 'Najave za sutra'}</h2><div class="meta" style="margin-top:-4px">${grupaLabel(t.g)} · ${t.v}–${t.do} · ${t.d}</div>
-    <div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap">${chip(b.da.length + ' dolazi', 'ok')}${chip(b.ne.length + ' ne dolazi', 'danger')}${chip(b.ceka.length + ' nije javilo', 'warn')}</div>
-    ${b.ne.length ? `<div class="meta" style="margin-bottom:10px"><b>Ne dolaze:</b> ${b.ne.map((o) => ime(o) + (o.razlog ? ' (' + o.razlog + ')' : '')).join(', ')}</div>` : ''}
+    <div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap">${kad === 'danas' ? (() => { const L = PLAYERS.slice(0, 8), d = L.filter((p) => att[p.id]).length, k = L.filter((p) => att[p.id] && kasn[p.id]).length; return chip(d + ' dolazi', 'ok') + (k ? chip(k + ' kasni', 'warn') : '') + chip((L.length - d) + ' ne dolazi', 'danger'); })() : chip(b.da.length + ' dolazi', 'ok') + chip(b.ne.length + ' ne dolazi', 'danger') + chip(b.ceka.length + ' nije javilo', 'warn')}</div>
+    ${b.ne.length ? `<div class="meta" style="margin-bottom:10px"><b>${kad === 'danas' ? 'Javili nedolazak' : 'Ne dolaze'}:</b> ${b.ne.map((o) => ime(o) + (o.razlog ? ' (' + o.razlog + ')' : '')).join(', ')}</div>` : ''}
     ${kad === 'danas' ? SCREENS['trener-dolasci']().body : `<div class="list">${[...b.da.map((o) => [o, 'ok', 'dolazi']), ...b.ne.map((o) => [o, 'danger', 'ne dolazi']), ...b.ceka.map((p) => [{ p, razlog: '' }, 'warn', 'nije javila'])].map(([o, c, l]) => `<div class="row">${av(o.p, 'sm')}<div class="grow"><h3 class="att-name">${o.p.ime}</h3>${o.razlog ? `<div class="meta">${o.razlog}</div>` : ''}</div>${chip(l, c)}</div>`).join('')}</div>`}
     <button class="btn ghost block" data-dolx style="margin-top:14px">Zatvori</button>`); }
 const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
