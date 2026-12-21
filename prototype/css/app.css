@@ -1811,3 +1811,10 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .dg-odg { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .na-bar { height: 6px; border-radius: 3px; background: var(--silver-100); overflow: hidden; }
 .na-bar i { display: block; height: 100%; background: var(--red); border-radius: 3px; }
+
+.ek-p{padding:10px 0;border-bottom:1px solid var(--line)}.ek-p:last-child{border-bottom:0}
+.ek-chev{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:50%}
+.ek-chev svg{transition:transform .2s}.ek-p.open .ek-chev svg{transform:rotate(90deg)}
+.ek-wk{display:flex;gap:6px;margin:8px 0 0 46px;align-items:center}.ek-wk i{width:16px;height:16px;border-radius:50%;display:block}
+.ek-mj{display:flex;flex-wrap:wrap;gap:8px 6px;margin:12px 0 2px 46px;padding-top:10px;border-top:1px dashed var(--line)}
+.ek-d{display:flex;flex-direction:column;align-items:center;gap:3px;width:26px}.ek-d i{width:16px;height:16px;border-radius:50%;display:block}.ek-d span{font-size:9px;color:var(--muted);font-weight:600}
