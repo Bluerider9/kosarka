@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.277'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.278'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1047,6 +1047,8 @@ let lijSeed = false; const lijSeedF = () => { if (lijSeed) return; lijSeed = tru
 // automatski podsjetnik (u pravoj aplikaciji dnevni posao): kad liječnički ističe za <= 30 dana, roditelji i igračica dobivaju obavijest (jednom po roku)
 const lijPodsjetnici = () => { const dan = new Date(); dan.setHours(0, 0, 0, 0); const p = PLAYERS[0]; if (!p.lijecnicki || p.lijPods === p.lijecnicki) return; const d = Math.round((dParse(p.lijecnicki) - dan) / 864e5); if (d < 0 || d > LIJ_DANI) return; p.lijPods = p.lijecnicki;
   notify('roditelj', `Liječnički pregled ističe za ${d} d`, `Liječnički pregled za ${p.ime} vrijedi do ${p.lijecnicki}. Učitaj novi pregled u Dokumentima.`); notify('igracica', `Liječnički pregled ističe za ${d} d`, `Tvoj liječnički pregled vrijedi do ${p.lijecnicki}. Javi roditeljima da učitaju novi.`); };
+const lijRok = (p, l) => { if (!p.lijecnicki) return '<div class="meta">Nema važećeg liječničkog pregleda.</div>'; const d = Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5); return d < 0 ? `<div class="meta" style="color:var(--red)">Istekao ${p.lijecnicki}</div>` : `<div class="meta">Vrijedi do ${p.lijecnicki}</div>`; };
+const lijGumb = (p, l) => { const d = p.lijecnicki ? Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5) : -1; if (l.some((x) => x.st === 'ceka')) return ''; if (d >= 0 && d > LIJ_DANI) return ''; return `<button class="btn red block" data-lijnovi="${p.id}">${ic('upload', 18)} Učitaj ${d >= 0 ? 'novi ' : ''}liječnički pregled</button>`; }; // gumb: bez važećeg pregleda ili kad ističe za ${LIJ_DANI} d ili manje (kad stiže podsjetnik)
 const lijStChip = (x) => x.st === 'ceka' ? chip('Čeka potvrdu kluba', 'warn') : x.st === 'odb' ? chip('Odbijen', 'danger') : chip('Potvrđen', 'ok');
 const lijCeka = () => LIJ_PREGLEDI.map((x, i) => ({ x, i })).filter((o) => o.x.st === 'ceka');
 const lijAlert = () => lijCeka().map(({ x, i }) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Liječnički pregled čeka potvrdu</b><div>${x.ucitao} je učitao/la pregled za ${x.ime} (pregled obavljen ${x.dat}.).</div></div><button class="btn ghost sm" data-lijrev="${i}">Pregledaj</button></div>`).join('');
@@ -1614,9 +1616,8 @@ const SCREENS = {
       <h4 style="margin:4px 0 0">Potvrda o članstvu</h4>
       <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF">${ic('download', 18)} Preuzmi potvrdu (PDF)</button></div>
     ${dokRodKartica(p)}
-    <div class="card stack"><div class="row spread"><h4 style="margin:0">Liječnički pregled</h4>${l.length ? lijStChip(l[0]) : chip('Nije učitan', 'warn')}</div>
-      <div class="meta">Učitaj sliku liječničkog pregleda i upiši datum kada je pregled obavljen. Datoteka se sprema kao <b>Ime Prezime_datum pregleda.jpg</b> i vidi je klub.</div>
-      <button class="btn red block" data-lijnovi="${p.id}">${ic('upload', 18)} Učitaj liječnički pregled</button>
+    <div class="card stack"><h4 style="margin:0">Liječnički pregled</h4>${lijRok(p, l)}
+      ${lijGumb(p, l)}
       ${l.length ? `<div class="lij-list">${lijRedovi(p)}</div>` : ''}</div>
     <div class="card stack"><h4 style="margin:0">Privole</h4>${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Privola za fotografije', p.foto ? 'dopuštena' : 'dopuštena')}</div>`; }).join(''),
   }),
