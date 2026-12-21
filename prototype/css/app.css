@@ -1829,3 +1829,5 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 
 .pov-list{display:flex;flex-direction:column}.pov-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
 .pov-r:last-child{border-bottom:0}.pov-r i{width:14px;height:14px;border-radius:50%;flex-shrink:0}.pov-r span{flex:1;font-weight:600}.pov-r small{display:block;font-weight:500;color:var(--muted);font-size:11px}.pov-r b{white-space:nowrap}
+
+.pov-mj{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 0 4px}.pov-mj:first-child{padding-top:0}

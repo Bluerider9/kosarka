@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.368'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.369'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1325,7 +1325,14 @@ function profilBody(p, uloga) {
   const izRazlog = (p, x) => x.st === 'exc' ? `<small>Razlog: ${POV_RAZ[(p.id + x.d) % 5]}</small>` : x.st === 'ne' ? ((p.id + x.d) % 3 === 0 ? `<small>Najavila nedolazak · razlog: ${POV_RAZ[(p.id * 2 + x.d) % 5]}</small>` : '<small>Neopravdani izostanak</small>') : '';
   const stTxt = { da: 'Bila', kasni: 'Kasnila', ne: 'Nije bila', exc: 'Opravdano', cekaj: '' };
   const povChips = () => `<div class="row" style="gap:8px;margin:2px 0 8px;justify-content:center">${[['tr','Trening'],['ut','Utakmice']].map(([id,n]) => `<button type="button" class="chip-btn ${(state.povF || 'tr') === id ? 'on' : ''}" data-povf="${id}">${n}</button>`).join('')}</div>`;
-  const povT = trener && (state.povF || 'tr') === 'tr' ? `<div class="card pf-sec pov-card"><h4>Povijest</h4>${povChips()}<div class="pov-list">${ekipaDolasci(p).mj.filter((x) => x.st !== 'cekaj').reverse().map((x) => `<div class="pov-r"><i class="${x.cls}"></i><span>${DANI_HR[new Date(2026, 10, x.d).getDay()]} ${String(x.d).padStart(2, '0')}.11. · ${x.v}${izRazlog(p, x)}</span><b>${stTxt[x.st]}</b></div>`).join('') || '<div class="meta">Nema treninga.</div>'}</div></div>` : '';
+  const povT = trener && (state.povF || 'tr') === 'tr' ? (() => {
+    const MJN = { 8: 'Rujan', 9: 'Listopad', 10: 'Studeni' }, L = [];
+    ekipaDolasci(p).mj.filter((x) => x.st !== 'cekaj').reverse().forEach((x) => L.push({ ...x, m: 10 }));
+    [9, 8].forEach((m) => { const br = new Date(2026, m + 1, 0).getDate(), K = []; for (let d = 1; d <= br; d++) { const i = (new Date(2026, m, d).getDay() + 6) % 7; (TRENINZI[i] || []).filter((t) => trZa(p, i, t)).forEach((t) => { const v = (p.id * 7 + d * 13 + m) % 17; const st = v === 0 ? 'ne' : v === 1 ? 'kasni' : v === 2 ? 'exc' : 'da'; K.push({ d, m, st, cls: { da: 'dot-yes', kasni: 'dot-late', ne: 'dot-no', exc: 'dot-exc' }[st], v: t.v, g: t.g }); }); } L.push(...K.reverse()); });
+    const kraj = (m) => L.reduce((n, x, i) => (x.m === m ? i + 1 : n), 0), rez = [10, kraj(10), kraj(9), L.length].filter((c, i, a) => c <= L.length && (i === 0 || c > a[i - 1]));
+    const lv = Math.min(state.povN || 0, rez.length - 1), vis = L.slice(0, rez[lv]);
+    let zad = -1; const red = vis.map((x) => { const h = x.m !== zad ? `<div class="pov-mj">${MJN[x.m]} 2026.</div>` : ''; zad = x.m; return h + `<div class="pov-r"><i class="${x.cls}"></i><span>${DANI_HR[new Date(2026, x.m, x.d).getDay()]} ${String(x.d).padStart(2, '0')}.${String(x.m + 1).padStart(2, '0')}. · ${x.v}${izRazlog(p, x)}</span><b>${stTxt[x.st]}</b></div>`; }).join('');
+    return `<div class="card pf-sec pov-card"><h4>Povijest</h4>${povChips()}<div class="pov-list">${red || '<div class="meta">Nema treninga.</div>'}</div>${lv < rez.length - 1 ? '<div style="text-align:center;margin-top:14px"><button type="button" class="btn ghost sm" data-povvise>Prikaži više</button></div>' : ''}</div>`; })() : '';
   const povU = trener && state.povF === 'ut' ? (() => { const L = []; igraLige(p).forEach((l) => l.kola.forEach((k) => { if (k.rez) L.push({ l, k }); })); L.sort((a, b) => (a.k.d < b.k.d ? 1 : -1));
     return `<div class="card pf-sec pov-card"><h4>Povijest</h4>${povChips()}<div class="pov-list">${L.map(({ l, k }) => { const kos = ((k.strijelci || []).find((x) => x.id === p.id) || {}).k || 0, pob = +k.nasi > +k.njihovi;
       return `<div class="pov-r"><i class="${pob ? 'dot-yes' : +k.nasi < +k.njihovi ? 'dot-no' : 'dot-wait'}"></i><span>${fanDan(k.d)} · ${k.gost ? '@ ' : ''}${k.prot}<small>${l.naziv} · ${k.k}. kolo · koševa: ${kos}</small></span><b>${k.rez}</b></div>`; }).join('') || '<div class="meta">Nema odigranih utakmica.</div>'}</div></div>`; })() : '';
@@ -3391,7 +3398,8 @@ document.addEventListener('click', (e) => {
   const tm = e.target.closest('[data-trmj]'); if (tm) { let { y, m } = state.trMj || { y: 2026, m: 10 }; m += +tm.dataset.trmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.trMj = { y, m }; render(); return; }
   const td = e.target.closest('[data-trdan]'); if (td) { state.trDan = td.dataset.trdan; render(); return; }
   const eo = e.target.closest('[data-ekipaop]'); if (eo) { const m = state.ekipaOpen = state.ekipaOpen || {}; m[eo.dataset.ekipaop] = !m[eo.dataset.ekipaop]; render(); return; }
-  const pf = e.target.closest('[data-povf]'); if (pf) { state.povF = pf.dataset.povf; render(); return; }
+  if (e.target.closest('[data-povvise]')) { state.povN = (state.povN || 0) + 1; render(); return; }
+  const pf = e.target.closest('[data-povf]'); if (pf) { state.povF = pf.dataset.povf; state.povN = 0; render(); return; }
   const ef = e.target.closest('[data-ekipaf]'); if (ef) { state.ekipaF = ef.dataset.ekipaf; render(); return; }
   const rm = e.target.closest('[data-rodmom]'); if (rm) { const ab = document.querySelector('.app-body'), st = ab ? ab.scrollTop : 0; state.rodMom = rm.dataset.rodmom; render(); const vr = () => { const nb = document.querySelector('.app-body'); if (nb) nb.scrollTop = st; }; vr(); setTimeout(vr, 0); return; }
   const fd = e.target.closest('[data-fandan]'); if (fd) { state.fanDan = fd.dataset.fandan; render(); return; }
