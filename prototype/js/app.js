@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.283'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.284'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1611,7 +1611,7 @@ const SCREENS = {
           <div class="grow"><div class="meta">Sljedeći trening</div><h3>${p.grupe[0] || '—'}</h3></div></div>
         ${p.id === IGR_ID ? roditeljTrening(p) : ''}
         <button class="btn ghost block" data-profil="${p.id}">Profil ${ic('chev', 16)}</button></div>`).join('') +
-      `       ${rodSljedece()}${novostiTeaser('roditelj')}
+      `       ${rodSljedece()}
        <div class="card row ${cekaRoditelja().length ? 'ceka-od' : ''}" data-go="roditelj-ormar" style="cursor:pointer"><span class="mapa-ic">${ic('bag', 18)}</span><div class="grow"><h3>Ormar</h3><div class="meta">${cekaRoditelja().length ? `<b style="color:var(--red)">Ana je izabrala artikl — čeka tvoje odobrenje (${cekaRoditelja().length})</b>` : 'Naruči artikl za Anu kao iznenađenje'}</div></div>${ic('chev', 16)}</div>
        <button class="btn red block" data-go="roditelj-clanarina">${ic('wallet', 18)} Podaci za uplatu</button>`,
   }),
