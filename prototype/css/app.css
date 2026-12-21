@@ -1780,3 +1780,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .fk-c.sel .fk-t i.k-pu{background:#fff}
 .rk-leg{display:inline-flex;align-items:center;gap:5px;border:0;background:none;font:600 11px Montserrat,sans-serif;color:#6b7488;cursor:pointer;padding:2px 4px}.rk-leg.off{opacity:.35;text-decoration:line-through}
 .rk-k-tu{border-left:4px solid #F0B64E}.rk-k-pu{border-left:4px solid #182454}.rk-k-ut{border-left:4px solid #C04848}.rk-k-dg{border-left:4px solid #3aa675}
+
+.rk-sl{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e6eaf2;cursor:pointer;border-left:0}.rk-sl:first-of-type{border-top:0}.rk-sl-d{min-width:44px;text-align:center;line-height:1.1}.rk-sl-d b{display:block;font-size:12px;color:#182454}.rk-sl-d span{font-size:11px;color:#6b7690}.rk-sl h3{font-size:14px;margin:0}
