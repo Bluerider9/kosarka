@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.355'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.356'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1769,7 +1769,7 @@ const SCREENS = {
   'trener-ekipa': () => ({
     header: mHeader('Ekipa', 'Igračice po trening grupama'),
     tabs: tabbar('trener', TRENER_TABS, 'ekipa'),
-    body: TR_GRUPE.map((g) => { const L = PLAYERS.filter((p) => p.grupe.includes(g) && !p.neaktivna);
+    body: (TR_GRUPE.length > 1 ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 10px">${[['sve', 'Sve'], ...TR_GRUPE.map((g) => [g, grupaLabel(g)])].map(([id, n]) => `<button type="button" class="chip-btn ${(state.ekipaF || 'sve') === id ? 'on' : ''}" data-ekipaf="${id}">${n}</button>`).join('')}</div>` : '') + TR_GRUPE.filter((g) => !state.ekipaF || state.ekipaF === 'sve' || state.ekipaF === g).map((g) => { const L = PLAYERS.filter((p) => p.grupe.includes(g) && !p.neaktivna);
       return `<div class="card"><div class="row spread"><h3>Trening grupa ${grupaLabel(g)}</h3><span class="meta">${L.length} ${brG(L.length, 'igračica', 'igračice', 'igračica')}</span></div>
         <div class="list" style="margin-top:8px">${L.map((p) => `<div class="row click" data-profil="${p.id}">${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3><div class="meta">${p.god}.</div></div>${ic('chev', 18)}</div>`).join('') || '<div class="meta">Nema igračica.</div>'}</div></div>`; }).join(''),
   }),
@@ -3366,6 +3366,7 @@ document.addEventListener('click', (e) => {
   const fm = e.target.closest('[data-fanmj]'); if (fm) { let { y, m } = state.fanMj || { y: 2026, m: 10 }; m += +fm.dataset.fanmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.fanMj = { y, m }; render(); return; }
   const tm = e.target.closest('[data-trmj]'); if (tm) { let { y, m } = state.trMj || { y: 2026, m: 10 }; m += +tm.dataset.trmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.trMj = { y, m }; render(); return; }
   const td = e.target.closest('[data-trdan]'); if (td) { state.trDan = td.dataset.trdan; render(); return; }
+  const ef = e.target.closest('[data-ekipaf]'); if (ef) { state.ekipaF = ef.dataset.ekipaf; render(); return; }
   const rm = e.target.closest('[data-rodmom]'); if (rm) { const ab = document.querySelector('.app-body'), st = ab ? ab.scrollTop : 0; state.rodMom = rm.dataset.rodmom; render(); const vr = () => { const nb = document.querySelector('.app-body'); if (nb) nb.scrollTop = st; }; vr(); setTimeout(vr, 0); return; }
   const fd = e.target.closest('[data-fandan]'); if (fd) { state.fanDan = fd.dataset.fandan; render(); return; }
   const ad = e.target.closest('[data-admdan]'); if (ad) { state.admDan = ad.dataset.admdan; render(); return; }
