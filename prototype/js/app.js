@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.353'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.354'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1293,7 +1293,7 @@ function obtSheet(id, tip) { const p = PLAYERS.find((x) => x.id === +id), cur = 
     <button class="btn block" data-obtposalji="${p.id}|${tip}">Spremi</button>`); }
 function profilBody(p, uloga) {
   const d = detalji(p); const vl = velOd(p); const admin = uloga === 'admin', trener = uloga === 'trener', roditelj = uloga === 'roditelj';
-  const natrag = { admin: ['admin-clanovi', 'Aktivni članovi'], trener: ['trener-dolasci', 'Treninzi'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
+  const natrag = { admin: ['admin-clanovi', 'Aktivni članovi'], trener: ['trener-dolasci', 'Ekipa'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
   const hero = `${natrag ? `<a class="link back pf-back" data-go="${natrag[0]}">← ${natrag[1]}</a>` : ''}
     <div class="card pf-hero">${(fotoIgr(p) || admin || uloga === 'igracica') ? `<div class="pf-av" data-fotoview="${p.id}" data-fotoul="${uloga}" role="button" aria-label="Fotografija">${av(p, 'xl')}${(admin || uloga === 'igracica') ? `<i class="pf-pen">${ic('edit', 16)}</i>` : ''}</div>` : av(p, 'xl')}<h2>${p.ime}</h2>
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${p.grupe.map((x) => chip(x, 'navy')).join('')}</div>
@@ -1695,7 +1695,7 @@ function ormarGrid() {
       <button class="btn ${ima ? 'red' : 'ghost'} sm block" data-redeem="${a.id}">Izaberi</button></div>`; }).join('')}</div>`;
 }
 /* ---------- TRENER ---------- */
-const TRENER_TABS = [['danas', 'Početna', 'home'], ['dolasci', 'Treninzi', 'check'], ['utakmice', 'Utakmice', 'cup'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news']];
+const TRENER_TABS = [['danas', 'Početna', 'home'], ['dolasci', 'Ekipa', 'users'], ['utakmice', 'Utakmice', 'cup'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news']];
 const autoSpremi = () => setTimeout(() => { const b = document.querySelector('[data-attsave]'); if (b) b.click(); }, 0);
 const brG = (n, a, b, c) => { const m = n % 100, d = n % 10; return d === 1 && m !== 11 ? a : d >= 2 && d <= 4 && (m < 12 || m > 14) ? b : c; };
 const najavljeno = (p) => p.id === IGR_ID && state.rsvp === 'ne';
@@ -1772,7 +1772,7 @@ const SCREENS = {
     else if ((state.rsvp === 'da' || state.rsvp === 'ne') && !attRuc[IGR_ID] && attRsvpApplied !== state.rsvp) { att[IGR_ID] = state.rsvp === 'da'; kasn[IGR_ID] = 0; attRsvpApplied = state.rsvp; }
     const n = lista.filter((p) => att[p.id]).length;
     return {
-      header: mHeader('Treninzi', 'Dolasci · U14 · Uto 24.11. · 17:30'),
+      header: mHeader('Ekipa', 'Dolasci · U14 · Uto 24.11. · 17:30'),
       tabs: tabbar('trener', TRENER_TABS, 'dolasci'),
       body: `<div class="card"><div class="row spread"><h3>Prisutno</h3><b id="attN" style="font-weight:900">${n} / ${lista.length}</b></div>
         <div class="progress" style="margin-top:10px"><i id="attBar" style="width:${(n / lista.length) * 100}%"></i></div></div>
