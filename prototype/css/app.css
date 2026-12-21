@@ -1809,3 +1809,5 @@ body[data-uloga=roditelj] .proto-link, body[data-uloga=igracica] .proto-link,
 body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { display: none !important; }
 
 .dg-odg { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.na-bar { height: 6px; border-radius: 3px; background: var(--silver-100); overflow: hidden; }
+.na-bar i { display: block; height: 100%; background: var(--red); border-radius: 3px; }
