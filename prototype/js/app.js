@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.311'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.312'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -736,7 +736,7 @@ const utkVozMjesta = () => utkVozLista().reduce((a, v) => ({ mj: a.mj + v.mj, do
 const utkVozOpis = (v) => `${v.dijete} + ${mjTxt(v.mj)}${v.mj ? ` · ${v.dog} dogovoreno, ${v.mj - v.dog} slobodno` : ''}`;
 const utkPrijevozTxt = () => `Za utakmicu je potreban prijevoz: traže se ${UTAKMICA.auta} ${UTAKMICA.auta === 1 ? 'vozač roditelj' : 'vozača roditelja'}.`;
 const utkPrijevozBlok = () => { if (!utkPrijevoz() || !utkOtvoreno() || state.utkOtkaz) return ''; const n = UTAKMICA.auta, v = utkVozaci(), m = utkVozMjesta(), moj = utkVozLista().find((x) => x.ja);
-  return `<div class="par-train"><div class="meta">Prijevoz na utakmicu</div><div class="rsvp-msg warn">${utkPrijevozTxt()}</div><div class="meta">Prijavljeno ${Math.min(v, n)} od ${n}${v >= n ? ' · popunjeno' : ''} · slobodno ${mjTxt(m.mj - m.dog)}</div>${utkVozLista().filter((x) => !x.ja).map((x) => `<div class="meta">${x.ime}: ${utkVozOpis(x)}</div>`).join('')}${moj ? `<div class="rsvp-msg ok">Voziš: ${utkVozOpis(moj)}</div><button class="btn ghost block sm" data-utkvozsheet>Uredi mjesta</button><button class="btn ghost block sm" data-utkvozim="0">Ipak ne mogu voziti</button>` : `<button class="btn block sm" data-utkvozsheet>Mogu voziti</button>`}</div>`; };
+  return `<div class="par-train"><div class="meta">Prijevoz na utakmicu</div><div class="rsvp-msg warn">${utkPrijevozTxt()}</div><div class="meta">Prijavljeno ${Math.min(v, n)} od ${n}${v >= n ? ' · popunjeno' : ''} · slobodno ${mjTxt(m.mj - m.dog)}</div>${utkVozLista().filter((x) => !x.ja).map((x) => `<div class="meta">${x.ime}: ${utkVozOpis(x)}</div>`).join('')}${moj ? `<div class="rsvp-msg ok">Voziš: ${utkVozOpis(moj)}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-utkvozsheet>Uredi mjesta</button><button class="btn ghost sm" data-utkvozim="0">Ipak ne mogu voziti</button></div>` : `<button class="btn sm" data-utkvozsheet>Mogu voziti</button>`}</div>`; };
 const utkProtoPrijevoz = () => `<button class="btn ghost sm proto-only" data-utkprotoprij>Prototip: ${utkPrijevoz() ? 'isključi prijevoz' : 'gostovanje s prijevozom (2 vozača)'}</button>`;
 function utkVozSheet() { const d = state.utkVozD = { ...(state.utkVoz || { mj: 3, dog: 0 }) };
   const red = (k, naslov, pod) => `<div class="field"><label>${naslov}</label><div class="row" style="gap:10px;align-items:center"><button type="button" class="btn ghost sm" data-utkvm="${k}|-1" aria-label="Manje">−</button><b id="utkvm-${k}" style="min-width:28px;text-align:center;font-size:20px">${d[k]}</b><button type="button" class="btn ghost sm" data-utkvm="${k}|1" aria-label="Više">+</button></div><div class="meta">${pod}</div></div>`;
