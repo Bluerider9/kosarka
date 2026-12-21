@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.370'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.371'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1741,7 +1741,7 @@ function dolSheet(key) { state.dolSheet = key; const [kad, vr] = key.split('|'),
     <button class="btn ghost block" data-dolx style="margin-top:14px">Zatvori</button>`); }
 const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : rano[p.id] ? 'st-rano' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
 const attSeg = (p) => { const s = att[p.id] ? (kasn[p.id] ? 'kasni' : rano[p.id] ? 'rano' : 'da') : 'ne';
-  return `<div class="seg3" role="group" aria-label="Dolazak">${[['ne', '✕', 'Nije došla'], ['kasni', '!', 'Kasni'], ['rano', '←', 'Otišla ranije'], ['da', '✓', 'Došla']].map(([k, g, l]) => `<button type="button" class="s3 s3-${k} ${s === k ? 'on' : ''}" data-st="${k}" data-id="${p.id}" aria-label="${l}">${g}</button>`).join('')}</div>`; };
+  return `<div class="seg3" role="group" aria-label="Dolazak">${[['ne', '✕', 'Nije došla'], ['kasni', ic('clock', 16), 'Kasni'], ['rano', '!', 'Otišla ranije'], ['da', '✓', 'Došla']].map(([k, g, l]) => `<button type="button" class="s3 s3-${k} ${s === k ? 'on' : ''}" data-st="${k}" data-id="${p.id}" aria-label="${l}">${g}</button>`).join('')}</div>`; };
 const prevAtt = {};
 const attSwipe = (p) => { const s = attSt(p), pr = prevAtt[p.id]; prevAtt[p.id] = s; return pr && pr !== s ? ` swipe" style="--prev: var(--g-${pr.slice(3)})` : ''; };
 const kasn = {};
