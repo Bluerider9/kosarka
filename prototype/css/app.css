@@ -1839,3 +1839,7 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .rano-chip { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #dbe7fb; color: #254a94; font-size: 11px; font-weight: 700; }
 .seg3 { gap: 4px; } .s3 { width: 28px; height: 28px; }
 .s3 svg { display: block; margin: auto; }
+.dot-kr { background: linear-gradient(90deg, #f0b64e 50%, #4a7fdc 50%); }
+.attend { --g-kr: linear-gradient(90deg, #fbe29a 0%, #fbe29a 45%, #b9d0f6 55%, #b9d0f6 100%); }
+.attend.st-kr { --cur: var(--g-kr); background: var(--cur); }
+.s3-kasni.on { background: #f0b64e; } .s3-rano.on { background: #4a7fdc; }

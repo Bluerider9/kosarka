@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.371'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.372'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -581,8 +581,8 @@ const trZa = (p, i, t) => { const o = trOd(p), k = trKljuc(i, t); if (trSen(p)) 
 const tjedanStavke = () => DANI.flatMap((d, i) => (TRENINZI[i] || []).filter((t) => trZa(igrP(), i, t)).map((t) => ({ d, i, t })));
 // Dolasci: škola košarke ima ~8 treninga mjesečno, pa se umjesto tjedna prikazuje mjesec (v.319)
 const MJ_ISHOD = { 9: 'ne', 16: 'kasni' }; // prototip: izmišljeni ishodi prošlih treninga u studenom
-const mjesecStavke = (rod) => { const out = [], kv = { da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', ne: 'dot-no', cekaj: 'dot-wait' };
-  const tx = { rano: rod ? 'Ana je otišla ranije' : 'Otišla si ranije', da: rod ? 'Ana je bila i odradila' : 'Bila i odradila', kasni: rod ? 'Ana je kasnila 7 minuta' : 'Kasnila 7 minuta', ne: rod ? 'Ana nije bila' : 'Nisi bila', cekaj: 'Još nije bio' };
+const mjesecStavke = (rod) => { const out = [], kv = { da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', kr: 'dot-kr', ne: 'dot-no', cekaj: 'dot-wait' };
+  const tx = { kr: rod ? 'Ana je kasnila i otišla ranije' : 'Kasnila si i otišla ranije', rano: rod ? 'Ana je otišla ranije' : 'Otišla si ranije', da: rod ? 'Ana je bila i odradila' : 'Bila i odradila', kasni: rod ? 'Ana je kasnila 7 minuta' : 'Kasnila 7 minuta', ne: rod ? 'Ana nije bila' : 'Nisi bila', cekaj: 'Još nije bio' };
   for (let d = 1; d <= 30; d++) { const i = (new Date(2026, 10, d).getDay() + 6) % 7; (TRENINZI[i] || []).filter((t) => trZa((rod && typeof rodDij === 'function') ? rodDij() : PLAYERS[0], i, t)).forEach((t) => { const st = d <= 23 ? (MJ_ISHOD[d] || 'da') : 'cekaj'; out.push({ cls: kv[st], naslov: `${DANI_PUNO[i]} ${d}.11. · ${t.v}–${t.do}`, tekst: tx[st] }); }); }
   return out; };
 const dolStavke = (rod) => state.igrSkola ? mjesecStavke(rod) : tjedanStavke().map((x) => ({ cls: dotCls(x.i, x.t), naslov: `${DANI_PUNO[x.i]} ${23 + x.i}.11. · ${x.t.v}–${x.t.do}`, tekst: dolazakTekst(x.i, x.t, rod) }));
@@ -876,8 +876,8 @@ const RASPORED_NAPOMENA = `<div class="sched-note">${ic('cal', 16)}<span>Raspore
 // status dolaska po terminu: 'da' | broj minuta kašnjenja (dolazak, ali manje Falcoina) | 'ne'; bez zapisa = trening još nije bio
 const DOLAZAK_TJEDAN = { '0-U14-17:30': 'da' }; // prototip: Ana je bila na ponedjeljkovom treningu
 const dolazak = (i, t) => DOLAZAK_TJEDAN[`${i}-${t.g}-${t.v}`];
-const dolazakStatus = (i, t) => { const v = dolazak(i, t); return v === undefined ? (i < TODAY ? 'ne' : 'cekaj') : v === 'da' ? 'da' : v === 'ne' ? 'ne' : v === 'rano' ? 'rano' : 'kasni'; };
-const dotCls = (i, t) => (dolazakStatus(i, t) === 'cekaj' && izPokriva(i) ? 'dot-exc' : ({ da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', ne: 'dot-no', cekaj: 'dot-wait' })[dolazakStatus(i, t)]);
+const dolazakStatus = (i, t) => { const v = dolazak(i, t); return v === undefined ? (i < TODAY ? 'ne' : 'cekaj') : v === 'da' ? 'da' : v === 'ne' ? 'ne' : v === 'rano' ? 'rano' : v === 'kr' ? 'kr' : 'kasni'; };
+const dotCls = (i, t) => (dolazakStatus(i, t) === 'cekaj' && izPokriva(i) ? 'dot-exc' : ({ da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', kr: 'dot-kr', ne: 'dot-no', cekaj: 'dot-wait' })[dolazakStatus(i, t)]);
 const minute = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'minutu' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'minute' : 'minuta'}`;
 const dolazakTekst = (i, t, rod) => { const s = dolazakStatus(i, t), v = dolazak(i, t); if (s === 'cekaj' && izPokriva(i)) return `Opravdani izostanak: ${state.izostanak.razlog}`; return { da: rod ? 'Ana je bila i odradila' : 'Bila si i odradila', kasni: `${rod ? 'Ana je kasnila' : 'Kasnila'} ${minute(v)}`, ne: rod ? 'Ana nije bila' : 'Nisi bila', cekaj: 'Još nije bio trening' }[s]; };
 // utakmice igračice: 'igrala' (odigrane) i 'pozvana' (na popisu za iduću) — izmišljeni podaci
@@ -1322,13 +1322,13 @@ function profilBody(p, uloga) {
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
   const akcije = admin ? `<div class="pf-actions"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">Uredi podatke</button><button class="btn ghost" data-toast="Učitavanje fotografije — sljedeći korak">${ic('upload', 18)} Fotografija</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div>` : '';
   const POV_RAZ = ['Bolesna', 'Ozljeda', 'Škola / ispit', 'Obiteljske obveze', 'Putovanje'];
-  const izRazlog = (p, x) => x.st === 'rano' ? `<small>Razlog: ${x.d === 24 && rano[p.id] ? rano[p.id] : POV_RAZ[(p.id + x.d) % 5]}</small>` : x.st === 'exc' ? `<small>Razlog: ${POV_RAZ[(p.id + x.d) % 5]}</small>` : x.st === 'ne' ? ((p.id + x.d) % 3 === 0 ? `<small>Najavila nedolazak · razlog: ${POV_RAZ[(p.id * 2 + x.d) % 5]}</small>` : '<small>Neopravdani izostanak</small>') : '';
-  const stTxt = { da: 'Bila', kasni: 'Kasnila', rano: 'Otišla ranije', ne: 'Nije bila', exc: 'Opravdano', cekaj: '' };
+  const izRazlog = (p, x) => x.st === 'rano' || x.st === 'kr' ? `<small>Razlog: ${x.d === 24 && rano[p.id] ? rano[p.id] : POV_RAZ[(p.id + x.d) % 5]}</small>` : x.st === 'exc' ? `<small>Razlog: ${POV_RAZ[(p.id + x.d) % 5]}</small>` : x.st === 'ne' ? ((p.id + x.d) % 3 === 0 ? `<small>Najavila nedolazak · razlog: ${POV_RAZ[(p.id * 2 + x.d) % 5]}</small>` : '<small>Neopravdani izostanak</small>') : '';
+  const stTxt = { da: 'Bila', kasni: 'Kasnila', rano: 'Otišla ranije', kr: 'Kasnila i otišla ranije', ne: 'Nije bila', exc: 'Opravdano', cekaj: '' };
   const povChips = () => `<div class="row" style="gap:8px;margin:2px 0 8px;justify-content:center">${[['tr','Trening'],['ut','Utakmice']].map(([id,n]) => `<button type="button" class="chip-btn ${(state.povF || 'tr') === id ? 'on' : ''}" data-povf="${id}">${n}</button>`).join('')}</div>`;
   const povT = trener && (state.povF || 'tr') === 'tr' ? (() => {
     const MJN = { 8: 'Rujan', 9: 'Listopad', 10: 'Studeni' }, L = [];
     ekipaDolasci(p).mj.filter((x) => x.st !== 'cekaj').reverse().forEach((x) => L.push({ ...x, m: 10 }));
-    [9, 8].forEach((m) => { const br = new Date(2026, m + 1, 0).getDate(), K = []; for (let d = 1; d <= br; d++) { const i = (new Date(2026, m, d).getDay() + 6) % 7; (TRENINZI[i] || []).filter((t) => trZa(p, i, t)).forEach((t) => { const v = (p.id * 7 + d * 13 + m) % 17; const st = v === 0 ? 'ne' : v === 1 ? 'kasni' : v === 2 ? 'exc' : v === 3 ? 'rano' : 'da'; K.push({ d, m, st, cls: { da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', ne: 'dot-no', exc: 'dot-exc' }[st], v: t.v, g: t.g }); }); } L.push(...K.reverse()); });
+    [9, 8].forEach((m) => { const br = new Date(2026, m + 1, 0).getDate(), K = []; for (let d = 1; d <= br; d++) { const i = (new Date(2026, m, d).getDay() + 6) % 7; (TRENINZI[i] || []).filter((t) => trZa(p, i, t)).forEach((t) => { const v = (p.id * 7 + d * 13 + m) % 17; const st = v === 0 ? 'ne' : v === 1 ? 'kasni' : v === 2 ? 'exc' : v === 3 ? 'rano' : v === 4 ? 'kr' : 'da'; K.push({ d, m, st, cls: { da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', kr: 'dot-kr', ne: 'dot-no', exc: 'dot-exc' }[st], v: t.v, g: t.g }); }); } L.push(...K.reverse()); });
     const kraj = (m) => L.reduce((n, x, i) => (x.m === m ? i + 1 : n), 0), rez = [10, kraj(10), kraj(9), L.length].filter((c, i, a) => c <= L.length && (i === 0 || c > a[i - 1]));
     const lv = Math.min(state.povN || 0, rez.length - 1), vis = L.slice(0, rez[lv]);
     let zad = -1; const red = vis.map((x) => { const h = x.m !== zad ? `<div class="pov-mj">${MJN[x.m]} 2026.</div>` : ''; zad = x.m; return h + `<div class="pov-r"><i class="${x.cls}"></i><span>${DANI_HR[new Date(2026, x.m, x.d).getDay()]} ${String(x.d).padStart(2, '0')}.${String(x.m + 1).padStart(2, '0')}. · ${x.v}${izRazlog(p, x)}</span><b>${stTxt[x.st]}</b></div>`; }).join('');
@@ -1713,12 +1713,12 @@ function ormarGrid() {
 /* ---------- TRENER ---------- */
 // Ekipa: dolasci igračice u studenom (prototip, izmišljeni ishodi prošlih treninga; današnji trening čita stvarne dolaske iz Dolasci)
 function ekipaDolasci(p) {
-  const kv = { da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', ne: 'dot-no', exc: 'dot-exc', cekaj: 'dot-wait' }, mj = [];
+  const kv = { da: 'dot-yes', kasni: 'dot-late', rano: 'dot-rano', kr: 'dot-kr', ne: 'dot-no', exc: 'dot-exc', cekaj: 'dot-wait' }, mj = [];
   for (let d = 1; d <= 30; d++) { const i = (new Date(2026, 10, d).getDay() + 6) % 7;
     (TRENINZI[i] || []).filter((t) => trZa(p, i, t)).forEach((t) => { let st;
       if (d > 24) st = 'cekaj';
-      else if (d === 24) st = (t.g === DANAS_TRENING.grupa && t.v === DANAS_TRENING.vrijeme && PLAYERS.slice(0, 8).some((q) => q.id === p.id)) ? (att[p.id] ? (kasn[p.id] ? 'kasni' : rano[p.id] ? 'rano' : 'da') : 'ne') : 'cekaj';
-      else { const v = (p.id * 7 + d * 13) % 17; st = v === 0 ? 'ne' : v === 1 ? 'kasni' : v === 2 ? 'exc' : v === 3 ? 'rano' : 'da'; }
+      else if (d === 24) st = (t.g === DANAS_TRENING.grupa && t.v === DANAS_TRENING.vrijeme && PLAYERS.slice(0, 8).some((q) => q.id === p.id)) ? (att[p.id] ? (kasn[p.id] && rano[p.id] ? 'kr' : kasn[p.id] ? 'kasni' : rano[p.id] ? 'rano' : 'da') : 'ne') : 'cekaj';
+      else { const v = (p.id * 7 + d * 13) % 17; st = v === 0 ? 'ne' : v === 1 ? 'kasni' : v === 2 ? 'exc' : v === 3 ? 'rano' : v === 4 ? 'kr' : 'da'; }
       mj.push({ d, st, cls: kv[st], v: t.v, g: t.g }); }); }
   const gl = mj.filter((x) => x.st !== 'cekaj' && x.st !== 'exc'), pct = gl.length ? Math.round((gl.filter((x) => x.st !== 'ne').length / gl.length) * 100) : 0;
   return { mj, tj: mj.filter((x) => x.d >= 23 && x.d <= 29), pct };
@@ -1739,9 +1739,9 @@ function dolSheet(key) { state.dolSheet = key; const [kad, vr] = key.split('|'),
     ${b.ne.length ? `<div class="meta" style="margin-bottom:10px"><b>${kad === 'danas' ? 'Javili nedolazak' : 'Ne dolaze'}:</b>${b.ne.map((o) => `<div style="margin-top:4px">${ime(o)}${o.razlog ? ' (' + o.razlog + ')' : ''}</div>`).join('')}</div>` : ''}
     ${kad === 'danas' ? SCREENS['trener-dolasci']().body : `<div class="list">${[...b.da.map((o) => [o, 'ok', 'dolazi']), ...b.ne.map((o) => [o, 'danger', 'ne dolazi']), ...b.ceka.map((p) => [{ p, razlog: '' }, 'warn', 'nije javila'])].map(([o, c, l]) => `<div class="row">${av(o.p, 'sm')}<div class="grow"><h3 class="att-name">${o.p.ime}</h3>${o.razlog ? `<div class="meta">${o.razlog}</div>` : ''}</div>${chip(l, c)}</div>`).join('')}</div>`}
     <button class="btn ghost block" data-dolx style="margin-top:14px">Zatvori</button>`); }
-const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : rano[p.id] ? 'st-rano' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
-const attSeg = (p) => { const s = att[p.id] ? (kasn[p.id] ? 'kasni' : rano[p.id] ? 'rano' : 'da') : 'ne';
-  return `<div class="seg3" role="group" aria-label="Dolazak">${[['ne', '✕', 'Nije došla'], ['kasni', ic('clock', 16), 'Kasni'], ['rano', '!', 'Otišla ranije'], ['da', '✓', 'Došla']].map(([k, g, l]) => `<button type="button" class="s3 s3-${k} ${s === k ? 'on' : ''}" data-st="${k}" data-id="${p.id}" aria-label="${l}">${g}</button>`).join('')}</div>`; };
+const attSt = (p) => (att[p.id] ? (kasn[p.id] && rano[p.id] ? 'st-kr' : kasn[p.id] ? 'st-late' : rano[p.id] ? 'st-rano' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
+const attSeg = (p) => { const on = (k) => att[p.id] ? (k === 'kasni' ? !!kasn[p.id] : k === 'rano' ? !!rano[p.id] : k === 'da' ? !kasn[p.id] && !rano[p.id] : false) : k === 'ne';
+  return `<div class="seg3" role="group" aria-label="Dolazak">${[['ne', '✕', 'Nije došla'], ['kasni', ic('clock', 16), 'Kasni'], ['rano', '!', 'Otišla ranije'], ['da', '✓', 'Došla']].map(([k, g, l]) => `<button type="button" class="s3 s3-${k} ${on(k) ? 'on' : ''}" data-st="${k}" data-id="${p.id}" aria-label="${l}">${g}</button>`).join('')}</div>`; };
 const prevAtt = {};
 const attSwipe = (p) => { const s = attSt(p), pr = prevAtt[p.id]; prevAtt[p.id] = s; return pr && pr !== s ? ` swipe" style="--prev: var(--g-${pr.slice(3)})` : ''; };
 const kasn = {};
@@ -1825,7 +1825,7 @@ const SCREENS = {
       body: `<div class="card"><div class="row spread"><h3>Prisutno</h3><b id="attN" style="font-weight:900">${n} / ${lista.length}</b></div>
         <div class="progress" style="margin-top:10px"><i id="attBar" style="width:${(n / lista.length) * 100}%"></i></div></div>
         <div class="card"><div class="att-legend"><span class="al-name">Igračica</span><span class="al-tog">Dolazak</span></div><div class="list">${lista.map((p) => `<div class="row attend ${att[p.id] ? 'on' : ''} ${attSt(p)}${attSwipe(p)}">
-          ${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3>${p.id === IGR_ID && state.rsvp === 'da' && !izPokriva(TODAY) && !kasn[p.id] ? `<span class="rsvp-chip ${state.rsvp}">${state.rsvp === 'da' ? (state.rsvpTko === 'roditelj' ? 'roditelj najavio dolazak' : 'najavila dolazak') : (state.rsvpTko === 'roditelj' ? 'roditelj najavio nedolazak' : 'najavila nedolazak')}</span>` : ''}${att[p.id] ? (kasn[p.id] ? `<span class="late-chip" style="background:${kasnBoja(kasn[p.id])}">kasni ${kasn[p.id]} min</span>` : rano[p.id] ? `<span class="rano-chip">otišla ranije · ${rano[p.id]}</span>` : '') : p.id === IGR_ID && izPokriva(TODAY) ? `<span class="abs-chip soft">Opravdani izostanak</span>` : najavljeno(p) ? `<span class="abs-chip ann">${state.rsvpTko === 'roditelj' ? 'Roditelj javio' : 'Najavljeno'}</span>` : '<span class="abs-chip hard">Nenajavljeno</span>'}</div>${attSeg(p)}</div>`).join('')}</div></div>
+          ${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3>${p.id === IGR_ID && state.rsvp === 'da' && !izPokriva(TODAY) && !kasn[p.id] ? `<span class="rsvp-chip ${state.rsvp}">${state.rsvp === 'da' ? (state.rsvpTko === 'roditelj' ? 'roditelj najavio dolazak' : 'najavila dolazak') : (state.rsvpTko === 'roditelj' ? 'roditelj najavio nedolazak' : 'najavila nedolazak')}</span>` : ''}${att[p.id] ? (kasn[p.id] ? `<span class="late-chip" style="background:${kasnBoja(kasn[p.id])}">kasni ${kasn[p.id]} min</span>` : '') + (rano[p.id] ? `<span class="rano-chip">otišla ranije · ${rano[p.id]}</span>` : '') : p.id === IGR_ID && izPokriva(TODAY) ? `<span class="abs-chip soft">Opravdani izostanak</span>` : najavljeno(p) ? `<span class="abs-chip ann">${state.rsvpTko === 'roditelj' ? 'Roditelj javio' : 'Najavljeno'}</span>` : '<span class="abs-chip hard">Nenajavljeno</span>'}</div>${attSeg(p)}</div>`).join('')}</div></div>
         <button hidden data-attsave></button><div style="height:6px"></div>`,
     };
   },
@@ -3226,7 +3226,7 @@ document.addEventListener('click', (e) => {
   }
   const dsh = e.target.closest('[data-dolsheet]'); if (dsh) { dolSheet(dsh.dataset.dolsheet); return; }
   if (e.target.closest('[data-dolx]')) { state.dolSheet = null; closeModal(); return; }
-  if (state.dolSheet === 'kasn' && (e.target.closest('[data-close]') || e.target.classList.contains('modal'))) { const k = state.dolSheet0; state.dolSheet = k; closeModal(); dolSheet(k); return; }
+  if ((state.dolSheet === 'kasn' || state.dolSheet === 'rano') && (e.target.closest('[data-close]') || e.target.classList.contains('modal'))) { const k = state.dolSheet0; state.dolSheet = k; closeModal(); dolSheet(k); return; }
   if (e.target.closest('[data-close]') || e.target.classList.contains('modal')) { state.dolSheet = null; closeModal(); return; }
   const op = e.target.closest('[data-open]');
   if (op) {
@@ -3285,7 +3285,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-scanok]')) { scanResult(); return; }
   const us = e.target.closest('[data-utksheet]'); if (us && !e.target.closest('[data-utkotkaz]')) { utkSheet(us.dataset.utksheet); return; }
   if (e.target.closest('[data-utksheetx]')) { state.utkSheet = null; closeOverlay(); return; }
-  if (e.target.closest('[data-fxclose]')) { if (state.dolSheet === 'kasn') state.dolSheet = state.dolSheet0; if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 490); return; } closeOverlay(); render(); return; }
+  if (e.target.closest('[data-fxclose]')) { if ((state.dolSheet === 'kasn' || state.dolSheet === 'rano')) state.dolSheet = state.dolSheet0; if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 490); return; } closeOverlay(); render(); return; }
   if (e.target.classList && e.target.classList.contains('m-top')) { closeOverlay(); return; }
   if (e.target.closest('[data-izprikl]')) { state.izPrikl = true; IZAZOV.odradeno = 0; render(); toastIn('Priključila si se izazovu'); notify('trener', 'Tjedni izazov', 'Ana Horvat se priključila izazovu: ' + IZAZOV.naslov); return; }
   if (e.target.closest('[data-zhist]')) { zadatakPovijestSheet(); return; }
@@ -3562,7 +3562,7 @@ document.addEventListener('click', (e) => {
         if (p.id === IGR_ID) { state.skenirano = false; FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: 'Ispravak dolaska · Trening U14', iznos: -n });
           notify('igracica', 'Ispravak dolaska', `Dolazak na trening U14 (24.11.) je ispravljen, ${fmt(n)} Falcoin je oduzet.`); } }
     });
-    DOLAZAK_TJEDAN['1-U14-17:30'] = att[IGR_ID] ? (kasn[IGR_ID] || (rano[IGR_ID] ? 'rano' : 'da')) : 'ne';
+    DOLAZAK_TJEDAN['1-U14-17:30'] = att[IGR_ID] ? (kasn[IGR_ID] && rano[IGR_ID] ? 'kr' : kasn[IGR_ID] || (rano[IGR_ID] ? 'rano' : 'da')) : 'ne';
     // ispravak dolaska nakon dodijeljenog bonusa: izostanak prekida niz pa se bonus automatski poništava
     let bonVraceno = 0;
     lista.forEach((p) => { if (bezIzostankaTjedan(p)) return; ['tjedan', 'mjesec'].forEach((k) => { const n = bonusDano[k][p.id]; if (!n) return; delete bonusDano[k][p.id]; FALCOINI[p.id] = r2(Math.max(0, FALCOINI[p.id] - n)); bonVraceno++;
@@ -3760,9 +3760,9 @@ document.addEventListener('click', (e) => {
     if (k === 'rano') { if (state.dolSheet) { state.dolSheet0 = state.dolSheet; state.dolSheet = 'rano'; closeModal(); } ranoSheet(id); return; }
     attRuc[id] = true; att[id] = k !== 'ne'; kasn[id] = 0; delete rano[id]; render(); autoSpremi(); return; }
   const rr0 = e.target.closest('[data-rrazl]'); if (rr0) { $('#ranoRaz').value = rr0.dataset.rrazl; return; }
-  const rsv = e.target.closest('[data-rsave]'); if (rsv) { const id = +rsv.dataset.rsave, v = ($('#ranoRaz').value || '').trim(); if (!v) { $('#ranoErr').textContent = 'Razlog je obavezan.'; return; } attRuc[id] = true; att[id] = true; kasn[id] = 0; rano[id] = v; if (state.dolSheet === 'rano') state.dolSheet = state.dolSheet0; closeOverlay(); render(); autoSpremi(); return; }
+  const rsv = e.target.closest('[data-rsave]'); if (rsv) { const id = +rsv.dataset.rsave, v = ($('#ranoRaz').value || '').trim(); if (!v) { $('#ranoErr').textContent = 'Razlog je obavezan.'; return; } attRuc[id] = true; att[id] = true; rano[id] = v; if (state.dolSheet === 'rano') state.dolSheet = state.dolSheet0; closeOverlay(); render(); autoSpremi(); return; }
   const km = e.target.closest('[data-kmin]'); if (km) { $('#kasnMin').value = km.dataset.kmin; $('#kasnMin').style.background = kasnBoja(km.dataset.kmin); return; }
-  const ks = e.target.closest('[data-ksave]'); if (ks) { const id = +ks.dataset.ksave, v = Math.max(1, Math.min(90, parseInt($('#kasnMin').value, 10) || 0)); attRuc[id] = true; att[id] = true; kasn[id] = v; delete rano[id]; if (state.dolSheet === 'kasn') state.dolSheet = state.dolSheet0; closeOverlay(); render(); autoSpremi(); return; }
+  const ks = e.target.closest('[data-ksave]'); if (ks) { const id = +ks.dataset.ksave, v = Math.max(1, Math.min(90, parseInt($('#kasnMin').value, 10) || 0)); attRuc[id] = true; att[id] = true; kasn[id] = v; if (state.dolSheet === 'kasn') state.dolSheet = state.dolSheet0; closeOverlay(); render(); autoSpremi(); return; }
   const tj = e.target.closest('[data-tjedan]'); if (tj) { tj.classList.toggle('open'); return; }
   const a = e.target.closest('[data-att]');
   if (a) {
