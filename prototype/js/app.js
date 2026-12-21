@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.336'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.338'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -934,7 +934,7 @@ const senDoma = () => LIGE.filter((l) => l.grupa === 'Seniorke').flatMap((l) => 
 const skolaDogadaji = (ul) => { const danas = dKey(2026, 10, 24); return DOGADAJI.concat(state.igrSkola ? senDoma() : []).filter((x) => (x.v === 'dg' || x.v === 'tp' || x.v === 'ut') && skolaVidi(x, ul) && (x.d2 || x.d) >= danas).sort((a, b) => a.d.localeCompare(b.d)); };
 function skolaDogKartica(ul) { const l = skolaDogadaji(ul), vid = state.skolaVid || {};
   const red = (x) => `<div class="rk-sl rk-k-${x.v === 'tp' ? (x.tip === 'putovanje' ? 'pu' : 'tu') : 'dg'}" data-skoladog="${x.id}" role="button" tabindex="0"><div class="rk-sl-d"><b>${fanDan(x.d).split(' ')[0]}</b><span>${fanDan(x.d).split(' ')[1]}</span></div><div class="grow"><h3>${x.naziv}${vid[x.id] ? '' : ' ' + chip('Novo', 'warn')}</h3>${skolaOdgChip(x)}<div class="meta" style="text-align:left">${[x.d2 && x.d2 !== x.d ? `do ${fanDan(x.d2)}` : '', x.vr, x.mjesto].filter(Boolean).join(' · ')}</div></div>${ic('chev', 16)}</div>`;
-  return `<div class="card stack"><div class="row spread"><h3>Događaji</h3><span class="meta">škola košarke</span></div>${l.length ? l.slice(0, 3).map(red).join('') : '<div class="meta">Nema najavljenih događaja. Kad klub objavi novi događaj ili druženje, pojavit će se ovdje.</div>'}</div>`; }
+  return `<div class="card stack"><div class="row spread"><h3>Događaji</h3>${state.igrSkola ? '<span class="meta">škola košarke</span>' : ''}</div>${l.length ? l.slice(0, 3).map(red).join('') : '<div class="meta">Nema najavljenih događaja. Kad klub objavi novi događaj ili druženje, pojavit će se ovdje.</div>'}</div>`; }
 // Škola košarke: za druženja, turnire i utakmice dolazak se obavezno potvrđuje (Dolazim / Ne dolazim); za navijanje (pozivi na utakmice Seniorki) nema potvrde (v.323)
 const skolaTrebaOdg = (x) => !x.sen;
 const skolaOdg = (id) => (state.skolaOdg || {})[id] || null;
@@ -954,7 +954,7 @@ function skolaOdgovori(id, val, razlog) { const x = DOGADAJI.concat(senDoma()).f
   (state.skolaOdg = state.skolaOdg || {})[id] = { v: val, tko: rod ? 'roditelj' : 'igracica', razlog: d ? '' : razlog };
   const rz = !d && razlog ? ` Razlog: ${razlog}.` : '';
   if (rod) notify('igracica', d ? 'Roditelj je javio dolazak' : 'Roditelj je javio nedolazak', `Roditelj je javio da ${d ? 'dolaziš' : 'ne dolaziš'}: ${x.naziv} (${fanDan(x.d)}).${rz}`);
-  else notify('roditelj', d ? 'Ana dolazi' : 'Ana ne dolazi', `Ana je javila da ${d ? 'dolazi' : 'ne dolazi'}: ${x.naziv} (${fanDan(x.d)}).${rz}`);
+  else if (!igrSen()) notify('roditelj', d ? 'Ana dolazi' : 'Ana ne dolazi', `Ana je javila da ${d ? 'dolazi' : 'ne dolazi'}: ${x.naziv} (${fanDan(x.d)}).${rz}`);
   render(); toastIn(d ? 'Javljeno: dolazak' : 'Javljeno: nedolazak'); }
 function skolaDogSheet(id) { const x = DOGADAJI.concat(senDoma()).find((q) => String(q.id) === String(id)); if (!x) return; (state.skolaVid = state.skolaVid || {})[id] = true; render();
   const red = (l, v) => v ? `<div class="row" style="gap:10px;align-items:flex-start;margin-top:8px"><b style="min-width:92px">${l}</b><span class="grow">${v}</span></div>` : '';
@@ -1213,6 +1213,7 @@ const uplSheet = (id) => { const p = PLAYERS.find((x) => x.id === id); if (!p) r
 const gd = (dob) => SEZONA_POC - dob; // godište osobe koja na početku sezone ima `dob` godina (po godištu: siječanj–prosinac)
 const LIJ_PREGLEDI = []; // baza liječničkih pregleda: {igr, ime, dat, naziv, url, ucitao, ucitano}
 const lijValjan = (t) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getFullYear() === +m[3] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] && d <= new Date() && +m[3] >= 2000; };
+const lijSama = (p) => p.id === senPlayer().id; // odrasla igračica (Seniorka) sama učitava svoj liječnički
 const lijNaziv = (p, dat) => `${p.ime}_${dat || 'dd.mm.gggg'}.jpg`;
 const lijZa = (p) => LIJ_PREGLEDI.filter((x) => x.igr === p.id).sort((a, b) => dKey2(b.dat).localeCompare(dKey2(a.dat)));
 const dKey2 = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
@@ -1941,7 +1942,7 @@ const SCREENS = {
   'igracica-pocetna': () => ({
     header: mHeader('Bok, Ana', igrZaglavljeInfo()),
     tabs: tabbar('igracica', IGRACICA_TABS, 'pocetna'),
-    body: tjedanKartica() + izazovTraka() + treningKartica() + (state.igrSkola ? skolaDogKartica('igracica') : utakmicaKartica()) + izSkolaPrekidac(true) + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>` + senSwitch(),
+    body: tjedanKartica() + izazovTraka() + treningKartica() + (state.igrSkola ? skolaDogKartica('igracica') : utakmicaKartica() + (igrSen() ? skolaDogKartica('igracica') : '')) + izSkolaPrekidac(true) + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>` + senSwitch(),
   }),
   'igracica-falcoini': () => ({
     header: mHeader(SEKCIJA_FALCOIN, 'Skupljaj Falcoine i mijenjaj ih u Ormaru'),
@@ -2804,12 +2805,12 @@ function optHtml(v = 'main') {
       ${optRed('Moj profil', '', `data-go="${u}-profil"`)}
       ${optRed('Sigurnost', '', 'data-optv="sig"')}
       ${optRed('Upute za instalaciju app-a', '', 'data-optv="upute"')}
-      ${optRed('Pravila privatnosti', '', 'data-privacy')}
+      ${igrSen() ? optRed('Liječnički pregled', '', 'data-optv="lij"') : optRed('Pravila privatnosti', '', 'data-privacy')}
       <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
     </div>`;
   }
-  const naslov = v === 'sig' ? 'Sigurnost' : 'Upute za instalaciju app-a';
-  const tijelo = v === 'sig'
+  const naslov = v === 'sig' ? 'Sigurnost' : v === 'lij' ? 'Liječnički pregled' : 'Upute za instalaciju app-a';
+  const tijelo = v === 'lij' ? (() => { const p = senPlayer(), l = lijZa(p); return `<div class="stack" style="gap:10px">${lijRok(p, l)}${lijGumb(p, l)}${l.length ? `<div class="lij-list">${lijRedovi(p)}</div>` : ''}</div>`; })() : v === 'sig'
     ? `<div class="opt-list">
         ${optRed('Promijeni lozinku', '', 'data-loz="zamjena"')}
         <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div>
@@ -3512,8 +3513,8 @@ document.addEventListener('click', (e) => {
       <div class="apf-akc"><button class="btn red block" data-lijsave="${p.id}">Spremi</button><button class="btn ghost block" data-close>Odustani</button></div>`); return; }
   const lS = e.target.closest('[data-lijsave]'); if (lS) { const p = PLAYERS.find((x) => x.id === +lS.dataset.lijsave) || PLAYERS[0], dat = $('#lijDat').value.trim(), er = (m) => { $('#lijErr').textContent = m; };
     if (!state.lijTmp) return er('Odaberi sliku pregleda.'); if (!lijValjan(dat)) return er('Upiši datum pregleda kao dd.mm.gggg (ne može biti u budućnosti).');
-    const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: p.roditelj, ucitano: dTxt(), st: 'ceka' }; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
-    state.lijTmp = null; notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je ${spolTxt(p.roditelj, 'učitao', 'učitala')} liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); closeModal(); render(); toast(`Poslano klubu na potvrdu: ${rec.naziv}`); return; }
+    const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: lijSama(p) ? p.ime : p.roditelj, ucitano: dTxt(), st: 'ceka' }; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
+    state.lijTmp = null; notify('admin', 'Liječnički pregled čeka potvrdu', `${rec.ucitao} je ${spolTxt(rec.ucitao, 'učitao', 'učitala')} liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); closeModal(); render(); const ovs = document.querySelector('.m-overlay.m-top .m-sheet'); if (ovs && lijSama(p)) ovs.innerHTML = optHtml('lij'); toast(`Poslano klubu na potvrdu: ${rec.naziv}`); return; }
   if (e.target.closest('[data-memoprev]')) { modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-lg)">Memorandum kluba</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div><div class="memo-wrap">${memorandum('<p class="memo-c"><b>NASLOV DOKUMENTA</b></p><p>Ovdje stoji tekst dokumenta.</p><p class="memo-p">Mislav Kokotović, predsjednik kluba</p>')}</div>`); return; }
   if (e.target.closest('[data-dokotvori]')) { state.dok = dokDef(); render(); return; }
   if (e.target.closest('[data-dokback]')) { state.dok = null; render(); return; }
