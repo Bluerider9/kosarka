@@ -1807,3 +1807,5 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 body[data-uloga=roditelj] .proto-only, body[data-uloga=igracica] .proto-only,
 body[data-uloga=roditelj] .proto-link, body[data-uloga=igracica] .proto-link,
 body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { display: none !important; }
+
+.dg-odg { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
