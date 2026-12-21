@@ -5,6 +5,7 @@ const GROUPS = [
   { id: 'u16', ime: 'U16', trener: 'Maja Šimić', cl: 15, raspored: 'Pon, Sri, Pet 19:00' },
   { id: 'sen', ime: 'SEN', trener: 'Maja Šimić', cl: 13, raspored: 'Uto, Čet 20:30' },
   { id: 'skola', ime: 'Škola košarke', trener: 'Luka Barić', cl: 38, raspored: 'Pon, Sri 15:00' },
+  { id: 'skola-ak', ime: 'Škola košarke – OŠ A. Kovačić', trener: 'Luka Barić', cl: 0, raspored: 'Pon 20:00, Sri 19:00' },
 ];
 
 const PLAYERS = [
@@ -35,6 +36,7 @@ const TRENINZI = {
     { v: '15:00', do: '16:30', g: 'Škola košarke', d: 'Dvorana B' },
     { v: '17:30', do: '19:00', g: 'U14', d: 'OŠ Ante Kovačića' },
     { v: '19:00', do: '20:30', g: 'U16', d: 'OŠ Ante Kovačića' },
+    { v: '20:00', do: '21:00', g: 'Škola košarke – OŠ A. Kovačić', d: 'OŠ Ante Kovačića' },
   ],
   1: [
     { v: '16:00', do: '17:30', g: 'U12', d: 'Dvorana B' },
@@ -45,6 +47,7 @@ const TRENINZI = {
     { v: '15:00', do: '16:30', g: 'Škola košarke', d: 'Dvorana B' },
     { v: '17:30', do: '19:00', g: 'U14', d: 'OŠ Ante Kovačića' },
     { v: '19:00', do: '20:30', g: 'U16', d: 'OŠ Ante Kovačića' },
+    { v: '19:00', do: '20:00', g: 'Škola košarke – OŠ A. Kovačić', d: 'OŠ Ante Kovačića' },
   ],
   3: [
     { v: '16:00', do: '17:30', g: 'U12', d: 'Dvorana B' },
@@ -128,7 +131,7 @@ const KLUB_OSOBLJE = [
   { ime: 'Mislav Kokotović', momcadi: ['sen'], prava: ['admin', 'trener'], uloga: 'Predsjednik i glavni trener', grupe: ['SEN'], kontakt: 'mislav@zkkfalcons.hr', status: 'aktivan' },
   { ime: 'Ivan Petrović', momcadi: ['u12', 'u13'], prava: ['trener'], uloga: 'Trener', grupe: ['U12', 'U14'], kontakt: 'ivan.petrovic@zkkfalcons.hr', status: 'aktivan' },
   { ime: 'Maja Šimić', momcadi: ['jun', 'kad'], prava: ['trener'], uloga: 'Trenerica', grupe: ['U16', 'SEN'], kontakt: 'maja.simic@zkkfalcons.hr', status: 'aktivan' },
-  { ime: 'Luka Barić', momcadi: [], prava: ['trener'], uloga: 'Voditelj škole košarke', grupe: ['Škola košarke'], kontakt: 'luka.baric@zkkfalcons.hr', status: 'aktivan' },
+  { ime: 'Luka Barić', momcadi: [], prava: ['trener'], uloga: 'Voditelj škole košarke', grupe: ['Škola košarke', 'Škola košarke – OŠ A. Kovačić'], kontakt: 'luka.baric@zkkfalcons.hr', status: 'aktivan' },
   { ime: 'Petra Horvat', momcadi: [], prava: ['admin'], uloga: 'Tajnica / blagajna', grupe: [], kontakt: 'tajnistvo@zkkfalcons.hr', status: 'aktivan' },
   { ime: 'Dino Kralj', momcadi: ['pre'], prava: ['trener'], uloga: 'Pomoćni trener', grupe: ['U14'], kontakt: 'dino.kralj@zkkfalcons.hr', status: 'na pauzi' },
 ];
