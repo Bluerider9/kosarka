@@ -1802,3 +1802,8 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .hdr-ach{display:inline-flex;flex-direction:column;align-items:flex-start;margin-top:2px;padding:6px 12px;border-radius:12px;background:var(--gold);color:var(--navy);line-height:1.15}
 .hdr-ach b{font-size:var(--fs-sm);font-weight:900}
 .hdr-ach span{font-size:10px;font-weight:600;opacity:.8;margin-top:2px}
+
+/* v.328: igračica i roditelj su gotovi — prototipni elementi (magenta) se ne prikazuju */
+body[data-uloga=roditelj] .proto-only, body[data-uloga=igracica] .proto-only,
+body[data-uloga=roditelj] .proto-link, body[data-uloga=igracica] .proto-link,
+body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { display: none !important; }
