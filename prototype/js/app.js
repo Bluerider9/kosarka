@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.354'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.355'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -530,7 +530,7 @@ const notifCilj = (n, ul = uloga()) => {
   if (/liječnič/.test(t)) return r === 'roditelj' ? 'roditelj-potvrde' : null;
   if (/falcoin|izazov|milestone|rad nije|narudžb/.test(t)) return r === 'igracica' ? 'igracica-falcoini' : r === 'trener' ? 'trener-danas' : 'roditelj-pocetna';
   if (/rezultat|novost|anket/.test(t)) return `${r}-novosti`;
-  if (/izostan|ispravak dolaska/.test(t)) return r === 'trener' ? 'trener-dolasci' : `${r}-raspored`;
+  if (/izostan|ispravak dolaska/.test(t)) return r === 'trener' ? 'trener-ekipa' : `${r}-raspored`;
   if (/utakmic|popis objavljen|događaj|trening|dolazak/.test(t)) return r === 'trener' ? 'trener-kalendar' : `${r}-raspored`;
   return null;
 };
@@ -1293,7 +1293,7 @@ function obtSheet(id, tip) { const p = PLAYERS.find((x) => x.id === +id), cur = 
     <button class="btn block" data-obtposalji="${p.id}|${tip}">Spremi</button>`); }
 function profilBody(p, uloga) {
   const d = detalji(p); const vl = velOd(p); const admin = uloga === 'admin', trener = uloga === 'trener', roditelj = uloga === 'roditelj';
-  const natrag = { admin: ['admin-clanovi', 'Aktivni članovi'], trener: ['trener-dolasci', 'Ekipa'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
+  const natrag = { admin: ['admin-clanovi', 'Aktivni članovi'], trener: ['trener-ekipa', 'Ekipa'], roditelj: ['roditelj-pocetna', 'Početna'] }[uloga];
   const hero = `${natrag ? `<a class="link back pf-back" data-go="${natrag[0]}">← ${natrag[1]}</a>` : ''}
     <div class="card pf-hero">${(fotoIgr(p) || admin || uloga === 'igracica') ? `<div class="pf-av" data-fotoview="${p.id}" data-fotoul="${uloga}" role="button" aria-label="Fotografija">${av(p, 'xl')}${(admin || uloga === 'igracica') ? `<i class="pf-pen">${ic('edit', 16)}</i>` : ''}</div>` : av(p, 'xl')}<h2>${p.ime}</h2>
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${p.grupe.map((x) => chip(x, 'navy')).join('')}</div>
@@ -1695,7 +1695,7 @@ function ormarGrid() {
       <button class="btn ${ima ? 'red' : 'ghost'} sm block" data-redeem="${a.id}">Izaberi</button></div>`; }).join('')}</div>`;
 }
 /* ---------- TRENER ---------- */
-const TRENER_TABS = [['danas', 'Početna', 'home'], ['dolasci', 'Ekipa', 'users'], ['utakmice', 'Utakmice', 'cup'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news']];
+const TRENER_TABS = [['danas', 'Početna', 'home'], ['ekipa', 'Ekipa', 'users'], ['utakmice', 'Utakmice', 'cup'], ['kalendar', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news']];
 const autoSpremi = () => setTimeout(() => { const b = document.querySelector('[data-attsave]'); if (b) b.click(); }, 0);
 const brG = (n, a, b, c) => { const m = n % 100, d = n % 10; return d === 1 && m !== 11 ? a : d >= 2 && d <= 4 && (m < 12 || m > 14) ? b : c; };
 const najavljeno = (p) => p.id === IGR_ID && state.rsvp === 'ne';
@@ -1766,6 +1766,13 @@ const SCREENS = {
     tabs: tabbar('trener', TRENER_TABS, 'utakmice'),
     body: utkTrenerKartica(),
   }),
+  'trener-ekipa': () => ({
+    header: mHeader('Ekipa', 'Igračice po trening grupama'),
+    tabs: tabbar('trener', TRENER_TABS, 'ekipa'),
+    body: TR_GRUPE.map((g) => { const L = PLAYERS.filter((p) => p.grupe.includes(g) && !p.neaktivna);
+      return `<div class="card"><div class="row spread"><h3>Trening grupa ${grupaLabel(g)}</h3><span class="meta">${L.length} ${brG(L.length, 'igračica', 'igračice', 'igračica')}</span></div>
+        <div class="list" style="margin-top:8px">${L.map((p) => `<div class="row click" data-profil="${p.id}">${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3><div class="meta">${p.god}.</div></div>${ic('chev', 18)}</div>`).join('') || '<div class="meta">Nema igračica.</div>'}</div></div>`; }).join(''),
+  }),
   'trener-dolasci': () => {
     const lista = PLAYERS.slice(0, 8);
     if (izPokriva(TODAY)) { att[IGR_ID] = false; kasn[IGR_ID] = 0; }
@@ -1773,7 +1780,7 @@ const SCREENS = {
     const n = lista.filter((p) => att[p.id]).length;
     return {
       header: mHeader('Ekipa', 'Dolasci · U14 · Uto 24.11. · 17:30'),
-      tabs: tabbar('trener', TRENER_TABS, 'dolasci'),
+      tabs: tabbar('trener', TRENER_TABS, 'ekipa'),
       body: `<div class="card"><div class="row spread"><h3>Prisutno</h3><b id="attN" style="font-weight:900">${n} / ${lista.length}</b></div>
         <div class="progress" style="margin-top:10px"><i id="attBar" style="width:${(n / lista.length) * 100}%"></i></div></div>
         <div class="card"><div class="att-legend"><span class="al-name">Igračica</span><span class="al-tog">Dolazak</span></div><div class="list">${lista.map((p) => `<div class="row attend ${att[p.id] ? 'on' : ''} ${attSt(p)}${attSwipe(p)}">
@@ -2024,7 +2031,7 @@ const SCREENS = {
   }),
   'trener-igracica': () => ({
     header: mHeader('Profil', profilIgr().ime),
-    tabs: tabbar('trener', TRENER_TABS, 'dolasci'),
+    tabs: tabbar('trener', TRENER_TABS, 'ekipa'),
     body: profilBody(profilIgr(), 'trener'),
   }),
   'igracica-raspored': () => ({
