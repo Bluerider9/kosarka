@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.347'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.348'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2820,7 +2820,7 @@ function _render() {
     ? `<div class="device">${updTraka()}${s.body}<div class="toast" id="toastIn"></div></div>`
     : `<div class="device">${updTraka()}${s.header}<div class="app-body">${s.body}</div>${s.tabs}<div class="toast" id="toastIn"></div></div>`;
   if (state.utkSheet && /^(igracica|roditelj)-/.test(hash)) utkSheet(state.utkSheet); else state.utkSheet = null;
-  if (state.dolSheet && state.dolSheet !== 'kasn' && hash === 'trener-danas') dolSheet(state.dolSheet); else if (state.dolSheet !== 'kasn') state.dolSheet = null;
+  if (state.dolSheet && state.dolSheet !== 'kasn' && hash === 'trener-danas') { const om = document.querySelector('.modal'), os = om && om.querySelector('.sheet'), t1 = om ? om.scrollTop : 0, t2 = os ? os.scrollTop : 0; dolSheet(state.dolSheet); const nm = document.querySelector('.modal'), ns = nm && nm.querySelector('.sheet'); if (nm) nm.scrollTop = t1; if (ns) ns.scrollTop = t2; } else if (state.dolSheet !== 'kasn') state.dolSheet = null;
 }
 
 function bioSheet() {
