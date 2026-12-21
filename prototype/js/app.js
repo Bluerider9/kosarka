@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.306'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.307'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -635,6 +635,30 @@ function igrPostignuce(p) {
 /* Igračica: na mjestu "Dolaznost u sezoni" (zaglavlje Početne) stoji dolaznost, osim kad je obljetnica (rođendan, godišnjica članstva): tada pohvala. */
 const IGR_OBLJETNICE = { rodjendan: { v: 'Rođendan!', t: 'Sretan ti dan, Ana' }, obljetnica: { v: 'Godišnjica!', t: '3 godine u Falconsima' } };
 const IGR_OBL_NAZ = { auto: 'automatski (dolaznost)', rodjendan: 'rođendan', obljetnica: 'godišnjica članstva' };
+/* ---------- Seniorka (18+, vlastiti račun bez roditelja) — prototipni prikaz (21.12., v.307) ---------- */
+const SEN_ID = 12;
+const igrSen = () => !!state.igrSen;
+const senPlayer = () => PLAYERS.find((x) => x.id === SEN_ID);
+const senSwitch = () => `<button class="btn ghost sm proto-only" data-igrsen style="margin-top:10px">Prototip: prikaz kao ${igrSen() ? 'Ana (mlađa igračica)' : 'Tena (Seniorka 18+, bez roditelja)'}</button>`;
+function senClanarinaKartica() {
+  const p = senPlayer(), iz = grIznos('SEN');
+  return `<div class="card stack tight"><div class="row spread"><h3>Članarina</h3>${iz > 0 ? chip('Čeka uplatu', 'warn') : chip('Besplatno', 'ok')}</div>
+    ${iz > 0 ? `<div class="meta">Uplatnica za ${UPL_MJ.naziv} ${UPL_MJ.god}.: <b style="color:var(--text)">${fmt(iz)} €</b>. Platiš je ti sama, uplatnica stiže na tvoj e-mail i ovdje.</div>${clKocke(p)}`
+    : `<div class="meta">Seniorke (grupa SEN) trenutno ne plaćaju članarinu. Ako se to promijeni, uplatnica stiže tebi, ne roditelju.</div>`}</div>`;
+}
+function senDokumenti() {
+  const p = senPlayer();
+  return `<div class="card pf-sec"><h4>Moji dokumenti</h4>${kv('Potvrda o članstvu', '<a class="link" data-toast="U pravoj aplikaciji se preuzima PDF potvrde">Preuzmi PDF</a>')}
+    ${kv('Liječnički pregled', `vrijedi do ${(detalji(p).lijecnicki) || '12.03.2027.'} · <a class="link" data-toast="Učitavanje liječničkog radi isto kao kod roditelja">Učitaj novi</a>`)}
+    ${kv('Privole', 'pravila privatnosti i fotografije: dala sama')}</div>
+  <div class="card pf-sec"><h4>Bez roditelja</h4><div class="meta">Račun je samo tvoj: sama javljaš dolaske, sama plaćaš i potvrđuješ narudžbe iz Ormara (bez odobrenja roditelja), a obavijesti stižu samo tebi.</div></div>`;
+}
+function senPocetna() {
+  const sv = { ...DANAS_TRENING }; Object.assign(DANAS_TRENING, { grupa: 'SEN', vrijeme: '20:30' });
+  let tk; try { tk = treningKartica(); } finally { Object.assign(DANAS_TRENING, sv); }
+  tk = tk.replace(/<div class="next-day">[\s\S]*?<\/div>/, '<div class="next-day"><b>Sutra, srijeda 25.11.</b><span>nema treninga · sljedeći četvrtak 20:30–22:00 · OŠ Ante Kovačića</span></div>');
+  return tk + senClanarinaKartica() + `<div class="card stack tight"><h3>Iduća utakmica</h3><div class="meta">Seniorke · termin se potvrđuje</div></div>` + senSwitch();
+}
 function igrZaglavljeInfo() {
   const o = IGR_OBLJETNICE[state.postIgr || 'auto'];
   if (o) return `<div class="hdr-ach"><b>${o.v}</b><span>${o.t}</span></div>`;
@@ -1822,9 +1846,9 @@ const SCREENS = {
 
   /* ---------- IGRAČICA ---------- */
   'igracica-pocetna': () => ({
-    header: mHeader('Bok, Ana', igrZaglavljeInfo()),
+    header: igrSen() ? mHeader('Bok, Tena', 'Seniorke · SEN') : mHeader('Bok, Ana', igrZaglavljeInfo()),
     tabs: tabbar('igracica', IGRACICA_TABS, 'pocetna'),
-    body: tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>`,
+    body: igrSen() ? senPocetna() : tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>` + senSwitch(),
   }),
   'igracica-falcoini': () => ({
     header: mHeader(SEKCIJA_FALCOIN, 'Skupljaj Falcoine i mijenjaj ih u Ormaru'),
@@ -1840,9 +1864,9 @@ const SCREENS = {
     body: `<button class="btn ghost block sm" data-go="igracica-falcoini">‹ ${SEKCIJA_FALCOIN}</button><div class="card row spread"><span class="meta">Tvoje stanje</span>${fc(saldo(), 20)}</div>${NARUDZBE.map((n, i) => ({ n, i })).filter(({ n }) => n.st === 'čeka roditelja' && n.izvor !== 'roditelj').map((x) => narudzbaKartica(x, false)).join('')}${ormarVelStrip()}${ormarGrid()}`,
   }),
   'igracica-profil': () => ({
-    header: mHeader('Moj profil', 'Ana Horvat'),
+    header: mHeader('Moj profil', igrSen() ? 'Tena Perić' : 'Ana Horvat'),
     tabs: tabbar('igracica', IGRACICA_TABS, 'profil'),
-    body: profilBody(PLAYERS[0], 'igracica'),
+    body: igrSen() ? profilBody(senPlayer(), 'igracica').replace(/<\/div><button class="btn/, '</div><button class="btn') + senDokumenti() + senSwitch() : profilBody(PLAYERS[0], 'igracica') + senSwitch(),
   }),
   'roditelj-ormar': () => ({
     header: mHeader('Ormar', 'Narudžbe za Anu'),
@@ -3224,10 +3248,11 @@ document.addEventListener('click', (e) => {
   if (rk) { const a = ORMAR.find((x) => x.id === +rk.dataset.redeemok); const v = a.velicine.find((x) => x.v === state.redeem.size); const fanK = uloga() === 'fan', rod = uloga() === 'roditelj' || fanK;
     const f = rod ? 0 : r2(Math.min(state.redeem.f || 0, saldo(), a.cijena)); const cash = r2(a.cijena - f); const pre = !(v.n > 0);
     if (!rod) FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] - f); if (!pre) v.n--;
-    const nov = { igr: fanK ? 'Prijatelj kluba' : 'Ana Horvat', artikl: a.ime, velicina: v.v, pre, cijena: a.cijena, f, gotovina: cash, dat: '26.11.2026.', st: rod ? 'čeka' : 'čeka roditelja', izvor: fanK ? 'fan' : rod ? 'roditelj' : 'igracica' }; NARUDZBE.unshift(nov);
+    const senO = igrSen() && !rod; const nov = { igr: fanK ? 'Prijatelj kluba' : senO ? 'Tena Perić' : 'Ana Horvat', artikl: a.ime, velicina: v.v, pre, cijena: a.cijena, f, gotovina: cash, dat: '26.11.2026.', st: rod || senO ? 'čeka' : 'čeka roditelja', izvor: fanK ? 'fan' : rod ? 'roditelj' : 'igracica' }; NARUDZBE.unshift(nov);
     if (fanK) { notify('admin', 'Nova narudžba u Webshopu (Prijatelj kluba)', `${a.ime} (${v.v}) · naplatiti ${fmt(cash)} € gotovinom pri preuzimanju`); closeOverlay(); render(); toastIn('Narudžba poslana — klub će se javiti e-mailom'); return; }
     if (rod) { notify('admin', 'Nova narudžba u Webshopu (roditelj)', `Ana Horvat: ${a.ime} (${v.v}) · iznenađenje, ne najavljivati igračici · naplatiti ${fmt(cash)} €`); closeOverlay(); render(); toastIn('Narudžba poslana — Ana ne zna'); return; }
     if (f > 0) FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Rezervirano: ${a.ime} (${v.v})`, iznos: -f });
+    if (senO) { notify('admin', 'Nova narudžba u Webshopu', `Tena Perić: ${a.ime} (${v.v})${cash > 0 ? ` · naplatiti ${fmt(cash)} €` : ''}`); closeOverlay(); render(); toastIn('Narudžba poslana klubu (bez odobrenja roditelja)'); return; }
     notify('roditelj', 'Ana je izabrala artikl u Ormaru', `${a.ime} (${v.v}), ${fmt(a.cijena)}${cash > 0 ? ` · doplata ${fmt(cash)} €` : ''}. Pogledaj i odobri.`, nov);
     closeOverlay(); render(); toastIn('Poslano roditelju na odobrenje'); return; }
   const ng = e.target.closest('[data-notgo]'); if (ng && !e.target.closest('button')) { const l = OBAVIJESTI[uloga()] || [], n = l[+ng.dataset.notgo]; if (n) { n.nova = false; const b = ng.querySelector('[data-notord],[data-notrad]'); if (b) { b.click(); return; } const c = notifCilj(n); if (c && c !== 'akcija') { const nid = notifNovost(n); closeOverlay(); setTimeout(() => { if (location.hash.slice(1) === c) render(); else location.hash = c; if (nid) setTimeout(() => { const kt = document.querySelector(`[data-news="${nid}"]`); if (kt) kt.click(); }, 200); }, 490); } } return; }
@@ -3433,6 +3458,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-regok]')) { const k = state.regIzbor; if (k === 'rod') { state.prijavaIgr = false; closeModal(); location.hash = 'prijava-forma'; } else if (k === 'igr') igrRegSheet(); else if (k === 'fan') fanRegSheet(); return; }
   if (e.target.closest('[data-fanreg]')) { fanRegSheet(); return; }
   if (e.target.closest('[data-igrreg]')) { igrRegSheet(); return; }
+  if (e.target.closest('[data-igrsen]')) { state.igrSen = !state.igrSen; render(); return; }
   if (e.target.closest('[data-igrposalji]')) { igrPosalji(); return; }
   if (e.target.closest('[data-igvposalji]')) { igrVezaPosalji(); return; }
   const ifl = e.target.closest('[data-igrfill]'); if (ifl) { const t = prijave.find((x) => !x.tip && x.status === 'odobreno'), m = ifl.dataset.igrfill === 'mlada', d = m ? [t.ime, t.prezime, t.rod.split('-').reverse().join('.'), t.oib, 'tia.loncar@example.com'] : ['Ivana', 'Matić', '14.03.2005', '22222222200', 'ivana.matic@example.com']; ['igIme', 'igPrez', 'igRod', 'igOib', 'igMail'].forEach((id, i) => ($('#' + id).value = d[i])); return; }
