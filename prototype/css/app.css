@@ -1818,3 +1818,9 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .ek-wk{display:flex;gap:6px;margin:8px 0 0 46px;align-items:center}.ek-wk i{width:16px;height:16px;border-radius:50%;display:block}
 .ek-mj{display:flex;flex-wrap:wrap;gap:8px 6px;margin:12px 0 2px 46px;padding-top:10px;border-top:1px dashed var(--line)}
 .ek-d{display:flex;flex-direction:column;align-items:center;gap:3px;width:26px}.ek-d i{width:16px;height:16px;border-radius:50%;display:block}.ek-d span{font-size:9px;color:var(--muted);font-weight:600}
+
+.ek-mj{display:block;margin:12px 0 2px 0;padding-top:10px;border-top:1px dashed var(--line)}
+.ek-h,.ek-w{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.ek-h span{font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.ek-w{margin-bottom:6px}.ek-d{width:auto;min-height:38px;align-items:center;gap:2px}
+.ek-d span{font-size:9px}.ek-c{display:flex;gap:3px;justify-content:center;min-height:16px}

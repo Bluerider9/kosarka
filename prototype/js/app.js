@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.360'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.361'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1786,7 +1786,7 @@ const SCREENS = {
         <div class="list" style="margin-top:8px">${L.map((p) => { const dl = ekipaDolasci(p), op = (state.ekipaOpen || {})[p.id];
           return `<div class="ek-p ${op ? 'open' : ''}"><div class="row" style="gap:10px"><div class="row click grow" data-profil="${p.id}" style="gap:10px">${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3><div class="meta">${p.god}. · Dolaznost u mjesecu ${dl.pct}%</div></div></div><button type="button" class="ek-chev" data-ekipaop="${p.id}" aria-label="Cijeli mjesec">${ic('chev', 18)}</button></div>
           <div class="ek-wk">${dl.tj.map((x) => `<i class="${x.cls}"></i>`).join('') || '<span class="meta">Nema treninga ovaj tjedan</span>'}</div>
-          ${op ? `<div class="ek-mj">${dl.mj.map((x) => `<div class="ek-d"><i class="${x.cls}"></i><span>${x.d}.</span></div>`).join('')}</div>` : ''}</div>`; }).join('') || '<div class="meta">Nema igračica.</div>'}</div></div>`; }).join(''),
+          ${op ? `<div class="ek-mj"><div class="ek-h">${['P','U','S','Č','P','S','N'].map((x) => `<span>${x}</span>`).join('')}</div>${[26,2,9,16,23,30].map((w) => `<div class="ek-w">${[0,1,2,3,4,5,6].map((k) => { const dn = w + k, dm = dn > 30 ? 0 : dn < 1 ? 0 : dn; const dd = w === 26 ? (k === 6 ? 1 : 0) : dn; const L = dd >= 1 && dd <= 30 ? dl.mj.filter((x) => x.d === dd) : []; return `<div class="ek-d"><span>${dd >= 1 && dd <= 30 ? dd + '.' : ''}</span><div class="ek-c">${L.map((x) => `<i class="${x.cls}"></i>`).join('')}</div></div>`; }).join('')}</div>`).join('')}</div>` : ''}</div>`; }).join('') || '<div class="meta">Nema igračica.</div>'}</div></div>`; }).join(''),
   }),
   'trener-dolasci': () => {
     const lista = PLAYERS.slice(0, 8);
