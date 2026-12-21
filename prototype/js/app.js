@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.339'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.340'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2823,7 +2823,8 @@ function optHtml(v = 'main') {
       ${optRed('Moj profil', '', `data-go="${u}-profil"`)}
       ${optRed('Sigurnost', '', 'data-optv="sig"')}
       ${optRed('Upute za instalaciju app-a', '', 'data-optv="upute"')}
-      ${igrSen() ? optRed('Liječnički pregled', '', 'data-optv="lij"') : optRed('Pravila privatnosti', '', 'data-privacy')}
+      ${igrSen() ? optRed('Liječnički pregled', '', 'data-optv="lij"') : ''}
+      ${optRed('Pravila privatnosti', '', 'data-privacy')}
       <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
     </div>`;
   }
