@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.293'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.294'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -153,9 +153,9 @@ const clanDot = (p) => { const k = p.clanarina, d = clanDetalj(p), c = { ok: 'ok
 const GRUPE_PRIJAVA = ['Selekcija', 'Škola košarke – OŠ 1', 'Škola košarke – OŠ 2', 'Škola košarke – OŠ 3'];
 const GRUPE_DODJELA = ['U12', 'U14', 'U16', 'SEN', 'Škola košarke – OŠ 1', 'Škola košarke – OŠ 2', 'Škola košarke – OŠ 3'];
 const prijave = [
-  { id: 101, dat: '24.11.2026.', ime: 'Dora', prezime: 'Šarić', rod: '2014-03-18', adresa: 'Ulica primjera 12', pbr: '10000', mjesto: 'Zagreb', oib: '54321098766', mob: '091 234 5678', email: 'roditelj.saric@example.com', emailR2: 'otac.saric@example.com', emailIgr: 'dora.saric@example.com', grupa: 'Selekcija', majica: '152', foto: true, status: 'ceka' },
-  { id: 102, dat: '23.11.2026.', ime: 'Ema', prezime: 'Kovač', rod: '2016-09-02', adresa: 'Trg primjera 3', pbr: '10020', mjesto: 'Zagreb', oib: '87654321011', mob: '098 111 2233', email: 'kovac.ema.mama@example.com', grupa: 'Škola košarke – OŠ 1', majica: '128', foto: false, status: 'ceka', dup: true },
-  { id: 100, dat: '20.11.2026.', ime: 'Tia', prezime: 'Lončar', rod: '2013-06-11', adresa: 'Cesta primjera 7', pbr: '10010', mjesto: 'Zagreb', oib: '11111111119', mob: '095 555 1212', email: 'loncar.tia@example.com', rod2email: 'loncar.marko@example.com', grupa: 'Selekcija', majica: '164', foto: true, status: 'odobreno', dodijeljeno: 'U14' },
+  { id: 101, dat: '24.11.2026.', ime: 'Dora', prezime: 'Šarić', rod: '2014-03-18', adresa: 'Ulica primjera 12', pbr: '10000', mjesto: 'Zagreb', oib: '54321098766', mob: '091 234 5678', spol: 'Ženski', email: 'roditelj.saric@example.com', emailR2: 'otac.saric@example.com', emailIgr: 'dora.saric@example.com', grupa: 'Selekcija', majica: '152', foto: true, status: 'ceka' },
+  { id: 102, dat: '23.11.2026.', ime: 'Ema', prezime: 'Kovač', rod: '2016-09-02', adresa: 'Trg primjera 3', pbr: '10020', mjesto: 'Zagreb', oib: '87654321011', mob: '098 111 2233', spol: 'Ženski', email: 'kovac.ema.mama@example.com', grupa: 'Škola košarke – OŠ 1', majica: '128', foto: false, status: 'ceka', dup: true },
+  { id: 100, dat: '20.11.2026.', ime: 'Tia', prezime: 'Lončar', rod: '2013-06-11', adresa: 'Cesta primjera 7', pbr: '10010', mjesto: 'Zagreb', oib: '11111111119', mob: '095 555 1212', spol: 'Ženski', email: 'loncar.tia@example.com', rod2email: 'loncar.marko@example.com', grupa: 'Selekcija', majica: '164', foto: true, status: 'odobreno', dodijeljeno: 'U14' },
 ];
 const pending = () => prijave.filter((p) => p.status === 'ceka').length;
 const STATUS_P = { roditelj: ['Čeka roditelja', 'navy'], ceka: ['Čeka potvrdu', 'warn'], odobreno: ['Odobreno', 'ok'], odbijeno: ['Odbijeno', 'danger'] };
@@ -168,7 +168,7 @@ function oibOk(v) {
   return k === +v[10];
 }
 const MAJICE = ['116', '128', '140', '152', '164', 'XS', 'S', 'M', 'L', 'XL'];
-const SAMPLE = { ime: 'Mila', prezime: 'Pavić', rod: '2014-05-20', adresa: 'Ulica primjera 5', pbr: '10000', mjesto: 'Zagreb', oib: '12345678903', mob: '091 000 1111', email: 'roditelj@example.com', grupa: 'Selekcija', majica: '152' };
+const SAMPLE = { ime: 'Mila', prezime: 'Pavić', rod: '2014-05-20', adresa: 'Ulica primjera 5', pbr: '10000', mjesto: 'Zagreb', oib: '12345678903', mob: '091 000 1111', spol: 'Ženski', email: 'roditelj@example.com', grupa: 'Selekcija', majica: '152' };
 
 function field(name, label, o = {}) {
   const { type = 'text', ph = 'obavezno', extra = '', opts } = o;
@@ -333,7 +333,7 @@ function uplNezMail(p, tko, datum) {
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><div style="font-size:12px;color:#6b7686;margin-bottom:10px">Predmet: Uplata nije zaprimljena – ${ime1}</div>
     <h2>⏰ Uplata nije zaprimljena ⏰</h2>
-    <p>Uplatu članarine za <b>${p.ime}</b> (${UPL_MJ.naziv} ${UPL_MJ.god}.), koju je ${datum} javio/la <b>${tko}</b>, nismo zaprimili na izvodu banke u ${UPL_JAV_DANA} dana.</p>
+    <p>Uplatu članarine za <b>${p.ime}</b> (${UPL_MJ.naziv} ${UPL_MJ.god}.), koju je ${datum} ${spolTxt(tko, 'javio', 'javila')} <b>${tko}</b>, nismo zaprimili na izvodu banke u ${UPL_JAV_DANA} dana.</p>
     <p>Uplatnica je ponovno otvorena u aplikaciji, u dijelu Članarina. Ako ste uplatu izvršili, javite se klubu na <b>info@zkkfalcons.hr</b>.</p>
     <p style="margin:22px 0 8px"><span class="mail-btn" data-go="start-login" style="cursor:pointer">Otvori ${APP_NAME}</span></p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
@@ -910,6 +910,9 @@ const izvStatus = (br) => { const n = izvRev(br); return n ? chip(`Za pregled ($
 // Treća osoba (v.252): platitelj uplate nije roditelj na profilu članice (baka, sponzor, račun na drugo ime); samo informacija adminu, ne blokira sparivanje
 const _nrm = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toUpperCase().replace(/[^A-Z ]/g, '').trim();
 const DRUGI_ROD = { 1: ['Tomislav Horvat'] };
+// Spol roditelja (upisuje se pri registraciji, 'Ž' / 'M'): aplikacija piše u muškom ili ženskom rodu. Nepoznat spol: oblik s kosom crtom.
+const RODITELJI_SPOL = { 'Marija Horvat': 'Ž', 'Tomislav Horvat': 'M' };
+const spolTxt = (ime, m, z) => { const s = RODITELJI_SPOL[ime]; return s === 'M' ? m : s === 'Ž' ? z : `${m} / ${z}`; };
 function trecaOsoba(u) {
   if (u.st !== 'ok' && u.st !== 'pre') return false;
   const p = PLAYERS.find((x) => x.ime === u.clan); if (!p) return false;
@@ -1087,7 +1090,7 @@ const lijRok = (p, l) => { const box = (bg, c, t) => `<div style="background:${b
 const lijGumb = (p, l) => { const d = p.lijecnicki ? Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5) : -1; if (l.some((x) => x.st === 'ceka')) return ''; if (d >= 0 && d > LIJ_DANI) return ''; return `<button class="btn red block" data-lijnovi="${p.id}">${ic('upload', 18)} Učitaj ${d >= 0 ? 'novi ' : ''}liječnički pregled</button>`; }; // gumb: bez važećeg pregleda ili kad ističe za ${LIJ_DANI} d ili manje (kad stiže podsjetnik)
 const lijStChip = (x) => x.st === 'ceka' ? chip('Čeka potvrdu kluba', 'warn') : x.st === 'odb' ? chip('Odbijen', 'danger') : chip('Potvrđen', 'ok');
 const lijCeka = () => LIJ_PREGLEDI.map((x, i) => ({ x, i })).filter((o) => o.x.st === 'ceka');
-const lijAlert = () => lijCeka().map(({ x, i }) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Liječnički pregled čeka potvrdu</b><div>${x.ucitao} je učitao/la pregled za ${x.ime} (pregled obavljen ${x.dat}.).</div></div><button class="btn ghost sm" data-lijrev="${i}">Pregledaj</button></div>`).join('');
+const lijAlert = () => lijCeka().map(({ x, i }) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Liječnički pregled čeka potvrdu</b><div>${x.ucitao} je ${spolTxt(x.ucitao, 'učitao', 'učitala')} pregled za ${x.ime} (pregled obavljen ${x.dat}.).</div></div><button class="btn ghost sm" data-lijrev="${i}">Pregledaj</button></div>`).join('');
 const MOMCADI = [
   { id: 'sen', naziv: 'Seniorke', lige: ['Prva liga', 'Kup R. M. Rimac'], star: null, mlad: gd(14) },
   { id: 'jun', naziv: 'U18', lige: ['Juniorska liga'], star: gd(17), mlad: null },
@@ -1630,7 +1633,7 @@ const SCREENS = {
     body: `<button class="btn ghost sm proto-only" data-uplpl style="margin-bottom:6px">Prototip: ${placeno ? 'prikaži neplaćeno' : 'prikaži plaćeno'}</button><button class="btn ghost sm proto-only" data-uplkoj style="margin-bottom:6px">Prototip: uplatu javlja ${state.uplKoJ === 'Tomislav Horvat' ? 'Tomislav (drugi roditelj)' : 'Marija (ti)'}</button>${jav && !jav.istek && !placeno ? `<button class="btn ghost sm proto-only" data-uplistek="${p.id}" style="margin-bottom:6px">Prototip: prošlo ${UPL_JAV_DANA} dana bez uplate</button>` : ''}<button class="btn ghost sm proto-only" data-uplvise style="margin-bottom:10px">Prototip: ${state.rodDvoje ? 'roditelj s jednim djetetom' : 'roditelj s dvoje djece'}</button>`
       + (djeca.length > 1 ? `<div class="cl-djeca">${djeca.map((d) => `<button type="button" class="${d.id === p.id ? 'on' : ''}" data-cldij="${d.id}">${av(d, 'sm')}<span>${d.ime.split(' ')[0]}</span>${(state.uplPl || {})[d.id] ? '' : '<i class="cl-dot"></i>'}</button>`).join('')}</div>` : '')
       + (!placeno && jav && !jav.istek ? `<div class="card stack upl-cek"><div class="row spread"><div class="section-title" style="padding:0">Uplatnica · ${UPL_MJ.naziv} ${UPL_MJ.god}.</div>${chip('Čeka potvrdu banke', 'warn')}</div>
-        <div>${jav.tko === 'Marija Horvat' ? `<b>Javila si uplatu</b> ${jav.datum}` : `<b>${jav.tko}</b> je javio uplatu ${jav.datum}`}</div>
+        <div>${jav.tko === 'Marija Horvat' ? `<b>Javila si uplatu</b> ${jav.datum}` : `<b>${jav.tko}</b> je ${spolTxt(jav.tko, 'javio', 'javila')} uplatu ${jav.datum}`}</div>
         <div class="meta">${EUR_(u.iznos)} · poziv na broj ${u.poziv}. Uplata se potvrđuje kad stigne na izvod banke, a ako ne stigne do ${jav.rok} vratit će se u neplaćeno. <b>Ne uplaćuj ponovno.</b></div></div>` : '')
       + (placeno || (jav && !jav.istek) ? '' : `<div class="card stack"><div class="row spread"><div class="section-title" style="padding:0">Uplatnica · ${UPL_MJ.naziv} ${UPL_MJ.god}.</div>${clan('due')}</div>
         ${jav && jav.istek ? `<div class="upl-nez">Uplata nije zaprimljena: javljena ${jav.datum} (${jav.tko}), ali nije stigla na izvod u ${UPL_JAV_DANA} dana. Ako je uplaćeno, javi se klubu na info@zkkfalcons.hr.</div>` : ''}
@@ -1639,7 +1642,7 @@ const SCREENS = {
         <div class="upl-bc">${uplBarkod(u)}<small>2D barkod: skeniraj u bankarskoj aplikaciji (s računala ili ispisa)</small></div>
         <button class="btn block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice">${ic('download', 18)} Preuzmi uplatnicu (PDF)</button>
         <button class="btn ghost block" data-uplbc="${p.id}">${ic('download', 18)} Preuzmi 2D barkod (slika)</button>
-        <button class="btn red block" data-uplav="${p.id}">Uplatio/la sam</button></div>`)
+        <button class="btn red block" data-uplav="${p.id}">${spolTxt(state.uplKoJ || 'Marija Horvat', 'Uplatio sam', 'Uplatila sam')}</button></div>`)
       + `<div class="section-title">Povijest${djeca.length > 1 ? ` · ${ime1}` : ''}</div>
       <div class="card"><div class="list">${povijest.map(([m, pl, dat]) =>
         `<div class="row"><div class="grow"><h3 style="font-size:var(--fs-sm)">${m}</h3><div class="meta">${pl} · uplaćeno ${dat}</div></div><b>${iznos} €</b>${clan('ok')}<button class="btn ghost sm rad-b" data-toast="U pravoj aplikaciji se ovdje preuzima PDF uplatnice" aria-label="Preuzmi uplatnicu">${ic('download', 16)}</button></div>`).join('')}</div></div>`,
@@ -1705,6 +1708,8 @@ const SCREENS = {
 
         <div class="step stack" data-stepbox="3" hidden>
           <div class="sub-title">Kontakt roditelja</div>
+          ${field('spol', 'Spol roditelja', { opts: ['Ženski', 'Muški'], empty: 'Odaberi spol' })}
+          <div class="meta" style="margin-top:-6px">Služi da te aplikacija oslovljava u ispravnom rodu (npr. uplatio / uplatila).</div>
           ${field('mob', 'Mobitel', { type: 'tel' })}${field('email', 'E-mail roditelja', { type: 'email' })}
           <div class="meta">Na ovu adresu stiže potvrda prijave i link za postavljanje lozinke.</div>
           
@@ -2710,11 +2715,11 @@ const datIso = (s) => s.split('.').reverse().join('-');
 function readForm(form) { const d = {}; new FormData(form).forEach((v, k) => (d[k] = v.toString().trim())); return d; }
 const STEP1 = ['ime', 'prezime', 'rod', 'oib'];
 const STEP2 = ['adresa', 'pbr', 'mjesto'];
-const STEP3 = ['mob', 'email', 'majica'];
+const STEP3 = ['spol', 'mob', 'email', 'majica'];
 function validate(form, step) {
   const d = readForm(form); let ok = true;
   const need = step === 1 ? STEP1 : step === 2 ? STEP2 : step === 3 ? STEP3 : [...STEP1, ...STEP2, ...STEP3];
-  need.forEach((k) => { const bad = !d[k]; showErr(form, k, bad ? (k === 'majica' ? 'Odaberi veličinu' : 'Obavezno polje') : ''); if (bad) ok = false; });
+  need.forEach((k) => { const bad = !d[k]; showErr(form, k, bad ? (k === 'majica' ? 'Odaberi veličinu' : k === 'spol' ? 'Odaberi spol' : 'Obavezno polje') : ''); if (bad) ok = false; });
   if (need.includes('rod') && d.rod && !datOk(d.rod)) { showErr(form, 'rod', 'Upiši datum kao dd.mm.gggg'); ok = false; }
   if (need.includes('oib') && d.oib && !oibOk(d.oib)) { showErr(form, 'oib', 'OIB nije ispravan'); ok = false; }
   if (need.includes('email') && d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { showErr(form, 'email', 'Unesi ispravan e-mail'); ok = false; }
@@ -2749,15 +2754,16 @@ function r2Sheet() { const t = state.r2Djev;
   <p class="meta" style="text-align:left;margin-bottom:14px"><b style="color:var(--text)">${t.ime} ${t.prezime}</b> već je upisana u klub. Ako si njezin roditelj ili skrbnik, upiši svoje podatke: klub će tvoj račun povezati s njezinim profilom, a prvi roditelj ne mora ništa potvrđivati.</p>
   <div class="two"><div class="field"><label>Tvoje ime</label><input class="input" id="r2Ime"></div><div class="field"><label>Tvoje prezime</label><input class="input" id="r2Prez"></div></div>
   <div class="field"><label>Tvoj e-mail</label><input class="input" id="r2Mail" type="email"></div>
+  <div class="field"><label>Spol</label><select class="input" id="r2Spol"><option value="">Odaberi spol</option><option>Ženski</option><option>Muški</option></select></div>
   <div class="field"><label>Mobitel</label><input class="input" id="r2Mob" type="tel"></div>
   <label class="check"><input type="checkbox" id="r2Priv"><span>Kao roditelj/skrbnik dajem privolu za obradu osobnih podataka u svrhu članstva, u skladu s <a class="link" data-privacy>pravilima privatnosti</a>.</span></label>
   <div class="err" id="r2Err" style="color:var(--red);font-size:var(--fs-sm);margin-top:8px"></div>
   <button class="btn red block" style="margin-top:12px" data-r2posalji>Pošalji klubu na potvrdu</button>`); }
 function r2Posalji() {
   const v = (id) => ($('#' + id).value || '').trim(), t = state.r2Djev, er = $('#r2Err');
-  const g = !v('r2Ime') || !v('r2Prez') ? 'Upiši svoje ime i prezime.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('r2Mail')) ? 'Upiši ispravan e-mail.' : !v('r2Mob') ? 'Upiši mobitel.' : v('r2Mail').toLowerCase() === (t.email || '').toLowerCase() ? 'Ta je adresa već račun prvog roditelja. Svaki roditelj treba svoju adresu.' : !$('#r2Priv').checked ? 'Privola je obavezna.' : '';
+  const g = !v('r2Ime') || !v('r2Prez') ? 'Upiši svoje ime i prezime.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('r2Mail')) ? 'Upiši ispravan e-mail.' : !v('r2Spol') ? 'Odaberi spol.' : !v('r2Mob') ? 'Upiši mobitel.' : v('r2Mail').toLowerCase() === (t.email || '').toLowerCase() ? 'Ta je adresa već račun prvog roditelja. Svaki roditelj treba svoju adresu.' : !$('#r2Priv').checked ? 'Privola je obavezna.' : '';
   if (g) { er.textContent = g; return; }
-  const p = { id: Date.now(), dat: '24.11.2026.', tip: 'r2', ime: t.ime, prezime: t.prezime, rod: t.rod, oib: t.oib, roditelj: `${v('r2Ime')} ${v('r2Prez')}`, email: v('r2Mail'), mob: v('r2Mob'), grupa: 'Drugi roditelj', status: 'ceka', foto: t.foto, veza: t.id };
+  const p = { id: Date.now(), dat: '24.11.2026.', tip: 'r2', ime: t.ime, prezime: t.prezime, rod: t.rod, oib: t.oib, roditelj: `${v('r2Ime')} ${v('r2Prez')}`, email: v('r2Mail'), spol: v('r2Spol'), mob: v('r2Mob'), grupa: 'Drugi roditelj', status: 'ceka', foto: t.foto, veza: t.id };
   prijave.unshift(p); state.zadnja = p; closeModal(); location.hash = 'prijava-poslano';
 }
 function goStep(form, n) {
@@ -3279,10 +3285,10 @@ document.addEventListener('click', (e) => {
     const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#182454'; g.font = 'bold 30px sans-serif'; g.fillText('LIJEČNIČKA POTVRDA', 120, 90); g.font = '20px sans-serif'; g.fillText('(primjer za prototip)', 190, 125); g.fillStyle = '#b4c0cc'; for (let y = 190; y < 700; y += 38) g.fillRect(60, y, 480, 3);
     g.fillStyle = '#182454'; g.font = '22px sans-serif'; g.fillText(p.ime, 60, 175); g.fillText('Sposobna za bavljenje košarkom.', 60, 740);
     const dat = dTxt(dPlus(new Date(), -2)), rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: c.toDataURL('image/jpeg', 0.85), ucitao: p.roditelj, ucitano: dTxt(), st: 'ceka' }; LIJ_PREGLEDI.push(rec);
-    notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je učitao/la liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); render(); toastIn(`Simulirano: ${p.ime} (${rec.naziv})`); return; }
+    notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je ${spolTxt(p.roditelj, 'učitao', 'učitala')} liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); render(); toastIn(`Simulirano: ${p.ime} (${rec.naziv})`); return; }
   const lRv = e.target.closest('[data-lijrev]'); if (lRv) { const x = LIJ_PREGLEDI[+lRv.dataset.lijrev]; if (x) { const p = PLAYERS.find((q) => q.id === x.igr);
     modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Pregled liječničkog</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
-      <div class="meta" style="margin-bottom:8px"><b>${x.ime}</b> · pregled obavljen <b>${x.dat}.</b> · učitao/la ${x.ucitao}, ${x.ucitano}.</div><img src="${x.url}" alt="" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#f4f6fa">
+      <div class="meta" style="margin-bottom:8px"><b>${x.ime}</b> · pregled obavljen <b>${x.dat}.</b> · ${spolTxt(x.ucitao, 'učitao', 'učitala')} ${x.ucitao}, ${x.ucitano}.</div><img src="${x.url}" alt="" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#f4f6fa">
       <div class="meta" style="margin:8px 0">Datoteka: ${x.naziv}. Potvrdom vrijedi do <b>${lijDoGodina(x.dat)}.</b> (godinu dana).</div>
       <div class="field" id="lijOdbF" hidden><label>Razlog odbijanja (roditelj ga vidi)</label><input class="input" id="lijOdbR" placeholder="npr. slika je nečitljiva"></div><div id="lijRErr" class="meta" style="color:var(--red);min-height:16px"></div>
       <div class="apf-akc"><button class="btn red block" data-lijpot="${lRv.dataset.lijrev}">Potvrdi pregled</button><button class="btn ghost block" data-lijodb="${lRv.dataset.lijrev}">Odbij</button></div>`); } return; }
@@ -3299,7 +3305,7 @@ document.addEventListener('click', (e) => {
   const lS = e.target.closest('[data-lijsave]'); if (lS) { const p = PLAYERS.find((x) => x.id === +lS.dataset.lijsave) || PLAYERS[0], dat = $('#lijDat').value.trim(), er = (m) => { $('#lijErr').textContent = m; };
     if (!state.lijTmp) return er('Odaberi sliku pregleda.'); if (!lijValjan(dat)) return er('Upiši datum pregleda kao dd.mm.gggg (ne može biti u budućnosti).');
     const rec = { igr: p.id, ime: p.ime, dat, naziv: lijNaziv(p, dat), url: state.lijTmp, ucitao: p.roditelj, ucitano: dTxt(), st: 'ceka' }; const ix = LIJ_PREGLEDI.findIndex((x) => x.igr === p.id && x.dat === dat); if (ix >= 0) LIJ_PREGLEDI[ix] = rec; else LIJ_PREGLEDI.push(rec);
-    state.lijTmp = null; notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je učitao/la liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); closeModal(); render(); toast(`Poslano klubu na potvrdu: ${rec.naziv}`); return; }
+    state.lijTmp = null; notify('admin', 'Liječnički pregled čeka potvrdu', `${p.roditelj} je ${spolTxt(p.roditelj, 'učitao', 'učitala')} liječnički pregled za ${p.ime} (pregled obavljen ${dat}.).`); closeModal(); render(); toast(`Poslano klubu na potvrdu: ${rec.naziv}`); return; }
   if (e.target.closest('[data-memoprev]')) { modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-lg)">Memorandum kluba</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div><div class="memo-wrap">${memorandum('<p class="memo-c"><b>NASLOV DOKUMENTA</b></p><p>Ovdje stoji tekst dokumenta.</p><p class="memo-p">Mislav Kokotović, predsjednik kluba</p>')}</div>`); return; }
   if (e.target.closest('[data-dokotvori]')) { state.dok = dokDef(); render(); return; }
   if (e.target.closest('[data-dokback]')) { state.dok = null; render(); return; }
@@ -3346,11 +3352,11 @@ document.addEventListener('click', (e) => {
     <div class="meta" style="margin:10px 0">Primjer maila:</div>${l.length ? uplatnicaMail(l[0]) : ''}<div class="row" style="gap:8px;margin-top:14px"><button class="btn red grow" data-uplposalji2>Pošalji ${l.length} uplatnica</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
   if (e.target.closest('[data-uplposalji2]')) { const mail = $('#uplKanMail') ? $('#uplKanMail').checked : true, app = $('#uplKanApp') ? $('#uplKanApp').checked : true; if (!mail && !app) { toast('Odaberi barem jedan način slanja.'); return; } const l = uplIzbor().filter((p) => state.uplSel.has(p.id) && uplJeIzr(p.id)); if (app) l.forEach((p) => { if (p.id === PLAYERS[0].id) notify('roditelj', `Uplatnica za članarinu · ${UPL_MJ.naziv}`, `Uplatnica za ${p.ime.split(' ')[0]} je spremna: ${fmt(uplIznosP(p))} €, dospijeva ${UPL_MJ.rok}`); }); l.forEach((p) => uplPoslano().add(p.id)); closeModal(); render(); toast(`Poslano ${l.length} uplatnica roditeljima (${[mail && 'e-mail', app && 'aplikacija'].filter(Boolean).join(' + ')})`); return; }
   if (e.target.closest('[data-ormtab]')) { state.ormTab = e.target.closest('[data-ormtab]').dataset.ormtab; render(); return; }
-  if (e.target.closest('[data-uplav]')) { const id = +e.target.closest('[data-uplav]').dataset.uplav, kd = PLAYERS.find((x) => x.id === id), ime = kd.ime.split(' ')[0], tko = state.uplKoJ || 'Marija Horvat'; modal(`<h3 style="margin:0 0 8px">Javi uplatu</h3><div class="meta" style="margin-bottom:12px">Potvrđuješ da je članarina za ${UPL_MJ.naziv} (${ime}) uplaćena. Drugi roditelj odmah vidi da je uplata javljena i ne može je platiti ponovno. Uplata se potvrđuje kad stigne na izvod banke; ako ne stigne u ${UPL_JAV_DANA} dana, vraća se u neplaćeno.</div><div class="row" style="gap:8px"><button class="btn red grow" data-uplav2="${id}">Da, uplatio/la sam</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
+  if (e.target.closest('[data-uplav]')) { const id = +e.target.closest('[data-uplav]').dataset.uplav, kd = PLAYERS.find((x) => x.id === id), ime = kd.ime.split(' ')[0], tko = state.uplKoJ || 'Marija Horvat'; modal(`<h3 style="margin:0 0 8px">Javi uplatu</h3><div class="meta" style="margin-bottom:12px">Potvrđuješ da je članarina za ${UPL_MJ.naziv} (${ime}) uplaćena. Drugi roditelj odmah vidi da je uplata javljena i ne može je platiti ponovno. Uplata se potvrđuje kad stigne na izvod banke; ako ne stigne u ${UPL_JAV_DANA} dana, vraća se u neplaćeno.</div><div class="row" style="gap:8px"><button class="btn red grow" data-uplav2="${id}">Da, ${spolTxt(tko, 'uplatio sam', 'uplatila sam')}</button><button class="btn ghost" data-close>Odustani</button></div>`); return; }
   if (e.target.closest('[data-uplav2]')) { const id = +e.target.closest('[data-uplav2]').dataset.uplav2, kd = PLAYERS.find((x) => x.id === id), ime = kd.ime.split(' ')[0], tko = state.uplKoJ || 'Marija Horvat', d = new Date(), r = new Date(d.getTime() + UPL_JAV_DANA * 864e5); state.uplJav = state.uplJav || {}; state.uplJav[id] = { tko, datum: fmtD(d), rok: fmtD(r), istek: false };
-    if (tko !== 'Marija Horvat') notify('roditelj', 'Uplata članarine je javljena', `${tko} je javio uplatu članarine za ${ime} (${UPL_MJ.naziv}). Ne uplaćuj ponovno.`); closeModal(); render(); toastIn(tko === 'Marija Horvat' ? 'Uplata javljena. Drugi roditelj je obaviješten u aplikaciji, a admin je vidi u Pregledu članarina.' : 'Uplatu je javio drugi roditelj'); return; }
+    if (tko !== 'Marija Horvat') notify('roditelj', 'Uplata članarine je javljena', `${tko} je ${spolTxt(tko, 'javio', 'javila')} uplatu članarine za ${ime} (${UPL_MJ.naziv}). Ne uplaćuj ponovno.`); closeModal(); render(); toastIn(tko === 'Marija Horvat' ? 'Uplata javljena. Drugi roditelj je obaviješten u aplikaciji, a admin je vidi u Pregledu članarina.' : 'Uplatu je javio drugi roditelj'); return; }
   if (e.target.closest('[data-uplkoj]')) { state.uplKoJ = state.uplKoJ === 'Tomislav Horvat' ? 'Marija Horvat' : 'Tomislav Horvat'; if (state.uplJav) state.uplJav = {}; render(); return; }
-  if (e.target.closest('[data-uplistek]')) { const id = +e.target.closest('[data-uplistek]').dataset.uplistek, j = uplJav(id), kd = PLAYERS.find((x) => x.id === id); if (!j) return; j.istek = true; notify('roditelj', 'Uplata nije zaprimljena', `Uplata članarine za ${kd.ime.split(' ')[0]} (${UPL_MJ.naziv}) koju je javio/la ${j.tko} ${j.datum} nije stigla na izvod u ${UPL_JAV_DANA} dana. Uplatnica je ponovno otvorena; ako je uplaćeno, javi se klubu.`); notify('admin', 'Uplata nije zaprimljena', `${kd.ime}: roditelj je javio uplatu ${j.datum}, ali nije stigla na izvod u ${UPL_JAV_DANA} dana.`); render(); toastIn('Obavijest i e-mail "Uplata nije zaprimljena" poslani roditeljima'); return; }
+  if (e.target.closest('[data-uplistek]')) { const id = +e.target.closest('[data-uplistek]').dataset.uplistek, j = uplJav(id), kd = PLAYERS.find((x) => x.id === id); if (!j) return; j.istek = true; notify('roditelj', 'Uplata nije zaprimljena', `Uplata članarine za ${kd.ime.split(' ')[0]} (${UPL_MJ.naziv}) koju je ${spolTxt(j.tko, 'javio', 'javila')} ${j.tko} ${j.datum} nije stigla na izvod u ${UPL_JAV_DANA} dana. Uplatnica je ponovno otvorena; ako je uplaćeno, javi se klubu.`); notify('admin', 'Uplata nije zaprimljena', `${kd.ime}: roditelj je javio uplatu ${j.datum}, ali nije stigla na izvod u ${UPL_JAV_DANA} dana.`); render(); toastIn('Obavijest i e-mail "Uplata nije zaprimljena" poslani roditeljima'); return; }
   if (e.target.closest('[data-uplpl]')) { const d = rodDjeca(), p = d.find((x) => x.id === state.clDijete) || d[0]; state.uplPl = state.uplPl || {}; state.uplPl[p.id] = !state.uplPl[p.id]; render(); return; }
   if (e.target.closest('[data-uplvise]')) { state.rodDvoje = !state.rodDvoje; state.clDijete = 1; render(); return; }
   if (e.target.closest('[data-cldij]')) { state.clDijete = +e.target.closest('[data-cldij]').dataset.cldij; render(); return; }
@@ -3391,7 +3397,7 @@ document.addEventListener('click', (e) => {
   if (uo) { const rod = uloga() === 'roditelj';
     if (uo.dataset.utkotkaz === '1') { utkRazlogSheet('otkaz', rod); return; }
     const tko = state.utkOtkazTko; state.utkOtkaz = false; state.utkOtkazRazlog = ''; state.utkOtkazTko = '';
-    notify('trener', 'Ana Horvat ipak može', `${tko === 'roditelj' ? 'Roditelj' : 'Igračica'} je javio/la da Ana Horvat ipak može na utakmicu ${UTAKMICA.datum}.`);
+    notify('trener', 'Ana Horvat ipak može', `${tko === 'roditelj' ? 'Marija Horvat je ' + spolTxt('Marija Horvat', 'javio', 'javila') : 'Igračica je javila'} da Ana Horvat ipak može na utakmicu ${UTAKMICA.datum}.`);
     notify(tko === 'roditelj' ? 'igracica' : 'roditelj', 'Ana ipak može na utakmicu', `Utakmica ${UTAKMICA.datum}.`);
     render(); toastIn('Javljeno: Ana ipak može'); return; }
   const udb = e.target.closest('[data-utkdolb]'); if (udb) { const m = utkMin(UTAKMICA.vrijeme); if (m !== null) { state.utkDol = utkMinStr(m - +udb.dataset.utkdolb); const n = $('#utkDol'); if (n) n.value = state.utkDol; } return; }
@@ -3406,7 +3412,7 @@ document.addEventListener('click', (e) => {
   const rzb = e.target.closest('[data-utkrz]'); if (rzb) { const n = $('#utkRazlogTxt'); if (n) n.value = rzb.dataset.utkrz; return; }
   if (e.target.closest('[data-utkrazlogok]')) { const n = $('#utkRazlogTxt'), t = n ? n.value.trim() : ''; if (t.length < 3) { toast('Upiši razlog nedolaska'); return; } const r = state.utkRz || { n: 1, rod: false }; closeModal();
     if (r.n === 'otkaz') { state.utkOtkaz = true; state.utkOtkazRazlog = t; state.utkOtkazTko = r.rod ? 'roditelj' : 'igracica'; state.utkOdg = null;
-      notify('trener', 'Ne možeš izabrati: Ana Horvat', `${r.rod ? 'Roditelj' : 'Igračica'} je javio/la da Ana Horvat ne može na utakmicu ${UTAKMICA.datum}. Razlog: ${t}.`);
+      notify('trener', 'Ne možeš izabrati: Ana Horvat', `${r.rod ? 'Marija Horvat je ' + spolTxt('Marija Horvat', 'javio', 'javila') : 'Igračica je javila'} da Ana Horvat ne može na utakmicu ${UTAKMICA.datum}. Razlog: ${t}.`);
       notify(r.rod ? 'igracica' : 'roditelj', r.rod ? 'Nisi u sastavu za utakmicu' : 'Ana ne može na utakmicu', `Utakmica ${UTAKMICA.datum}: ${r.rod ? 'roditelj je javio da ne možeš' : 'Ana je javila da ne može'}. Razlog: ${t}.`);
       render(); toastIn('Javljeno treneru: Ana ne može na utakmicu'); return; }
     utkOdgovori(r.n, r.rod, 'ne', t); return; }
