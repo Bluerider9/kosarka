@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.326'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.327'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -581,7 +581,7 @@ const tjedanStavke = () => DANI.flatMap((d, i) => (TRENINZI[i] || []).filter((t)
 const MJ_ISHOD = { 9: 'ne', 16: 'kasni' }; // prototip: izmišljeni ishodi prošlih treninga u studenom
 const mjesecStavke = (rod) => { const out = [], kv = { da: 'dot-yes', kasni: 'dot-late', ne: 'dot-no', cekaj: 'dot-wait' };
   const tx = { da: rod ? 'Ana je bila i odradila' : 'Bila i odradila', kasni: rod ? 'Ana je kasnila 7 minuta' : 'Kasnila 7 minuta', ne: rod ? 'Ana nije bila' : 'Nisi bila', cekaj: 'Još nije bio' };
-  for (let d = 1; d <= 30; d++) { const i = (new Date(2026, 10, d).getDay() + 6) % 7; (TRENINZI[i] || []).filter((t) => trZa(PLAYERS[0], i, t)).forEach((t) => { const st = d <= 23 ? (MJ_ISHOD[d] || 'da') : 'cekaj'; out.push({ cls: kv[st], naslov: `${DANI_PUNO[i]} ${d}.11. · ${t.v}–${t.do}`, tekst: tx[st] }); }); }
+  for (let d = 1; d <= 30; d++) { const i = (new Date(2026, 10, d).getDay() + 6) % 7; (TRENINZI[i] || []).filter((t) => trZa((rod && typeof rodDij === 'function') ? rodDij() : PLAYERS[0], i, t)).forEach((t) => { const st = d <= 23 ? (MJ_ISHOD[d] || 'da') : 'cekaj'; out.push({ cls: kv[st], naslov: `${DANI_PUNO[i]} ${d}.11. · ${t.v}–${t.do}`, tekst: tx[st] }); }); }
   return out; };
 const dolStavke = (rod) => state.igrSkola ? mjesecStavke(rod) : tjedanStavke().map((x) => ({ cls: dotCls(x.i, x.t), naslov: `${DANI_PUNO[x.i]} ${23 + x.i}.11. · ${x.t.v}–${x.t.do}`, tekst: dolazakTekst(x.i, x.t, rod) }));
 function tjedanKartica(rod) {
