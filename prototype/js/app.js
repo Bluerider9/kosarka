@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.323'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.324'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -261,8 +261,9 @@ function fanMail(ime) {
     <p style="font-size:13px;margin-top:14px">Ako registracija nije tvoja, javi nam se na <b>info@zkkfalcons.hr</b>.</p>
     <p style="font-size:12px;color:#6b7686;margin-top:22px">Ovo je automatski e-mail, molimo ne odgovarajte na njega.<br>Za sva pitanja pišite na <b>info@zkkfalcons.hr</b>.</p></div></div>`;
 }
+const odbijenoPrimatelji = (p) => (p.tip === 'igr' && p.mlada && p.roditelji && p.roditelji.length) ? p.roditelji.join(', ') : p.email;
 function odbijenoMail(p) {
-  const ig = p.tip === 'igr';
+  const ig = p.tip === 'igr' && !p.mlada;
   return `<div class="mail"><div class="mail-head"><img class="mail-logo" src="assets/soko-logo-light.svg" alt="${APP_NAME}"><span class="mail-pw">Powered by ŽKK Falcons Zagreb</span></div>
     <div class="mail-body" style="text-align:center"><h2>${ig ? 'Tvoja' : 'Vaša'} prijava je odbijena!</h2>
     <p style="margin:0 0 6px"><b>Razlog odbijanja:</b></p>
@@ -516,12 +517,12 @@ const OBAVIJESTI = {
   admin: [{ naslov: 'Tjedni izazov', tekst: 'Planiraj tjedni izazov za idući tjedan najkasnije do nedjelje u 12:00.', vr: 'Danas 08:00', nova: true }, { naslov: 'Nove registracije', tekst: '2 nove registracije čekaju potvrdu.', vr: '23.11. 18:40', nova: true }],
 };
 const uloga = () => location.hash.slice(1).split('-')[0];
-const notify = (za, naslov, tekst, narudzba, rad, novost) => OBAVIJESTI[za].unshift({ naslov, tekst, vr: 'Upravo sada', nova: true, narudzba, rad, novost });
+const notify = (za, naslov, tekst, narudzba, rad, novost, foto) => OBAVIJESTI[za].unshift({ naslov, tekst, vr: 'Upravo sada', nova: true, narudzba, rad, novost, foto });
 const novihObavijesti = (u = uloga()) => (OBAVIJESTI[u] || []).filter((n) => n.nova).length;
 const bellBtn = (cls = '', attr = 'data-bell') => `<button class="cog bell ${cls}" ${attr} aria-label="Obavijesti">${ic('bell', 22)}${novihObavijesti() ? `<span class="nb">${novihObavijesti()}</span>` : ''}</button>`;
 const notifNovost = (n) => { if (n.novost) return n.novost; if (!/^(nova novost|nova anketa|novi rezultat)/i.test(n.naslov)) return null; const x = NOVOSTI.find((v) => v.naslov === n.tekst && !v.draft); return x ? x.id : null; };
 const notifCilj = (n, ul = uloga()) => {
-  if (n.narudzba || n.rad) return 'akcija';
+  if (n.narudzba || n.rad || n.foto) return 'akcija';
   if (n.novost) { const r0 = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (r0) return `${r0}-novosti`; }
   const t = `${n.naslov} ${n.tekst}`.toLowerCase(), r = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (!r) return null;
   if (/^(nova novost|nova anketa|novi rezultat)/.test(n.naslov.toLowerCase())) return `${r}-novosti`;
@@ -533,7 +534,7 @@ const notifCilj = (n, ul = uloga()) => {
   if (/utakmic|popis objavljen|događaj|trening|dolazak/.test(t)) return r === 'trener' ? 'trener-kalendar' : `${r}-raspored`;
   return null;
 };
-const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? `<div class="list">${l.map((n) => { const c = notifCilj(n); return `<div class="row notif ${n.nova ? 'new' : ''} ${c ? 'go' : ''}" ${c ? `data-notgo="${l.indexOf(n)}"` : ''}><div class="grow"><h3 style="font-size:var(--fs-sm)">${n.naslov}</h3><div class="meta" style="color:var(--text)">${n.tekst}</div><div class="n-vr">${n.vr}</div>${n.narudzba ? `<button class="btn sm" style="margin-top:8px" data-notord="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.rad ? `<button class="btn sm" style="margin-top:8px" data-notrad="${l.indexOf(n)}">Pogledaj</button>` : ''}</div>${c ? `<span class="n-go">${ic('chev', 18)}</span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta" style="text-align:center;padding:12px 0">Nema obavijesti.</p>'; };
+const bellList = () => { const l = OBAVIJESTI[uloga()] || []; return l.length ? `<div class="list">${l.map((n) => { const c = notifCilj(n); return `<div class="row notif ${n.nova ? 'new' : ''} ${c ? 'go' : ''}" ${c ? `data-notgo="${l.indexOf(n)}"` : ''}><div class="grow"><h3 style="font-size:var(--fs-sm)">${n.naslov}</h3><div class="meta" style="color:var(--text)">${n.tekst}</div><div class="n-vr">${n.vr}</div>${n.narudzba ? `<button class="btn sm" style="margin-top:8px" data-notord="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.rad ? `<button class="btn sm" style="margin-top:8px" data-notrad="${l.indexOf(n)}">Pogledaj</button>` : ''}${n.foto ? `<button class="btn sm" style="margin-top:8px" data-notfoto="${n.foto}">Pogledaj</button>` : ''}</div>${c ? `<span class="n-go">${ic('chev', 18)}</span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta" style="text-align:center;padding:12px 0">Nema obavijesti.</p>'; };
 const markRead = () => { (OBAVIJESTI[uloga()] || []).forEach((n) => (n.nova = false)); document.querySelectorAll('.bell .nb').forEach((x) => x.remove()); };
 // QR dolasci na događaje (17.12.): za poseban trening/događaj FLC ne dodjeljuje sustav sam; admin dobiva popis skeniranih i sam određuje iznos.
 const QR_DOGADAJI = [{ naziv: 'Turnir u Samoboru', dat: '15.11.', ids: [2, 3, 4, 5, 7], dodijeljeno: null }];
@@ -1217,8 +1218,12 @@ const LIJ_DANI = 30;
 const lijIstek = () => { lijSeedF(); const dan = new Date(); dan.setHours(0, 0, 0, 0); const sve = PLAYERS.filter((p) => !p.neaktivna && !jeSkolaP(p) && p.lijecnicki).map((p) => ({ p, do: p.lijecnicki, d: Math.round((dParse(p.lijecnicki) - dan) / 864e5) })); return { uskoro: sve.filter((x) => x.d >= 0 && x.d <= LIJ_DANI).sort((a, b) => a.d - b.d), isteklo: sve.filter((x) => x.d < 0).sort((a, b) => b.d - a.d) }; };
 let lijSeed = false; const lijSeedF = () => { if (lijSeed) return; lijSeed = true; const z = [12, -6, 27, 44, 190], ig = PLAYERS.filter((p) => p.id !== PLAYERS[0].id && !p.neaktivna && !jeSkolaP(p)); ig.slice(0, z.length).forEach((p, i) => { if (!p.lijecnicki) p.lijecnicki = dTxt(dPlus(new Date(), z[i])); }); if (!PLAYERS[0].lijecnicki) PLAYERS[0].lijecnicki = dTxt(dPlus(new Date(), 25)); lijPodsjetnici(); }; // prototip: izmišljeni rokovi liječničkih
 // automatski podsjetnik (u pravoj aplikaciji dnevni posao): kad liječnički ističe za <= 30 dana, roditelji i igračica dobivaju obavijest (jednom po roku)
-const lijPodsjetnici = () => { const dan = new Date(); dan.setHours(0, 0, 0, 0); const p = PLAYERS[0]; if (!p.lijecnicki || p.lijPods === p.lijecnicki) return; const d = Math.round((dParse(p.lijecnicki) - dan) / 864e5); if (d < 0 || d > LIJ_DANI) return; p.lijPods = p.lijecnicki;
-  notify('roditelj', `Liječnički pregled ističe za ${d} d`, `Liječnički pregled za ${p.ime} vrijedi do ${p.lijecnicki}. Učitaj novi pregled u Dokumentima.`); notify('igracica', `Liječnički pregled ističe za ${d} d`, `Tvoj liječnički pregled vrijedi do ${p.lijecnicki}. Javi roditeljima da učitaju novi.`); };
+const lijPodsjetnici = () => { const dan = new Date(); dan.setHours(0, 0, 0, 0); const p = PLAYERS[0]; const kljuc = p.lijecnicki || 'nema'; if (p.lijPods === kljuc) return; const d = p.lijecnicki ? Math.round((dParse(p.lijecnicki) - dan) / 864e5) : null;
+  if (d !== null && d > LIJ_DANI) return; p.lijPods = kljuc;
+  const ime = p.ime.split(' ')[0];
+  if (d === null) { notify('roditelj', 'Liječnički pregled nije učitan', `Za ${ime} nema učitanog liječničkog pregleda. Učitaj ga u Dokumentima.`); notify('igracica', 'Podsjeti roditelja na liječnički', 'Tvoj liječnički pregled nije učitan. Podsjeti roditelja da ga učita u Dokumentima (učitava samo roditelj).'); }
+  else if (d < 0) { notify('roditelj', 'Liječnički pregled je istekao', `Liječnički pregled za ${ime} istekao je ${p.lijecnicki}. Učitaj novi u Dokumentima.`); notify('igracica', 'Podsjeti roditelja na liječnički', `Tvoj liječnički pregled istekao je ${p.lijecnicki}. Podsjeti roditelja da učita novi (učitava samo roditelj).`); }
+  else { notify('roditelj', `Liječnički pregled ističe za ${d} d`, `Liječnički pregled za ${ime} vrijedi do ${p.lijecnicki}. Učitaj novi pregled u Dokumentima.`); notify('igracica', `Liječnički pregled ističe za ${d} d`, `Tvoj liječnički pregled vrijedi do ${p.lijecnicki}. Podsjeti roditelja da učita novi (učitava samo roditelj).`); } };
 const lijRok = (p, l) => { const box = (bg, c, t) => `<div style="background:${bg};color:${c};border-radius:10px;padding:10px 12px;font-weight:800;font-size:var(--fs-md)">${t}</div>`; if (!p.lijecnicki) return box('#fdecea', 'var(--red)', 'Nema važećeg liječničkog pregleda'); const d = Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5); return d < 0 ? box('#fdecea', 'var(--red)', `Istekao ${p.lijecnicki}.`) : d <= LIJ_DANI ? box('#fff4d6', '#8a5a00', `Vrijedi do ${p.lijecnicki}. · ističe za ${d} d`) : box('#e6f4ea', '#1e6b34', `Vrijedi do ${p.lijecnicki}.`); };
 const lijGumb = (p, l) => { const d = p.lijecnicki ? Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5) : -1; if (l.some((x) => x.st === 'ceka')) return ''; if (d >= 0 && d > LIJ_DANI) return ''; return `<button class="btn red block" data-lijnovi="${p.id}">${ic('upload', 18)} Učitaj ${d >= 0 ? 'novi ' : ''}liječnički pregled</button>`; }; // gumb: bez važećeg pregleda ili kad ističe za ${LIJ_DANI} d ili manje (kad stiže podsjetnik)
 const lijStChip = (x) => x.st === 'ceka' ? chip('Čeka potvrdu kluba', 'warn') : x.st === 'odb' ? chip('Odbijen', 'danger') : chip('Potvrđen', 'ok');
@@ -1754,6 +1759,7 @@ const SCREENS = {
         ${rodTreningBlok(p)}
         <button class="btn ghost block" data-profil="${p.id}">Profil ${ic('chev', 16)}</button><button class="btn ghost sm proto-only" data-postig>Prototip: postignuće · ${POSTIGNUCE_NAZ[state.postignuce || 'auto']}</button></div>`).join('') +
       `       ${rodSljedece()}${izSkolaPrekidac(true)}
+       ${Object.keys(state.fotoCeka || {}).map((id) => `<div class="card row ceka-od" data-notfoto="${id}" style="cursor:pointer"><span class="mapa-ic">${ic('image', 18)}</span><div class="grow"><h3>Nova fotografija čeka odobrenje</h3><div class="meta">${PLAYERS.find((x) => String(x.id) === id).ime.split(' ')[0]} je izabrala novu profilnu fotografiju. Dodirni za pregled.</div></div>${ic('chev', 16)}</div>`).join('')}
        <div class="card row ${cekaRoditelja().length ? 'ceka-od' : ''}" data-go="roditelj-ormar" style="cursor:pointer"><span class="mapa-ic">${ic('bag', 18)}</span><div class="grow"><h3>Ormar</h3><div class="meta">${cekaRoditelja().length ? `<b style="color:var(--red)">Ana je izabrala artikl — čeka tvoje odobrenje (${cekaRoditelja().length})</b>` : 'Naruči artikl za Anu kao iznenađenje'}</div></div>${ic('chev', 16)}</div>`,
   }),
   'roditelj-novosti': () => novostiScreen('roditelj', tabbar('roditelj', RODITELJ_TABS, 'novosti')),
@@ -2451,7 +2457,7 @@ const MAIL_PREDLOSCI = [
   { sk: 'Registracija roditelja', naziv: 'Prijava je potvrđena', kada: 'Admin potvrdi prijavu (novi roditelj); link vrijedi 7 dana', tko: 'Roditelj', fn: () => mailPreview(MAIL_PRIM) },
   { sk: 'Registracija roditelja', naziv: 'Djevojčica dodana na postojeći račun', kada: 'Admin potvrdi prijavu za roditelja koji već ima račun', tko: 'Roditelj 1 i roditelj 2', fn: () => mailPreview({ ...MAIL_PRIM, postojeci: true }) },
   { sk: 'Registracija roditelja', naziv: 'Dobrodošli u Falcons obitelj', kada: 'Roditelj postavi lozinku (s pismom predsjednika samo novom roditelju)', tko: 'Roditelj', fn: () => dobrodoslicaMail(MAIL_PRIM) },
-  { sk: 'Registracija roditelja', naziv: 'Prijava odbijena', kada: 'Admin odbije prijavu (uz razlog)', tko: 'Roditelj', fn: () => odbijenoMail(MAIL_PRIM) },
+  { sk: 'Registracija roditelja', naziv: 'Prijava odbijena', kada: 'Admin odbije prijavu (uz razlog); za mlađu igračicu ide roditeljima, za 18+ igračici', tko: 'Roditelj (ili igračica 18+)', fn: () => odbijenoMail(MAIL_PRIM) },
   { sk: 'Registracija roditelja', naziv: 'Poziv postojećim roditeljima', kada: 'Admin pošalje pozive (Članovi → Pošalji pozive); link vrijedi 30 dana', tko: 'Postojeći roditelj', fn: () => pozivMail() },
   { sk: 'Registracija roditelja', naziv: 'Dobro došli u SOKO (pozvani roditelj)', kada: 'Pozvani roditelj postavi lozinku', tko: 'Postojeći roditelj', fn: () => pozivDoMail() },
   { sk: 'Registracija roditelja', naziv: 'Podsjetnik: lozinka nije postavljena', kada: '3 dana nakon potvrde ili poziva (jednom)', tko: 'Roditelj', fn: () => podsjetnikMail(false) },
@@ -3052,7 +3058,9 @@ const kvadratSlika = (url, cb) => { const im = new Image(); im.onload = () => { 
 const citajSliku = (f, cb) => { if (!f) return; const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f); };
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.dataset && t.dataset.fotoigr) citajSliku(t.files[0], (u0) => kvadratSlika(u0, (u) => { state.fotoIgr = state.fotoIgr || {}; state.fotoIgr[t.dataset.fotoigr] = u; closeModal(); render(); toastIn('Fotografija spremljena'); }));
+  if (t.dataset && t.dataset.fotoigr) citajSliku(t.files[0], (u0) => kvadratSlika(u0, (u) => { state.fotoIgr = state.fotoIgr || {}; const id = t.dataset.fotoigr;
+    if (uloga() === 'igracica') { (state.fotoCeka = state.fotoCeka || {})[id] = u; notify('roditelj', 'Ana želi novu profilnu fotografiju', 'Nova fotografija vidljiva je drugima tek kad je ti odobriš. Pogledaj i odobri.', null, null, null, id); closeModal(); render(); toastIn('Poslano roditelju na odobrenje'); return; }
+    state.fotoIgr[id] = u; closeModal(); render(); toastIn('Fotografija spremljena'); }));
   if (t.dataset && t.dataset.protlogo) citajSliku(t.files[0], (u) => { PROTIVNICI.find((k) => k.id === +t.dataset.protlogo).logo = u; render(); toastIn('Logotip spremljen'); });
   if (t.dataset && t.dataset.protnovilogo !== undefined) citajSliku(t.files[0], (u) => { state.protNoviLogo = u; const pv = $('#protPrev'); if (pv) pv.innerHTML = `<img class="prot-logo lg" src="${u}">`; });
 });
@@ -3162,7 +3170,7 @@ document.addEventListener('click', (e) => {
       const r = ($('#razlogTxt').value || '').trim();
       if (!r) { toastIn('Odaberi ili upiši razlog odbijanja'); $('#razlogTxt').focus(); return; }
       p.status = 'odbijeno'; p.razlog = r; const mail = $('#razlogMail').checked; render(); closeModal();
-      if (mail) modal(`<div class="meta" style="margin-bottom:10px">Registracija odbijena. Ovaj e-mail je poslan na <b>${p.email}</b>:</div>${odbijenoMail(p)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); else toastIn('Registracija odbijena');
+      if (mail) modal(`<div class="meta" style="margin-bottom:10px">Registracija odbijena. Ovaj e-mail je poslan na <b>${odbijenoPrimatelji(p)}</b>${p.tip === 'igr' && p.mlada ? ' (roditelji; igračica je mlađa od 18 godina)' : ''}:</div>${odbijenoMail(p)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); else toastIn('Registracija odbijena');
     }
     else if (act.dataset.act === 'mail') { modal(`${mailPreview(p)}<button class="btn block" style="margin-top:14px" data-close>Zatvori</button>`); }
     return;
@@ -3202,6 +3210,7 @@ document.addEventListener('click', (e) => {
     const q = PLAYERS.find((x) => String(x.id) === fv.dataset.fotoview); const moze = fv.dataset.fotoul === 'admin' || fv.dataset.fotoul === 'igracica'; const ima = !!fotoIgr(q);
     modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${q.ime}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
       <div class="foto-big">${ima ? `<img src="${fotoIgr(q)}" alt="${q.ime}">` : av(q, 'xl')}</div>
+      ${moze && fv.dataset.fotoul === 'igracica' && (state.fotoCeka || {})[q.id] ? `<div style="margin-top:12px;text-align:center"><div class="foto-big" style="max-width:120px;margin:0 auto"><img src="${state.fotoCeka[q.id]}" alt="Nova"></div>${chip('Nova fotografija čeka odobrenje roditelja', 'warn')}<div class="meta" style="margin-top:4px">Drugi do odobrenja vide staru.</div></div>` : ''}
       ${moze ? `<div class="foto-act" style="margin-top:14px"><label class="btn block">${ic('image', 18)} ${ima ? 'Promijeni fotografiju' : 'Dodaj fotografiju'}<input type="file" accept="image/*" hidden data-fotoigr="${q.id}"></label></div>${state.fotoIgr && state.fotoIgr[q.id] ? `<button class="btn ghost block" style="margin-top:8px" data-fotoukloni="${q.id}">Ukloni fotografiju</button>` : ''}` : ''}`);
     return;
   }
@@ -3347,7 +3356,7 @@ document.addEventListener('click', (e) => {
     if (senO) { notify('admin', 'Nova narudžba u Webshopu', `Tena Perić: ${a.ime} (${v.v})${cash > 0 ? ` · naplatiti ${fmt(cash)} €` : ''}`); closeOverlay(); render(); toastIn('Narudžba poslana klubu (bez odobrenja roditelja)'); return; }
     notify('roditelj', 'Ana je izabrala artikl u Ormaru', `${a.ime} (${v.v}), ${fmt(a.cijena)}${cash > 0 ? ` · doplata ${fmt(cash)} €` : ''}. Pogledaj i odobri.`, nov);
     closeOverlay(); render(); toastIn('Poslano roditelju na odobrenje'); return; }
-  const ng = e.target.closest('[data-notgo]'); if (ng && !e.target.closest('button')) { const l = OBAVIJESTI[uloga()] || [], n = l[+ng.dataset.notgo]; if (n) { n.nova = false; const b = ng.querySelector('[data-notord],[data-notrad]'); if (b) { b.click(); return; } const c = notifCilj(n); if (c && c !== 'akcija') { const nid = notifNovost(n); closeOverlay(); setTimeout(() => { if (location.hash.slice(1) === c) render(); else location.hash = c; if (nid) setTimeout(() => { const kt = document.querySelector(`[data-news="${nid}"]`); if (kt) kt.click(); }, 200); }, 490); } } return; }
+  const ng = e.target.closest('[data-notgo]'); if (ng && !e.target.closest('button')) { const l = OBAVIJESTI[uloga()] || [], n = l[+ng.dataset.notgo]; if (n) { n.nova = false; const b = ng.querySelector('[data-notord],[data-notrad],[data-notfoto]'); if (b) { b.click(); return; } const c = notifCilj(n); if (c && c !== 'akcija') { const nid = notifNovost(n); closeOverlay(); setTimeout(() => { if (location.hash.slice(1) === c) render(); else location.hash = c; if (nid) setTimeout(() => { const kt = document.querySelector(`[data-news="${nid}"]`); if (kt) kt.click(); }, 200); }, 490); } } return; }
   const nr = e.target.closest('[data-notrad]');
   if (nr) { const r = (OBAVIJESTI[uloga()] || [])[+nr.dataset.notrad].rad; const foto = r.tip === 'foto';
     overlay(`${r.ok ? `<div style="display:flex;justify-content:center">${coinSvg(48)}</div><h2>Izazov ispunjen!</h2><div class="meta" style="text-align:center">${r.naslov} · Ana je osvojila ${fmt(r.nagrada)} ${FLC}</div>` : `<h2>Izazov nije ispunjen</h2><div class="meta" style="text-align:center">${r.naslov} · trener nije odobrio ${foto ? 'fotografiju' : 'video'}</div>`}
@@ -3355,6 +3364,12 @@ document.addEventListener('click', (e) => {
   const rdl = e.target.closest('[data-roddl]'); if (rdl && +rdl.dataset.dani > 14) { const foto = rdl.dataset.tip === 'foto';
     overlay(`<h2>Datoteka je izbrisana</h2><p style="text-align:center">${foto ? 'Ova fotografija je izbrisana' : 'Ovaj video je izbrisan'} iz Arhive nakon isteka 14 dana od uploada.</p><button class="btn block" data-fxclose>Razumijem</button>`); return; }
   if (rdl) { toastIn(`Preuzimanje: ${rdl.dataset.roddl} — u prototipu se ne preuzima`); return; }
+  const nfo = e.target.closest('[data-notfoto]');
+  if (nfo) { const id = nfo.dataset.notfoto, u = (state.fotoCeka || {})[id], q = PLAYERS.find((x) => String(x.id) === String(id));
+    overlay(u ? `<h2>Nova fotografija: ${q.ime.split(' ')[0]}</h2><div class="meta" style="text-align:center;margin-bottom:8px">Ako odobriš, vidjet će je klub, treneri i ostali. Do tada svi vide staru.</div><div class="foto-big"><img src="${u}" alt="${q.ime}"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn red grow" data-fotook="${id}">Odobri</button><button class="btn ghost grow" data-fotono="${id}">Odbij</button></div>` : `<h2>Fotografija</h2><p style="text-align:center">Ovaj zahtjev je već riješen ili ga je ${q.ime.split(' ')[0]} zamijenila novijim.</p><button class="btn ghost block" data-fxclose>Zatvori</button>`); return; }
+  const fok = e.target.closest('[data-fotook],[data-fotono]');
+  if (fok) { const ok = fok.dataset.fotook !== undefined, id = ok ? fok.dataset.fotook : fok.dataset.fotono, u = (state.fotoCeka || {})[id]; if (u) { if (ok) { (state.fotoIgr = state.fotoIgr || {})[id] = u; notify('igracica', 'Fotografija je odobrena', 'Roditelj je odobrio tvoju novu profilnu fotografiju. Sad je vide svi.'); } else notify('igracica', 'Roditelj nije odobrio fotografiju', 'Tvoja nova profilna fotografija nije odobrena. Ostaje prijašnja.'); delete state.fotoCeka[id]; }
+    closeOverlay(); render(); toastIn(ok ? 'Fotografija odobrena' : 'Fotografija odbijena'); return; }
   const no = e.target.closest('[data-notord]');
   if (no) { const nt = (OBAVIJESTI[uloga()] || [])[+no.dataset.notord]; const o = nt && nt.narudzba; const i = NARUDZBE.indexOf(o);
     overlay(`<h2>Narudžba iz Ormara</h2>${o.st === 'čeka roditelja' ? narudzbaKartica({ n: o, i }, true) : `${narudzbaKartica({ n: o, i }, false).replace(/<div class="vid-state[\s\S]*$/, '')}<div class="vid-state ${o.st === 'odbijeno' ? 'no' : 'ok'}"><span class="vs-t">${o.st === 'odbijeno' ? 'Odbijeno' : 'Već odobreno'}</span></div></div>`}<button class="btn ghost block" data-fxclose>Zatvori</button>`); return; }
