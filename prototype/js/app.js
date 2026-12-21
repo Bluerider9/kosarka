@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.330'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.331'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -855,10 +855,11 @@ const roditeljUtakmica = () => utkSazetak('roditelj');
 function mHeader(naslov, sub, foto = false, cog = true) {
   return `<div class="app-header ${foto ? 'hero' : ''}"><div class="row">${badge()}
     <div class="grow"><h1>${naslov}</h1><div class="sub">${sub}</div></div>
-    ${cog && !['roditelj', 'fan'].includes(uloga()) ? `<button class="cog qr" data-hdrqr aria-label="Skeniraj QR kod">${ic('qr', 22)}</button>` : ''}${cog ? bellBtn() : ''}${cog ? `<button class="cog" data-opt aria-label="Opcije">${ic('cog', 22)}</button>` : ''}</div>
+    ${cog && !igrSen() && !['roditelj', 'fan'].includes(uloga()) ? `<button class="cog qr" data-hdrqr aria-label="Skeniraj QR kod">${ic('qr', 22)}</button>` : ''}${cog ? bellBtn() : ''}${cog ? `<button class="cog" data-opt aria-label="Opcije">${ic('cog', 22)}</button>` : ''}</div>
     ${foto ? `<img class="hero-photo" src="${FOTO}" alt="">` : ''}</div>`;
 }
 function tabbar(uloga, tabs, aktivan) {
+  if (igrSen()) tabs = tabs.filter(([id]) => id !== 'falcoini'); // Seniorke ne skupljaju Falcoine (v.331)
   return `<nav class="tabbar">${tabs.map(([id, label, icon]) =>
     `<button class="${id === aktivan ? 'on' : ''}" data-go="${uloga}-${id}"><span class="ico">${ic(icon, 22)}${id === 'novosti' && neprocitano(uloga) ? '<i class="tab-dot"></i>' : ''}</span>${label}</button>`).join('')}</nav>`;
 }
@@ -1283,7 +1284,7 @@ function profilBody(p, uloga) {
   const osobno = `<div class="card pf-sec"><h4>Osobni podaci</h4>${kv('Datum rođenja', d.rod)}
     ${(admin || roditelj) ? kv('Adresa', d.adresa) : ''}${admin ? kv('OIB', d.oib) : ''}${admin ? kv('Šifra člana', p.sifra) : ''}</div>`;
   const nedostaje = !vl.majica || !vl.noga;
-  const velicine = (roditelj || uloga === 'igracica') ? `<div class="card pf-sec vel-card ${nedostaje ? 'missing' : ''}"><button class="vel-edit" data-velopen="${p.id}" aria-label="Uredi veličine">${ic('edit', 18)}</button><h4>Moje veličine</h4>
+  const velicine = (roditelj || (uloga === 'igracica' && !igrSen())) ? `<div class="card pf-sec vel-card ${nedostaje ? 'missing' : ''}"><button class="vel-edit" data-velopen="${p.id}" aria-label="Uredi veličine">${ic('edit', 18)}</button><h4>Moje veličine</h4>
     <div class="vel-line"><span>Veličina majice</span><b class="${vl.majica ? '' : 'vel-empty'}">${vl.majica || '??'}</b></div>
     <div class="vel-line"><span>Veličina noge</span><b class="${vl.noga ? '' : 'vel-empty'}">${vl.noga || '??'}</b></div>
     <div class="vel-help"><b>Veličine odjevnih predmeta iz Ormara</b><div>Majice: 116–128 = Kids XS · 140 = Kids M · 152 = Kids L · 164 = Kids XL · XS–XL = odrasle</div><div>Čarape: 37–41 ili 42–46 (prema veličini noge)</div></div></div>` : '';
@@ -1296,7 +1297,7 @@ function profilBody(p, uloga) {
   const natjTijelo = jeSkolaP(p) ? kv('Utakmice', 'škola košarke: bez natjecanja')
     : `${admin ? kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') : ''}${kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}${admin && p.hks ? kv('HKS iskaznica', p.hks) : ''}${admin && p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''}`;
   const natj = `<div class="card pf-sec"><h4>Natjecanja</h4>${natjTijelo}</div>`;
-  const falco = trener ? '' : `<div class="card pf-sec"><h4>Falcoini</h4>${kv('Stanje', fc(FALCOINI[p.id] || 0))}</div>`;
+  const falco = (trener || igrSen()) ? '' : `<div class="card pf-sec"><h4>Falcoini</h4>${kv('Stanje', fc(FALCOINI[p.id] || 0))}</div>`;
   const kontakt = (admin || trener) ? `<div class="card pf-sec"><h4>Roditelj / kontakt</h4>${kv('Ime', p.roditelj)}${kv('Mobitel', d.mob)}${admin ? kv('E-mail', d.email) : ''}</div>` : '';
   const potvrde = (admin || roditelj) ? `<div class="card pf-sec"><h4>Potvrde i privole</h4>${kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`)}${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')}
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
@@ -1606,6 +1607,7 @@ function zadatakPovijestSheet() {
 }
 /* Statusna traka tjednog izazova na Početnoj igračice (21.12., v.277): samo kad je izazov otkriven (priključena) */
 function izazovTraka() {
+  if (igrSen()) return "";
   const z = IZAZOV; if (!state.izPrikl || state.zadFaza !== 'aktivan') return '';
   const rad = jeRad(z), st = state.video ? state.video.st : 'nista', foto = z.vrsta === 'foto';
   const pct = rad ? (st === 'odobreno' ? 100 : st === 'čeka' ? 66 : st === 'odbijeno' ? 0 : 33) : Math.min(100, Math.round(z.odradeno / z.cilj * 100));
@@ -1953,7 +1955,7 @@ const SCREENS = {
   'igracica-profil': () => ({
     header: mHeader('Moj profil', 'Ana Horvat'),
     tabs: tabbar('igracica', IGRACICA_TABS, 'profil'),
-    body: false ? profilBody(senPlayer(), 'igracica').replace(/<\/div><button class="btn/, '</div><button class="btn') + senDokumenti() + senSwitch() : profilBody(PLAYERS[0], 'igracica') + senSwitch(),
+    body: profilBody(igrSen() ? senPlayer() : PLAYERS[0], 'igracica') + senSwitch(),
   }),
   'roditelj-ormar': () => ({
     header: mHeader('Ormar', 'Narudžbe za Anu'),
@@ -2767,6 +2769,7 @@ function _render() {
   }
   stage.className = 'stage';
   let s;
+  if (uloga === 'seniorka' && /^(falcoini|ormar)$/.test(ekran)) { location.replace('#seniorka-pocetna'); return; }
   if (uloga === 'seniorka') { const ig = (SCREENS[`igracica-${ekran}`] || SCREENS['igracica-pocetna'])(), sen = (t) => typeof t === 'string' ? t.replace(/igracica-/g, 'seniorka-').replace(/Ana Horvat/g, 'Tena Perić').replace(/\bAna\b/g, 'Tena') : t; s = { ...ig, header: sen(ig.header), body: sen(ig.body), tabs: sen(ig.tabs) }; if (!ig.bare) s.header = s.header.replace('SEN', 'SEN'); }
   else s = (SCREENS[`${uloga}-${ekran}`] || SCREENS['start-login'])();
   app.innerHTML = s.bare
