@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.365'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.366'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1299,7 +1299,7 @@ function profilBody(p, uloga) {
     <div class="card pf-hero">${(fotoIgr(p) || admin || uloga === 'igracica') ? `<div class="pf-av" data-fotoview="${p.id}" data-fotoul="${uloga}" role="button" aria-label="Fotografija">${av(p, 'xl')}${(admin || uloga === 'igracica') ? `<i class="pf-pen">${ic('edit', 16)}</i>` : ''}</div>` : av(p, 'xl')}<h2>${p.ime}</h2>
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${p.grupe.map((x) => chip(x, 'navy')).join('')}</div>
       ${trener ? `<div class="meta" style="margin-top:6px">Treninzi ovaj tjedan</div><div class="ek-wk" style="justify-content:center;margin:6px 0 0">${ekipaDolasci(p).tj.map((x) => `<i class="${x.cls}"></i>`).join('') || '<span class="meta">Nema treninga</span>'}</div>` : `<div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)}</div>`}</div>
-    <div class="pf-stats${uloga === 'igracica' ? ' dva' : ''}"><div class="card"><b>${d.dolaznost}%</b><span>Dolaznost${trener ? ' sezone' : ''}</span></div><div class="card"><b>${d.treninga}</b><span>Treninga${trener ? ' sezone' : ''}</span></div>${trener ? `<div class="card"><b>${igraLige(p).reduce((n, l) => n + l.kola.filter((k) => k.rez).length, 0)}</b><span>Utakmica sezone</span></div>` : uloga === 'igracica' ? '' : `<div class="card">${clan(p.clanarina)}<span>Članarina</span></div>`}</div>`;
+    <div class="pf-stats${uloga === 'igracica' ? ' dva' : ''}"><div class="card"><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div class="card"><b>${d.treninga}</b><span>Treninga</span></div>${trener ? `<div class="card"><b>${igraLige(p).reduce((n, l) => n + l.kola.filter((k) => k.rez).length, 0)}</b><span>Utakmica</span></div>` : uloga === 'igracica' ? '' : `<div class="card">${clan(p.clanarina)}<span>Članarina</span></div>`}</div>`;
   const osobno = `<div class="card pf-sec"><h4>Osobni podaci</h4>${kv('Datum rođenja', d.rod)}
     ${(admin || roditelj) ? kv('Adresa', d.adresa) : ''}${admin ? kv('OIB', d.oib) : ''}${admin ? kv('Šifra člana', p.sifra) : ''}</div>`;
   const nedostaje = !vl.majica || !vl.noga;
