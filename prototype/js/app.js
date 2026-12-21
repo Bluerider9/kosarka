@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.322'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.323'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -918,7 +918,7 @@ function rodKalStavke(key) {
   if (state.igrSkola) senDoma().filter((x) => x.d === key).forEach((x) => st.push({ k: 'ut', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, 'Pozvani ste gledati Seniorke'] }));
   DOGADAJI.filter((x) => dgNa(x, key)).forEach((x) => {
     if (x.v === 'tp' && skolaVidi(x, 'roditelj')) st.push({ k: x.tip === 'putovanje' ? 'pu' : 'tu', naslov: x.naziv, vr: x.vr, raspon: x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d), sub: [x.mjesto && 'Mjesto: ' + x.mjesto, x.vr && 'Polazak / početak: ' + x.vr, x.povratak && 'Povratak: ' + x.povratak, x.smjestaj && 'Smještaj: ' + x.smjestaj, x.opis] });
-    else if (x.v === 'dg' && skolaVidi(x, 'roditelj')) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, x.opis] });
+    else if ((x.v === 'dg' || (x.v === 'ut' && state.igrSkola)) && skolaVidi(x, 'roditelj')) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, x.opis] });
     else if (!state.igrSkola && x.v === 'ut' && smijeIgrati(p).some((m) => m.naziv === x.grupa)) st.push({ k: 'ut', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] });
     else if (!state.igrSkola && x.v === 'tr' && p.grupe.includes(x.grupa)) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] }); });
   return st;
@@ -927,14 +927,35 @@ function rodKalStavke(key) {
 const skolaVidi = (x, ul) => { const pub = x.pub || []; return state.igrSkola ? pub.includes('skola') : pub.includes(ul === 'roditelj' ? 'roditelji' : 'igracice'); };
 // Seniorke doma: škola je pozvana da dođe gledati (v.320, odluka Mislava); termini dolaze iz liga Seniorki, ne unose se ručno
 const senDoma = () => LIGE.filter((l) => l.grupa === 'Seniorke').flatMap((l) => l.kola.filter((k) => k.d && !k.gost && !k.rez).map((k) => ({ id: `sen-${l.id}-${k.k}`, v: 'dg', sen: true, naziv: `Dođi navijati: Seniorke – ${k.prot}`, d: k.d, vr: k.vr, mjesto: k.mjesto, opis: `Seniorke igraju kod kuće (${l.naziv}). Pozivamo te da dođeš gledati i podržati ih!`, pub: ['skola'] })));
-const skolaDogadaji = (ul) => { const danas = dKey(2026, 10, 24); return DOGADAJI.concat(state.igrSkola ? senDoma() : []).filter((x) => (x.v === 'dg' || x.v === 'tp') && skolaVidi(x, ul) && (x.d2 || x.d) >= danas).sort((a, b) => a.d.localeCompare(b.d)); };
+const skolaDogadaji = (ul) => { const danas = dKey(2026, 10, 24); return DOGADAJI.concat(state.igrSkola ? senDoma() : []).filter((x) => (x.v === 'dg' || x.v === 'tp' || x.v === 'ut') && skolaVidi(x, ul) && (x.d2 || x.d) >= danas).sort((a, b) => a.d.localeCompare(b.d)); };
 function skolaDogKartica(ul) { const l = skolaDogadaji(ul), vid = state.skolaVid || {};
-  const red = (x) => `<div class="rk-sl rk-k-${x.v === 'tp' ? (x.tip === 'putovanje' ? 'pu' : 'tu') : 'dg'}" data-skoladog="${x.id}" role="button" tabindex="0"><div class="rk-sl-d"><b>${fanDan(x.d).split(' ')[0]}</b><span>${fanDan(x.d).split(' ')[1]}</span></div><div class="grow"><h3>${x.naziv}${vid[x.id] ? '' : ' ' + chip('Novo', 'warn')}</h3><div class="meta" style="text-align:left">${[x.d2 && x.d2 !== x.d ? `do ${fanDan(x.d2)}` : '', x.vr, x.mjesto].filter(Boolean).join(' · ')}</div></div>${ic('chev', 16)}</div>`;
+  const red = (x) => `<div class="rk-sl rk-k-${x.v === 'tp' ? (x.tip === 'putovanje' ? 'pu' : 'tu') : 'dg'}" data-skoladog="${x.id}" role="button" tabindex="0"><div class="rk-sl-d"><b>${fanDan(x.d).split(' ')[0]}</b><span>${fanDan(x.d).split(' ')[1]}</span></div><div class="grow"><h3>${x.naziv}${vid[x.id] ? '' : ' ' + chip('Novo', 'warn')}</h3>${skolaOdgChip(x)}<div class="meta" style="text-align:left">${[x.d2 && x.d2 !== x.d ? `do ${fanDan(x.d2)}` : '', x.vr, x.mjesto].filter(Boolean).join(' · ')}</div></div>${ic('chev', 16)}</div>`;
   return `<div class="card stack"><div class="row spread"><h3>Događaji</h3><span class="meta">škola košarke</span></div>${l.length ? l.slice(0, 3).map(red).join('') : '<div class="meta">Nema najavljenih događaja. Kad klub objavi novi događaj ili druženje, pojavit će se ovdje.</div>'}</div>`; }
+// Škola košarke: za druženja, turnire i utakmice dolazak se obavezno potvrđuje (Dolazim / Ne dolazim); za navijanje (pozivi na utakmice Seniorki) nema potvrde (v.323)
+const skolaTrebaOdg = (x) => !x.sen;
+const skolaOdg = (id) => (state.skolaOdg || {})[id] || null;
+const skolaOdgChip = (x) => { if (!skolaTrebaOdg(x)) return ''; const o = skolaOdg(x.id); return `<div style="margin-top:4px">${o ? (o.v === 'da' ? chip('Dolazi', 'ok') : chip('Ne dolazi', 'danger')) : chip('Potvrdi dolazak', 'warn')}</div>`; };
+function skolaOdgBlok(x) {
+  if (!skolaTrebaOdg(x)) return `<div class="meta" style="margin-top:12px">Dođi navijati! Dolazak ne trebaš potvrđivati.</div>`;
+  const rod = uloga() === 'roditelj', o = skolaOdg(x.id), ime = 'Ana';
+  const poruka = o ? `<div class="rsvp-msg ${o.v === 'da' ? 'ok' : 'no'}">${o.tko === 'roditelj' ? (rod ? `Javio si da ${ime} ${o.v === 'da' ? 'dolazi' : 'ne dolazi'}.` : `Roditelj je javio da ${o.v === 'da' ? 'dolaziš' : 'ne dolaziš'}.`) : (rod ? `${ime} je javila da ${o.v === 'da' ? 'dolazi' : 'ne dolazi'}.` : `Javila si da ${o.v === 'da' ? 'dolaziš' : 'ne dolaziš'}.`)}${o.v === 'ne' && o.razlog ? ' Razlog: ' + o.razlog + '.' : ''}</div>` : `<div class="rsvp-msg warn">${rod ? `${ime} se još nije javila. Potvrdi dolazak što prije.` : 'Potvrdi svoj dolazak što prije.'}</div>`;
+  return `<div style="margin-top:14px"><div class="meta" style="margin-bottom:6px"><b>${rod ? 'Dolazi li ' + ime + '?' : 'Dolaziš li?'}</b></div><div class="rsvp"><button class="${o && o.v === 'da' ? 'on yes' : ''}" data-skoodg="${x.id}|da">${ic('check', 18)} ${rod ? 'Dolazi' : 'Dolazim'}</button><button class="${o && o.v === 'ne' ? 'on no' : ''}" data-skoodg="${x.id}|ne">${ic('x', 18)} ${rod ? 'Ne dolazi' : 'Ne dolazim'}</button></div>${poruka}</div>`;
+}
+function skolaNeSheet(id) { const rod = uloga() === 'roditelj'; state.skolaRz = id;
+  modal(`<h2>${rod ? 'Zašto Ana ne dolazi?' : 'Zašto ne dolaziš?'}</h2><div class="meta" style="margin-top:-4px">Klub vidi razlog.</div>
+    <div class="sizes">${UTK_RAZLOZI.map((r) => `<button type="button" class="size" data-utkrz="${r}">${r}</button>`).join('')}</div>
+    <div class="field"><label>Razlog</label><input class="input" id="utkRazlogTxt" maxlength="80" placeholder="Upiši razlog" autocomplete="off"></div>
+    <button class="btn red block" data-skorzok>Javi nedolazak</button><button class="btn ghost block" data-close>Odustani</button>`); }
+function skolaOdgovori(id, val, razlog) { const x = DOGADAJI.concat(senDoma()).find((q) => String(q.id) === String(id)); if (!x) return; const rod = uloga() === 'roditelj', d = val === 'da';
+  (state.skolaOdg = state.skolaOdg || {})[id] = { v: val, tko: rod ? 'roditelj' : 'igracica', razlog: d ? '' : razlog };
+  const rz = !d && razlog ? ` Razlog: ${razlog}.` : '';
+  if (rod) notify('igracica', d ? 'Roditelj je javio dolazak' : 'Roditelj je javio nedolazak', `Roditelj je javio da ${d ? 'dolaziš' : 'ne dolaziš'}: ${x.naziv} (${fanDan(x.d)}).${rz}`);
+  else notify('roditelj', d ? 'Ana dolazi' : 'Ana ne dolazi', `Ana je javila da ${d ? 'dolazi' : 'ne dolazi'}: ${x.naziv} (${fanDan(x.d)}).${rz}`);
+  render(); toastIn(d ? 'Javljeno: dolazak' : 'Javljeno: nedolazak'); }
 function skolaDogSheet(id) { const x = DOGADAJI.concat(senDoma()).find((q) => String(q.id) === String(id)); if (!x) return; (state.skolaVid = state.skolaVid || {})[id] = true; render();
   const red = (l, v) => v ? `<div class="row" style="gap:10px;align-items:flex-start;margin-top:8px"><b style="min-width:92px">${l}</b><span class="grow">${v}</span></div>` : '';
   modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">${x.naziv}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
-    ${red('Kada', x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d))}${red(x.v === 'tp' ? 'Polazak' : 'Vrijeme', x.vr ? x.vr + (x.do ? '–' + x.do : '') : '')}${red('Mjesto', x.mjesto)}${red('Povratak', x.povratak)}${red('Smještaj', x.smjestaj)}${red('Napomena', x.opis)}
+    ${red('Kada', x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d))}${red(x.v === 'tp' ? 'Polazak' : 'Vrijeme', x.vr ? x.vr + (x.do ? '–' + x.do : '') : '')}${red('Mjesto', x.mjesto)}${red('Povratak', x.povratak)}${red('Smještaj', x.smjestaj)}${red('Napomena', x.opis)}${skolaOdgBlok(x)}
     <button class="btn block" data-fxmodal style="margin-top:16px">U redu</button>`); }
 const rodSljedece = () => { if (state.igrSkola) return skolaDogKartica('roditelj'); const danas = dKey(2026, 10, 24), rows = [];
   for (let i = 0; i <= 10; i++) { const d = new Date(2026, 10, 24 + i), key = dKey(d.getFullYear(), d.getMonth(), d.getDate());
@@ -2285,7 +2306,8 @@ function dgTijelo() {
     <div class="field"><label>Dvorana</label>${sel('mjesto', DVORANE_KLUB, e.mjesto)}</div>`;
   if (v === 'ut') polja = `<div class="field"><label>Naziv (npr. prijateljska utakmica, turnir)</label><input class="input" data-dg="naziv" placeholder="Prijateljska utakmica" value="${e.naziv}"></div>
     <div class="two"><div class="field"><label>Protivnik</label>${sel('prot', PROTIVNICI.map((p) => p.naziv), e.prot)}</div><div class="field"><label>Igra se</label>${sel('gost', [['0', 'Doma'], ['1', 'Gostujemo']], e.gost ? '1' : '0')}</div></div>
-    <div class="two"><div class="field"><label>Momčad</label>${sel('grupa', MOMCADI.map((m) => m.naziv), e.grupa)}</div><div class="field"><label>Dvorana / mjesto</label><input class="input" data-dg="mjesto" value="${e.mjesto}"></div></div>`;
+    <div class="two"><div class="field"><label>Momčad</label>${sel('grupa', MOMCADI.map((m) => m.naziv), e.grupa)}</div><div class="field"><label>Dvorana / mjesto</label><input class="input" data-dg="mjesto" value="${e.mjesto}"></div></div>
+    <div class="field"><label>Škola košarke</label><div class="dg-pub"><label class="chip-cb"><input type="checkbox" data-dgpub="skola" ${e.pub.includes('skola') ? 'checked' : ''}><span>Utakmica škole košarke</span></label></div></div>`;
   if (v === 'dg') polja = `<div class="field"><label>Naziv (npr. sastanak trenera, turnir, druženje)</label><input class="input" data-dg="naziv" value="${e.naziv}"></div>
     <div class="field"><label>Mjesto</label><input class="input" data-dg="mjesto" value="${e.mjesto}"></div>
     <div class="field"><label>Za koga</label><div class="dg-pub">${DG_PUBLIKA.map(([k, l]) => `<label class="chip-cb"><input type="checkbox" data-dgpub="${k}" ${e.pub.includes(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>`;
@@ -3264,6 +3286,8 @@ document.addEventListener('click', (e) => {
     <div class="field"><label>Ime / tvrtka</label><input class="input" placeholder="Naziv"></div><div class="field"><label>E-mail</label><input class="input" type="email" placeholder="za odgovor kluba"></div><div class="field"><label>Poruka (neobavezno)</label><textarea class="input" rows="3"></textarea></div>
     <button class="btn red block" data-fansponok>Pošalji upit</button>`); return; }
   if (e.target.closest('[data-fansponok]')) { closeModal(); toastIn('Upit je poslan. Klub će ti se javiti.'); return; }
+  const sod = e.target.closest('[data-skoodg]'); if (sod) { const [id, v] = sod.dataset.skoodg.split('|'); closeModal(); if (v === 'ne') skolaNeSheet(id); else skolaOdgovori(id, 'da'); return; }
+  if (e.target.closest('[data-skorzok]')) { const n = $('#utkRazlogTxt'), t = n ? n.value.trim() : ''; if (t.length < 3) { toast('Upiši razlog nedolaska'); return; } const id = state.skolaRz; closeModal(); skolaOdgovori(id, 'ne', t); return; }
   const sdg = e.target.closest('[data-skoladog]'); if (sdg) { skolaDogSheet(sdg.dataset.skoladog); return; }
   const rsl = e.target.closest('[data-rodsljedece]'); if (rsl) { state.rodPrik = 'kalendar'; state.rodKDan = rsl.dataset.rodsljedece; const [yy, mm] = rsl.dataset.rodsljedece.split('-').map(Number); state.rodKMj = { y: yy, m: mm - 1 }; location.hash = 'roditelj-raspored'; return; }
   const rp = e.target.closest('[data-rodprik]'); if (rp) { state.rodPrik = rp.dataset.rodprik; render(); return; }
