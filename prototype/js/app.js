@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.276'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.277'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1421,6 +1421,14 @@ function zadatakPovijestSheet() {
     <div class="zh-list">${ZADACI_POVIJEST.map((x) => `<div class="zh-row"><div class="grow"><b>${x.naslov}</b><div class="meta">${x.tjedan}</div></div><div class="zh-r">${rezChip(x.st)}${x.st === 'uspješno' ? `<small>+${fmt(x.nagrada)} ${FLC}</small>` : ''}</div></div>`).join('')}</div>
     <button class="btn block" data-fxclose>Zatvori</button>`);
 }
+/* Statusna traka tjednog izazova na Početnoj igračice (21.12., v.277): samo kad je izazov otkriven (priključena) */
+function izazovTraka() {
+  const z = IZAZOV; if (!state.izPrikl || state.zadFaza !== 'aktivan') return '';
+  const rad = jeRad(z), st = state.video ? state.video.st : 'nista', foto = z.vrsta === 'foto';
+  const pct = rad ? (st === 'odobreno' ? 100 : st === 'čeka' ? 66 : st === 'odbijeno' ? 0 : 33) : Math.min(100, Math.round(z.odradeno / z.cilj * 100));
+  const tekst = rad ? (st === 'odobreno' ? `Ispunjeno · +${fmt(z.nagrada)} ${FLC}` : st === 'čeka' ? 'Čeka odobrenje trenera' : st === 'odbijeno' ? 'Zaključano' : foto ? 'Pošalji fotografiju' : 'Pošalji video') : z.odradeno >= z.cilj ? `Ispunjeno · +${fmt(z.nagrada)} ${FLC}` : `${z.odradeno} od ${z.cilj} treninga`;
+  return `<div class="card iz-traka ${pct >= 100 ? 'gotovo' : st === 'odbijeno' ? 'no' : ''}" data-go="igracica-falcoini" role="button" tabindex="0"><div class="row spread"><b>Tjedni izazov · ${z.naslov}</b><span>${tekst}</span></div><div class="iz-bar"><i style="width:${pct}%"></i></div><small>Rok: ${z.do}</small></div>`;
+}
 function izazovKartica() {
   const z = IZAZOV; const faza = state.zadFaza; const sat = `<button type="button" class="zhist-btn" data-zhist aria-label="Povijest izazova">${ic('clock', 18)}</button>`;
   const nagr = `<div class="row" style="gap:8px;margin-right:34px">${fc(z.nagrada, 16)}${sat}</div>`; const zq = '<button type="button" class="fc-help zq" data-zhelp aria-label="Što je tjedni izazov?">?</button>';
@@ -1737,7 +1745,7 @@ const SCREENS = {
   'igracica-pocetna': () => ({
     header: mHeader('Bok, Ana', `<span class="hdr-att">Dolaznost u sezoni <b>91%</b></span><div class="hdr-prog"><i style="width:91%"></i></div>`),
     tabs: tabbar('igracica', IGRACICA_TABS, 'pocetna'),
-    body: tjedanKartica() + treningKartica() + utakmicaKartica() + ``,
+    body: tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + ``,
   }),
   'igracica-falcoini': () => ({
     header: mHeader(SEKCIJA_FALCOIN, 'Skupljaj Falcoine i mijenjaj ih u Ormaru'),

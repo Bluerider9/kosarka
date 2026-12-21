@@ -1764,3 +1764,13 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .tr-red b { min-width: 110px; } .tr-red small { margin-left: auto; }
 .utk-rz{display:block;font-size:12px;font-weight:500;color:#6b7280;margin-top:2px}
 .mt-o small.mt-k .mt-nz { color: var(--red, #C04848); font-weight: 800; }
+
+/* statusna traka tjednog izazova (Početna igračice) */
+.iz-traka{background:var(--navy);color:#fff;cursor:pointer;padding:12px 14px}
+.iz-traka .row{gap:8px;align-items:flex-start;font-size:13px}
+.iz-traka .row span{color:var(--gold);font-weight:700;font-size:12px;white-space:nowrap}
+.iz-traka .iz-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);margin:10px 0 6px;overflow:hidden}
+.iz-traka .iz-bar i{display:block;height:100%;border-radius:99px;background:var(--gold);transition:width .5s}
+.iz-traka.gotovo .iz-bar i{background:#4cc38a}
+.iz-traka.no .iz-bar i{background:var(--red)}
+.iz-traka small{color:rgba(255,255,255,.65);font-size:11px}

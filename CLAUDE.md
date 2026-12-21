@@ -193,6 +193,7 @@ Veliki klupski sustav koji zamjenjuje Falcons Tracker (portal.zkkfalcons.hr) i R
 
 ## Početna igračice
 
+- **Statusna traka tjednog izazova (21.12., v.277, `izazovTraka()`):** na Početnoj igračice, odmah ispod reda "Treninzi ovaj tjedan", **samo kad je izazov objavljen i igračica priključena** (aktivna faza): navy kartica s naslovom izazova, tekstom statusa ("2 od 3 treninga" / "Pošalji video" / "Čeka odobrenje trenera" / "Ispunjeno · +3,00 FLC" / "Zaključano"), zlatnom trakom napretka i rokom; dodir vodi na MyFalko. Dok se ne priključi ili je faza nedjelja 12:01, trake nema (izazov je tajna).
 - **Dolaznost** (postotak + traka) stoji u zaglavlju ispod "Bok, Ana"; Falcoini nisu na početnoj (samo tab Falcoini). Cijela početna stane na jedan zaslon bez skrolanja.
 - **Prvi red: "Treninzi ovaj tjedan"** — jedan tanki red s kružićem po treningu grupe: zeleni (bila i odradila), **žuti (kasnila)**, crveni (nije bila), sivi (još nije bio); strelica na kraju otvara detalje (dan, vrijeme, dvorana, status).
 - **Kašnjenje:** trener u Dolascima žutim gumbom (!) otvori prozor i upiše točan broj minuta; igračici se prikazuje "Kasnila 7 minuta". Kašnjenje se **računa kao dolazak** (Falcoini, dolaznost); samo se bilježi i prikazuje žutim kružićem.
