@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.278'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.279'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1037,7 +1037,7 @@ const lijValjan = (t) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t); if (
 const lijNaziv = (p, dat) => `${p.ime}_${dat || 'dd.mm.gggg'}.jpg`;
 const lijZa = (p) => LIJ_PREGLEDI.filter((x) => x.igr === p.id).sort((a, b) => dKey2(b.dat).localeCompare(dKey2(a.dat)));
 const dKey2 = (t) => t.slice(6) + t.slice(3, 5) + t.slice(0, 2);
-const lijRedovi = (p, admin) => { const l = lijZa(p); return l.length ? l.map((x) => `<div class="lij-row"><div class="grow"><b>${x.dat}.</b><div class="meta">${x.naziv} · učitao/la ${x.ucitao}, ${x.ucitano}.${x.st === 'odb' && x.razlog ? ' Razlog odbijanja: ' + x.razlog : ''}</div></div>${lijStChip(x)}${admin && x.st === 'ceka' ? `<button class="btn sm" data-lijrev="${LIJ_PREGLEDI.indexOf(x)}">Pregledaj</button>` : ''}<button class="btn ghost sm" data-lijdl="${LIJ_PREGLEDI.indexOf(x)}" aria-label="Preuzmi">${ic('download', 16)}</button></div>`).join('') : '<div class="meta">Još nije učitan nijedan pregled.</div>'; };
+const lijRedovi = (p, admin) => { const l = lijZa(p); return l.length ? l.map((x) => `<div class="lij-row"><div class="grow"><b>${x.dat}. · ${x.ucitao}</b><div class="meta">Učitano: ${x.ucitano}.${x.st === 'odb' && x.razlog ? ' Razlog odbijanja: ' + x.razlog : ''}</div></div>${lijStChip(x)}${admin && x.st === 'ceka' ? `<button class="btn sm" data-lijrev="${LIJ_PREGLEDI.indexOf(x)}">Pregledaj</button>` : ''}<button class="btn ghost sm" data-lijdl="${LIJ_PREGLEDI.indexOf(x)}" aria-label="Preuzmi">${ic('download', 16)}</button></div>`).join('') : '<div class="meta">Još nije učitan nijedan pregled.</div>'; };
 const dPlus = (d, n) => { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; };
 const dParse = (t) => new Date(+t.slice(6), +t.slice(3, 5) - 1, +t.slice(0, 2));
 const lijDoGodina = (dat) => { const dd = +dat.slice(0, 2), mm = +dat.slice(3, 5), g = +dat.slice(6) + 1; const x = new Date(g, mm - 1, dd); return dTxt(x.getMonth() !== mm - 1 ? new Date(g, mm - 1, dd - 1) : x); }; // pregled vrijedi točno godinu dana
@@ -1047,7 +1047,7 @@ let lijSeed = false; const lijSeedF = () => { if (lijSeed) return; lijSeed = tru
 // automatski podsjetnik (u pravoj aplikaciji dnevni posao): kad liječnički ističe za <= 30 dana, roditelji i igračica dobivaju obavijest (jednom po roku)
 const lijPodsjetnici = () => { const dan = new Date(); dan.setHours(0, 0, 0, 0); const p = PLAYERS[0]; if (!p.lijecnicki || p.lijPods === p.lijecnicki) return; const d = Math.round((dParse(p.lijecnicki) - dan) / 864e5); if (d < 0 || d > LIJ_DANI) return; p.lijPods = p.lijecnicki;
   notify('roditelj', `Liječnički pregled ističe za ${d} d`, `Liječnički pregled za ${p.ime} vrijedi do ${p.lijecnicki}. Učitaj novi pregled u Dokumentima.`); notify('igracica', `Liječnički pregled ističe za ${d} d`, `Tvoj liječnički pregled vrijedi do ${p.lijecnicki}. Javi roditeljima da učitaju novi.`); };
-const lijRok = (p, l) => { if (!p.lijecnicki) return '<div class="meta">Nema važećeg liječničkog pregleda.</div>'; const d = Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5); return d < 0 ? `<div class="meta" style="color:var(--red)">Istekao ${p.lijecnicki}</div>` : `<div class="meta">Vrijedi do ${p.lijecnicki}</div>`; };
+const lijRok = (p, l) => { const box = (bg, c, t) => `<div style="background:${bg};color:${c};border-radius:10px;padding:10px 12px;font-weight:800;font-size:var(--fs-md)">${t}</div>`; if (!p.lijecnicki) return box('#fdecea', 'var(--red)', 'Nema važećeg liječničkog pregleda'); const d = Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5); return d < 0 ? box('#fdecea', 'var(--red)', `Istekao ${p.lijecnicki}.`) : d <= LIJ_DANI ? box('#fff4d6', '#8a5a00', `Vrijedi do ${p.lijecnicki}. · ističe za ${d} d`) : box('#e6f4ea', '#1e6b34', `Vrijedi do ${p.lijecnicki}.`); };
 const lijGumb = (p, l) => { const d = p.lijecnicki ? Math.round((dParse(p.lijecnicki) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5) : -1; if (l.some((x) => x.st === 'ceka')) return ''; if (d >= 0 && d > LIJ_DANI) return ''; return `<button class="btn red block" data-lijnovi="${p.id}">${ic('upload', 18)} Učitaj ${d >= 0 ? 'novi ' : ''}liječnički pregled</button>`; }; // gumb: bez važećeg pregleda ili kad ističe za ${LIJ_DANI} d ili manje (kad stiže podsjetnik)
 const lijStChip = (x) => x.st === 'ceka' ? chip('Čeka potvrdu kluba', 'warn') : x.st === 'odb' ? chip('Odbijen', 'danger') : chip('Potvrđen', 'ok');
 const lijCeka = () => LIJ_PREGLEDI.map((x, i) => ({ x, i })).filter((o) => o.x.st === 'ceka');
