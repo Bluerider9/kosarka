@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.307'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.308'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -637,9 +637,10 @@ const IGR_OBLJETNICE = { rodjendan: { v: 'Rođendan!', t: 'Sretan ti dan, Ana' }
 const IGR_OBL_NAZ = { auto: 'automatski (dolaznost)', rodjendan: 'rođendan', obljetnica: 'godišnjica članstva' };
 /* ---------- Seniorka (18+, vlastiti račun bez roditelja) — prototipni prikaz (21.12., v.307) ---------- */
 const SEN_ID = 12;
-const igrSen = () => !!state.igrSen;
+const igrSen = () => uloga() === 'seniorka';
 const senPlayer = () => PLAYERS.find((x) => x.id === SEN_ID);
-const senSwitch = () => `<button class="btn ghost sm proto-only" data-igrsen style="margin-top:10px">Prototip: prikaz kao ${igrSen() ? 'Ana (mlađa igračica)' : 'Tena (Seniorka 18+, bez roditelja)'}</button>`;
+const senSwitch = () => '';
+const SENIORKA_TABS = [['pocetna', 'Početna', 'home'], ['profil', 'Profil', 'file']];
 function senClanarinaKartica() {
   const p = senPlayer(), iz = grIznos('SEN');
   return `<div class="card stack tight"><div class="row spread"><h3>Članarina</h3>${iz > 0 ? chip('Čeka uplatu', 'warn') : chip('Besplatno', 'ok')}</div>
@@ -1846,9 +1847,9 @@ const SCREENS = {
 
   /* ---------- IGRAČICA ---------- */
   'igracica-pocetna': () => ({
-    header: igrSen() ? mHeader('Bok, Tena', 'Seniorke · SEN') : mHeader('Bok, Ana', igrZaglavljeInfo()),
+    header: mHeader('Bok, Ana', igrZaglavljeInfo()),
     tabs: tabbar('igracica', IGRACICA_TABS, 'pocetna'),
-    body: igrSen() ? senPocetna() : tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>` + senSwitch(),
+    body: tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>` + senSwitch(),
   }),
   'igracica-falcoini': () => ({
     header: mHeader(SEKCIJA_FALCOIN, 'Skupljaj Falcoine i mijenjaj ih u Ormaru'),
@@ -1863,10 +1864,20 @@ const SCREENS = {
     tabs: tabbar('igracica', IGRACICA_TABS, 'falcoini'),
     body: `<button class="btn ghost block sm" data-go="igracica-falcoini">‹ ${SEKCIJA_FALCOIN}</button><div class="card row spread"><span class="meta">Tvoje stanje</span>${fc(saldo(), 20)}</div>${NARUDZBE.map((n, i) => ({ n, i })).filter(({ n }) => n.st === 'čeka roditelja' && n.izvor !== 'roditelj').map((x) => narudzbaKartica(x, false)).join('')}${ormarVelStrip()}${ormarGrid()}`,
   }),
+  'seniorka-pocetna': () => ({
+    header: mHeader('Bok, Tena', 'Seniorke · SEN'),
+    tabs: tabbar('seniorka', SENIORKA_TABS, 'pocetna'),
+    body: senPocetna() + `<div class="card stack tight"><h3>Vlastiti račun, bez roditelja</h3><div class="meta">Seniorke imaju zaseban račun koji spaja ono što inače rade roditelj i igračica: dolasci, članarina, dokumenti, Ormar, obavijesti. Ostale ekrane radimo na kraju.</div></div>`,
+  }),
+  'seniorka-profil': () => ({
+    header: mHeader('Moj profil', 'Tena Perić'),
+    tabs: tabbar('seniorka', SENIORKA_TABS, 'profil'),
+    body: profilBody(senPlayer(), 'igracica') + senDokumenti(),
+  }),
   'igracica-profil': () => ({
-    header: mHeader('Moj profil', igrSen() ? 'Tena Perić' : 'Ana Horvat'),
+    header: mHeader('Moj profil', 'Ana Horvat'),
     tabs: tabbar('igracica', IGRACICA_TABS, 'profil'),
-    body: igrSen() ? profilBody(senPlayer(), 'igracica').replace(/<\/div><button class="btn/, '</div><button class="btn') + senDokumenti() + senSwitch() : profilBody(PLAYERS[0], 'igracica') + senSwitch(),
+    body: false ? profilBody(senPlayer(), 'igracica').replace(/<\/div><button class="btn/, '</div><button class="btn') + senDokumenti() + senSwitch() : profilBody(PLAYERS[0], 'igracica') + senSwitch(),
   }),
   'roditelj-ormar': () => ({
     header: mHeader('Ormar', 'Narudžbe za Anu'),
@@ -2603,7 +2614,7 @@ const ADMIN = {
 };
 
 /* ---------- usmjeravanje i prikaz ---------- */
-const ROLES = [['start', 'Početna'], ['prijava', 'Javna prijava'], ['trener', 'Trener'], ['roditelj', 'Roditelj'], ['igracica', 'Igračica'], ['fan', 'Prijatelj kluba'], ['admin', 'Admin (desktop)']];
+const ROLES = [['start', 'Početna'], ['prijava', 'Javna prijava'], ['trener', 'Trener'], ['roditelj', 'Roditelj'], ['igracica', 'Igračica'], ['seniorka', 'Seniorka'], ['fan', 'Prijatelj kluba'], ['admin', 'Admin (desktop)']];
 const SKRIVENO = ['start', 'prijava']; // gotovo (13.12.): Početna i Javna prijava skrivene iz prototipne trake; ekrani i kod ostaju (odjava, linkovi iz mailova)
 const GOTOVO = ['start', 'prijava']; // gotovi ekrani: zeleni tabovi u prototipnoj traci (privremeno)
 const DEFAULT_SCREEN = { start: 'login', trener: 'danas', roditelj: 'pocetna', igracica: 'pocetna', fan: 'pocetna', prijava: 'forma', admin: 'pregled' };
