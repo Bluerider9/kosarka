@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.291'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.292'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1605,7 +1605,7 @@ const SCREENS = {
     tabs: tabbar('roditelj', RODITELJ_TABS, 'pocetna'),
     body: [PLAYERS[0]].map((p) => `<div class="card stack pcard" style="margin-top:14px">
         <div class="row pc-top" style="gap:12px">${av(p, 'lg')}<div><div class="pc-name">${p.ime}</div><div class="meta">${p.grupe.join(', ')}</div></div></div>
-        ${p.id === IGR_ID ? `<div class="ph-info"><div class="ph-r"><span>Dolasci ovaj tjedan</span><div class="ph-dots">${tjedanStavke().map((x) => `<i class="${dotCls(x.i, x.t)}"></i>`).join('')}</div></div><div class="ph-r"><span>Članarina</span>${clKocke(p)}</div></div>` : `<div style="margin-top:8px">${clan(p.clanarina)}</div>`}
+        ${p.id === IGR_ID ? `<div class="ph-info"><div class="week-dots ph-wk" data-tjedan><div class="ph-r wk-head"><span>Dolasci ovaj tjedan</span><div class="wd-row">${tjedanStavke().map((x) => `<i class="${dotCls(x.i, x.t)}"></i>`).join('')}<span class="wd-chev">${ic('chev', 16)}</span></div></div><div class="wk-detail"><div class="list">${tjedanStavke().map((x) => `<div class="row"><i class="${dotCls(x.i, x.t)} big"></i><div class="grow"><h3 style="font-size:var(--fs-sm)">${DANI_PUNO[x.i]} ${23 + x.i}.11. · ${x.t.v}–${x.t.do}</h3><div class="meta">${dolazakTekst(x.i, x.t, true)}</div></div></div>`).join('')}</div></div></div><div class="ph-r"><span>Članarina</span>${clKocke(p)}</div></div>` : `<div style="margin-top:8px">${clan(p.clanarina)}</div>`}
         <h3 style="margin:0">Sljedeći trening</h3>
         <div class="row" style="background:var(--silver-100);border-radius:var(--r-md);padding:12px">
           <div class="time-block gold"><b>${p.god === 2012 ? '17:30' : '15:00'}</b><span>${p.god === 2012 ? 'Čet' : 'Sri'}</span></div>
