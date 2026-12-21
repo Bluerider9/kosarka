@@ -1797,3 +1797,8 @@ button.card.news.nov-adm:hover .nov-dup, .nov-dup:focus-visible { opacity: 1; tr
 .pcard .pc-ach{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7px 11px;border-radius:12px;background:linear-gradient(135deg,var(--gold-100),#fff);border:1.5px solid var(--gold);line-height:1.15;max-width:104px}
 .pcard .pc-ach b{font-size:var(--fs-sm);font-weight:900;color:var(--navy)}
 .pcard .pc-ach span{font-size:10px;font-weight:600;color:var(--navy);opacity:.75;margin-top:2px}
+
+/* postignuće u zaglavlju igračice (umjesto dolaznosti kad je obljetnica) */
+.hdr-ach{display:inline-flex;flex-direction:column;align-items:flex-start;margin-top:2px;padding:6px 12px;border-radius:12px;background:var(--gold);color:var(--navy);line-height:1.15}
+.hdr-ach b{font-size:var(--fs-sm);font-weight:900}
+.hdr-ach span{font-size:10px;font-weight:600;opacity:.8;margin-top:2px}

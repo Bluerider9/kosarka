@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.302'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.303'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -631,6 +631,15 @@ function igrPostignuce(p) {
   const tip = m !== 'auto' ? m : POSTIGNUCA.find((k) => ({ rodjendan: d.rodjendan, mjesec: d.izostanaka === 0, niz: d.niz >= 5, dolaznost: d.dolaznost >= 90, izazovi: d.izazova >= 3, staz: d.sezona >= 2 })[k]);
   if (!tip) return null;
   return { mjesec: { ik: 'check', v: 'Bez izostanaka', t: 'prošli mjesec' }, niz: { ik: 'check', v: `${d.niz} treninga`, t: 'zaredom' }, dolaznost: { ik: 'check', v: `${d.dolaznost}%`, t: 'dolaznost' }, izazovi: { ik: 'check', v: `${d.izazova} izazova`, t: 'ispunjeno' }, rodjendan: { ik: 'check', v: 'Rođendan!', t: 'Sretno, ' + p.ime.split(' ')[0] }, staz: { ik: 'check', v: `${d.sezona}. sezona`, t: 'u Falconsima' } }[tip];
+}
+/* Igračica: na mjestu "Dolaznost u sezoni" (zaglavlje Početne) stoji dolaznost, osim kad je obljetnica (rođendan, godišnjica članstva): tada pohvala. */
+const IGR_OBLJETNICE = { rodjendan: { v: 'Rođendan!', t: 'Sretan ti dan, Ana' }, obljetnica: { v: 'Godišnjica!', t: '3 godine u Falconsima' } };
+const IGR_OBL_NAZ = { auto: 'automatski (dolaznost)', rodjendan: 'rođendan', obljetnica: 'godišnjica članstva' };
+function igrZaglavljeInfo() {
+  const o = IGR_OBLJETNICE[state.postIgr || 'auto'];
+  if (o) return `<div class="hdr-ach"><b>${o.v}</b><span>${o.t}</span></div>`;
+  const d = POSTIGNUCE_DATA.dolaznost;
+  return `<span class="hdr-att">Dolaznost u sezoni <b>${d}%</b></span><div class="hdr-prog"><i style="width:${d}%"></i></div>`;
 }
 const postignuceBox = (p) => { const x = igrPostignuce(p); return x ? `<div class="pc-ach"><b>${x.v}</b><span>${x.t}</span></div>` : ''; };
 function rodTrNiz(p, danas = TODAY) {
@@ -1812,9 +1821,9 @@ const SCREENS = {
 
   /* ---------- IGRAČICA ---------- */
   'igracica-pocetna': () => ({
-    header: mHeader('Bok, Ana', `<span class="hdr-att">Dolaznost u sezoni <b>91%</b></span><div class="hdr-prog"><i style="width:91%"></i></div>`),
+    header: mHeader('Bok, Ana', igrZaglavljeInfo()),
     tabs: tabbar('igracica', IGRACICA_TABS, 'pocetna'),
-    body: tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + ``,
+    body: tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>`,
   }),
   'igracica-falcoini': () => ({
     header: mHeader(SEKCIJA_FALCOIN, 'Skupljaj Falcoine i mijenjaj ih u Ormaru'),
@@ -3456,6 +3465,7 @@ document.addEventListener('click', (e) => {
   const voz = e.target.closest('[data-utkvozim]'); if (voz) { state.utkVozim = voz.dataset.utkvozim === '1'; const v = utkVozaci(); notify('trener', state.utkVozim ? 'Roditelj može voziti' : 'Roditelj ne može voziti', `Marija Horvat ${state.utkVozim ? 'može voziti' : 'je odustala od vožnje'} na utakmicu ${UTAKMICA.datum}. Vozača: ${Math.min(v, UTAKMICA.auta)} od ${UTAKMICA.auta}.`); render(); toastIn(state.utkVozim ? 'Javljeno: voziš na utakmicu' : 'Vožnja otkazana'); return; }
   const poz = e.target.closest('[data-utkpozovi]'); if (poz) { const id = +poz.dataset.utkpozovi, pl = PLAYERS.find((x) => x.id === id); (state.utkDodatne = state.utkDodatne || []).push(id); render(); toastIn(`${pl.ime} je pozvana na utakmicu`); return; }
   if (e.target.closest('[data-utkpodsjeti]')) { toastIn(`Podsjetnik poslan: ${utkBrojevi().ceka} igračica / roditelja`); notify('igracica', 'Potvrdi dolazak na utakmicu', `Trener čeka tvoj odgovor za utakmicu ${UTAKMICA.datum}.`); notify('roditelj', 'Potvrdite dolazak na utakmicu', `Trener čeka odgovor za utakmicu ${UTAKMICA.datum}.`); return; }
+  if (e.target.closest('[data-postigr]')) { const red = ['auto', 'rodjendan', 'obljetnica']; state.postIgr = red[(red.indexOf(state.postIgr || 'auto') + 1) % red.length]; render(); return; }
   if (e.target.closest('[data-postig]')) { const red = ['auto', 'rodjendan', 'mjesec', 'niz', 'dolaznost', 'izazovi', 'staz', 'nista']; state.postignuce = red[(red.indexOf(state.postignuce || 'auto') + 1) % red.length]; render(); return; }
   const rr = e.target.closest('[data-rsvpr]');
   if (rr && !rr.disabled) { state.rsvp = rr.dataset.rsvpr; state.rsvpTko = 'roditelj'; const d = state.rsvp === 'da';
