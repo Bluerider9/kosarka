@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.281'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.282'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -848,7 +848,7 @@ function rasporedScreen(filterGrupe, tocke = false, tockeGrupe = [], ulogaDg = n
     return `<div class="sd ${i === TODAY ? 'today' : ''} ${i < TODAY ? 'past' : ''}"><div class="sd-day"><b>${DANI[i]}</b><span>${23 + i}.11.</span></div>
       <div class="sd-list">${lista.length || (ulogaDg && dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).length) ? (ulogaDg ? dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).map((x) => `<div class="sd-t"><b>${x.vr}${x.do ? '–' + x.do : ''}</b><span>${x.naziv}</span><small>${x.mjesto || ''}</small></div>`).join('') : '') + lista.map((t) => { const pok = (tocke || tockeGrupe.includes(t.g)) && (i < TODAY || dolazak(i, t) || izPokriva(i)), dc = pok ? dotCls(i, t) : ''; return `<div class="sd-t ${dc ? 'r-' + dc.slice(4) : ''}"><b>${t.v}–${t.do}</b><span>${grupaLabel(t.g)}</span><small>${t.d}</small>${dc ? `<i class="${dc}"></i>` : ''}</div>`; }).join('') : '<div class="sd-none">—</div>'}</div></div>`;
   }).join('');
-  if (ulogaDg === 'roditelj') { const pr = state.rodPrik || 'tjedan', tg = `<div class="row rk-tog" style="gap:6px;margin:0 0 10px">${[['tjedan', 'Tjedan'], ['kalendar', 'Kalendar']].map(([k, l]) => `<button type="button" class="chip-btn ${pr === k ? 'on' : ''}" data-rodprik="${k}">${l}</button>`).join('')}</div>`; if (pr === 'kalendar') return tg + rodKalendar(); return `${tg}${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${utkMomcadiKartica()}`; }
+  if (ulogaDg === 'roditelj') { const pr = state.rodPrik || 'tjedan', tg = `<div class="row rk-tog" style="gap:6px;margin:18px 0 12px;justify-content:center">${[['tjedan', 'Tjedan'], ['kalendar', 'Kalendar']].map(([k, l]) => `<button type="button" class="chip-btn ${pr === k ? 'on' : ''}" data-rodprik="${k}">${l}</button>`).join('')}</div>`; if (pr === 'kalendar') return tg + rodKalendar(); return `${tg}${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${utkMomcadiKartica()}`; }
   return `${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${tocke ? izostanakKartica() + utkMomcadiKartica() : tockeGrupe.length ? utkMomcadiKartica() : ''}`;
 }
 
