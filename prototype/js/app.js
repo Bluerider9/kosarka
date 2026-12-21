@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.344'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.345'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1708,7 +1708,7 @@ function dolSheet(key) { state.dolSheet = key; const [kad, vr] = key.split('|'),
     <div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap">${chip(b.da.length + ' dolazi', 'ok')}${chip(b.ne.length + ' ne dolazi', 'danger')}${chip(b.ceka.length + ' nije javilo', 'warn')}</div>
     ${b.ne.length ? `<div class="meta" style="margin-bottom:10px"><b>Ne dolaze:</b> ${b.ne.map((o) => ime(o) + (o.razlog ? ' (' + o.razlog + ')' : '')).join(', ')}</div>` : ''}
     ${kad === 'danas' ? SCREENS['trener-dolasci']().body : `<div class="list">${[...b.da.map((o) => [o, 'ok', 'dolazi']), ...b.ne.map((o) => [o, 'danger', 'ne dolazi']), ...b.ceka.map((p) => [{ p, razlog: '' }, 'warn', 'nije javila'])].map(([o, c, l]) => `<div class="row">${av(o.p, 'sm')}<div class="grow"><h3 class="att-name">${o.p.ime}</h3>${o.razlog ? `<div class="meta">${o.razlog}</div>` : ''}</div>${chip(l, c)}</div>`).join('')}</div>`}
-    <button class="btn ghost block" data-dolx>Zatvori</button>`); }
+    <button class="btn ghost block" data-dolx style="margin-top:14px">Zatvori</button>`); }
 const attSt = (p) => (att[p.id] ? (kasn[p.id] ? 'st-late' : 'st-ok') : p.id === IGR_ID && izPokriva(TODAY) ? 'st-exc' : najavljeno(p) ? 'st-ann' : 'st-abs');
 const attSeg = (p) => { const s = att[p.id] ? (kasn[p.id] ? 'kasni' : 'da') : 'ne';
   return `<div class="seg3" role="group" aria-label="Dolazak">${[['ne', '✕', 'Nije došla'], ['kasni', '!', 'Kasni'], ['da', '✓', 'Došla']].map(([k, g, l]) => `<button type="button" class="s3 s3-${k} ${s === k ? 'on' : ''}" data-st="${k}" data-id="${p.id}" aria-label="${l}">${g}</button>`).join('')}</div>`; };
@@ -1774,9 +1774,9 @@ const SCREENS = {
       tabs: tabbar('trener', TRENER_TABS, 'dolasci'),
       body: `<div class="card"><div class="row spread"><h3>Prisutno</h3><b id="attN" style="font-weight:900">${n} / ${lista.length}</b></div>
         <div class="progress" style="margin-top:10px"><i id="attBar" style="width:${(n / lista.length) * 100}%"></i></div></div>
-        <div class="card"><div class="att-legend"><span class="al-name">Igračica</span><span class="al-prof">Profil</span><span class="al-tog">Dolazak</span></div><div class="list">${lista.map((p) => `<div class="row attend ${att[p.id] ? 'on' : ''} ${attSt(p)}${attSwipe(p)}">
-          ${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3>${p.id === IGR_ID && state.rsvp === 'da' && !izPokriva(TODAY) && !kasn[p.id] ? `<span class="rsvp-chip ${state.rsvp}">${state.rsvp === 'da' ? (state.rsvpTko === 'roditelj' ? 'roditelj najavio dolazak' : 'najavila dolazak') : (state.rsvpTko === 'roditelj' ? 'roditelj najavio nedolazak' : 'najavila nedolazak')}</span>` : ''}${att[p.id] ? (kasn[p.id] ? `<span class="late-chip" style="background:${kasnBoja(kasn[p.id])}">kasni ${kasn[p.id]} min</span>` : '') : p.id === IGR_ID && izPokriva(TODAY) ? `<span class="abs-chip soft">Opravdani izostanak</span>` : najavljeno(p) ? `<span class="abs-chip ann">${state.rsvpTko === 'roditelj' ? 'Roditelj javio' : 'Najavljeno'}</span>` : '<span class="abs-chip hard">Nenajavljeno</span>'}</div><button class="pf-open" data-profil="${p.id}" aria-label="Profil">${ic('chev', 18)}</button>${attSeg(p)}</div>`).join('')}</div></div>
-        <button class="btn red block" data-attsave>Spremi dolaske</button>`,
+        <div class="card"><div class="att-legend"><span class="al-name">Igračica</span><span class="al-tog">Dolazak</span></div><div class="list">${lista.map((p) => `<div class="row attend ${att[p.id] ? 'on' : ''} ${attSt(p)}${attSwipe(p)}">
+          ${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3>${p.id === IGR_ID && state.rsvp === 'da' && !izPokriva(TODAY) && !kasn[p.id] ? `<span class="rsvp-chip ${state.rsvp}">${state.rsvp === 'da' ? (state.rsvpTko === 'roditelj' ? 'roditelj najavio dolazak' : 'najavila dolazak') : (state.rsvpTko === 'roditelj' ? 'roditelj najavio nedolazak' : 'najavila nedolazak')}</span>` : ''}${att[p.id] ? (kasn[p.id] ? `<span class="late-chip" style="background:${kasnBoja(kasn[p.id])}">kasni ${kasn[p.id]} min</span>` : '') : p.id === IGR_ID && izPokriva(TODAY) ? `<span class="abs-chip soft">Opravdani izostanak</span>` : najavljeno(p) ? `<span class="abs-chip ann">${state.rsvpTko === 'roditelj' ? 'Roditelj javio' : 'Najavljeno'}</span>` : '<span class="abs-chip hard">Nenajavljeno</span>'}</div>${attSeg(p)}</div>`).join('')}</div></div>
+        <button class="btn red block" data-attsave style="margin-top:18px">Spremi dolaske</button>`,
     };
   },
   'trener-raspored': () => ({
