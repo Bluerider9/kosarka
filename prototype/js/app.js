@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.287'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.288'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1606,9 +1606,10 @@ const SCREENS = {
     body: [PLAYERS[0]].map((p) => `<div class="card stack pcard" style="margin-top:14px">
         <div class="row pc-top" style="gap:12px">${av(p, 'lg')}<div><div class="pc-name">${p.ime}</div><div class="meta">${p.grupe.join(', ')}</div></div></div>
         ${p.id === IGR_ID ? `<div class="ph-info"><div class="ph-r"><span>Dolasci ovaj tjedan</span><div class="ph-dots">${tjedanStavke().map((x) => `<i class="${dotCls(x.i, x.t)}"></i>`).join('')}</div></div><div class="ph-r"><span>Članarina</span>${clKocke(p)}</div></div>` : `<div style="margin-top:8px">${clan(p.clanarina)}</div>`}
+        <h3 style="margin:0">Sljedeći trening</h3>
         <div class="row" style="background:var(--silver-100);border-radius:var(--r-md);padding:12px">
           <div class="time-block gold"><b>${p.god === 2012 ? '17:30' : '15:00'}</b><span>${p.god === 2012 ? 'Čet' : 'Sri'}</span></div>
-          <div class="grow"><div class="meta">Sljedeći trening</div><h3>${p.grupe[0] || '—'}</h3></div></div>
+          <div class="grow"><h3>${grupaLabel(p.grupe[0] || '—')}</h3><div class="meta" style="text-align:left">${(Object.values(TRENINZI).flat().find((t) => t.g === p.grupe[0]) || {}).d || ''}</div></div></div>
         ${p.id === IGR_ID ? roditeljTrening(p) : ''}
         <button class="btn ghost block" data-profil="${p.id}">Profil ${ic('chev', 16)}</button></div>`).join('') +
       `       ${rodSljedece()}
