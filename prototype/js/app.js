@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.385'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.386'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2136,11 +2136,11 @@ SCREENS['fan-kalendar'] = () => {
         <div class="fk-leg"><span><i class="p"></i>Predstoji</span><span><i class="w"></i>Pobjeda</span><span><i class="l"></i>Poraz</span><span><i class="d"></i>Događaj</span></div></div>
       <div class="section-title">${sd}. ${MJ_GEN[sm - 1]}</div>${fanDog(sel).map((x) => `<div class="card fan-utk"><div class="row spread"><div class="meta">${x.vr}${x.do ? '–' + x.do : ''}${x.mjesto ? ' · ' + x.mjesto : ''}</div>${chip(x.v === 'ut' ? 'Utakmica' : 'Događaj', x.v === 'ut' ? 'navy' : '')}</div><div class="utk-vs"><span><b>${x.naziv}</b></span></div>${x.opis ? `<div class="meta">${x.opis}</div>` : ''}</div>`).join('')}${du.map(fanUtkKartica).join('') || (fanDog(sel).length ? '' : '<div class="meta">Nema utakmica ni događaja ovaj dan.</div>')}` }; };
 /* Kalendar trenera (14.12.): mjesečni kalendar — treninzi njegovih grupa, utakmice, događaji za trenere i zadaci; trener dodaje i uređuje svoje događaje */
-const TR_GRUPE = ['U12', 'U14'], TR_IME = 'Ivan Petrović';
+const TR_GRUPE = ['U12', 'U14'], TR_IME = 'Ivan Petrović', TR_LIGE = ['Pretkadetska liga', 'U13 liga', 'U12 liga', 'U11 liga']; // lige momčadi koje vodi trener
 function trStavke(y, m, d) {
   const wd = (new Date(y, m, d).getDay() + 6) % 7, key = dKey(y, m, d), st = [];
   (TRENINZI[wd] || []).filter((t) => TR_GRUPE.includes(t.g)).forEach((t) => st.push({ t: 'tr', g: t.g, vr: t.v, label: grupaLabel(t.g), det: `${t.v}–${t.do} · ${t.d}` }));
-  admUtakmice().filter((u) => u.d === key).forEach((u) => st.push({ t: 'ut', vr: u.vr, label: 'Utakmica', det: `${u.vr} · ${u.opis}` }));
+  admUtakmice().filter((u) => u.d === key).forEach((u) => st.push({ t: 'ut', vr: u.vr, label: 'Utakmica', det: `${u.vr} · ${u.opis}`, moja: TR_LIGE.includes(u.lg.naziv), glavna: u.glavna }));
   DOGADAJI.filter((x) => dgNa(x, key) && ((x.autor && x.autor.ime === TR_IME) || x.v !== 'dg' || (x.pub || []).includes('treneri'))).forEach((x) => st.push({ t: 'dg', vr: x.vr, label: x.naziv, det: `${x.vr}${x.do ? '–' + x.do : ''}${x.mjesto ? ' · ' + x.mjesto : ''}`, dg: x }));
   POSLOVI.filter((p) => p.za !== 'admin' && (p.rep ? p.dan === wd : p.d === key)).forEach((p) => st.push({ t: 'zd', vr: '', label: p.naziv, det: 'Zadatak' }));
   return st.sort((a, b) => (a.vr || '99').localeCompare(b.vr || '99'));
@@ -2152,7 +2152,7 @@ SCREENS['trener-kalendar'] = () => {
   const grid = cells.map((d) => { if (!d) return '<i class="fk-c empty"></i>'; const key = dKey(y, m, d), t = [...new Set(trStavke(y, m, d).map((x) => x.t))];
     return `<button type="button" class="fk-c ${key === danas ? 'today' : ''} ${key === sel ? 'sel' : ''} ${t.length ? 'has' : ''}" data-trdan="${key}"><span>${d}</span><span class="fk-t">${t.map((x) => `<i class="t-${x}"></i>`).join('')}</span></button>`; }).join('');
   const [sy, sm, sd] = sel.split('-').map(Number), du = trStavke(sy, sm - 1, sd);
-  const red = (x) => `<div class="cal-row ${x.t}"${x.t === 'tr' ? ` data-trdol="${sel}|${x.vr}|${x.g}" role="button" tabindex="0" style="cursor:pointer"` : ''}><b>${x.vr || (x.t === 'zd' ? '' : '')}</b><span>${x.t === 'tr' ? `${x.label} · ${x.det.split(' · ')[1]}${trDolBar(`${sel}|${x.vr}|${x.g}`)}` : x.t === 'dg' ? x.label + (x.dg.opis ? ` <small>· ${x.dg.opis}</small>` : '') : x.t === 'ut' ? x.det.split(' · ').slice(1).join(' · ') : x.label}</span>${x.t === 'dg' ? chip(({ tr: 'Trening', ut: 'Utakmica', dg: 'Događaj', tp: x.dg.tip === 'putovanje' ? 'Putovanje' : 'Turnir' })[x.dg.v], x.dg.v === 'dg' ? '' : 'navy') + '' + (x.dg.odg === TR_IME ? chip('Ti si odgovoran', 'ok') : '') : x.t === 'zd' ? chip('Zadatak', 'warn') : ''}${x.t === 'dg' && x.dg.odg === TR_IME ? dgOdgLinija(x.dg) : ''}</div>`;
+  const red = (x) => `<div class="cal-row ${x.t}${x.t === 'ut' && !x.moja ? ' tuda' : ''}"${x.t === 'ut' && x.moja && x.glavna ? ' data-trutk role="button" tabindex="0" style="cursor:pointer"' : ''}${x.t === 'tr' ? ` data-trdol="${sel}|${x.vr}|${x.g}" role="button" tabindex="0" style="cursor:pointer"` : ''}><b>${x.vr || (x.t === 'zd' ? '' : '')}</b><span>${x.t === 'tr' ? `${x.label} · ${x.det.split(' · ')[1]}${trDolBar(`${sel}|${x.vr}|${x.g}`)}` : x.t === 'dg' ? x.label + (x.dg.opis ? ` <small>· ${x.dg.opis}</small>` : '') : x.t === 'ut' ? x.det.split(' · ').slice(1).join(' · ') : x.label}</span>${x.t === 'ut' && x.moja ? chip('Tvoja utakmica', 'ok') : ''}${x.t === 'dg' ? chip(({ tr: 'Trening', ut: 'Utakmica', dg: 'Događaj', tp: x.dg.tip === 'putovanje' ? 'Putovanje' : 'Turnir' })[x.dg.v], x.dg.v === 'dg' ? '' : 'navy') + '' + (x.dg.odg === TR_IME ? chip('Ti si odgovoran', 'ok') : '') : x.t === 'zd' ? chip('Zadatak', 'warn') : ''}${x.t === 'dg' && x.dg.odg === TR_IME ? dgOdgLinija(x.dg) : ''}</div>`;
   const trP = state.trPrik || 'mjesec', trTog = `<div class="row rk-tog" style="gap:6px;margin:4px 0 12px;justify-content:center">${[['tjedan', 'Tjedan'], ['mjesec', 'Mjesec']].map(([k, l]) => `<button type="button" class="chip-btn ${trP === k ? 'on' : ''}" data-trprik="${k}">${l}</button>`).join('')}</div>`;
   if (trP === 'tjedan') return { header: mHeader('Kalendar', 'Tjedan 23. – 29. 11.'), tabs: tabbar('trener', TRENER_TABS, 'kalendar'), body: trTog + rasporedScreen(['U12', 'U14']) };
   return { header: mHeader('Kalendar', 'Treninzi, utakmice i događaji'), tabs: tabbar('trener', TRENER_TABS, 'kalendar'),
@@ -2887,7 +2887,7 @@ function _render() {
     ? `<div class="device">${updTraka()}${s.body}<div class="toast" id="toastIn"></div></div>`
     : `<div class="device">${updTraka()}${s.header}<div class="app-body">${s.body}</div>${s.tabs}<div class="toast" id="toastIn"></div></div>`;
   if (state.utkSheet && /^(igracica|roditelj)-/.test(hash)) utkSheet(state.utkSheet); else state.utkSheet = null;
-  if (state.utkTrSheet !== undefined && state.utkTrSheet !== null && hash === 'trener-danas') utkTrSheet(state.utkTrSheet); else state.utkTrSheet = null;
+  if (state.utkTrSheet !== undefined && state.utkTrSheet !== null && (hash === 'trener-danas' || hash === 'trener-kalendar')) utkTrSheet(state.utkTrSheet); else state.utkTrSheet = null;
   if (state.dolSheet && state.dolSheet !== 'kasn' && hash === 'trener-danas') { const om = document.querySelector('.modal'), os = om && om.querySelector('.sheet'), t1 = om ? om.scrollTop : 0, t2 = os ? os.scrollTop : 0; dolSheet(state.dolSheet); const nm = document.querySelector('.modal'), ns = nm && nm.querySelector('.sheet'); if (nm) nm.scrollTop = t1; if (ns) ns.scrollTop = t2; } else if (state.dolSheet !== 'kasn') state.dolSheet = null;
 }
 
@@ -3427,6 +3427,7 @@ document.addEventListener('click', (e) => {
   const rkf = e.target.closest('[data-rodkf]'); if (rkf) { const f = state.rodKF || (state.rodKF = {}); f[rkf.dataset.rodkf] = !f[rkf.dataset.rodkf]; render(); return; }
   const fm = e.target.closest('[data-fanmj]'); if (fm) { let { y, m } = state.fanMj || { y: 2026, m: 10 }; m += +fm.dataset.fanmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.fanMj = { y, m }; render(); return; }
   const tm = e.target.closest('[data-trmj]'); if (tm) { let { y, m } = state.trMj || { y: 2026, m: 10 }; m += +tm.dataset.trmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.trMj = { y, m }; render(); return; }
+  if (e.target.closest('[data-trutk]')) { utkTrSheet(0); return; }
   const tdl = e.target.closest('[data-trdol]'); if (tdl) { trDolKal(tdl.dataset.trdol); return; }
   const td = e.target.closest('[data-trdan]'); if (td) { state.trDan = td.dataset.trdan; render(); return; }
   const eo = e.target.closest('[data-ekipaop]'); if (eo) { const m = state.ekipaOpen = state.ekipaOpen || {}; m[eo.dataset.ekipaop] = !m[eo.dataset.ekipaop]; render(); return; }

@@ -1849,3 +1849,4 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .dol-bar-w { margin-top:6px; }
 .dol-bar { display:flex; height:10px; border-radius:6px; overflow:hidden; background:#e8ecf3; margin-bottom:4px; }
 .dol-bar i { display:block; height:100%; }
+.cal-row.tuda { opacity:.55; }
