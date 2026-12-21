@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.349'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.350'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1777,7 +1777,7 @@ const SCREENS = {
         <div class="progress" style="margin-top:10px"><i id="attBar" style="width:${(n / lista.length) * 100}%"></i></div></div>
         <div class="card"><div class="att-legend"><span class="al-name">Igračica</span><span class="al-tog">Dolazak</span></div><div class="list">${lista.map((p) => `<div class="row attend ${att[p.id] ? 'on' : ''} ${attSt(p)}${attSwipe(p)}">
           ${av(p, 'sm')}<div class="grow"><h3 class="att-name">${p.ime}</h3>${p.id === IGR_ID && state.rsvp === 'da' && !izPokriva(TODAY) && !kasn[p.id] ? `<span class="rsvp-chip ${state.rsvp}">${state.rsvp === 'da' ? (state.rsvpTko === 'roditelj' ? 'roditelj najavio dolazak' : 'najavila dolazak') : (state.rsvpTko === 'roditelj' ? 'roditelj najavio nedolazak' : 'najavila nedolazak')}</span>` : ''}${att[p.id] ? (kasn[p.id] ? `<span class="late-chip" style="background:${kasnBoja(kasn[p.id])}">kasni ${kasn[p.id]} min</span>` : '') : p.id === IGR_ID && izPokriva(TODAY) ? `<span class="abs-chip soft">Opravdani izostanak</span>` : najavljeno(p) ? `<span class="abs-chip ann">${state.rsvpTko === 'roditelj' ? 'Roditelj javio' : 'Najavljeno'}</span>` : '<span class="abs-chip hard">Nenajavljeno</span>'}</div>${attSeg(p)}</div>`).join('')}</div></div>
-        <button hidden data-attsave></button><div class="meta" style="text-align:center;margin-top:14px">Dolasci se spremaju automatski.</div>`,
+        <button hidden data-attsave></button><div style="height:6px"></div>`,
     };
   },
   'trener-raspored': () => ({
