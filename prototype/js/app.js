@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.313'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.314'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -763,7 +763,7 @@ function utkOdgovori(n, rod, val, razlog) { const d = val === 'da', rz = !d && r
   if (n === 1) { const b = utkBrojevi(); notify('trener', `Utakmica: ${b.da} dolazi`, `Ana Horvat ${d ? 'dolazi' : 'ne dolazi'}.${rz} Dolazi ${b.da}, ne dolazi ${b.ne}, čeka ${b.ceka}.`); }
   render(); toastIn(d ? 'Javljeno: dolazak na utakmicu' : 'Javljeno: nedolazak na utakmicu'); }
 const UTK_ODG = { 2: 'da', 3: 'da', 4: 'ne', 5: 'da', 7: 'da' }; // odgovori ostalih pozvanih; Ana (IGR_ID) odgovara sama ili roditelj
-const utkOdg = (id) => (id === IGR_ID ? state.utkOdg : UTK_ODG[id]) || null;
+const utkOdg = (id) => (id === IGR_ID ? state.utkOdg : UTK_ODG[id] || (state.utkPozOdg || {})[id]) || null;
 const utkBrojevi = () => { const o = utkPozvane().map((p) => utkOdg(p.id)); return { ukupno: o.length, da: o.filter((x) => x === 'da').length, ne: o.filter((x) => x === 'ne').length, ceka: o.filter((x) => !x).length }; };
 function utkPoruka(kao) { // kao: 'igracica' | 'roditelj'
   const r = state.utkOdg, tko = state.utkTko;
@@ -794,7 +794,7 @@ function utkTrenerGlavna() {
   return `<div class="card stack tight utk-tr"><div class="row"><div class="time-block sm"><b>${u.vrijeme}</b><span>Sub</span></div><div class="grow"><div class="meta">Iduća utakmica · ${u.datum}</div><h3>${u.natjecanje}</h3></div></div>
     <div class="utk-count"><div class="ok"><b>${b.da}</b><span>dolazi</span></div><div class="no"><b>${b.ne}</b><span>ne dolazi</span></div><div class="wait"><b>${b.ceka}</b><span>čeka</span></div></div>
     <div class="progress"><i style="width:${Math.round((b.da + b.ne) / b.ukupno * 100)}%"></i></div><div class="meta">Odgovorilo ${b.da + b.ne} od ${b.ukupno} pozvanih</div>
-    <div class="utk-list">${utkPozvane().map((p) => { const [t, c] = st(p.id); return `<div class="utk-p"><span>${p.ime}${utkDvoje(p)}${(state.utkDodatne || []).includes(p.id) ? '<em class="utk-dup">pozvana naknadno</em>' : ''}${c === 'no' && utkRazlogZa(p.id) ? `<small class="utk-rz">Razlog: ${utkRazlogZa(p.id)}</small>` : ''}</span><i class="utk-s ${c}">${t}${p.id === IGR_ID && state.utkOdg && state.utkTko === 'roditelj' ? ' · roditelj' : ''}</i></div>`; }).join('')}</div>
+    <div class="utk-list">${utkPozvane().map((p) => { const [t, c] = st(p.id); return `<div class="utk-p"><span>${p.ime}${utkDvoje(p)}${(state.utkDodatne || []).includes(p.id) ? `<em class="utk-dup">pozvana naknadno</em>${c === 'wait' ? '<small class="utk-rz">Obavijest poslana igračici i roditelju · odgovor što prije</small><span class="row proto-only" style="gap:6px;margin-top:4px"><button class="btn ghost sm proto-only" data-utkpozodg="' + p.id + '|da">Prototip: potvrdila</button><button class="btn ghost sm proto-only" data-utkpozodg="' + p.id + '|ne">Prototip: ne može</button></span>' : ''}` : ''}${c === 'no' && utkRazlogZa(p.id) ? `<small class="utk-rz">Razlog: ${utkRazlogZa(p.id)}</small>` : ''}</span><i class="utk-s ${c}">${t}${p.id === IGR_ID && state.utkOdg && state.utkTko === 'roditelj' ? ' · roditelj' : ''}</i></div>`; }).join('')}</div>
     ${state.utkOtkaz ? `<div class="utk-skip"><b>Nije u sastavu</b>${utkOtkazTrener()}</div>` : ''}
     ${utkPrijevoz() ? `<div class="utk-skip"><b>Prijevoz</b><div class="utk-p"><span>Vozači roditelji</span><i class="utk-s ${utkVozaci() >= UTAKMICA.auta ? 'ok' : 'wait'}">${Math.min(utkVozaci(), UTAKMICA.auta)} od ${UTAKMICA.auta}</i></div>${utkVozLista().map((v) => `<div class="utk-p"><span>${v.ime}</span><i class="utk-s ok">${utkVozOpis(v)}</i></div>`).join('')}<div class="meta">Slobodno ukupno: ${mjTxt(utkVozMjesta().mj - utkVozMjesta().dog)}</div></div>` : ''}
     ${utkDodatneBlok()}
@@ -3547,7 +3547,8 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-utkvozok]')) { const d = state.utkVozD; if (!d) return; const bilo = state.utkVozim; state.utkVoz = { mj: d.mj, dog: Math.min(d.dog, d.mj) }; state.utkVozim = true; closeModal(); const v = utkVozaci(), moj = utkVozLista().find((x) => x.ja);
     notify('trener', bilo ? 'Promjena prijevoza' : 'Roditelj može voziti', `Marija Horvat ${bilo ? 'je promijenila mjesta' : 'može voziti'} na utakmicu ${UTAKMICA.datum}: ${utkVozOpis(moj)}. Vozača: ${Math.min(v, UTAKMICA.auta)} od ${UTAKMICA.auta}.`); render(); toastIn(bilo ? 'Mjesta spremljena' : 'Javljeno: voziš na utakmicu'); return; }
   const voz = e.target.closest('[data-utkvozim]'); if (voz) { state.utkVozim = false; const v = utkVozaci(); notify('trener', 'Roditelj ne može voziti', `Marija Horvat je odustala od vožnje na utakmicu ${UTAKMICA.datum}. Vozača: ${Math.min(v, UTAKMICA.auta)} od ${UTAKMICA.auta}.`); render(); toastIn('Vožnja otkazana'); return; }
-  const poz = e.target.closest('[data-utkpozovi]'); if (poz) { const id = +poz.dataset.utkpozovi, pl = PLAYERS.find((x) => x.id === id); (state.utkDodatne = state.utkDodatne || []).push(id); render(); toastIn(`${pl.ime} je pozvana na utakmicu`); return; }
+  const poz = e.target.closest('[data-utkpozovi]'); if (poz) { const id = +poz.dataset.utkpozovi, pl = PLAYERS.find((x) => x.id === id); (state.utkDodatne = state.utkDodatne || []).push(id); render(); toastIn(`${pl.ime} je pozvana: obavijest je poslana njoj i roditelju`); return; }
+  const poo = e.target.closest('[data-utkpozodg]'); if (poo) { const [id, o] = poo.dataset.utkpozodg.split('|'), pl = PLAYERS.find((x) => x.id === +id); (state.utkPozOdg = state.utkPozOdg || {})[+id] = o; notify('trener', o === 'da' ? `${pl.ime} potvrđuje dolazak` : `${pl.ime} ne može doći`, `Pozvana naknadno za utakmicu ${UTAKMICA.datum}: ${o === 'da' ? 'dolazi' : 'ne može doći'}.`); render(); toastIn(o === 'da' ? `${pl.ime} dolazi` : `${pl.ime} ne može`); return; }
   if (e.target.closest('[data-utkpodsjeti]')) { toastIn(`Podsjetnik poslan: ${utkBrojevi().ceka} igračica / roditelja`); notify('igracica', 'Potvrdi dolazak na utakmicu', `Trener čeka tvoj odgovor za utakmicu ${UTAKMICA.datum}.`); notify('roditelj', 'Potvrdite dolazak na utakmicu', `Trener čeka odgovor za utakmicu ${UTAKMICA.datum}.`); return; }
   if (e.target.closest('[data-postigr]')) { const red = ['auto', 'rodjendan', 'obljetnica']; state.postIgr = red[(red.indexOf(state.postIgr || 'auto') + 1) % red.length]; render(); return; }
   if (e.target.closest('[data-postig]')) { const red = ['auto', 'rodjendan', 'mjesec', 'niz', 'dolaznost', 'izazovi', 'staz', 'nista']; state.postignuce = red[(red.indexOf(state.postignuce || 'auto') + 1) % red.length]; render(); return; }
