@@ -340,3 +340,4 @@ Otvoreno: promjena dolaska nakon objave (obavijest), dolazak i za utakmice bez p
 - **Prozor Dolasci ne skače na vrh (21.12., v.348):** pri svakoj promjeni prozor se ponovno crta, ali se položaj skrola prozora pamti i vraća (isto načelo kao `render()` za ekrane).
 - **Kašnjenje iz prozora Dolasci (21.12., v.349):** prozor Dolasci se pri pritisku na ! zatvori, otvori se prozor "Kasni" (overlay), a nakon Spremi ili Odustani prozor Dolasci se vraća (`state.dolSheet` 'kasn' / `dolSheet0`); prije je Kasni ostao iza prozora i blokirao klikove.
 - **Naslov prozora Dolasci (21.12., v.351, odluka Mislava):** umjesto "Dolasci" naslov je **Kategorija – datum** (npr. "U14/U16/U18 – 24.11."), ispod sitno sat i dvorana; isto za prozor najava za sutra.
+- **Dolasci: popis nedolazaka (21.12., v.352, odluka Mislava):** u prozoru Dolasci "Javili nedolazak" / "Ne dolaze" piše svaku igračicu (s razlogom) u zasebnom retku.
