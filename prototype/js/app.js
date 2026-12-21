@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.315'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.316'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -872,7 +872,7 @@ const utkIgrRedovi = () => `${UTAKMICE_IGR.map((u) => `<div class="mt"><div clas
 const utakmiceIgr = () => `<div class="card sched-matches"><h3>Utakmice</h3>${utkIgrRedovi()}</div>`;
 /* Događaji i utakmice momčadi na Rasporedu roditelja i igračice (15.12.) */
 const dgKey = (i) => dKey(2026, 10, 23 + i);
-const dgZaUlogu = (ul, key, p) => DOGADAJI.filter((x) => x.d === key && (x.v === 'dg' ? (x.pub || []).includes(ul === 'roditelj' ? 'roditelji' : 'igracice') : x.v === 'tr' ? p.grupe.includes(x.grupa) : smijeIgrati(p).some((m) => m.naziv === x.grupa)));
+const dgZaUlogu = (ul, key, p) => DOGADAJI.filter((x) => x.d === key && (x.v === 'dg' ? skolaVidi(x, ul) : x.v === 'tr' ? p.grupe.includes(x.grupa) : smijeIgrati(p).some((m) => m.naziv === x.grupa)));
 const rodMomId = (p) => { const ml = igraLige(p).map((l) => ligaMomcad(l).id); return state.rodMom && ml.includes(state.rodMom) ? state.rodMom : 'ana'; };
 function utkMomcadiKartica() {
   const p = PLAYERS[0], ime = p.ime.split(' ')[0], sel = rodMomId(p), kratko = (iso) => fanDan(iso).replace(/^(\S{3})\S*/, '$1');
@@ -892,16 +892,27 @@ function utkMomcadiKartica() {
 const RK_VRSTE = [['ut', 'Utakmice'], ['tu', 'Turniri'], ['pu', 'Putovanja'], ['dg', 'Događaji']];
 function rodKalStavke(key) {
   const p = PLAYERS[0], st = [];
-  igraLige(p).forEach((l) => l.kola.filter((k) => k.d === key).forEach((k) => { const gl = fanGlavna({ l, k }), pot = gl ? UTAKMICA.potvrdeno : k.potvrdeno;
+  if (!state.igrSkola) igraLige(p).forEach((l) => l.kola.filter((k) => k.d === key).forEach((k) => { const gl = fanGlavna({ l, k }), pot = gl ? UTAKMICA.potvrdeno : k.potvrdeno;
     st.push({ k: 'ut', gl: !!gl && !k.rez, naslov: `${k.gost ? 'Gostovanje kod' : 'Protiv'} ${k.prot}`, vr: k.rez ? 'odigrano' : pot ? (gl ? UTAKMICA.vrijeme : k.vr) : '', sub: [l.naziv, k.rez ? `Falcons ${k.nasi} : ${k.njihovi}` : pot ? fanTermin({ l, k }) : 'Termin se potvrđuje'] }); }));
   DOGADAJI.filter((x) => dgNa(x, key)).forEach((x) => {
-    if (x.v === 'tp' && (x.pub || []).includes('roditelji')) st.push({ k: x.tip === 'putovanje' ? 'pu' : 'tu', naslov: x.naziv, vr: x.vr, raspon: x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d), sub: [x.mjesto && 'Mjesto: ' + x.mjesto, x.vr && 'Polazak / početak: ' + x.vr, x.povratak && 'Povratak: ' + x.povratak, x.smjestaj && 'Smještaj: ' + x.smjestaj, x.opis] });
-    else if (x.v === 'dg' && (x.pub || []).includes('roditelji')) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, x.opis] });
-    else if (x.v === 'ut' && smijeIgrati(p).some((m) => m.naziv === x.grupa)) st.push({ k: 'ut', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] });
-    else if (x.v === 'tr' && p.grupe.includes(x.grupa)) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] }); });
+    if (x.v === 'tp' && skolaVidi(x, 'roditelj')) st.push({ k: x.tip === 'putovanje' ? 'pu' : 'tu', naslov: x.naziv, vr: x.vr, raspon: x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d), sub: [x.mjesto && 'Mjesto: ' + x.mjesto, x.vr && 'Polazak / početak: ' + x.vr, x.povratak && 'Povratak: ' + x.povratak, x.smjestaj && 'Smještaj: ' + x.smjestaj, x.opis] });
+    else if (x.v === 'dg' && skolaVidi(x, 'roditelj')) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto, x.opis] });
+    else if (!state.igrSkola && x.v === 'ut' && smijeIgrati(p).some((m) => m.naziv === x.grupa)) st.push({ k: 'ut', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] });
+    else if (!state.igrSkola && x.v === 'tr' && p.grupe.includes(x.grupa)) st.push({ k: 'dg', naslov: x.naziv, vr: x.vr, sub: [x.mjesto] }); });
   return st;
 }
-const rodSljedece = () => { const danas = dKey(2026, 10, 24), rows = [];
+/* Škola košarke (21.12., odluka Mislava): igračica i roditelj iz škole nemaju "Iduće utakmice"; kad admin u Kalendaru napravi događaj (Za koga: Škola košarke ili roditelji/igračice), vide karticu i prozor događaja */
+const skolaVidi = (x, ul) => { const pub = x.pub || []; return state.igrSkola ? pub.includes('skola') : pub.includes(ul === 'roditelj' ? 'roditelji' : 'igracice'); };
+const skolaDogadaji = (ul) => { const danas = dKey(2026, 10, 24); return DOGADAJI.filter((x) => (x.v === 'dg' || x.v === 'tp') && skolaVidi(x, ul) && (x.d2 || x.d) >= danas).sort((a, b) => a.d.localeCompare(b.d)); };
+function skolaDogKartica(ul) { const l = skolaDogadaji(ul), vid = state.skolaVid || {};
+  const red = (x) => `<div class="rk-sl rk-k-${x.v === 'tp' ? (x.tip === 'putovanje' ? 'pu' : 'tu') : 'dg'}" data-skoladog="${x.id}" role="button" tabindex="0"><div class="rk-sl-d"><b>${fanDan(x.d).split(' ')[0]}</b><span>${fanDan(x.d).split(' ')[1]}</span></div><div class="grow"><h3>${x.naziv}${vid[x.id] ? '' : ' ' + chip('Novo', 'warn')}</h3><div class="meta" style="text-align:left">${[x.d2 && x.d2 !== x.d ? `do ${fanDan(x.d2)}` : '', x.vr, x.mjesto].filter(Boolean).join(' · ')}</div></div>${ic('chev', 16)}</div>`;
+  return `<div class="card stack"><div class="row spread"><h3>Događaji</h3><span class="meta">škola košarke</span></div>${l.length ? l.slice(0, 3).map(red).join('') : '<div class="meta">Nema najavljenih događaja. Kad klub objavi novi događaj ili druženje, pojavit će se ovdje.</div>'}</div>`; }
+function skolaDogSheet(id) { const x = DOGADAJI.find((q) => q.id === id); if (!x) return; (state.skolaVid = state.skolaVid || {})[id] = true; render();
+  const red = (l, v) => v ? `<div class="row" style="gap:10px;align-items:flex-start;margin-top:8px"><b style="min-width:92px">${l}</b><span class="grow">${v}</span></div>` : '';
+  modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">${x.naziv}</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+    ${red('Kada', x.d2 && x.d2 !== x.d ? `${fanDan(x.d)} – ${fanDan(x.d2)}` : fanDan(x.d))}${red(x.v === 'tp' ? 'Polazak' : 'Vrijeme', x.vr ? x.vr + (x.do ? '–' + x.do : '') : '')}${red('Mjesto', x.mjesto)}${red('Povratak', x.povratak)}${red('Smještaj', x.smjestaj)}${red('Napomena', x.opis)}
+    <button class="btn block" data-fxmodal style="margin-top:16px">U redu</button>`); }
+const rodSljedece = () => { if (state.igrSkola) return skolaDogKartica('roditelj'); const danas = dKey(2026, 10, 24), rows = [];
   for (let i = 0; i <= 10; i++) { const d = new Date(2026, 10, 24 + i), key = dKey(d.getFullYear(), d.getMonth(), d.getDate());
     rodKalStavke(key).forEach((x) => { if (!rows.some((r) => r.x.naslov === x.naslov && r.x.raspon && r.x.raspon === x.raspon)) rows.push({ key, x }); }); }
   const lista = rows.map(({ key, x }) => { const [ut, uc] = x.gl ? utkStatus('roditelj') : ['', ''], sub = (x.sub || []).filter(Boolean).slice(0, 2).join(' · '), vr = x.vr && x.vr !== 'odigrano' ? x.vr : '';
@@ -929,8 +940,8 @@ function rasporedScreen(filterGrupe, tocke = false, tockeGrupe = [], ulogaDg = n
     return `<div class="sd ${i === TODAY ? 'today' : ''} ${i < TODAY ? 'past' : ''}"><div class="sd-day"><b>${DANI[i]}</b><span>${23 + i}.11.</span></div>
       <div class="sd-list">${lista.length || (ulogaDg && dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).length) ? (ulogaDg ? dgZaUlogu(ulogaDg, dgKey(i), PLAYERS[0]).map((x) => `<div class="sd-t"><b>${x.vr}${x.do ? '–' + x.do : ''}</b><span>${x.naziv}</span><small>${x.mjesto || ''}</small></div>`).join('') : '') + lista.map((t) => { const pok = (tocke || tockeGrupe.includes(t.g)) && (i < TODAY || dolazak(i, t) || izPokriva(i)), dc = pok ? dotCls(i, t) : ''; return `<div class="sd-t ${dc ? 'r-' + dc.slice(4) : ''}"><b>${t.v}–${t.do}</b><span>${grupaLabel(t.g)}</span><small>${t.d}</small>${dc ? `<i class="${dc}"></i>` : ''}</div>`; }).join('') : '<div class="sd-none">—</div>'}</div></div>`;
   }).join('');
-  if (ulogaDg === 'roditelj') { const pr = state.rodPrik || 'tjedan', tg = `<div class="row rk-tog" style="gap:6px;margin:18px 0 12px;justify-content:center">${[['tjedan', 'Tjedan'], ['kalendar', 'Kalendar']].map(([k, l]) => `<button type="button" class="chip-btn ${pr === k ? 'on' : ''}" data-rodprik="${k}">${l}</button>`).join('')}</div>`; if (pr === 'kalendar') return tg + rodKalendar(); return `${tg}${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${utkMomcadiKartica()}`; }
-  return `${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${tocke ? izostanakKartica() + utkMomcadiKartica() : tockeGrupe.length ? utkMomcadiKartica() : ''}`;
+  if (ulogaDg === 'roditelj') { const pr = state.rodPrik || 'tjedan', tg = `<div class="row rk-tog" style="gap:6px;margin:18px 0 12px;justify-content:center">${[['tjedan', 'Tjedan'], ['kalendar', 'Kalendar']].map(([k, l]) => `<button type="button" class="chip-btn ${pr === k ? 'on' : ''}" data-rodprik="${k}">${l}</button>`).join('')}</div>`; if (pr === 'kalendar') return tg + rodKalendar(); return `${tg}${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${state.igrSkola ? '' : utkMomcadiKartica()}`; }
+  return `${RASPORED_NAPOMENA}<div class="card sched-week">${redovi}</div>${state.igrSkola ? '' : tocke ? izostanakKartica() + utkMomcadiKartica() : tockeGrupe.length ? utkMomcadiKartica() : ''}`;
 }
 
 /* ---------- PROFIL IGRAČICE (isti sadržaj, vidljivost po ulozi) ---------- */
@@ -1554,7 +1565,7 @@ function izSkolaPrebaci() {
   else { Object.keys(IZAZOV).forEach(k => delete IZAZOV[k]); Object.assign(IZAZOV, _izSelekcija); }
   state.igrSkola = !state.igrSkola; state.video = null; state.izPrikl = false; state.zadFaza = 'aktivan'; render();
 }
-const izSkolaPrekidac = () => `<button class="btn ghost sm proto-only" data-izskola style="margin-top:10px">Prototip: igračica iz ${state.igrSkola ? 'Škole košarke → prikaži Selekciju (U14)' : 'Selekcije (U14) → prikaži Školu košarke'}</button>`;
+const izSkolaPrekidac = (dom) => `<button class="btn ghost sm proto-only" data-izskola style="margin-top:10px">Prototip: ${dom ? 'dijete' : 'igračica'} iz ${state.igrSkola ? 'Škole košarke → prikaži Selekciju (U14)' : 'Selekcije (U14) → prikaži Školu košarke'}</button>`;
 function izazovKartica() {
   const z = IZAZOV; const faza = state.zadFaza; const sat = `<button type="button" class="zhist-btn" data-zhist aria-label="Povijest izazova">${ic('clock', 18)}</button>`;
   const nagr = `<div class="row" style="gap:8px;margin-right:34px">${fc(z.nagrada, 16)}${sat}</div>`; const zq = '<button type="button" class="fc-help zq" data-zhelp aria-label="Što je tjedni izazov?">?</button>';
@@ -1696,7 +1707,7 @@ const SCREENS = {
         ${p.id === IGR_ID ? `<div class="ph-info"><div class="ph-r"><span>Članarina</span>${clKocke(p)}</div><div class="week-dots ph-wk" data-tjedan><div class="ph-r wk-head"><span>Dolasci ovaj tjedan</span><div class="wd-row">${tjedanStavke().map((x) => `<i class="${dotCls(x.i, x.t)}"></i>`).join('')}<span class="wd-chev">${ic('chev', 16)}</span></div></div><div class="wk-detail"><div class="list">${tjedanStavke().map((x) => `<div class="row"><i class="${dotCls(x.i, x.t)} big"></i><div class="grow"><h3 style="font-size:var(--fs-sm)">${DANI_PUNO[x.i]} ${23 + x.i}.11. · ${x.t.v}–${x.t.do}</h3><div class="meta">${dolazakTekst(x.i, x.t, true)}</div></div></div>`).join('')}</div></div></div></div>` : `<div style="margin-top:8px">${clan(p.clanarina)}</div>`}
         ${rodTreningBlok(p)}
         <button class="btn ghost block" data-profil="${p.id}">Profil ${ic('chev', 16)}</button><button class="btn ghost sm proto-only" data-postig>Prototip: postignuće · ${POSTIGNUCE_NAZ[state.postignuce || 'auto']}</button></div>`).join('') +
-      `       ${rodSljedece()}
+      `       ${rodSljedece()}${izSkolaPrekidac(true)}
        <div class="card row ${cekaRoditelja().length ? 'ceka-od' : ''}" data-go="roditelj-ormar" style="cursor:pointer"><span class="mapa-ic">${ic('bag', 18)}</span><div class="grow"><h3>Ormar</h3><div class="meta">${cekaRoditelja().length ? `<b style="color:var(--red)">Ana je izabrala artikl — čeka tvoje odobrenje (${cekaRoditelja().length})</b>` : 'Naruči artikl za Anu kao iznenađenje'}</div></div>${ic('chev', 16)}</div>`,
   }),
   'roditelj-novosti': () => novostiScreen('roditelj', tabbar('roditelj', RODITELJ_TABS, 'novosti')),
@@ -1869,7 +1880,7 @@ const SCREENS = {
   'igracica-pocetna': () => ({
     header: mHeader('Bok, Ana', igrZaglavljeInfo()),
     tabs: tabbar('igracica', IGRACICA_TABS, 'pocetna'),
-    body: tjedanKartica() + izazovTraka() + treningKartica() + utakmicaKartica() + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>` + senSwitch(),
+    body: tjedanKartica() + izazovTraka() + treningKartica() + (state.igrSkola ? skolaDogKartica('igracica') : utakmicaKartica()) + izSkolaPrekidac(true) + `<button class="btn ghost sm proto-only" data-postigr style="margin-top:10px">Prototip: postignuće u zaglavlju · ${IGR_OBL_NAZ[state.postIgr || 'auto']}</button>` + senSwitch(),
   }),
   'igracica-falcoini': () => ({
     header: mHeader(SEKCIJA_FALCOIN, 'Skupljaj Falcoine i mijenjaj ih u Ormaru'),
@@ -2236,9 +2247,10 @@ DOGADAJI.push(
   { id: 2, v: 'tp', tip: 'turnir', d: '2026-12-03', d2: '2026-12-04', vr: '08:00', do: '', naziv: 'Turnir u Karlovcu', mjesto: 'Karlovac, Sportska dvorana', opis: 'Utakmice oba dana, raspored po skupinama stiže tjedan prije.', povratak: 'Nedjelja oko 18:00', smjestaj: 'Bez noćenja, svaki dan vožnja', grupa: '', pub: ['roditelji', 'igracice', 'treneri'], autor: { ime: 'Admin', uloga: 'admin' }, e: { v: 'tp', tip: 'turnir', d: '05.12.2026.', d2: '06.12.2026.', vr: '08:00', naziv: 'Turnir u Karlovcu', mjesto: 'Karlovac, Sportska dvorana', opis: 'Utakmice oba dana, raspored po skupinama stiže tjedan prije.', povratak: 'Nedjelja oko 18:00', smjestaj: 'Bez noćenja, svaki dan vožnja', pub: ['roditelji', 'igracice', 'treneri'] } },
   { id: 3, v: 'tp', tip: 'putovanje', d: '2026-12-12', d2: '2026-12-13', vr: '06:00', do: '', naziv: 'Putovanje na turnir u Ljubljanu', mjesto: 'Ljubljana, Slovenija', opis: 'Autobus kreće ispred dvorane. Ponijeti putovnicu ili osobnu iskaznicu.', povratak: 'Nedjelja oko 21:00', smjestaj: 'Hostel, jedno noćenje (cijena se javlja naknadno)', grupa: '', pub: ['roditelji', 'igracice', 'treneri'], autor: { ime: 'Admin', uloga: 'admin' }, e: { v: 'tp', tip: 'putovanje', d: '12.12.2026.', d2: '13.12.2026.', vr: '06:00', naziv: 'Putovanje na turnir u Ljubljanu', mjesto: 'Ljubljana, Slovenija', opis: 'Autobus kreće ispred dvorane. Ponijeti putovnicu ili osobnu iskaznicu.', povratak: 'Nedjelja oko 21:00', smjestaj: 'Hostel, jedno noćenje (cijena se javlja naknadno)', pub: ['roditelji', 'igracice', 'treneri'] } },
   { id: 4, v: 'dg', d: '2026-12-20', vr: '17:00', do: '19:00', naziv: 'Božićno druženje kluba', mjesto: 'Klupska dvorana', opis: 'Za sve članice i roditelje.', grupa: '', pub: ['roditelji', 'igracice', 'treneri'], autor: { ime: 'Admin', uloga: 'admin' }, e: { v: 'dg', d: '20.12.2026.', vr: '17:00', do: '19:00', naziv: 'Božićno druženje kluba', mjesto: 'Klupska dvorana', opis: 'Za sve članice i roditelje.', pub: ['roditelji', 'igracice', 'treneri'] } });
+DOGADAJI.push({ id: 5, v: 'dg', d: '2026-12-05', vr: '10:00', do: '12:00', naziv: 'Druženje škola košarke', mjesto: 'Klupska dvorana', opis: 'Igre i mali turnir za sve polaznice škole košarke. Ponesite tenisice i bočicu vode.', grupa: '', pub: ['skola'], autor: { ime: 'Admin', uloga: 'admin' }, e: { v: 'dg', d: '05.12.2026.', vr: '10:00', do: '12:00', naziv: 'Druženje škola košarke', mjesto: 'Klupska dvorana', opis: 'Igre i mali turnir za sve polaznice škole košarke. Ponesite tenisice i bočicu vode.', pub: ['skola'] } });
 let DG_IZMJENE = []; /* izmjene događaja koje nije napravio admin: admin ih vidi na Pregledu */
 const DG_VRSTE = [['tr', 'Trening'], ['ut', 'Utakmica'], ['dg', 'Događaj'], ['tp', 'Turnir / putovanje'], ['zd', 'Zadatak']];
-const DG_PUBLIKA = [['roditelji', 'Roditelji'], ['igracice', 'Igračice'], ['treneri', 'Treneri'], ['fanovi', 'Prijatelji kluba']];
+const DG_PUBLIKA = [['roditelji', 'Roditelji'], ['igracice', 'Igračice'], ['treneri', 'Treneri'], ['skola', 'Škola košarke'], ['fanovi', 'Prijatelji kluba']];
 const dgTreneri = () => KLUB_OSOBLJE.filter((o) => (o.prava || []).includes('trener') && o.status === 'aktivan').map((o) => o.ime);
 function dgNovi(dat) { return { v: 'tr', tip: 'turnir', d2: '', povratak: '', smjestaj: '', d: dat ? isoDat(dat) : '', vr: '18:00', do: '19:30', naziv: '', mjesto: DVORANE_KLUB[0], grupa: GROUPS[0].ime, trener: (uloga() === 'trener' ? 'Ivan Petrović' : dgTreneri()[0]) || '', prot: PROTIVNICI[0] ? PROTIVNICI[0].naziv : '', gost: false, za: 'admin', pub: ['roditelji', 'igracice', 'treneri'], opis: '', obav: true }; }
 const dgProslostTxt = (d) => { const m = (d || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})/); if (!m) return ''; const key = `${m[3]}-${m[2]}-${m[1]}`; return key < dKey(2026, 10, 24) ? '⚠️ Datum je u prošlosti (danas je 24.11.2026.). Provjeri je li točan.' : ''; };
@@ -2298,7 +2310,7 @@ function dgSpremi() {
     if (stari && e.kao === 'autor' && zapis.autor.uloga !== 'admin') { const tx = `${zapis.autor.ime} je izmijenio događaj „${naziv}” (${isoDan(key)} u ${e.vr.trim()}).`; DG_IZMJENE.unshift({ id: Date.now(), tekst: tx }); notify('admin', 'Izmjena događaja', tx); }
     if (stari && e.kao !== 'autor' && zapis.autor.uloga === 'trener' && !e.obav) notify('trener', 'Admin je izmijenio vaš događaj', `„${naziv}”: ${isoDan(key)} u ${e.vr.trim()}${e.mjesto ? ', ' + e.mjesto : ''}.`);
     if (e.obav) { const t = `${naziv}: ${isoDan(key)} u ${e.vr.trim()}${e.mjesto ? ', ' + e.mjesto : ''}.`; const n = stari ? 'Promjena događaja' : e.v === 'tp' ? (e.tip === 'putovanje' ? 'Novo putovanje' : 'Novi turnir') : e.v === 'tr' ? 'Dodatni trening' : e.v === 'ut' ? 'Nova utakmica' : 'Novi događaj';
-      if (e.v !== 'dg' && e.v !== 'tp') { notify('igracica', n, t); notify('roditelj', n, t); notify('trener', n, t); } else { if (e.pub.includes('igracice')) notify('igracica', n, t); if (e.pub.includes('roditelji')) notify('roditelj', n, t); if (e.pub.includes('treneri')) notify('trener', n, t); } }
+      if (e.v !== 'dg' && e.v !== 'tp') { notify('igracica', n, t); notify('roditelj', n, t); notify('trener', n, t); } else { if (e.pub.includes('igracice') || e.pub.includes('skola')) notify('igracica', n, t); if (e.pub.includes('roditelji') || e.pub.includes('skola')) notify('roditelj', n, t); if (e.pub.includes('treneri')) notify('trener', n, t); } }
   }
   state.admDan = key; state.admMj = { y: +m[3], m: +m[2] - 1 }; state.trDan = key; state.trMj = { y: +m[3], m: +m[2] - 1 }; state.dg = null; closeModal(); render(); toastIn(e.v === 'zd' ? 'Zadatak je dodan u kalendar' : e.id ? 'Izmjene su spremljene' : 'Događaj je dodan u kalendar');
 }
@@ -3229,6 +3241,7 @@ document.addEventListener('click', (e) => {
     <div class="field"><label>Ime / tvrtka</label><input class="input" placeholder="Naziv"></div><div class="field"><label>E-mail</label><input class="input" type="email" placeholder="za odgovor kluba"></div><div class="field"><label>Poruka (neobavezno)</label><textarea class="input" rows="3"></textarea></div>
     <button class="btn red block" data-fansponok>Pošalji upit</button>`); return; }
   if (e.target.closest('[data-fansponok]')) { closeModal(); toastIn('Upit je poslan. Klub će ti se javiti.'); return; }
+  const sdg = e.target.closest('[data-skoladog]'); if (sdg) { skolaDogSheet(+sdg.dataset.skoladog); return; }
   const rsl = e.target.closest('[data-rodsljedece]'); if (rsl) { state.rodPrik = 'kalendar'; state.rodKDan = rsl.dataset.rodsljedece; const [yy, mm] = rsl.dataset.rodsljedece.split('-').map(Number); state.rodKMj = { y: yy, m: mm - 1 }; location.hash = 'roditelj-raspored'; return; }
   const rp = e.target.closest('[data-rodprik]'); if (rp) { state.rodPrik = rp.dataset.rodprik; render(); return; }
   const rkm = e.target.closest('[data-rodkmj]'); if (rkm) { let { y, m } = state.rodKMj || { y: 2026, m: 10 }; m += +rkm.dataset.rodkmj; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.rodKMj = { y, m }; render(); return; }
