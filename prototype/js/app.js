@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.362'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.363'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1298,8 +1298,8 @@ function profilBody(p, uloga) {
   const hero = `${natrag ? `<a class="link back pf-back" data-go="${natrag[0]}">← ${natrag[1]}</a>` : ''}
     <div class="card pf-hero">${(fotoIgr(p) || admin || uloga === 'igracica') ? `<div class="pf-av" data-fotoview="${p.id}" data-fotoul="${uloga}" role="button" aria-label="Fotografija">${av(p, 'xl')}${(admin || uloga === 'igracica') ? `<i class="pf-pen">${ic('edit', 16)}</i>` : ''}</div>` : av(p, 'xl')}<h2>${p.ime}</h2>
       <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${p.grupe.map((x) => chip(x, 'navy')).join('')}</div>
-      <div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)}</div></div>
-    <div class="pf-stats${uloga === 'igracica' ? ' dva' : ''}"><div class="card"><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div class="card"><b>${d.treninga}</b><span>Treninga</span></div>${uloga === 'igracica' ? '' : `<div class="card">${clan(p.clanarina)}<span>Članarina</span></div>`}</div>`;
+      ${trener ? `<div class="meta" style="margin-top:6px">Treninzi ovaj tjedan</div><div class="ek-wk" style="justify-content:center;margin:6px 0 0">${ekipaDolasci(p).tj.map((x) => `<i class="${x.cls}"></i>`).join('') || '<span class="meta">Nema treninga</span>'}</div>` : `<div class="meta">Članica od ${d.od} · kategorija ${kategorija(p)}</div>`}</div>
+    <div class="pf-stats${uloga === 'igracica' || trener ? ' dva' : ''}"><div class="card"><b>${d.dolaznost}%</b><span>Dolaznost</span></div><div class="card"><b>${d.treninga}</b><span>Treninga</span></div>${uloga === 'igracica' || trener ? '' : `<div class="card">${clan(p.clanarina)}<span>Članarina</span></div>`}</div>`;
   const osobno = `<div class="card pf-sec"><h4>Osobni podaci</h4>${kv('Datum rođenja', d.rod)}
     ${(admin || roditelj) ? kv('Adresa', d.adresa) : ''}${admin ? kv('OIB', d.oib) : ''}${admin ? kv('Šifra člana', p.sifra) : ''}</div>`;
   const nedostaje = !vl.majica || !vl.noga;
@@ -1308,19 +1308,24 @@ function profilBody(p, uloga) {
     <div class="vel-line"><span>Veličina noge</span><b class="${vl.noga ? '' : 'vel-empty'}">${vl.noga || '??'}</b></div>
     <div class="vel-help"><b>Veličine odjevnih predmeta iz Ormara</b><div>Majice: 116–128 = Kids XS · 140 = Kids M · 152 = Kids L · 164 = Kids XL · XS–XL = odrasle</div><div>Čarape: 37–41 ili 42–46 (prema veličini noge)</div></div></div>` : '';
   const velRO = '';
-  const treninzi = `<div class="card pf-sec"><h4>Grupe i treninzi</h4>${p.grupe.map((g) => { const gr = GROUPS.find((x) => x.ime === g); return kv(g, gr ? gr.raspored : ''); }).join('')}</div>`;
+  const treninzi = trener ? '' : `<div class="card pf-sec"><h4>Grupe i treninzi</h4>${p.grupe.map((g) => { const gr = GROUPS.find((x) => x.ime === g); return kv(g, gr ? gr.raspored : ''); }).join('')}</div>`;
   const clanarina = (admin || roditelj) ? `<div class="card pf-sec"><h4>Članarina</h4>${kv('Status', clan(p.clanarina, p))}${kv('Zadnja uplata', d.zadnjaUplata)}
     ${admin ? `<button class="btn ghost block" data-toast="Povijest uplata — sljedeći korak">Povijest uplata</button>` : ''}</div>` : '';
   const nat = smijeIgrati(p), igra = igraLige(p);
   const natjTijelo = jeSkolaP(p) ? kv('Utakmice', 'škola košarke: bez natjecanja')
     : `${admin ? kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') : ''}${kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}${admin && p.hks ? kv('HKS iskaznica', p.hks) : ''}${admin && p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''}`;
-  const natj = `<div class="card pf-sec"><h4>Natjecanja</h4>${natjTijelo}</div>`;
+  const natj = trener ? '' : `<div class="card pf-sec"><h4>Natjecanja</h4>${natjTijelo}</div>`;
   const falco = (trener || igrSen()) ? '' : `<div class="card pf-sec"><h4>Falcoini</h4>${kv('Stanje', fc(FALCOINI[p.id] || 0))}</div>`;
   const kontakt = (admin || trener) ? `<div class="card pf-sec"><h4>Roditelj / kontakt</h4>${kv('Ime', p.roditelj)}${kv('Mobitel', `<a class="tel-link" href="tel:${String(d.mob).replace(/[^\d+]/g, '')}">${ic('phone', 16)} ${d.mob}</a>`)}${admin ? kv('E-mail', d.email) : ''}</div>` : '';
   const potvrde = (admin || roditelj) ? `<div class="card pf-sec"><h4>Potvrde i privole</h4>${kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`)}${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')}
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
   const akcije = admin ? `<div class="pf-actions"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">Uredi podatke</button><button class="btn ghost" data-toast="Učitavanje fotografije — sljedeći korak">${ic('upload', 18)} Fotografija</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div>` : '';
-  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${natj}${falco}${clanarina}${kontakt}${admin ? obiteljKartica(p, uloga) : ''}${potvrde}</div>${akcije}`;
+  const stTxt = { da: 'Bila', kasni: 'Kasnila', ne: 'Nije bila', exc: 'Opravdano', cekaj: '' };
+  const povT = trener ? `<div class="card pf-sec"><h4>Povijest treninga</h4><div class="pov-list">${ekipaDolasci(p).mj.filter((x) => x.st !== 'cekaj').reverse().map((x) => `<div class="pov-r"><i class="${x.cls}"></i><span>${DANI_HR[new Date(2026, 10, x.d).getDay()]} ${String(x.d).padStart(2, '0')}.11. · ${x.v}</span><b>${stTxt[x.st]}</b></div>`).join('') || '<div class="meta">Nema treninga.</div>'}</div></div>` : '';
+  const povU = trener ? (() => { const L = []; igraLige(p).forEach((l) => l.kola.forEach((k) => { if (k.rez) L.push({ l, k }); })); L.sort((a, b) => (a.k.d < b.k.d ? 1 : -1));
+    return `<div class="card pf-sec"><h4>Povijest utakmica</h4><div class="pov-list">${L.map(({ l, k }) => { const kos = ((k.strijelci || []).find((x) => x.id === p.id) || {}).k || 0, pob = +k.nasi > +k.njihovi;
+      return `<div class="pov-r"><i class="${pob ? 'dot-yes' : +k.nasi < +k.njihovi ? 'dot-no' : 'dot-wait'}"></i><span>${fanDan(k.d)} · ${k.gost ? '@ ' : ''}${k.prot}<small>${l.naziv} · ${k.k}. kolo · koševa: ${kos}</small></span><b>${k.rez}</b></div>`; }).join('') || '<div class="meta">Nema odigranih utakmica.</div>'}</div></div>`; })() : '';
+  return hero + `<div class="pf-grid">${osobno}${velicine}${velRO}${treninzi}${natj}${falco}${clanarina}${kontakt}${admin ? obiteljKartica(p, uloga) : ''}${potvrde}${povT}${povU}</div>${akcije}`;
 }
 
 
@@ -1703,7 +1708,7 @@ function ekipaDolasci(p) {
       if (d > 24) st = 'cekaj';
       else if (d === 24) st = (t.g === DANAS_TRENING.grupa && t.v === DANAS_TRENING.vrijeme && PLAYERS.slice(0, 8).some((q) => q.id === p.id)) ? (att[p.id] ? (kasn[p.id] ? 'kasni' : 'da') : 'ne') : 'cekaj';
       else { const v = (p.id * 7 + d * 13) % 17; st = v === 0 ? 'ne' : v === 1 ? 'kasni' : v === 2 ? 'exc' : 'da'; }
-      mj.push({ d, st, cls: kv[st] }); }); }
+      mj.push({ d, st, cls: kv[st], v: t.v, g: t.g }); }); }
   const gl = mj.filter((x) => x.st !== 'cekaj' && x.st !== 'exc'), pct = gl.length ? Math.round((gl.filter((x) => x.st !== 'ne').length / gl.length) * 100) : 0;
   return { mj, tj: mj.filter((x) => x.d >= 23 && x.d <= 29), pct };
 }
