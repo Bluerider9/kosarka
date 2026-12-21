@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.273'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.274'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -783,9 +783,10 @@ const UTAKMICE_IGR = [
 ];
 const ANA_ID = 1; // igračica u prototipu
 const UTK_NIJE_IGRALA = { 'l4-2': 'ozljeda gležnja' }; // razlog koji je igračica/roditelj javio unaprijed
+const UTK_NIJE_U_SASTAVU = ['l4-3']; // trener je nije izabrao, a nije javila nedolazak (bez razloga)
 const utkIshod = (u) => { const k = u.kolo ? keloKolo(u.kolo).k : null; if (!k || k.rez === undefined) return { rez: '', linija: 'Rezultat još nije upisan' };
   const mine = (k.strijelci || []).find((x) => x.id === ANA_ID), ime = PLAYERS.find((p) => p.id === ANA_ID).ime.split(' ')[0], rod = uloga() === 'roditelj';
-  const nije = UTK_NIJE_IGRALA[u.kolo]; const kos = nije ? `<span class="mt-nz">${rod ? ime + ' nije igrala' : 'Nisi igrala'} zbog: ${nije}</span>` : mine && mine.k ? `${rod ? ime + ' je zabila' : 'Zabila si'} <b>${mine.k}</b> ${mine.k === 1 ? 'koš' : 'koševa'}` : `${rod ? ime + ' nije zabila koš' : 'Nisi zabila koš'}`; return { rez: k.rez, linija: kos }; };
+  const nije = UTK_NIJE_IGRALA[u.kolo]; const kos = !nije && UTK_NIJE_U_SASTAVU.includes(u.kolo) ? `<span class="mt-nz">${rod ? ime + ' nije bila' : 'Nisi bila'} u sastavu</span>` : nije ? `<span class="mt-nz">${rod ? ime + ' nije igrala' : 'Nisi igrala'} zbog: ${nije}</span>` : mine && mine.k ? `${rod ? ime + ' je zabila' : 'Zabila si'} <b>${mine.k}</b> ${mine.k === 1 ? 'koš' : 'koševa'}` : `${rod ? ime + ' nije zabila koš' : 'Nisi zabila koš'}`; return { rez: k.rez, linija: kos }; };
 const utkIgrRedovi = () => `${UTAKMICE_IGR.map((u) => `<div class="mt"><div class="mt-d"><b>${u.st === 'pozvana' && UTAKMICA.potvrdeno ? UTAKMICA.datum.split(' ')[0].slice(0, 3) + ' ' + UTAKMICA.dat.slice(0, 6) : u.dat}</b><span>${u.st === 'pozvana' && UTAKMICA.potvrdeno ? UTAKMICA.vrijeme : (u.vr || 'odigrano')}</span></div>
   <div class="mt-o"><b>${protLogo((u.opis.split(' · ')[1]) || UTAKMICA.protivnik, 'sm')} ${u.opis}</b>${u.st === 'pozvana' ? (UTAKMICA.potvrdeno ? `<small>${UTAKMICA.dvorana}</small>` : `<small>${u.nap}</small>`) : `<small class="mt-k">${utkIshod(u).linija}</small>`}</div>
   ${u.st === 'pozvana' ? (state.utkOtkaz ? chip('Nije u sastavu', 'danger') : !utkOtvoreno() ? chip('Čeka popis') : state.utkOdg ? chip(state.utkOdg === 'da' ? 'Dolaziš' : 'Ne dolaziš', state.utkOdg === 'da' ? 'ok' : 'danger') : chip('Potvrdi dolazak', 'warn')) : (utkIshod(u).rez ? `<span class="mt-r ${+utkIshod(u).rez.split(' : ')[0] > +utkIshod(u).rez.split(' : ')[1] ? 'w' : 'l'}">${utkIshod(u).rez}</span>` : '<span class="mt-r">odigrano</span>')}</div>`).join('')}`;
@@ -1935,7 +1936,7 @@ const LIGE = LIGE_PODACI.map((l) => ({ ...l, kola: l.kola.map((k) => ({ ...k, vr
 ['l4', 'l3'].forEach((id) => { const l = LIGE.find((x) => x.id === id); if (l && !(l.popis || []).includes(1)) l.popis = [...(l.popis || []), 1]; });
 // rezultat i strijelci (admin upisuje): k.nasi, k.njihovi, k.rez = 'nasi : njihovi', k.strijelci = [{ id: igračica, k: koševi }] — izmišljeni primjeri
 (() => { const l = LIGE.find((x) => x.id === 'l4'); const pod = (br, n, nj, str) => { const k = l.kola.find((x) => x.k === br); if (k) { k.nasi = n; k.njihovi = nj; k.rez = n + ' : ' + nj; k.strijelci = str; } };
-  pod(2, 52, 38, [{ id: 2, k: 16 }, { id: 3, k: 14 }, { id: 4, k: 12 }, { id: 5, k: 10 }]); pod(3, 41, 44, [{ id: 1, k: 6 }, { id: 2, k: 12 }, { id: 3, k: 9 }, { id: 4, k: 14 }]); })();
+  pod(2, 52, 38, [{ id: 2, k: 16 }, { id: 3, k: 14 }, { id: 4, k: 12 }, { id: 5, k: 10 }]); pod(3, 41, 44, [{ id: 2, k: 14 }, { id: 3, k: 12 }, { id: 4, k: 15 }]); })();
 const koloChip = (k) => (k.rez ? chip('Rezultat ' + k.rez + (+k.nasi > +k.njihovi ? ' · pobjeda' : +k.nasi < +k.njihovi ? ' · poraz' : ' · neriješeno'), +k.nasi > +k.njihovi ? 'ok' : +k.nasi < +k.njihovi ? 'danger' : 'navy') : k.d < '2026-11-26' ? chip('Odigrano · rezultat nije upisan', 'warn') : chip('Predstoji', 'warn'));
 const strChip = (k) => (k.nasi !== undefined ? chip(`Strijelci ${strZbroj(k)} od ${k.nasi}`, strZbroj(k) === +k.nasi ? 'ok' : 'warn') : '');
 /* Rezultat utakmice → automatska novost (admin ne piše ništa): nastaje čim su upisana oba rezultata, mijenja se s ispravkom, nestaje ako se rezultat obriše.
