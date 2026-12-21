@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.294'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.295'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1958,6 +1958,7 @@ function igrPosalji() {
 function fanRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px"><h2>Postani prijatelj kluba</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
   <p class="meta" style="text-align:left">Prati utakmice, rezultate i novosti ŽKK Falcons Zagreb te naruči klupsku robu. Ne trebaju ti podaci o djevojčicama ni članstvo.</p>
   <div class="field"><label>Ime</label><input class="input" id="fanIme" placeholder="Tvoje ime"></div>
+  <div class="field"><label>Spol</label><select class="input" id="fanSpol"><option value="">Odaberi spol</option><option>Ženski</option><option>Muški</option></select></div>
   <div class="field"><label>E-mail</label><input class="input" id="fanMail" type="email"></div>
   <form id="fanForm" novalidate onsubmit="return false">
   <div class="field" style="margin-bottom:12px"><label>Lozinka</label><div class="pw"><input class="input" name="nova" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye aria-label="Prikaži lozinku">${ic('eye', 20)}</button></div></div>
@@ -2373,7 +2374,7 @@ const BAZA = [
   ['ormar', 'Ormar', ['id', 'naziv', 'kategorija', 'cijena_flc', 'zaliha_ukupno'], () => ORMAR.map((o) => [o.id, o.ime, o.kat, o.cijena, o.velicine.reduce((t, v) => t + (v.n || 0), 0)])],
   ['narudzbe', 'Narudžbe', ['datum', 'igracica', 'artikl', 'velicina', 'cijena', 'flc', 'gotovina', 'status'], () => NARUDZBE.map((n) => [n.dat, n.igr, n.artikl, n.velicina, n.cijena, n.f, n.gotovina, n.st])],
   ['novosti', 'Novosti', ['id', 'datum', 'naslov', 'oznaka', 'publika', 'procitalo', 'od'], () => NOVOSTI.map((n) => [n.id, n.dat, n.naslov, n.oznaka, n.grupa, n.citalo, n.od])],
-  ['fanovi', 'Prijatelji kluba', ['id', 'ime', 'email', 'registriran'], () => FANOVI.map((f) => [f.id, f.ime, f.email, f.dat])],
+  ['fanovi', 'Prijatelji kluba', ['id', 'ime', 'spol', 'email', 'registriran'], () => FANOVI.map((f) => [f.id, f.ime, f.spol || '—', f.email, f.dat])],
   ['zadaci', 'Tjedni zadaci', ['dan', 'naziv_zadatka', 'ponavljanje', 'za_koga'], () => POSLOVI.map((p) => [p.id, poslovDan(p), p.naziv, p.rep ? 'da' : 'ne', POSLOVI_ZA[p.za]])],
   ['izazovi', 'Tjedni izazovi', ['tjedan', 'publika', 'vrsta', 'naslov', 'nagrada_flc'], () => IZ_PUBLIKE.flatMap(([k, pl]) => (k === 'skole' ? IZ_PLAN_SKOLE : IZ_PLAN).map((z, i) => z && [IZ_TJEDNI[i][0], pl, z.vrsta, z.naslov, z.nagrada]).filter(Boolean))],
 ];
@@ -3376,9 +3377,10 @@ document.addEventListener('click', (e) => {
   const irc = e.target.closest('[data-igrrodok]'); if (irc) { const p = prijave.find((x) => x.id === +irc.dataset.igrrodok); p.status = 'ceka'; p.rodPotvrdio = true; closeModal(); render(); toastIn('Roditelj je potvrdio. Zahtjev je stigao klubu.'); return; }
   if (e.target.closest('[data-fanposalji]')) { const em = ($('#fanMail').value || '').trim(), err = $('#fanErr');
     if (!($('#fanIme').value || '').trim()) { err.textContent = 'Upiši svoje ime.'; return; }
+    if (!$('#fanSpol').value) { err.textContent = 'Odaberi spol.'; return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Upiši ispravan e-mail.'; return; }
     if (!$('#fanPriv').checked) { err.textContent = 'Privola je obavezna.'; return; }
-    const imeFan = $('#fanIme').value.trim(); FANOVI.unshift({ id: FANOVI.length + 1, ime: imeFan, email: em, dat: '24.11.2026.' }); (state.lozinke = state.lozinke || {})[em.toLowerCase()] = $('#fanForm').elements.nova.value; state.loginEmail = em; FANOVI[0].potvrdjen = false; state.fanIme = imeFan; closeModal(); modal(`<div class="stack" style="text-align:center"><div style="font-size:42px">📨</div><h2 style="font-size:var(--fs-xl)">Potvrdi e-mail</h2><p class="meta">Poslali smo link na <b>${em}</b>. Klikni na njega da dovršiš registraciju.</p></div>${fanPotvrdaMail(imeFan, em)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
+    const imeFan = $('#fanIme').value.trim(); FANOVI.unshift({ id: FANOVI.length + 1, ime: imeFan, spol: $('#fanSpol').value, email: em, dat: '24.11.2026.' }); (state.lozinke = state.lozinke || {})[em.toLowerCase()] = $('#fanForm').elements.nova.value; state.loginEmail = em; FANOVI[0].potvrdjen = false; state.fanIme = imeFan; closeModal(); modal(`<div class="stack" style="text-align:center"><div style="font-size:42px">📨</div><h2 style="font-size:var(--fs-xl)">Potvrdi e-mail</h2><p class="meta">Poslali smo link na <b>${em}</b>. Klikni na njega da dovršiš registraciju.</p></div>${fanPotvrdaMail(imeFan, em)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   const fpd = e.target.closest('[data-fanpods]'); if (fpd) { const [im, em] = fpd.dataset.fanpods.split('|'); modal(`${fanPodsjetnikMail(im, em)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   const fpi = e.target.closest('[data-fanistek]'); if (fpi) { modal(`${fanIstekloMail(fpi.dataset.fanistek)}<button class="btn ghost block" style="margin-top:14px" data-close>Zatvori</button>`); return; }
   if (e.target.closest('[data-fanponovo]')) { toastIn('Poslali smo novi link za potvrdu e-maila'); return; }
