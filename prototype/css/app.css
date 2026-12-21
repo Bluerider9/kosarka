@@ -1843,3 +1843,5 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .attend { --g-kr: linear-gradient(90deg, #fbe29a 0%, #fbe29a 45%, #b9d0f6 55%, #b9d0f6 100%); }
 .attend.st-kr { --cur: var(--g-kr); background: var(--cur); }
 .s3-kasni.on { background: #f0b64e; } .s3-rano.on { background: #4a7fdc; }
+.m-overlay.m-center { align-items: center; justify-content: center; padding: 14px; }
+.m-overlay.m-center .m-sheet { width: 100%; max-height: 88%; overflow-y: auto; border-radius: 22px; padding: 16px; box-sizing: border-box; }

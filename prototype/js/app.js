@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.375'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.376'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -851,6 +851,7 @@ const utkSazetak = (kao, ime = 'Ana') => { const [t, c] = utkStatus(kao), dr = u
 const utkSheet = (kao) => { state.utkSheet = kao; const rod = kao === 'roditelj';
   overlay(`<div class="row spread" style="margin-bottom:10px"><h2>Iduće utakmice:</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div>
     ${rod ? roditeljUtakmicaPuna(PLAYERS.find((x) => x.id === IGR_ID)) : utakmicaPuna()}`, 'news-sheet'); };
+const utkTrSheet = (i) => { state.utkTrSheet = i; overlay(`<div class="row spread" style="margin-bottom:10px"><h2>Iduća utakmica</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div>${i === 1 ? utkProtoDruga() : utkTrenerGlavna()}`, 'm-center'); };
 const utakmicaKartica = () => igrSen() ? `<div class="card stack tight"><h3>Iduća utakmica</h3><div class="meta">Seniorke · termin se potvrđuje</div></div>` : utkSazetak('igracica');
 const roditeljUtakmica = () => utkSazetak('roditelj');
 
@@ -1776,7 +1777,7 @@ const SCREENS = {
         <div class="row" style="gap:10px"><button class="btn grow" data-dolsheet="danas|${t.v}">${ic('check', 18)} Dolasci</button></div></div>`).join('') || '<div class="card"><div class="meta">Danas nemaš treninga.</div></div>') +
       (() => { const su = (TODAY + 1) % 7, L = (TRENINZI[su] || []).filter((t) => TR_GRUPE.includes(t.g));
         return `<div class="next-day" style="margin-top:14px"><b>Sutra, ${DANI_PUNO[su].toLowerCase()} ${23 + su}.11.</b>${L.length ? L.map((t) => { const b = dolNajave(t, 'sutra'); return `<span data-dolsheet="sutra|${t.v}" role="button" tabindex="0" style="cursor:pointer">${t.v}–${t.do} · ${grupaLabel(t.g)} · ${t.d} · javilo da ne ${brG(b.ne.length, 'dolazi', 'dolaze', 'dolazi')}: <b>${b.ne.length}</b> od ${b.uk} ›</span>`; }).join('') : '<span>nema treninga tvojih grupa</span>'}</div>`; })() +
-      `<div class="section-title">Iduće utakmice</div>` + [{ ...UTAKMICA, potvrdeno: UTAKMICA.termin && UTAKMICA.dvorana }, { ...DRUGE_UTAKMICE[0], natjecanje: 'Kadetska liga', datum: UTAKMICA.datum, potvrdeno: false }].map((u) => `<div class="card stack tight" data-go="trener-utakmice" role="button" tabindex="0"><div class="row spread"><div><h3>${u.natjecanje}</h3><div class="meta">${u.gost ? 'Gostovanje kod' : 'Doma protiv'} ${u.protivnik} · ${grupaLabel(u.grupa)}</div><div class="meta">${u.potvrdeno ? `${u.datum} · ${u.vrijeme}` : 'Termin se potvrđuje'}</div></div><span class="link">Otvori ›</span></div></div>`).join('')
+      `<div class="section-title">Iduće utakmice</div>` + [{ ...UTAKMICA, potvrdeno: UTAKMICA.termin && UTAKMICA.dvorana }, { ...DRUGE_UTAKMICE[0], natjecanje: 'Kadetska liga', datum: UTAKMICA.datum, potvrdeno: false }].map((u, ui) => `<div class="card stack tight" data-utktr="${ui}" role="button" tabindex="0"><div class="row spread"><div><h3>${u.natjecanje}</h3><div class="meta">${u.gost ? 'Gostovanje kod' : 'Doma protiv'} ${u.protivnik} · ${grupaLabel(u.grupa)}</div><div class="meta">${u.potvrdeno ? `${u.datum} · ${u.vrijeme}` : 'Termin se potvrđuje'}</div></div><span class="link">Otvori ›</span></div></div>`).join('')
   }),
   'trener-novosti': () => novostiScreen('trener', tabbar('trener', TRENER_TABS, 'novosti')),
   'igracica-novosti': () => novostiScreen('igracica', tabbar('igracica', IGRACICA_TABS, 'novosti')),
@@ -2866,6 +2867,7 @@ function _render() {
     ? `<div class="device">${updTraka()}${s.body}<div class="toast" id="toastIn"></div></div>`
     : `<div class="device">${updTraka()}${s.header}<div class="app-body">${s.body}</div>${s.tabs}<div class="toast" id="toastIn"></div></div>`;
   if (state.utkSheet && /^(igracica|roditelj)-/.test(hash)) utkSheet(state.utkSheet); else state.utkSheet = null;
+  if (state.utkTrSheet !== undefined && state.utkTrSheet !== null && hash === 'trener-danas') utkTrSheet(state.utkTrSheet); else state.utkTrSheet = null;
   if (state.dolSheet && state.dolSheet !== 'kasn' && hash === 'trener-danas') { const om = document.querySelector('.modal'), os = om && om.querySelector('.sheet'), t1 = om ? om.scrollTop : 0, t2 = os ? os.scrollTop : 0; dolSheet(state.dolSheet); const nm = document.querySelector('.modal'), ns = nm && nm.querySelector('.sheet'); if (nm) nm.scrollTop = t1; if (ns) ns.scrollTop = t2; } else if (state.dolSheet !== 'kasn') state.dolSheet = null;
 }
 
@@ -3281,7 +3283,8 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-hdrqr]')) { if (document.querySelector('.m-overlay.m-top')) return; const u = uloga(); if (u === 'igracica') scanSheet(); else if (u === 'trener') location.hash = 'trener-qr'; return; }
   if (e.target.closest('[data-scanok]')) { scanResult(); return; }
   const us = e.target.closest('[data-utksheet]'); if (us && !e.target.closest('[data-utkotkaz]')) { utkSheet(us.dataset.utksheet); return; }
-  if (e.target.closest('[data-utksheetx]')) { state.utkSheet = null; closeOverlay(); return; }
+  const utr = e.target.closest('[data-utktr]'); if (utr) { utkTrSheet(+utr.dataset.utktr); return; }
+  if (e.target.closest('[data-utksheetx]')) { state.utkSheet = null; state.utkTrSheet = null; closeOverlay(); return; }
   if (e.target.closest('[data-fxclose]')) { if ((state.dolSheet === 'kasn' || state.dolSheet === 'rano')) state.dolSheet = state.dolSheet0; if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 490); return; } closeOverlay(); render(); return; }
   if (e.target.classList && e.target.classList.contains('m-top')) { closeOverlay(); return; }
   if (e.target.closest('[data-izprikl]')) { state.izPrikl = true; IZAZOV.odradeno = 0; render(); toastIn('Priključila si se izazovu'); notify('trener', 'Tjedni izazov', 'Ana Horvat se priključila izazovu: ' + IZAZOV.naslov); return; }
