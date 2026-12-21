@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.304'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.305'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1735,7 +1735,7 @@ const SCREENS = {
           <div class="two">${field('ime', 'Ime')}${field('prezime', 'Prezime')}</div>
           ${field('rod', 'Datum rođenja', { ph: 'dd.mm.gggg', extra: 'inputmode="numeric" maxlength="10" autocomplete="off"' })}
           ${field('oib', 'OIB', { ph: '11 znamenki', extra: 'inputmode="numeric" maxlength="11"' })}
-          ${state.prijavaIgr ? `<div class="meta">Vlastiti račun mogu imati članice s 18 ili više godina. Mlađu djevojčicu upisuje roditelj.</div>` : ''}
+          ${state.prijavaIgr ? `<div class="meta">Vlastiti račun mogu imati članice koje u tekućoj sezoni imaju 18 ili više godina (računa se po godištu, ne po datumu rođenja). Mlađu djevojčicu upisuje roditelj.</div>` : ''}
         </div>
 
         <div class="step stack" data-stepbox="2" hidden>
@@ -1751,7 +1751,7 @@ const SCREENS = {
           <div class="meta">Na ovu adresu stiže potvrda prijave i link za postavljanje lozinke.</div>
           
           <div class="sub-title">Grupa</div>
-          ${state.prijavaIgr ? `<input type="hidden" name="grupa" value="SEN"><div class="field"><label>Grupa</label><div class="input" style="display:flex;align-items:center;background:var(--bg-soft,#f3f5f9)">Seniorke (SEN)</div></div><div class="meta">Igračice s vlastitim računom upisuju se u Seniorke.</div>` : `${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
+          ${state.prijavaIgr ? `<input type="hidden" name="grupa" value="SEN"><div class="field"><label>Grupa</label><div class="input" style="display:flex;align-items:center;background:var(--bg-soft,#f3f5f9)">Seniorke (SEN)</div></div><div class="meta">Igračice s vlastitim računom treniraju u grupi SEN i igraju za momčad Seniorke.</div>` : `${field('grupa', 'Grupa', { opts: GRUPE_PRIJAVA })}
           <div class="meta">Ako se prijavljujete u selekciju, trener određuje u koju točno spada.</div>`}
           ${field('majica', 'Veličina majice za nošenje', { opts: MAJICE, empty: 'Odaberi veličinu' })}
           <div class="meta">Dječje veličine označene su visinom u cm. Ako ste između dvije, odaberite veću.</div>
@@ -2756,7 +2756,7 @@ function validate(form, step) {
   const need = (step === 1 ? STEP1 : step === 2 ? STEP2 : step === 3 ? STEP3 : [...STEP1, ...STEP2, ...STEP3]).filter((k) => !(state.prijavaIgr && k === 'spol'));
   need.forEach((k) => { const bad = !d[k]; showErr(form, k, bad ? (k === 'majica' ? 'Odaberi veličinu' : k === 'spol' ? 'Odaberi spol' : 'Obavezno polje') : ''); if (bad) ok = false; });
   if (need.includes('rod') && d.rod && !datOk(d.rod)) { showErr(form, 'rod', 'Upiši datum kao dd.mm.gggg'); ok = false; }
-  if (state.prijavaIgr && need.includes('rod') && d.rod && datOk(d.rod) && godine(d.rod) < 18) { showErr(form, 'rod', 'Vlastiti račun mogu imati članice s 18 ili više godina. Mlađu djevojčicu upisuje roditelj.'); ok = false; }
+  if (state.prijavaIgr && need.includes('rod') && d.rod && datOk(d.rod) && +d.rod.slice(6) > SEZONA_POC - 18) { showErr(form, 'rod', `Vlastiti račun mogu imati članice koje u sezoni ${SEZONA_NAT} imaju 18 ili više godina (rođene ${SEZONA_POC - 18}. i ranije). Mlađu djevojčicu upisuje roditelj.`); ok = false; }
   if (need.includes('oib') && d.oib && !oibOk(d.oib)) { showErr(form, 'oib', 'OIB nije ispravan'); ok = false; }
   if (need.includes('email') && d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { showErr(form, 'email', 'Unesi ispravan e-mail'); ok = false; }
   if (need.includes('email') && d.emailIgr) { const em = d.emailIgr.toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.emailIgr)) { showErr(form, 'emailIgr', 'Unesi ispravan e-mail'); ok = false; } else if (em === (d.email || '').toLowerCase() || em === (d.emailR2 || '').toLowerCase()) { showErr(form, 'emailIgr', 'Djevojčica treba svoju adresu, različitu od adresa roditelja'); ok = false; } }
@@ -3001,7 +3001,7 @@ document.addEventListener('click', (e) => {
     const p = prijave.find((x) => x.id === +op.dataset.open);
     const red = (l, v) => `<div class="kv"><span>${l}</span><b>${v || '—'}</b></div>`;
     if (p.tip === 'igr') { modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">Račun igračice</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
-      <div class="alert" style="background:#eef2fb;border-color:#c9d4ee;color:var(--navy)">${p.veza ? `Račun se veže na postojeći profil <b>${p.ime} ${p.prezime}</b>.` : `Nova članica: <b>${p.ime} ${p.prezime}</b> još nije u klubu.`} Ima 18 ili više godina, roditelj se ne pita. Može u grupu SEN (Seniorke).</div>
+      <div class="alert" style="background:#eef2fb;border-color:#c9d4ee;color:var(--navy)">${p.veza ? `Račun se veže na postojeći profil <b>${p.ime} ${p.prezime}</b>.` : `Nova članica: <b>${p.ime} ${p.prezime}</b> još nije u klubu.`} Ima 18 ili više godina u sezoni, roditelj se ne pita. Trening grupa SEN i momčad Seniorke.</div>
       <div class="kvs">${red('Igračica', `${p.ime} ${p.prezime}`)}${red('Datum rođenja', fmtDat(p.rod))}${red('OIB', p.oib)}${red('E-mail igračice', p.email)}${p.veza ? '' : `${red('Mobitel', p.mob)}${red('Adresa', [p.adresa, [p.pbr, p.mjesto].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${red('Veličina majice', p.majica)}`}</div>
       ${p.status === 'ceka' ? `${p.veza ? '' : `<div class="field" style="margin-top:16px"><label>Dodijeli grupu</label><select class="input" id="dodjela"><option>SEN</option></select></div>`}${uplPolBlok(p)}<div class="row" style="margin-top:16px;gap:8px"><button class="btn red grow" data-act="odobri" data-id="${p.id}">Potvrdi i pošalji link</button><button class="btn ghost" data-act="odbij" data-id="${p.id}">Odbij</button></div>` : `<div class="row" style="margin-top:16px;gap:8px"><button class="btn ghost grow" data-act="mail" data-id="${p.id}">Pogledaj welcome mail</button><button class="btn ghost" data-close>Zatvori</button></div>`}`); return; }
     if (p.tip === 'r2') { modal(`<div class="row spread" style="margin-bottom:12px"><h2 style="font-size:var(--fs-xl)">Drugi roditelj</h2>${chip(STATUS_P[p.status][0], STATUS_P[p.status][1])}</div>
