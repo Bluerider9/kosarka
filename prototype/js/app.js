@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.335'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.336'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -404,9 +404,9 @@ const SELEKCIJA_GRUPE = ['U12', 'U14', 'U16', 'SEN'];
 const NOV_MOM = 'Momčad: '; // momčadi su na istoj listi publike kao i trening grupe (npr. odgoda treninga zahvaća više trening grupa jedne momčadi)
 const novGrupeSve = () => ['Svi', 'Selekcija', 'Škola košarke', ...SELEKCIJA_GRUPE, ...MOMCADI.map((m) => NOV_MOM + m.naziv)];
 const NOV_ULOGE = [['roditelj', 'Roditelji'], ['igracica', 'Igračice'], ['trener', 'Treneri'], ['fan', 'Prijatelji kluba']];
-const NOV_GRUPE_ULOGE = { fan: [], roditelj: ['U14'], igracica: ['U14'], trener: ['U12', 'U14'] }; // u prototipu: grupe prijavljene osobe
+const NOV_GRUPE_ULOGE = { fan: [], roditelj: ['U14'], get igracica() { return igrSen() ? ['SEN'] : ['U14']; }, trener: ['U12', 'U14'] }; // u prototipu: grupe prijavljene osobe
 const novGrupaOpis = (g) => ({ Svi: 'Sve grupe', Selekcija: 'Selekcija (U12–SEN)', 'Škola košarke': 'Škole košarke' }[g] || g);
-const NOV_MOMC_ULOGE = { fan: [], get roditelj() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, get igracica() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, trener: ['u12', 'u13'] }; // u prototipu: momčadi prijavljene osobe (djevojčica po godištu, trener iz Osoblja)
+const NOV_MOMC_ULOGE = { fan: [], get roditelj() { return smijeIgrati(PLAYERS[0]).map((m) => m.id); }, get igracica() { return smijeIgrati(igrP()).map((m) => m.id); }, trener: ['u12', 'u13'] }; // u prototipu: momčadi prijavljene osobe (djevojčica po godištu, trener iz Osoblja)
 const novGrupaPogodi = (g, grupe, mom = []) => g === 'Svi' || (g.startsWith(NOV_MOM) ? mom.includes((MOMCADI.find((m) => NOV_MOM + m.naziv === g) || {}).id) : false) || (g === 'Škola košarke' ? grupe.some(jeSkolaG) : g === 'Selekcija' ? grupe.some((x) => SELEKCIJA_GRUPE.includes(x)) : grupe.includes(g));
 const novUloge = (n) => n.uloge || ['roditelj', 'igracica', 'trener'];
 const novPublika = (n) => `${novGrupaOpis(n.grupa)} · ${novUloge(n).length === 3 && !novUloge(n).includes('fan') ? 'roditelji, igračice, treneri' : NOV_ULOGE.filter(([k]) => novUloge(n).includes(k)).map(([, l]) => l.toLowerCase()).join(', ')}`;
