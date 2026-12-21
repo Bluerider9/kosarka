@@ -238,6 +238,8 @@ Otvoreno: promjena dolaska nakon objave (obavijest), dolazak i za utakmice bez p
 
 - Tabovi: **Trener, Roditelj, Igračica, Prijatelj kluba, Admin**. **Početna i Javna prijava skrivene su iz trake (13.12., `SKRIVENO` u `app.js`) jer su gotove**; ekrani i kod ostaju (odjava, linkovi iz mailova), a prototip se otvara na ekranu trenera.
 
+- **Skrol pri osvježavanju ekrana (21.12., v.300, odluka Mislava):** klik na bilo koji gumb koji ponovno crta isti ekran (`render()`) **ne smije vratiti stranicu na vrh**: `render()` pamti položaj skrola svih elemenata i vraća ga kad je hash isti; prelazak na drugi ekran i dalje počinje od vrha. Svaka nova funkcija koja crta ekran mora ići kroz `render()`.
+
 ## Ažuriranje aplikacije (8.12.)
 
 - Aplikacija je PWA: svi korisnici dobivaju novu verziju sami (bez trgovine). Promjene na poslužitelju (PHP, baza) vrijede odmah; datoteke sučelja preuzimaju se u pozadini i prelaze na novo pri idućem otvaranju.

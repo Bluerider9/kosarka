@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.299'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.300'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2605,7 +2605,15 @@ const ADMIN_SUB = {
 };
 const adminNavAktivan = (id, a) => id === a || (a === 'profil' && id === 'clanovi') || (['grupe', 'lige', 'protivnici'].includes(a) && id === 'klub');
 const adminSubHtml = (id) => { const c = ADMIN_SUB[id]; return c ? `<div class="sb-sub">${c.stavke().map(([k, l, n]) => `<button type="button" class="${c.tren() === k ? 'on' : ''}" data-${c.atr}="${k}">${l}${n != null ? `<span>${n}</span>` : ''}</button>`).join('')}</div>` : ''; };
+// Ponovno crtanje istog ekrana (klik na gumb, kvačicu...) ne smije vratiti stranicu na vrh: pamtimo položaj svih elemenata koji se skrolaju
+let _renderHash = null;
 function render() {
+  const hash0 = location.hash.slice(1) || 'trener-danas', app0 = document.getElementById('app'); let skrol = null;
+  if (app0 && _renderHash === hash0) { skrol = []; app0.querySelectorAll('*').forEach((el, i) => { if (el.scrollTop > 0) skrol.push([i, el.scrollTop]); }); }
+  _renderHash = hash0; _render();
+  if (skrol && skrol.length) { const all = app0.querySelectorAll('*'); skrol.forEach(([i, t]) => { if (all[i]) { all[i].style.scrollBehavior = 'auto'; all[i].scrollTop = t; } }); }
+}
+function _render() {
   const hash = location.hash.slice(1) || 'trener-danas';
   const [uloga, ...r] = hash.split('-'); const ekran = r.join('-');
   const app = $('#app'); const stage = $('#stage');
