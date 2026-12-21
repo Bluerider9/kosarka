@@ -126,7 +126,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.348'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.349'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -3236,7 +3236,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-scanok]')) { scanResult(); return; }
   const us = e.target.closest('[data-utksheet]'); if (us && !e.target.closest('[data-utkotkaz]')) { utkSheet(us.dataset.utksheet); return; }
   if (e.target.closest('[data-utksheetx]')) { state.utkSheet = null; closeOverlay(); return; }
-  if (e.target.closest('[data-fxclose]')) { if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 490); return; } closeOverlay(); render(); return; }
+  if (e.target.closest('[data-fxclose]')) { if (state.dolSheet === 'kasn') state.dolSheet = state.dolSheet0; if (document.querySelector('.m-overlay.fx.m-top')) { closeOverlay(); setTimeout(render, 490); return; } closeOverlay(); render(); return; }
   if (e.target.classList && e.target.classList.contains('m-top')) { closeOverlay(); return; }
   if (e.target.closest('[data-izprikl]')) { state.izPrikl = true; IZAZOV.odradeno = 0; render(); toastIn('Priključila si se izazovu'); notify('trener', 'Tjedni izazov', 'Ana Horvat se priključila izazovu: ' + IZAZOV.naslov); return; }
   if (e.target.closest('[data-zhist]')) { zadatakPovijestSheet(); return; }
@@ -3703,7 +3703,7 @@ document.addEventListener('click', (e) => {
   const lt = e.target.closest('[data-late]');
   const sb = e.target.closest('[data-st]');
   if (sb) { const id = +sb.dataset.id, k = sb.dataset.st; if (id === IGR_ID && izPokriva(TODAY)) { toastIn('Ana ima javljen izostanak'); return; }
-    if (k === 'kasni') { if (state.dolSheet) { state.dolSheet0 = state.dolSheet; state.dolSheet = 'kasn'; } kasnjenjeSheet(id); return; }
+    if (k === 'kasni') { if (state.dolSheet) { state.dolSheet0 = state.dolSheet; state.dolSheet = 'kasn'; closeModal(); } kasnjenjeSheet(id); return; }
     attRuc[id] = true; att[id] = k !== 'ne'; kasn[id] = 0; render(); autoSpremi(); return; }
   const km = e.target.closest('[data-kmin]'); if (km) { $('#kasnMin').value = km.dataset.kmin; $('#kasnMin').style.background = kasnBoja(km.dataset.kmin); return; }
   const ks = e.target.closest('[data-ksave]'); if (ks) { const id = +ks.dataset.ksave, v = Math.max(1, Math.min(90, parseInt($('#kasnMin').value, 10) || 0)); attRuc[id] = true; att[id] = true; kasn[id] = v; if (state.dolSheet === 'kasn') state.dolSheet = state.dolSheet0; closeOverlay(); render(); autoSpremi(); return; }
