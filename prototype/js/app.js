@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-21.367'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-21.368'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1317,7 +1317,7 @@ function profilBody(p, uloga) {
     : `${admin ? kv('Smije igrati u momčadi', nat.map((x) => chip(x.naziv)).join(' ') || '—') : ''}${kv('Igra za', igra.map((x) => chip(x.naziv, 'navy')).join(' ') || '—')}${admin && p.hks ? kv('HKS iskaznica', p.hks) : ''}${admin && p.lijecnicki ? kv('Liječnički pregled do', p.lijecnicki) : ''}`;
   const natj = trener ? '' : `<div class="card pf-sec"><h4>Natjecanja</h4>${natjTijelo}</div>`;
   const falco = (trener || igrSen()) ? '' : `<div class="card pf-sec"><h4>Falcoini</h4>${kv('Stanje', fc(FALCOINI[p.id] || 0))}</div>`;
-  const kontakt = (admin || trener) ? `<div class="card pf-sec"><h4>Roditelj / kontakt</h4>${kv('Ime', p.roditelj)}${kv('Mobitel', `<a class="tel-link" href="tel:${String(d.mob).replace(/[^\d+]/g, '')}">${ic('phone', 16)} ${d.mob}</a>`)}${admin ? kv('E-mail', d.email) : ''}</div>` : '';
+  const kontakt = (admin || trener) ? `<div class="card pf-sec"><h4>Roditelji / kontakt</h4>${[[p.roditelj, d.mob], ...(DRUGI_ROD[p.id] || []).map((n) => [n, String(d.mob).replace(/\d{4}$/, (m) => String((+m + 4321) % 10000).padStart(4, '0'))])].map(([n, m], i) => `${i ? '<div style="height:10px"></div>' : ''}${kv('Ime', n)}${kv('Mobitel', `<a class="tel-link" href="tel:${String(m).replace(/[^\d+]/g, '')}">${ic('phone', 16)} ${m}</a>`)}`).join('')}${admin ? kv('E-mail', d.email) : ''}</div>` : '';
   const potvrde = (admin || roditelj) ? `<div class="card pf-sec"><h4>Potvrde i privole</h4>${kv('Potvrda 2026/27', `kategorija ${kategorija(p)}`)}${kv('Pravila privatnosti', 'prihvaćeno 2023.')}${kv('Fotografija', p.foto ? 'dopuštena' : 'dopuštena, fotografija još nije dodana')}
     ${admin ? `<button class="btn ghost block" data-toast="U pravoj aplikaciji se ovdje preuzima PDF potvrde">Preuzmi potvrdu (PDF)</button>` : ''}</div>` : '';
   const akcije = admin ? `<div class="pf-actions"><button class="btn" data-toast="Uređivanje profila — sljedeći korak">Uredi podatke</button><button class="btn ghost" data-toast="Učitavanje fotografije — sljedeći korak">${ic('upload', 18)} Fotografija</button><button class="btn ghost" data-toast="Promjena grupe — sljedeći korak">Promijeni grupu</button></div>` : '';
