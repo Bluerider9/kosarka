@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.427'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.428'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2648,6 +2648,7 @@ function pogled(key, cfg) {
 }
 
 /* ---------- Klub (admin): dvorane, osoblje, inventar ---------- */
+const trendStr = (sad, prije, velik, mali, tekst) => { const d = sad - prije, pr = prije ? d / prije * 100 : 0, m = pr; const k = m >= velik ? 2 : m >= mali ? 1 : m <= -velik ? -2 : m <= -mali ? -1 : 0; const boje = { 2: '#14953f', 1: '#6fbf73', 0: '#e0a800', '-1': '#e8868a', '-2': '#c62828' }, kut = { 2: -90, 1: -45, 0: 0, '-1': 45, '-2': 90 }, opis = { 2: 'jako porasla', 1: 'blago porasla', 0: 'otprilike ista', '-1': 'blago pala', '-2': 'jako pala' }; return `<span class="trend" title="${tekst}: ${opis[k]} (${d > 0 ? '+' : ''}${d.toLocaleString('hr-HR', { maximumFractionDigits: 1 })} u odnosu na ${prije})" style="color:${boje[k]}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${kut[k]}deg)"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>`; };
 const KLUB_TABOVI = [['grupe', 'Trening grupe', () => GROUPS.length], ['momcadi', 'Momčadi', () => MOMCADI.length], ['treninzi', 'Raspored treninga', () => Object.values(TRENINZI).reduce((a, l) => a + l.length, 0)], ['dvorane', 'Dvorane kluba', () => DVORANE_KLUB.length], ['osoblje', 'Osoblje kluba', () => KLUB_OSOBLJE.length], ['inventar', 'Inventar kluba', () => KLUB_INVENTAR.length], ['lige', 'Natjecanja', () => LIGE.length], ['protivnici', 'Protivnici', () => PROTIVNICI.length], ['mailovi', 'E-mailovi', () => MAIL_PREDLOSCI.length]];
 const KLUB_PROSTORI = ['Skladište', ...DVORANE_KLUB];
 const invUk = (r) => Object.values(r.kol).reduce((a, b) => a + (+b || 0), 0);
@@ -2818,8 +2819,8 @@ const ADMIN = {
   prijave: () => ADMIN.clanovi(),
   pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div><div class="grow"></div><button class="btn ghost sm proto-only" data-lijsim>Prototip: simuliraj učitan liječnički</button></div>${lijAlert()}${dgIzmjeneAlert()}${izazovPodsjetnik()}
     <div class="stats">
-      <div class="stat"><div class="lbl">Ukupno članova</div><div class="val">${PLAYERS.length}</div><div class="hint">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih</div></div>
-      <div class="stat silver"><div class="lbl">Dolaznost (tjedan)</div><div class="val">84%</div><div class="hint">prosjek svih grupa</div></div>
+      <div class="stat"><div class="lbl">Ukupno članova</div><div class="val">${PLAYERS.length} ${trendStr(PLAYERS.length, PLAYERS.length - 1, 10, 3, 'Ukupno članova')}</div><div class="hint">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih</div></div>
+      <div class="stat silver"><div class="lbl">Dolaznost (tjedan)</div><div class="val">84% ${trendStr(84, 82, 5, 2, 'Dolaznost')}</div><div class="hint">prosjek svih grupa</div></div>
       <div class="stat ${PLAYERS.some((p) => p.clanarina === 'late') ? 'red' : 'gold'}"><div class="lbl">Dugovanja</div><div class="val">${PLAYERS.filter((p) => p.clanarina === 'late').length}</div><div class="hint">${fmt(PLAYERS.filter((p) => p.clanarina === 'late').reduce((z, p) => z + 2 * uplIznosP(p), 0))} € ukupno</div></div>
       <div class="stat ${lijIstek().isteklo.length ? 'red' : 'gold'} stat-btn" data-lijist role="button" tabindex="0"><div class="lbl">Liječnički ističu (${LIJ_DANI} dana)</div><div class="val">${lijIstek().uskoro.length}</div><div class="hint">${lijIstek().isteklo.length ? lijIstek().isteklo.length + ' već isteklo · ' : ''}klikni za popis</div></div></div>
     <div class="grid-2">
