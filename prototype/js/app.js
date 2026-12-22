@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.418'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.419'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -520,7 +520,7 @@ const OBAVIJESTI = {
 };
 const uloga = () => { const u = location.hash.slice(1).split('-')[0]; return u === 'seniorka' ? 'igracica' : u; }; // Seniorka je igračica bez članarine (21.12., v.330)
 const notify = (za, naslov, tekst, narudzba, rad, novost, foto) => { OBAVIJESTI[za].unshift({ naslov, tekst, vr: 'Upravo sada', nova: true, narudzba, rad, novost, foto });
-  if (za !== 'admin' && za === uloga()) setTimeout(() => pushBanner(naslov, tekst), 60); }; // svaka obavijest igračici, treneru, roditelju (i Fanu) stiže i kao push na mobitelu (22.12.)
+  if (za !== 'admin' && za === uloga()) setTimeout(() => pushBanner(naslov, tekst, OBAVIJESTI[za][0]), 60); }; // svaka obavijest igračici, treneru, roditelju (i Fanu) stiže i kao push na mobitelu (22.12.)
 const novihObavijesti = (u = uloga()) => (OBAVIJESTI[u] || []).filter((n) => n.nova).length;
 const bellBtn = (cls = '', attr = 'data-bell') => `<button class="cog bell ${cls}" ${attr} aria-label="Obavijesti">${ic('bell', 22)}${novihObavijesti() ? `<span class="nb">${novihObavijesti()}</span>` : ''}</button>`;
 const notifNovost = (n) => { if (n.novost) return n.novost; if (!/^(nova novost|nova anketa|novi rezultat)/i.test(n.naslov)) return null; const x = NOVOSTI.find((v) => v.naslov === n.tekst && !v.draft); return x ? x.id : null; };
@@ -2176,8 +2176,9 @@ const chatAv = (o, sm) => { const on = !!CHAT_ONLINE[o.ime] || o.ime === chatJa(
   return `<span class="chat-av ${on ? 'on' : ''} ${sm ? 'sm' : ''}" title="${o.ime}${on ? ' · online' : ''}">${ph ? `<img src="${state.fotoTr}" alt="">` : `<b>${chatInic(o.ime)}</b>`}</span>`; };
 const chatOn = (o) => !!CHAT_ONLINE[o.ime];
 const chatHead = () => { const L = CHAT_CLANOVI().filter((o) => o.ime !== chatJa()); return `<div class="chat-head"><div class="chat-on">${L.filter(chatOn).map((o) => chatAv(o, true)).join('')}</div><div class="chat-off">${L.filter((o) => !chatOn(o)).map((o) => chatAv(o, true)).join('')}</div></div>`; };
+let PUSH_N = null;
 /* Push obavijest na mobitelu (prototip: traka na vrhu okvira; u pravoj aplikaciji je to sistemski push, 22.12.) */
-function pushBanner(naslov, tekst) { const dev = $('.device'); if (!dev) return; dev.querySelectorAll('.push-ban').forEach((x) => x.remove());
+function pushBanner(naslov, tekst, n) { PUSH_N = n || null; const dev = $('.device'); if (!dev) return; dev.querySelectorAll('.push-ban').forEach((x) => x.remove());
   const b = document.createElement('div'); b.className = 'push-ban'; b.dataset.pushchat = /^chat:/i.test(naslov) ? '1' : '0'; b.innerHTML = `<div class="pb-ic"><img src="assets/soko-o-light.svg" alt="SOKO"></div><div class="pb-t"><b>SOKO · ${naslov}</b><span>${chatEsc(tekst)}</span><small class="proto-t">Prototip: push na mobitelu</small></div>`; dev.appendChild(b); setTimeout(() => b.classList.add('show'), 30); setTimeout(() => { b.classList.remove('show'); setTimeout(() => b.remove(), 400); }, 4500); }
 const chatEsc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const chatTekst = (t) => { const ja1 = chatIme1(chatJa()), re = new RegExp('@(' + CHAT_CLANOVI().map((o) => chatIme1(o.ime)).join('|') + ')(?![\\wčćžšđČĆŽŠĐ])', 'g');
@@ -4020,4 +4021,9 @@ document.addEventListener('input', (e) => { if (e.target && e.target.id === 'cha
 document.addEventListener('click', (e) => { if (e.target.closest('[data-chatdolazi]')) { const ko = chatJa() === 'Maja Šimić' || chatJa() === TR_IME ? 'Maja Šimić' : 'Ivan Petrović'; CHAT.push({ ko, tekst: `Stigla je nova poruka (${CHAT.length + 1}). @${chatIme1(chatJa())} javi se kad možeš.`, vr: '10:07' }); chatRefresh(); } });
 
 document.addEventListener('click', (e) => { if (e.target.closest('[data-chatpush]')) { closeOverlay(); setTimeout(() => { const ko = chatJa() === TR_IME ? 'Mislav Kokotović' : 'Maja Šimić', t = `@${chatIme1(chatJa())} možeš li pogledati raspored za vikend?`; CHAT.push({ ko, tekst: t, vr: '10:09' }); render(); pushBanner(ko, t); }, 900); return; }
-  if (e.target.closest('[data-pushchat]')) { const pb = e.target.closest('.push-ban'), ch = pb.dataset.pushchat === '1'; pb.remove(); if (document.querySelector('.m-overlay.m-top')) return; if (ch) chatOverlay(); else { const bl = document.querySelector('[data-bell]'); if (bl) bl.click(); } } });
+  if (e.target.closest('[data-pushchat]')) { const pb = e.target.closest('.push-ban'), ch = pb.dataset.pushchat === '1'; pb.remove(); if (document.querySelector('.m-overlay.m-top')) return; if (ch) chatOverlay(); else pushOtvori(); } });
+
+/* Klik na push vodi izravno na ono o čemu obavijest piše (isto kao dodir na obavijest u zvonu) */
+function pushOtvori() { const l = OBAVIJESTI[uloga()] || [], n = PUSH_N, i = n ? l.indexOf(n) : -1;
+  if (i >= 0 && notifCilj(n)) { const h = document.createElement('div'); h.style.display = 'none'; h.innerHTML = bellList(); document.body.appendChild(h); const r = h.querySelector(`[data-notgo="${i}"]`); if (r) { r.click(); h.remove(); return; } h.remove(); }
+  const bl = document.querySelector('[data-bell]'); if (bl) bl.click(); }
