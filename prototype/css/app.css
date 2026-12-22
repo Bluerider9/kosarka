@@ -1983,3 +1983,4 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .kal-nat { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 
 .trend{display:inline-flex;vertical-align:middle;margin-left:6px;cursor:help}.trend svg{transition:transform .2s}
+.stat{position:relative}.stat .trend{position:absolute;right:var(--s5);top:50%;transform:translateY(-50%);margin:0}.stat .trend svg{width:30px;height:30px}
