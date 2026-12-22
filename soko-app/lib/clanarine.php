@@ -136,6 +136,9 @@ function mail_u_red(PDO $pdo, string $primatelj, string $predmet, string $tijelo
 {
     $pdo->prepare('INSERT INTO mail_red (primatelj, predmet, tijelo, status, kreirano) VALUES (?,?,?,?,?)')
         ->execute([$primatelj, $predmet, $tijelo, 'ceka', date('Y-m-d H:i:s')]);
+    // pokušaj odmah; ako ne uspije, ostaje u redu za cron / sljedeći pokušaj
+    require_once __DIR__ . '/mail.php';
+    try { mail_red_posalji($pdo, 5); } catch (Throwable $e) { /* ostaje u redu */ }
 }
 
 function emailovi_roditelja(PDO $pdo, int $clanicaId): array
