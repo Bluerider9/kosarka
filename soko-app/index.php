@@ -33,6 +33,7 @@ if ($grupe) {
 zaglavlje('Početna', $k);
 ?>
 <h1>Bok, <?= e($k['ime']) ?></h1>
+<?php if ($k['uloga_admin']): ?><a class="card" href="admin.php"><strong>Admin panel</strong><div class="muted">Članice, trening grupe, raspored, osoblje</div></a><?php endif; ?>
 
 <?php if (!$grupe): ?>
   <div class="card"><p>Još nisi dodijeljen/a nijednoj trening grupi. Admin ti je treba dodijeliti.</p></div>

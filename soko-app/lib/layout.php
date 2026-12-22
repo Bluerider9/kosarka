@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function zaglavlje(string $naslov, ?array $k = null): void
+function zaglavlje(string $naslov, ?array $k = null, bool $sirok = false): void
 {
     ?><!DOCTYPE html>
 <html lang="hr">
@@ -24,7 +24,7 @@ function zaglavlje(string $naslov, ?array $k = null): void
   </div>
 </header>
 <?php endif; ?>
-<main class="wrap">
+<main class="wrap<?= $sirok ? ' sirok' : '' ?>">
 <?php
 }
 
