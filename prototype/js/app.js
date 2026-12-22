@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.440'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.441'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2508,10 +2508,16 @@ const danStavke = (y, m, d) => {
 const koloGlavno = (lid, k) => UTAKMICA.kolo.liga === lid && UTAKMICA.kolo.k === k.k;
 const koloIduce = (k) => !k.rez && k.d >= kolo_PRED;
 const koloTermin = (lid, k) => (koloGlavno(lid, k) ? (UTAKMICA.potvrdeno ? { vr: UTAKMICA.vrijeme, dv: UTAKMICA.dvorana } : null) : k.potvrdeno ? { vr: k.vr, dv: k.dvorana } : null);
+function ueZelja(lid, k) {
+  const i = koloGlavno(lid, k) ? 0 : (DRUGE_UTAKMICE[0] && (LIGE.find((x) => x.id === lid) || {}).naziv === DRUGE_UTAKMICE[0].natjecanje ? 1 : -1); if (i < 0) return '';
+  const z = (state.utkZ || {})[i];
+  return z && z.poslano ? `<div class="card" style="padding:10px 12px;margin-bottom:10px;background:#fff4d6;border:1px solid #f0b64e"><div class="meta">Želja trenera</div><b>${z.dan}, ${z.doba.toLowerCase()}</b>${z.must ? ' ' + chip('mora biti taj dan', 'warn') : ''}</div>` : `<div class="meta" style="margin-bottom:8px">Trener još nije poslao želju za termin.</div>`;
+}
 function ueTijelo() { const e = state.ue, l = LIGE.find((x) => x.id === e.lid), k = l.kola.find((x) => x.k === e.kn), ef = e.gost !== e.zam, dv = utkDvorane(ef, e.prot), ig = koloIduce(k), pot = !!koloTermin(e.lid, k);
   return `<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${l.naziv} · ${k.k}. kolo</h2><button class="btn ghost sm xbtn" data-fxmodal aria-label="Zatvori">${ic('x', 18)}</button></div>
+    ${ig && !pot ? ueZelja(e.lid, k) : ''}
     ${ig ? (pot ? `<div class="row" style="gap:8px;margin-bottom:8px">${chip('Termin potvrđen', 'ok')}<span class="meta">${koloTermin(e.lid, k).vr} · ${koloTermin(e.lid, k).dv}</span></div>` : `<div class="meta" style="margin-bottom:8px">Upiši vrijeme i dvoranu pa potvrdi. Igračicama i roditeljima tada nestaje poruka "nije potvrđeno".</div>`) : ''}
-    <div class="two"><div class="field"><label>Datum (dd.mm.gggg)</label><input class="input" data-ue="d" inputmode="numeric" value="${e.d}"></div>
+    <div class="two"><div class="field"><label>Datum (dd.mm.gggg)</label><input class="input" data-ue="d" inputmode="numeric" placeholder="dd.mm.gggg" value="${e.d}"></div>
     <div class="field"><label>Vrijeme (hh:mm)</label><input class="input" data-ue="vr" inputmode="numeric" placeholder="11:00" value="${e.vr}"></div></div>
     <div class="two"><div class="field"><label>Protivnik</label><select class="input" data-ue="prot">${PROTIVNICI.map((p) => `<option ${p.naziv === e.prot ? 'selected' : ''}>${p.naziv}</option>`).join('')}</select></div>
     <div class="field"><label>Igra se</label><select class="input" data-ue="gost"><option value="0" ${!e.gost ? 'selected' : ''}>Doma</option><option value="1" ${e.gost ? 'selected' : ''}>Gostujemo</option></select></div></div>
