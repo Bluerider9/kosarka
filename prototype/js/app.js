@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.405'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.406'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1862,7 +1862,7 @@ const SCREENS = {
       av2 = ph ? `<div class="avatar xl photo"><img src="${ph}" alt="${TR_IME}"></div>` : `<div class="avatar xl">IP</div>`;
     return { header: mHeader('Profil', 'Trener'), tabs: tabbar('trener', TRENER_TABS, 'profil'),
     body: `<div class="card pf-hero"><div class="pf-av" data-fototr role="button" aria-label="Fotografija">${av2}<i class="pf-pen">${ic('edit', 16)}</i></div><h2>${TR_IME}</h2>
-        <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${TR_GRUPE.map((g) => chip(grupaLabel(g), 'navy')).join('')}</div><div class="meta">${o.uloga || 'Trener'}</div></div>
+        <div class="meta" style="margin-top:2px">${o.kontakt || ''}</div><div class="meta">${o.uloga || 'Trener'}</div></div>
       <div class="card pf-sec"><h4>Momčadi koje vodiš</h4>${(o.momcadi || []).map((id) => { const m = MOMCADI.find((x) => x.id === id); return m ? kv(m.naziv, m.lige.join(', ')) : ''; }).join('') || '<div class="meta">Nema dodijeljenih momčadi.</div>'}</div>
       <div class="section-title">Sigurnost</div>
       <div class="opt-list">${optRed('Promijeni lozinku', '', 'data-loz="zamjena"')}
