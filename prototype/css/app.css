@@ -1883,3 +1883,33 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 /* v.402: trener pregledava radove tjednog izazova */
 .trrad-pv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:16/9;border-radius:12px;background:#182454;color:#fff;font-size:12px;font-weight:600}
 .trrad-pv svg{stroke:#F0B64E}
+/* v.404: chat admina i trenera */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100% - 40px);min-height:420px}
+.chat-adm{display:flex;flex-direction:column;min-height:0}
+.chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px;max-height:60vh}
+.chat-adm .chat-list{max-height:none}
+.chat-m{max-width:82%;align-self:flex-start}
+.chat-m.ja{align-self:flex-end;text-align:right}
+.chat-ko{font-size:11px;font-weight:700;color:var(--muted,#6b7385);margin:0 0 2px 6px}
+.chat-b{display:inline-block;text-align:left;padding:9px 13px;border-radius:16px;background:#eef0f6;color:#182454;font-size:14px;line-height:1.35}
+.chat-m.ja .chat-b{background:#182454;color:#fff}
+.chat-vr{font-size:10px;color:var(--muted,#6b7385);margin:2px 6px 0}
+.chat-in{display:flex;gap:8px;padding-top:8px}
+.chat-in .input{flex:1}
+.cog.qr{position:relative}
+.chat-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#C04848;border:2px solid #182454}
+/* v.404: chat admina i trenera */
+.chat-wrap{display:flex;flex-direction:column;min-height:420px}
+.chat-adm{display:flex;flex-direction:column;min-height:0}
+.chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px;max-height:60vh}
+.chat-adm .chat-list{max-height:none}
+.chat-m{max-width:82%;align-self:flex-start}
+.chat-m.ja{align-self:flex-end;text-align:right}
+.chat-ko{font-size:11px;font-weight:700;color:var(--muted,#6b7385);margin:0 0 2px 6px}
+.chat-b{display:inline-block;text-align:left;padding:9px 13px;border-radius:16px;background:#eef0f6;color:#182454;font-size:14px;line-height:1.35}
+.chat-m.ja .chat-b{background:#182454;color:#fff}
+.chat-vr{font-size:10px;color:var(--muted,#6b7385);margin:2px 6px 0}
+.chat-in{display:flex;gap:8px;padding-top:8px}
+.chat-in .input{flex:1}
+.cog.qr{position:relative}
+.chat-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#C04848;border:2px solid #182454}

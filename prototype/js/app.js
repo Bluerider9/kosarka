@@ -36,6 +36,7 @@ const ICON = {
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h3M20 18v3"/>',
   news: '<path d="M5 4h11a1 1 0 0 1 1 1v14H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5"/>',
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   finger: '<path d="M12 11v3a8 8 0 0 1-1.5 4.7M7 11a5 5 0 0 1 10 0v2a13 13 0 0 1-1.2 5.4M3.5 9.5A9 9 0 0 1 20.5 9.5M12 15a17 17 0 0 1-1.2 4.7M7 14.5a21 21 0 0 1-.7 4"/>',
   cup: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M7 2v3M11 2v3M15 2v3"/>',
@@ -127,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.403'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.404'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -526,6 +527,7 @@ const notifCilj = (n, ul = uloga()) => {
   if (n.narudzba || n.rad || n.foto) return 'akcija';
   if (n.novost) { const r0 = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (r0) return `${r0}-novosti`; }
   const t = `${n.naslov} ${n.tekst}`.toLowerCase(), r = { roditelj: 'roditelj', igracica: 'igracica', trener: 'trener' }[ul]; if (!r) return null;
+  if (/^chat:/.test(n.naslov.toLowerCase())) return r === 'trener' ? 'trener-chat' : null;
   if (/^(nova novost|nova anketa|novi rezultat)/.test(n.naslov.toLowerCase())) return `${r}-novosti`;
   if (/ispričnic/.test(t)) return r === 'roditelj' ? 'roditelj-potvrde' : null;
   if (/liječnič/.test(t)) return r === 'roditelj' ? 'roditelj-potvrde' : null;
@@ -865,7 +867,7 @@ const roditeljUtakmica = () => utkSazetak('roditelj');
 function mHeader(naslov, sub, foto = false, cog = true) {
   return `<div class="app-header ${foto ? 'hero' : ''}"><div class="row">${badge()}
     <div class="grow"><h1>${naslov}</h1><div class="sub">${sub}</div></div>
-    ${cog && !igrSen() && !['roditelj', 'fan'].includes(uloga()) ? `<button class="cog qr" data-hdrqr aria-label="Skeniraj QR kod">${ic('qr', 22)}</button>` : ''}${cog ? bellBtn() : ''}${cog ? `<button class="cog" data-opt aria-label="Opcije">${ic('cog', 22)}</button>` : ''}</div>
+    ${cog && uloga() === 'trener' ? `<button class="cog qr" data-hdrchat aria-label="Chat">${ic('chat', 22)}${chatNova() ? '<span class="chat-dot"></span>' : ''}</button>` : cog && !igrSen() && !['roditelj', 'fan'].includes(uloga()) ? `<button class="cog qr" data-hdrqr aria-label="Skeniraj QR kod">${ic('qr', 22)}</button>` : ''}${cog ? bellBtn() : ''}${cog ? `<button class="cog" data-opt aria-label="Opcije">${ic('cog', 22)}</button>` : ''}</div>
     ${foto ? `<img class="hero-photo" src="${FOTO}" alt="">` : ''}</div>`;
 }
 function tabbar(uloga, tabs, aktivan) {
@@ -1802,6 +1804,7 @@ const SCREENS = {
         return L.length ? `<div class="section-title">Događaji</div>` + L.map(({ key, x }) => `<div class="card stack tight"><div class="row spread"><h3>${x.naziv}</h3>${chip(fanDan(key), 'navy')}</div><div class="meta">${x.vr}${x.do ? '–' + x.do : ''}${x.mjesto ? ' · ' + x.mjesto : ''}</div>${x.opis ? `<div class="meta">${x.opis}</div>` : ''}${trDgTreba(x) ? trDgRsvp(x) : ''}</div>`).join('') : ''; })() +
       `<div class="section-title">Iduće utakmice</div>` + [{ ...UTAKMICA, potvrdeno: UTAKMICA.termin && UTAKMICA.dvorana }, { ...DRUGE_UTAKMICE[0], natjecanje: 'Kadetska liga', datum: UTAKMICA.datum, potvrdeno: false }].map((u, ui) => `<div class="card stack tight" data-utktr="${ui}" role="button" tabindex="0"><div class="row spread"><div><h3>${u.natjecanje}</h3><div class="meta">${u.gost ? 'Gostovanje kod' : 'Doma protiv'} ${u.protivnik}</div><div class="meta">${u.potvrdeno ? `${u.datum} · ${u.vrijeme}` : `${u.datum.replace(/\.\d{4}\.$/, '.')} · termin se potvrđuje`}</div></div><span class="link">Otvori ›</span></div></div>`).join('')
   }),
+  'trener-chat': () => ({ header: mHeader('Chat', 'Admin i treneri'), tabs: tabbar('trener', TRENER_TABS, 'danas'), body: `<a class="link back pf-back" data-go="trener-danas">← Početna</a><div class="chat-wrap">${chatHtml()}</div>` }),
   'trener-novosti': () => novostiScreen('trener', tabbar('trener', TRENER_TABS, 'novosti')),
   'igracica-novosti': () => novostiScreen('igracica', tabbar('igracica', IGRACICA_TABS, 'novosti')),
   'trener-qr': () => {
@@ -1860,6 +1863,9 @@ const SCREENS = {
     tabs: tabbar('trener', TRENER_TABS, 'profil'),
     body: `<div class="card stack"><div class="row"><div class="avatar">IP</div><div class="grow"><h3>Ivan Petrović</h3><div class="meta">Trener</div></div></div>
       <div class="row" style="flex-wrap:wrap">${chip('U12', 'navy')}${chip('U14', 'navy')}</div></div>
+      <div class="section-title">Sigurnost</div>
+      <div class="opt-list">${optRed('Promijeni lozinku', '', 'data-loz="zamjena"')}
+        <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div></div>
       <button class="btn ghost block">Odjava</button>`,
   }),
 
@@ -2153,6 +2159,22 @@ function trDgNeSheet(id) { state.trDgRz = id;
 function trDgOdgovori(id, v, razlog) { const x = DOGADAJI.find((q) => q.id === id); if (!x) return; (state.trDg = state.trDg || {})[id] = { v, razlog: v === 'da' ? '' : razlog };
   notify('admin', v === 'da' ? 'Trener dolazi' : 'Trener ne dolazi', `${TR_IME} ${v === 'da' ? 'dolazi' : 'ne dolazi'}: ${x.naziv} (${fanDan(x.d)}).${v === 'ne' && razlog ? ' Razlog: ' + razlog + '.' : ''}`);
   closeModal(); render(); toastIn(v === 'da' ? 'Javljeno: dolazak' : 'Javljeno: nedolazak'); setTimeout(() => { const b = document.querySelector(`[data-trdan="${state.trDan}"]`); if (b) b.click(); }, 60); }
+/* Chat admina i trenera (22.12.) */
+const CHAT = [
+  { ko: 'Admin', tekst: 'Podsjetnik: u četvrtak do 12:00 pošaljite popis igračica za vikend utakmice.', vr: '09:12' },
+  { ko: 'Maja Šimić', tekst: 'Popis U16 šaljem danas.', vr: '09:40' },
+  { ko: 'Ivan Petrović', tekst: 'Za U14 isto, imamo dvije igračice na pitanju zbog ozljede.', vr: '09:52' },
+];
+const chatJa = () => (uloga() === 'trener' ? TR_IME : 'Admin');
+const chatNova = () => CHAT.length > (state.chatSeen || 0) && CHAT[CHAT.length - 1].ko !== chatJa();
+const chatHtml = () => { state.chatSeen = CHAT.length;
+  return `<div class="chat-list">${CHAT.map((m) => { const ja = m.ko === chatJa(); return `<div class="chat-m ${ja ? 'ja' : ''}">${ja ? '' : `<div class="chat-ko">${m.ko}</div>`}<div class="chat-b">${m.tekst}</div><div class="chat-vr">${m.vr}</div></div>`; }).join('')}</div>
+  <div class="chat-in"><input class="input" id="chatTxt" maxlength="500" placeholder="Napiši poruku" autocomplete="off"><button class="btn" data-chatsend aria-label="Pošalji">${ic('chev', 18)}</button></div>
+  <img alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onload="var l=document.querySelector('.chat-list');if(l)l.scrollTop=l.scrollHeight">`; };
+function chatPosalji() { const n = $('#chatTxt'), t = n ? n.value.trim() : ''; if (!t) return; const ja = chatJa();
+  CHAT.push({ ko: ja, tekst: t, vr: '10:05' });
+  if (ja === 'Admin') notify('trener', 'Chat: Admin', t); else notify('admin', `Chat: ${ja}`, t);
+  render(); }
 /* Tjedni izazov: trener pregledava radove svojih igračica (22.12.) */
 const trRadovi = () => VIDEA.map((v, i) => ({ v, i })).filter(({ v }) => { const p = PLAYERS.find((q) => q.ime === v.igr); return p && p.grupe[0] && TR_GRUPE.includes(p.grupe[0]); });
 function trRadSheet() { const L = trRadovi().filter(({ v }) => v.st === 'čeka');
@@ -2257,7 +2279,7 @@ const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored',
 
 /* ---------- ADMIN (desktop) ---------- */
 const novihNarudzbi = () => NARUDZBE.filter((n) => n.st === 'čeka').length;
-const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['clanarine', 'Članarine', 'wallet'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['dokumenti', 'Izrada dokumenta', 'file'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder']];
+const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['clanarine', 'Članarine', 'wallet'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['chat', 'Chat', 'chat'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['dokumenti', 'Izrada dokumenta', 'file'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder']];
 const memberRows = (q = '', g = 'Sve') => PLAYERS.filter((p) =>
   (g === 'Sve' || p.grupe.some((x) => x.startsWith(g))) && p.ime.toLowerCase().includes(q.toLowerCase()))
   .map((p) => `<tr class="click" data-profil="${p.id}"><td><div class="who">${av(p, 'sm')}${p.ime}</div></td><td>${p.god}.</td>
@@ -2833,6 +2855,7 @@ const ADMIN = {
   __grupeTijelo: () => `${pogled('grupe', { lepeza: false, samoTablica: true, lnaslov: 'Trening grupe', title: 'ime', empty: 'Nema trening grupa.', rows: GROUPS, lsub: (g) => g.trener + ' · ' + g.cl + ' članica', lchip: (g) => chip(g.raspored, ''),
       cols: [{ id: 'ime', label: 'Trening grupa', val: (g) => g.ime, html: (g) => `<b>${g.ime}</b>` }, { id: 'trener', label: 'Trener', val: (g) => g.trener }, { id: 'cl', label: 'Članica', val: (g) => g.cl, html: (g) => chip(g.cl + ' članica', 'navy') }, { id: 'rasp', label: 'Raspored', val: (g) => g.raspored }, { id: 'clnr', label: 'Članarina (€ / mjesec)', val: (g) => grIznos(g.ime), html: (g) => `<span class="row" style="gap:6px;align-items:center"><input class="upl-iz" data-grizn="${g.ime}" value="${fmt(grIznos(g.ime))}" inputmode="decimal"> €</span>` }] })}`,
   raspored: () => adminKalendar(),
+  chat: () => `<div class="page-head"><div><h1>Chat</h1><div class="sub">Admin i treneri</div></div></div><div class="card fill chat-adm">${chatHtml()}</div>`,
   dokumenti: () => { if (state.dok) return dokEditor(state.dok); return `<div class="page-head"><div><h1>Izrada dokumenta</h1><div class="sub">Dokumenti koje klub izrađuje i šalje igračicama i roditeljima</div></div></div>
     <div class="card"><div class="row" style="gap:12px;align-items:flex-start">${ic('file', 24)}<div><b>Potvrda o članstvu</b><div class="meta">Izrađuje se automatski za sve članice; roditelj je preuzima u Dokumentima. Ne treba je ručno izrađivati.</div></div></div></div>
     <div class="card" style="margin-top:12px"><div class="row spread"><div class="row" style="gap:12px;align-items:flex-start">${ic('file', 24)}<div><b>Ispričnica</b><div class="meta">Ispričnica za školu: učenica, datum izostanka i razlog.</div></div></div><button class="btn sm" data-dokotvori="ispricnica">Izradi</button></div></div>
@@ -2950,11 +2973,12 @@ function optHtml(v = 'main') {
     const u = uloga();
     return `<div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2>${X}</div>
     <div class="opt-list">
+      ${u === 'trener' ? optRed('Kreiranje QR koda', '', 'data-go="trener-qr"') : ''}
       ${optRed('Moj profil', '', `data-go="${u}-profil"`)}
-      ${optRed('Sigurnost', '', 'data-optv="sig"')}
+      ${u === 'trener' ? '' : optRed('Sigurnost', '', 'data-optv="sig"')}
       ${optRed('Upute za instalaciju app-a', '', 'data-optv="upute"')}
       ${igrSen() ? optRed('Liječnički pregled', '', 'data-optv="lij"') : ''}
-      ${optRed('Pravila privatnosti', '', 'data-privacy')}
+      ${u === 'trener' ? '' : optRed('Pravila privatnosti', '', 'data-privacy')}
       <div class="opt-row danger" data-go="start-login"><span class="grow">Odjava</span></div>
     </div>`;
   }
@@ -3337,6 +3361,8 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-osvjezi]')) { location.reload(); return; }
   if (e.target.closest('[data-protoupd]')) { updPrikazi(!state.noviUpdate); return; }
   const anv = e.target.closest('[data-anav]'); if (anv) { const id = anv.dataset.anav, ho = location.hash.slice(1); ADMIN_SUB[id].prvi(); if (ho === 'admin-' + id) render(); else location.hash = 'admin-' + id; return; }
+  if (e.target.closest('[data-hdrchat]')) { if (document.querySelector('.m-overlay.m-top')) return; location.hash = 'trener-chat'; return; }
+  if (e.target.closest('[data-chatsend]')) { chatPosalji(); return; }
   const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
   const dan = e.target.closest('[data-dan]'); if (dan) { state.dan = +dan.dataset.dan; render(); return; }
   if (e.target.closest('[data-scan]')) { scanSheet(); return; }
@@ -3945,3 +3971,5 @@ document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset |
   const l = PLAYERS.filter((p) => !p.neaktivna && p.ime.toLowerCase().includes(q)).slice(0, 5);
   rs.innerHTML = l.length ? l.map((p) => `<button type="button" class="izv-it" style="display:block;width:100%;padding:8px 12px;margin-bottom:4px" data-izvpick="${p.ime}"><span style="text-align:left"><b>${p.ime}</b><span class="meta"> · ${p.grupe.join(', ')} · ${fmt(uplIznosP(p))} €</span></span></button>`).join('') : '<div class="meta">Nema članice s tim imenom.</div>'; });
 document.addEventListener('change', (e) => { const t = e.target; if (t.name === 'izvk') { state.izvPick = null; const q = $('#izvkQ'), rs = $('#izvkRes'); if (q) q.value = ''; if (rs) rs.innerHTML = ''; } });
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'chatTxt') { e.preventDefault(); chatPosalji(); } });
