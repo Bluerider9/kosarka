@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.425'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.426'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -964,7 +964,7 @@ function dgOdgSheet(id) { const x = DOGADAJI.find((q) => q.id === id); if (!x) r
     <button class="btn block" data-fxmodal style="margin-top:12px">U redu</button>`); }
 /* Admin vidi tko je od trenera odgovorio na događaj (22.12., v.422); podsjetnik neodgovorenima svakih 24 h */
 const dgTrRoster = (x) => posTreneri().filter((o) => !(x.autor && (x.autor.ime === o.ime || (x.autor.uloga === 'admin' && o.ime === 'Mislav Kokotović'))));
-const dgTrOdgZa = (x, o) => { if (o.ime === TR_IME) return trDgOdg(x.id); const k = (o.ime.length * 3 + x.id) % 4; return k === 0 ? null : k === 1 ? { v: 'ne', razlog: 'Obiteljske obveze' } : { v: 'da', razlog: '' }; }; // prototip: odgovori ostalih trenera izmišljeni
+const dgTrOdgZa = (x, o) => { if (o.ime === TR_IME) return trDgOdg(x.id); const k = (o.ime.length * 3 + x.id) % 4; return k === 0 ? null : k === 1 ? { v: 'ne', razlog: '' } : { v: 'da', razlog: '' }; }; // prototip: odgovori ostalih trenera izmišljeni
 const dgTrBr = (x) => { const l = dgTrRoster(x).map((o) => dgTrOdgZa(x, o)); return { da: l.filter((o) => o && o.v === 'da').length, ne: l.filter((o) => o && o.v === 'ne').length, ceka: l.filter((o) => !o).length }; };
 const dgTrLinija = (x) => { if (!(x.pub || []).includes('treneri') || !dgTrRoster(x).length) return ''; const b = dgTrBr(x); return `<div class="dg-odg"><span class="meta">Treneri:</span><button class="btn ghost sm" data-dgtr="${x.id}">${b.da} ${brG(b.da, 'dolazi', 'dolaze', 'dolazi')} · ${b.ne} ${brG(b.ne, 'ne dolazi', 'ne dolaze', 'ne dolazi')} · ${b.ceka} čeka</button></div>`; };
 function dgTrSheet(id) { const x = DOGADAJI.find((q) => q.id === id); if (!x) return; const b = dgTrBr(x), l = dgTrRoster(x), pod = (state.dgTrPod || {})[id] || 0;
