@@ -75,11 +75,11 @@ function grupe_iz_posta(PDO $pdo): array
     return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
 }
 
-function grupe_polja(array $sve, array $odabrane, string $ime = 'grupe[]'): string
+function grupe_polja(array $sve, array $odabrane, string $ime = 'grupe[]', string $tip = 'checkbox'): string
 {
     $h = '<div class="kvacice">';
     foreach ($sve as $g) {
-        $h .= '<label><input type="checkbox" name="' . e($ime) . '" value="' . (int)$g['id'] . '"' . (in_array((int)$g['id'], $odabrane, true) ? ' checked' : '') . '> ' . e($g['naziv']) . '</label>';
+        $h .= '<label><input type="' . e($tip) . '" name="' . e($ime) . '" value="' . (int)$g['id'] . '"' . (in_array((int)$g['id'], $odabrane, true) ? ' checked' : '') . '> ' . e($g['naziv']) . '</label>';
     }
     return $h . '</div>';
 }
