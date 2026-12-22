@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.439'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.440'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -3790,6 +3790,7 @@ document.addEventListener('click', (e) => {
     if (!novihNarudzbi() && NARUDZBE[0]) NARUDZBE[0].st = 'čeka';
     if (!UPLATE.some((u) => u.st === 'review')) { const u = UPLATE.find((x) => x.st === 'ok'); if (u) u.st = 'review'; }
     if (IZ_PLAN[1]) IZ_PLAN[1] = null;
+    { const z = utkZ(0); if (!z.poslano) { z.dan = UTK_ZDANI[1]; z.doba = UTK_ZDOBA[1]; z.must = true; z.poslano = true; } }
     if (!DG_IZMJENE.some((q) => q.id === 9000)) DG_IZMJENE.unshift({ id: 9000, naslov: 'Želja za termin utakmice', tekst: `Trener ${TR_IME} želi utakmicu (Pretkadetska liga · protiv ${UTAKMICA.protivnik}): subota, poslijepodne. Mora biti taj dan zbog drugih obveza trenera.` });
     if (!(state.admUplNez || []).length) (state.admUplNez = state.admUplNez || []).push({ id: Date.now(), tekst: `${PLAYERS[0].ime}: roditelj je javio uplatu 15.11., ali nije stigla na izvod u ${UPL_JAV_DANA} dana.` });
     const kand = PLAYERS.filter((p) => !p.neaktivna && !jeSkolaP(p) && !LIJ_PREGLEDI.some((x) => x.igr === p.id && x.st === 'ceka'));
