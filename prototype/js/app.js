@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.419'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.420'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1489,10 +1489,13 @@ const saldo = () => FALCOINI[IGR_ID];
 const plus = (n) => `<b class="amt ${n < 0 ? 'neg' : 'pos'}">${n > 0 ? '+' : ''}${fmt(n)} ${FLC}</b>`;
 const pravilo = (k) => FALCOIN_PRAVILA.find((r) => r.k === k).iznos;
 const toastIn = (msg) => { const t = $('#toastIn'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); };
+let NEXT_PANEL = null;
+/* Ikone u zaglavlju (chat, zvono, zupčanik, QR) su prekidači: ista ikona zatvara svoj panel, druga ga zamjenjuje (22.12.) */
+const hdrToggle = (tip) => { const ov = document.querySelector('.m-overlay.m-top:not(.closing)'); if (ov && ov.dataset.panel === tip) { closeOverlay(); return true; } NEXT_PANEL = tip; return false; };
 function overlay(html, cls = '') {
   const dev = $('.device'); if (!dev) return;
   const old = dev.querySelector('.m-overlay.fx'); if (old) old.remove();
-  const o = document.createElement('div'); o.className = `m-overlay fx ${cls}`; o.innerHTML = `<div class="m-sheet">${html}</div>`; dev.appendChild(o);
+  const o = document.createElement('div'); o.className = `m-overlay fx ${cls}`; if (NEXT_PANEL) { o.dataset.panel = NEXT_PANEL; NEXT_PANEL = null; } o.innerHTML = `<div class="m-sheet">${html}</div>`; dev.appendChild(o);
   if (cls.includes('m-top')) { const hd = dev.querySelector('.app-header'); if (hd) o.style.top = (hd.getBoundingClientRect().bottom - dev.getBoundingClientRect().top) + 'px'; }
 }
 const closeOverlay = () => { const o = document.querySelector('.m-overlay.fx'); if (!o) return; if (o.classList.contains('m-top')) { if (!o.classList.contains('closing')) { o.classList.add('closing'); setTimeout(() => o.remove(), 480); } } else o.remove(); };
@@ -3028,7 +3031,7 @@ function optHtml(v = 'main') {
   return `<div class="row spread" style="margin-bottom:6px"><button class="btn ghost sm" data-optv="main">‹ Opcije</button>${X}</div><h2 style="margin-bottom:8px">${naslov}</h2>${tijelo}`;
 }
 function optSheet() {
-  const dev = $('.device'); if (!dev || dev.querySelector('.m-overlay.m-top')) return;
+  const dev = $('.device'); if (!dev) return;
   overlay(optHtml('main'), 'm-top');
   const sh = dev.querySelector('.m-overlay.m-top .m-sheet'); if (sh) sh.classList.add('opts');
 }
@@ -3308,7 +3311,7 @@ document.addEventListener('click', (e) => {
   const nx = e.target.closest('[data-next]'); if (nx) { const f = nx.closest('form'), cur = +f.dataset.step; if (validate(f, cur)) { if (cur === 1 && poznataDjevojcica(readForm(f))) return; goStep(f, cur + 1); } else { const b = f.querySelector('.bad'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
   const pv = e.target.closest('[data-prev]'); if (pv) { const f = pv.closest('form'); goStep(f, Math.max(1, +f.dataset.step - 1)); return; }
   if (e.target.closest('[data-privacy]')) { e.preventDefault(); privacySheet(); return; }
-  if (e.target.closest('[data-opt]')) { if (document.querySelector('.m-overlay.m-top')) return; optSheet(); return; }
+  if (e.target.closest('[data-opt]')) { if (hdrToggle('opt')) return; optSheet(); return; }
   if (e.target.closest('[data-opt-admin]')) { optAdmin(); return; }
   if (e.target.closest('[data-optclose]') || e.target.classList.contains('opt')) { const o = document.querySelector('.m-overlay.opt'); if (o) o.remove(); return; }
   const ova = e.target.closest('[data-optva]'); if (ova) { const sh = document.querySelector('.modal .sheet'); if (sh) sh.innerHTML = optAdminHtml(ova.dataset.optva); return; }
@@ -3396,12 +3399,12 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-osvjezi]')) { location.reload(); return; }
   if (e.target.closest('[data-protoupd]')) { updPrikazi(!state.noviUpdate); return; }
   const anv = e.target.closest('[data-anav]'); if (anv) { const id = anv.dataset.anav, ho = location.hash.slice(1); ADMIN_SUB[id].prvi(); if (ho === 'admin-' + id) render(); else location.hash = 'admin-' + id; return; }
-  if (e.target.closest('[data-hdrchat]')) { if (document.querySelector('.m-overlay.m-top')) return; chatOverlay(); return; }
+  if (e.target.closest('[data-hdrchat]')) { if (hdrToggle('chat')) return; chatOverlay(); return; }
   if (e.target.closest('[data-chatsend]')) { chatPosalji(); return; }
   const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
   const dan = e.target.closest('[data-dan]'); if (dan) { state.dan = +dan.dataset.dan; render(); return; }
   if (e.target.closest('[data-scan]')) { scanSheet(); return; }
-  if (e.target.closest('[data-hdrqr]')) { if (document.querySelector('.m-overlay.m-top')) return; const u = uloga(); if (u === 'igracica') scanSheet(); else if (u === 'trener') location.hash = 'trener-qr'; return; }
+  if (e.target.closest('[data-hdrqr]')) { if (hdrToggle('qr')) return; const u = uloga(); if (u === 'igracica') scanSheet(); else if (u === 'trener') location.hash = 'trener-qr'; return; }
   if (e.target.closest('[data-scanok]')) { scanResult(); return; }
   const us = e.target.closest('[data-utksheet]'); if (us && !e.target.closest('[data-utkotkaz]')) { utkSheet(us.dataset.utksheet); return; }
   const utr = e.target.closest('[data-utktr]'); if (utr) { utkTrSheet(+utr.dataset.utktr); return; }
@@ -3681,7 +3684,7 @@ document.addEventListener('click', (e) => {
     if (citanoSet().add(id) && nw.classList.contains('unread')) { nw.classList.remove('unread'); const dot = nw.querySelector('.dot'); if (dot) dot.remove(); const sub = $('.app-header .sub'); if (sub) sub.textContent = neprocitano() ? `${neprocitano()} nepročitano` : 'Sve pročitano'; } return; }
   const pr = e.target.closest('[data-profil]');
   if (pr) { state.profil = +pr.dataset.profil; state.apfTab = 'osnovno'; const u = location.hash.slice(1).split('-')[0]; location.hash = u === 'admin' ? 'admin-profil' : `${u}-igracica`; return; }
-  if (e.target.closest('[data-bell]')) { if (document.querySelector('.m-overlay.m-top')) return; overlay(`<div class="row spread" style="margin-bottom:6px"><h2 data-notpanel>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); setTimeout(() => { const pn = document.querySelector('.m-overlay.m-top:not(.closing) [data-notpanel]'); if (pn) { markRead(); document.querySelectorAll('.m-overlay.m-top .row.notif.new').forEach((x) => x.classList.remove('new')); } }, 1000); return; }
+  if (e.target.closest('[data-bell]')) { if (hdrToggle('bell')) return; overlay(`<div class="row spread" style="margin-bottom:6px"><h2 data-notpanel>Obavijesti</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`, 'm-top'); setTimeout(() => { const pn = document.querySelector('.m-overlay.m-top:not(.closing) [data-notpanel]'); if (pn) { markRead(); document.querySelectorAll('.m-overlay.m-top .row.notif.new').forEach((x) => x.classList.remove('new')); } }, 1000); return; }
   if (e.target.closest('[data-bell-admin]')) { modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Obavijesti</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>${bellList()}`); markRead(); return; }
   const dgd = e.target.closest('[data-dogdodijeli]'); if (dgd) { const d = QR_DOGADAJI[+dgd.dataset.dogdodijeli], v = r2(parseFloat(document.getElementById('dogAmt' + dgd.dataset.dogdodijeli).value) || 0);
     if (!(v > 0)) { toast('Upiši iznos veći od 0'); return; } d.dodijeljeno = v; d.ids.forEach((id) => { FALCOINI[id] = r2((FALCOINI[id] || 0) + v); });
