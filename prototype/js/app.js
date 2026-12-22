@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.432'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.433'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2332,9 +2332,13 @@ function fanRegSheet() { modal(`<div class="row spread" style="margin-bottom:6px
 const IGRACICA_TABS = [['pocetna', 'Početna', 'home'], ['raspored', 'Raspored', 'cal'], ['novosti', 'Novosti', 'news'], ['falcoini', SEKCIJA_FALCOIN, 'coin']];
 
 /* ---------- ADMIN (desktop) ---------- */
-const ORD_ST = { 'čeka': ['Naručeno', 'warn'], izdano: ['Izdano', 'navy'], 'placeno-izdano': ['Plaćeno i izdano', 'ok'], placeno: ['Plaćeno', 'ok'], otkazano: ['Otkazano', 'danger'] };
+const ORD_ST = { 'čeka': ['Prednaručeno', 'warn'], dio: ['Izdano samo dio artikala', 'navy'], izdano: ['Izdano', 'navy'], 'placeno-izdano': ['Plaćeno i izdano', 'ok'], placeno: ['Plaćeno', 'ok'], odbijena: ['Odbijeno', 'danger'], otkazano: ['Otkazano', 'danger'] };
+const ORD_IZBOR = ['čeka', 'dio', 'izdano', 'placeno-izdano', 'placeno', 'odbijena'];
+const ordStavke = (n) => n.stavke || (n.stavke = [{ artikl: n.artikl, velicina: n.velicina, pre: n.pre, cijena: n.cijena, izdano: n.st === 'izdano' || n.st === 'placeno-izdano' }]);
+const ordVrati = (n) => { if (n.vraceno) return; n.vraceno = true; ordStavke(n).forEach((x) => { const a = ORMAR.find((o) => o.ime === x.artikl); const vv = a && a.velicine.find((y) => y.v === x.velicina); if (vv && vv.n !== null && !x.pre && !x.izdano) vv.n++; }); const pl = PLAYERS.find((p) => p.ime === n.igr); if (pl) { FALCOINI[pl.id] = r2(FALCOINI[pl.id] + n.f); if (pl.id === IGR_ID && n.f > 0) FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Povrat: ${n.artikl} (odbijeno)`, iznos: n.f }); } };
+const ordSync = (n) => { const st = ordStavke(n), br = st.filter((x) => x.izdano).length, plac = n.st === 'placeno' || n.st === 'placeno-izdano'; if (br === st.length) n.st = plac ? 'placeno-izdano' : 'izdano'; else if (br > 0) n.st = plac ? 'placeno-izdano' : 'dio'; else n.st = plac ? 'placeno' : 'čeka'; };
 const ordChip = (n) => { const x = ORD_ST[n.st] || ORD_ST.otkazano; return chip(x[0], x[1]); };
-const ordNaplatiti = (n) => (n.st === 'čeka' || n.st === 'izdano') && n.gotovina > 0;
+const ordNaplatiti = (n) => (n.st === 'čeka' || n.st === 'dio' || n.st === 'izdano') && n.gotovina > 0;
 const novihNarudzbi = () => NARUDZBE.filter((n) => n.st === 'čeka').length;
 const ADMIN_NAV = [['pregled', 'Pregled', 'grid'], ['clanovi', 'Aktivni članovi', 'users'], ['clanarine', 'Članarine', 'wallet'], ['raspored', 'Kalendar', 'cal'], ['novosti', 'Novosti', 'news'], ['chat', 'Chat', 'chat'], ['falcoini', SEKCIJA_FALCOIN, 'coin'], ['zadatak', 'Tjedni izazovi', 'check'], ['ormar', 'Webshop', 'bag'], ['dokumenti', 'Izrada dokumenta', 'file'], ['klub', 'Klub', 'home'], ['baza', 'Baza', 'folder']];
 const memberRows = (q = '', g = 'Sve') => PLAYERS.filter((p) =>
@@ -2898,10 +2902,10 @@ const ADMIN = {
     ${state.ormTab === 'artikli' ? '' : pogled('ormar-narudzbe', { lepeza: false, lnaslov: 'Narudžbe', title: 'igr', empty: 'Nema narudžbi.', rows: NARUDZBE.map((n, i) => ({ n, i })).filter(({ n }) => n.st !== 'čeka roditelja' && n.st !== 'čeka djevojčicu' && n.st !== 'odbijeno'),
       lsub: ({ n }) => n.artikl + ' · ' + n.velicina, lchip: ({ n }) => ordChip(n),
       cols: [{ id: 'igr', label: 'Igračica', val: ({ n }) => n.igr, html: ({ n }) => `<b>${n.igr}</b>${n.izvor === 'fan' ? '<div class="meta">Prijatelj kluba — naplatiti gotovinom</div>' : ''}${n.izvor === 'roditelj' ? '<div class="meta">Iznenađenje roditelja — ne najavljivati</div>' : ''}` },
-        { id: 'artikl', label: 'Artikl', val: ({ n }) => n.artikl, html: ({ n }) => `${n.artikl}<div class="meta">veličina ${n.velicina}${n.pre ? ' · predbilježba' : ''} · cijena ${fmt(n.cijena)}</div>` },
+        { id: 'artikl', label: 'Artikl', val: ({ n }) => n.artikl, html: ({ n, i }) => ordStavke(n).map((x, j) => `<div style="display:flex;gap:8px;align-items:flex-start;margin:2px 0"><input type="checkbox" data-ordizd="${i}|${j}"${x.izdano ? ' checked' : ''}${n.st === 'odbijena' || n.st === 'otkazano' ? ' disabled' : ''} title="Izdano" style="margin-top:3px"><div>${x.artikl}${x.izdano ? ' ' + chip('Izdano', 'ok') : ''}<div class="meta">veličina ${x.velicina}${x.pre ? ' · predbilježba' : ''} · cijena ${fmt(x.cijena)}</div></div></div>`).join('') },
         { id: 'f', label: 'Falcoini', val: ({ n }) => n.f, html: ({ n }) => fc(n.f) }, { id: 'got', label: 'Gotovina', val: ({ n }) => n.gotovina, html: ({ n }) => (n.gotovina > 0 ? `<b>${fmt(n.gotovina)} €</b>` : '—') },
         { id: 'dat', label: 'Datum', val: ({ n }) => n.dat }, { id: 'st', label: 'Status', val: ({ n }) => n.st, html: ({ n }) => ordChip(n) },
-        { id: 'akc', label: 'Radnja', val: () => '', html: ({ n, i }) => (n.st === 'otkazano' ? '' : `<div class="row" style="gap:6px"><select class="inp sm" data-ordst="${i}" style="min-width:150px">${['čeka', 'izdano', 'placeno-izdano', 'placeno'].map((k) => `<option value="${k}"${n.st === k ? ' selected' : ''}>${ORD_ST[k][0]}</option>`).join('')}</select>${n.st === 'čeka' || n.st === 'placeno' ? `<button class="btn ghost sm" data-otkazi="${i}">Otkaži</button>` : ''}</div>`) }] })}
+        { id: 'akc', label: 'Radnja', val: () => '', html: ({ n, i }) => (n.st === 'otkazano' ? '' : `<div class="row" style="gap:6px"><select class="inp sm" data-ordst="${i}" style="min-width:150px">${ORD_IZBOR.map((k) => `<option value="${k}"${n.st === k ? ' selected' : ''}>${ORD_ST[k][0]}</option>`).join('')}</select></div>`) }] })}
     ${state.ormTab !== 'artikli' ? '' : pogled('ormar-artikli', { lepeza: false, lnaslov: 'Artikli', title: 'ime', empty: 'Nema artikala.', rows: ORMAR, lav: (a) => itemTile(a, 'sm'), lsub: (a) => fmt(a.cijena) + ' FLC · ' + (zaliha(a) ? zaliha(a) + ' kom' : 'predbilježba'),
       cols: [{ id: 'ime', label: 'Artikl', val: (a) => a.ime, html: (a) => `<div class="who">${itemTile(a, 'sm')}<span>${a.ime}</span></div>` }, { id: 'kat', label: 'Kategorija', val: (a) => a.kat, html: (a) => chip(a.kat, 'navy') },
         { id: 'cij', label: 'Cijena (FLC = €)', val: (a) => a.cijena, html: (a) => cijenaHtml(a) }, { id: 'zal', label: 'Zaliha', val: (a) => zaliha(a), html: (a) => `${zaliha(a) ? `${zaliha(a)} kom` : '—'}${imaPre(a) ? ` ${chip('predbilježba', 'warn')}` : ''}` }] })}`,
@@ -3266,7 +3270,8 @@ document.addEventListener('change', (e) => { const t = e.target; if (!state.dg |
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || t.dataset.ue === undefined || !state.ue) return; const u = state.ue, k = t.dataset.ue;
   if (k === 'zam' || k === 'obav' || k === 'prij') u[k] = t.checked; else if (k === 'auta') u.auta = Math.max(1, Math.min(9, parseInt(t.value, 10) || 1)); else if (k === 'gost') u.gost = t.value === '1'; else u[k] = t.value;
   if (k === 'prot' || k === 'gost' || k === 'zam' || k === 'prij') { if (k !== 'prij') u.dv = utkDvorane(u.gost !== u.zam, u.prot)[0] || ''; ueOsvjezi(); } else if (k === 'vr') { const w = $('#ueWarn'); if (w) w.innerHTML = utkWarnHtml(u.vr); } });
-document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.ordst !== undefined && NARUDZBE[+t.dataset.ordst]) { NARUDZBE[+t.dataset.ordst].st = t.value; render(); toast('Status: ' + ORD_ST[t.value][0]); } });
+document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.ordst !== undefined && NARUDZBE[+t.dataset.ordst]) { const n = NARUDZBE[+t.dataset.ordst], pr = n.st; n.st = t.value; if (t.value === 'odbijena') ordVrati(n); else { if (pr === 'odbijena') n.vraceno = false; if (t.value === 'izdano' || t.value === 'placeno-izdano') ordStavke(n).forEach((x) => { x.izdano = true; }); else if (t.value === 'čeka' || t.value === 'placeno') ordStavke(n).forEach((x) => { x.izdano = false; }); } render(); toast('Status: ' + ORD_ST[t.value][0]); }
+  if (t.dataset && t.dataset.ordizd !== undefined) { const [a, b] = t.dataset.ordizd.split('|').map(Number), n = NARUDZBE[a]; if (n) { ordStavke(n)[b].izdano = t.checked; ordSync(n); render(); toast('Status: ' + ORD_ST[n.st][0]); } } });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || t.dataset.grizn === undefined) return; const v = parseFloat(String(t.value).replace(',', '.')); if (!(v >= 0)) { toast('Upiši ispravan iznos.'); render(); return; } grIznosMap()[t.dataset.grizn] = Math.round(v * 100) / 100; render(); toast(`Iznos za grupu ${t.dataset.grizn}: ${fmt(v)} €`); });
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
   if (t.dataset.trk !== undefined) { const p = PLAYERS.find((x) => x.id === +t.dataset.trk); if (!p) return; const o = trOd(p), k = t.dataset.trkey, svoj = k.split('|')[2] === (p.grupe || [])[0], rm = (a) => { const j = a.indexOf(k); if (j >= 0) a.splice(j, 1); };

@@ -118,7 +118,7 @@ const FALCOIN_POVIJEST = [
 ];
 // f = plaćeno Falcoinima (rezervirano pri narudžbi), gotovina = ostatak za naplatiti pri preuzimanju
 const NARUDZBE = [
-  { igr: 'Mia Kovač', artikl: 'T-shirt "Logo one color" crvena', velicina: 'Kids L', pre: false, cijena: 12.0, f: 8.0, gotovina: 4.0, dat: '23.11.2026.', st: 'čeka' },
+  { igr: 'Mia Kovač', artikl: 'T-shirt "Logo one color" crvena', velicina: 'Kids L', pre: false, cijena: 12.0, f: 18.0, gotovina: 4.0, dat: '23.11.2026.', st: 'čeka', stavke: [{ artikl: 'T-shirt "Logo one color" crvena', velicina: 'Kids L', pre: false, cijena: 12.0, izdano: false }, { artikl: 'Čarape "FLCN" plave', velicina: '37–41', pre: true, cijena: 10.0, izdano: false }] },
   { igr: 'Petra Marić', artikl: 'Čarape "FLCN" plave', velicina: '37–41', pre: false, cijena: 10.0, f: 10.0, gotovina: 0, dat: '22.11.2026.', st: 'čeka' },
   { igr: 'Lana Babić', artikl: 'T-shirt "Logo" crvena', velicina: 'M', pre: true, cijena: 17.0, f: 9.5, gotovina: 7.5, dat: '21.11.2026.', st: 'čeka' },
   { igr: 'Ana Horvat', artikl: 'Čarape "FLCN" bijele', velicina: '37–41', pre: false, cijena: 10.0, f: 10.0, gotovina: 0, dat: '14.11.2026.', st: 'izdano' },
