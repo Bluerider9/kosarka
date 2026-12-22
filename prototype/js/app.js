@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.399'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.400'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -3446,7 +3446,7 @@ document.addEventListener('click', (e) => {
     <div class="field"><label>Ime / tvrtka</label><input class="input" placeholder="Naziv"></div><div class="field"><label>E-mail</label><input class="input" type="email" placeholder="za odgovor kluba"></div><div class="field"><label>Poruka (neobavezno)</label><textarea class="input" rows="3"></textarea></div>
     <button class="btn red block" data-fansponok>Pošalji upit</button>`); return; }
   if (e.target.closest('[data-fansponok]')) { closeModal(); toastIn('Upit je poslan. Klub će ti se javiti.'); return; }
-  const tdg = e.target.closest('[data-trdg]'); if (tdg) { const [id, v] = tdg.dataset.trdg.split('|'); closeModal(); if (v === 'ne') trDgNeSheet(+id); else trDgOdgovori(+id, 'da'); return; }
+  const tdg = e.target.closest('[data-trdg]'); if (tdg) { const [id, v] = tdg.dataset.trdg.split('|'); closeModal(); trDgOdgovori(+id, v, ''); return; }
   if (e.target.closest('[data-trdgrzok]')) { const n = $('#utkRazlogTxt'), t = n ? n.value.trim() : ''; if (t.length < 3) { toast('Upiši razlog nedolaska'); return; } trDgOdgovori(state.trDgRz, 'ne', t); return; }
   const sod = e.target.closest('[data-skoodg]'); if (sod) { const [id, v] = sod.dataset.skoodg.split('|'); closeModal(); if (v === 'ne') skolaNeSheet(id); else skolaOdgovori(id, 'da'); return; }
   if (e.target.closest('[data-skorzok]')) { const n = $('#utkRazlogTxt'), t = n ? n.value.trim() : ''; if (t.length < 3) { toast('Upiši razlog nedolaska'); return; } const id = state.skolaRz; closeModal(); skolaOdgovori(id, 'ne', t); return; }
