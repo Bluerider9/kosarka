@@ -1972,3 +1972,5 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .pb-ic{background:#182454;color:#fff;width:38px;height:38px;border-radius:10px}
 .pb-ic img{width:26px;height:auto;display:block}
 .pb-ic img{width:32px}
+
+.m-overlay.chat-full .qr-pan{overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}

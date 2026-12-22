@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.420'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.421'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1811,22 +1811,7 @@ const SCREENS = {
   'trener-chat': () => { setTimeout(() => { location.hash = 'trener-danas'; setTimeout(chatOverlay, 350); }, 0); return SCREENS['trener-danas'](); }, // chat je panel odozgo, nema zasebnog ekrana (22.12.)
   'trener-novosti': () => novostiScreen('trener', tabbar('trener', TRENER_TABS, 'novosti')),
   'igracica-novosti': () => novostiScreen('igracica', tabbar('igracica', IGRACICA_TABS, 'novosti')),
-  'trener-qr': () => {
-    const tipovi = QR_TIPOVI, tip = state.qrTip || 'utakmica';
-    return {
-      header: mHeader('QR za dolazak', tip === 'utakmica' ? 'Seniorska utakmica' : ((state.qrNaziv || '').trim() || 'Događaj')),
-      tabs: tabbar('trener', TRENER_TABS, 'danas'),
-      body: `<a class="link back pf-back" data-go="trener-danas">← Početna</a>
-        <div class="seg2">${tipovi.map(([k, l]) => `<button type="button" class="${tip === k ? 'on' : ''}" data-qrtip="${k}">${l}</button>`).join('')}</div>
-        ${tip === 'dogadjaj' ? `<div class="field"><label>Naziv događaja</label><input class="input" data-qrnaziv placeholder="npr. Turnir u Samoboru" value="${(state.qrNaziv || '').replace(/"/g, '&quot;')}"></div>` : ''}
-        <div class="card qr-card"><div class="qr-frame" id="qrKod" data-qrstart>${qrSvg(qrBr)}</div>
-          <div class="qr-timer"><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--silver-100)" stroke-width="3"/><circle id="qrArc" cx="18" cy="18" r="16" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="100.5" stroke-dashoffset="${(1 - qrOstalo / QR_TRAJANJE) * 100.5}" transform="rotate(-90 18 18)" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/></svg><span>Novi kod za <b id="qrOdb">${qrOstalo}</b> s</span></div>
-          <div class="meta">Igračice skeniraju kod u aplikaciji. Kod se sam mijenja svakih ${QR_TRAJANJE} sekundi.</div>
-          ${tip === 'dogadjaj' ? '<div class="meta">Bodove za događaj naknadno dodjeljuje admin, na temelju popisa skeniranih.</div>' : `<div class="fc-badge">${fc('+' + fmt(pravilo(tip)), 18)}<span>po igračici</span></div>`}</div>
-        <div class="card"><div class="row spread"><h3>Skenirano</h3><b id="qrN" style="font-weight:900">5 / 8</b></div><div class="progress" style="margin-top:10px"><i style="width:62%"></i></div>
-          <div class="meta" style="margin-top:10px">Kod vrijedi samo za ovaj termin. Tko nema mobitel, označi ga ručno u Dolascima.</div></div>`,
-    };
-  },
+  'trener-qr': () => { setTimeout(() => { location.hash = 'trener-danas'; setTimeout(qrOverlay, 350); }, 0); return SCREENS['trener-danas'](); }, // QR je panel odozgo s X (22.12.)
   'trener-utakmice': () => ({
     header: mHeader('Utakmice', 'Popis, dolazak i prijevoz'),
     tabs: tabbar('trener', TRENER_TABS, 'utakmice'),
@@ -2922,6 +2907,17 @@ const qrSvg = (seed) => { const N = 25; let x = (seed * 2654435761) >>> 0; const
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { if (fin(i, j)) continue; if (rnd() > 0.52) r += `<rect x="${j}" y="${i}" width="1" height="1"/>`; }
   const f = (x0, y0) => `<path d="M${x0} ${y0}h7v7h-7z M${x0 + 1} ${y0 + 1}v5h5v-5z" fill-rule="evenodd"/><rect x="${x0 + 2}" y="${y0 + 2}" width="3" height="3"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ${N + 2} ${N + 2}" class="qr-svg"><rect x="-1" y="-1" width="${N + 2}" height="${N + 2}" fill="#fff"/><g fill="#182454">${r}${f(0, 0)}${f(N - 7, 0)}${f(0, N - 7)}</g></svg>`; };
+const qrBody = () => { const tipovi = QR_TIPOVI, tip = state.qrTip || 'utakmica';
+  return `<div class="seg2">${tipovi.map(([k, l]) => `<button type="button" class="${tip === k ? 'on' : ''}" data-qrtip="${k}">${l}</button>`).join('')}</div>
+        ${tip === 'dogadjaj' ? `<div class="field"><label>Naziv događaja</label><input class="input" data-qrnaziv placeholder="npr. Turnir u Samoboru" value="${(state.qrNaziv || '').replace(/"/g, '&quot;')}"></div>` : ''}
+        <div class="card qr-card"><div class="qr-frame" id="qrKod" data-qrstart>${qrSvg(qrBr)}</div>
+          <div class="qr-timer"><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--silver-100)" stroke-width="3"/><circle id="qrArc" cx="18" cy="18" r="16" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="100.5" stroke-dashoffset="${(1 - qrOstalo / QR_TRAJANJE) * 100.5}" transform="rotate(-90 18 18)" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/></svg><span>Novi kod za <b id="qrOdb">${qrOstalo}</b> s</span></div>
+          <div class="meta">Igračice skeniraju kod u aplikaciji. Kod se sam mijenja svakih ${QR_TRAJANJE} sekundi.</div>
+          ${tip === 'dogadjaj' ? '<div class="meta">Bodove za događaj naknadno dodjeljuje admin, na temelju popisa skeniranih.</div>' : `<div class="fc-badge">${fc('+' + fmt(pravilo(tip)), 18)}<span>po igračici</span></div>`}</div>
+        <div class="card"><div class="row spread"><h3>Skenirano</h3><b id="qrN" style="font-weight:900">5 / 8</b></div><div class="progress" style="margin-top:10px"><i style="width:62%"></i></div>
+          <div class="meta" style="margin-top:10px">Kod vrijedi samo za ovaj termin. Tko nema mobitel, označi ga ručno u Dolascima.</div></div>`; };
+const qrPanel = () => { const tip = state.qrTip || 'utakmica'; return `<div class="row spread" style="margin-bottom:6px"><div><h2>QR za dolazak</h2><div class="meta" style="text-align:left">${tip === 'utakmica' ? 'Seniorska utakmica' : ((state.qrNaziv || '').trim() || 'Događaj')}</div></div><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div><div class="qr-pan" style="text-align:left">${qrBody()}</div>`; };
+function qrOverlay() { NEXT_PANEL = 'qr'; overlay(qrPanel(), 'm-top chat-full'); }
 let qrBr = 1, qrOstalo = QR_TRAJANJE, qrTimer = null;
 function qrTik() { qrOstalo--; const box = $('#qrKod'); if (!box) { if (qrOstalo <= 0) { qrBr++; qrOstalo = QR_TRAJANJE; } return; }
   if (qrOstalo <= 0) { qrBr++; qrOstalo = QR_TRAJANJE; box.innerHTML = qrSvg(qrBr); }
@@ -3010,7 +3006,7 @@ function optHtml(v = 'main') {
     const u = uloga();
     return `<div class="row spread" style="margin-bottom:6px"><h2>Opcije</h2>${X}</div>
     <div class="opt-list">
-      ${u === 'trener' ? optRed('Kreiranje QR koda', '', 'data-go="trener-qr"') : ''}
+      ${u === 'trener' ? optRed('Kreiranje QR koda', '', 'data-qrpanel') : ''}
       ${optRed('Moj profil', '', `data-go="${u}-profil"`)}
       ${u === 'trener' ? '' : optRed('Sigurnost', '', 'data-optv="sig"')}
       ${optRed('Upute za instalaciju app-a', '', 'data-optv="upute"')}
@@ -3631,7 +3627,7 @@ document.addEventListener('click', (e) => {
     else { n.st = 'odbijeno'; const a = ORMAR.find((x) => x.ime === n.artikl); const vv = a && a.velicine.find((x) => x.v === n.velicina); if (vv && vv.n !== null && !n.pre) vv.n++;
       FALCOINI[IGR_ID] = r2(FALCOINI[IGR_ID] + n.f); if (n.f > 0) FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Povrat: ${n.artikl} (roditelj nije odobrio)`, iznos: n.f }); notify('igracica', 'Roditelj nije odobrio narudžbu', `${n.artikl} (${n.velicina}) — Falcoini su vraćeni na stanje.`); toastIn('Odbijeno — Falcoini vraćeni Ani'); }
     closeOverlay(); render(); return; }
-  const qt = e.target.closest('[data-qrtip]'); if (qt) { state.qrTip = qt.dataset.qrtip; render(); return; }
+  const qt = e.target.closest('[data-qrtip]'); if (qt) { state.qrTip = qt.dataset.qrtip; const pq = document.querySelector('.m-overlay.m-top:not(.closing)[data-panel="qr"] .m-sheet'); if (pq) pq.innerHTML = qrPanel(); else render(); return; }
   const iz = e.target.closest('[data-izdano]'); if (iz) { NARUDZBE[+iz.dataset.izdano].st = 'izdano'; render(); return; }
   const ot = e.target.closest('[data-otkazi]');
   if (ot) { const n = NARUDZBE[+ot.dataset.otkazi]; n.st = 'otkazano'; const pl = PLAYERS.find((p) => p.ime === n.igr); const a = ORMAR.find((x) => x.ime === n.artikl); const vv = a && a.velicine.find((x) => x.v === n.velicina); if (vv && vv.n !== null && !n.pre) vv.n++;
@@ -4030,3 +4026,5 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-chatpush
 function pushOtvori() { const l = OBAVIJESTI[uloga()] || [], n = PUSH_N, i = n ? l.indexOf(n) : -1;
   if (i >= 0 && notifCilj(n)) { const h = document.createElement('div'); h.style.display = 'none'; h.innerHTML = bellList(); document.body.appendChild(h); const r = h.querySelector(`[data-notgo="${i}"]`); if (r) { r.click(); h.remove(); return; } h.remove(); }
   const bl = document.querySelector('[data-bell]'); if (bl) bl.click(); }
+
+document.addEventListener('click', (e) => { if (e.target.closest('[data-qrpanel]')) qrOverlay(); });
