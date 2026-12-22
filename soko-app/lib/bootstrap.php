@@ -193,3 +193,15 @@ function schema_prilagodi(string $sql): string
     $sql = str_ireplace(' UNSIGNED', '', $sql);
     return $sql;
 }
+
+/** Pravila lozinke: osoblje 10 znakova, ostali korisnici 8 (veliko, malo slovo, broj). */
+function lozinka_ok(string $l, int $min = 10): ?string
+{
+    if (mb_strlen($l) < $min) {
+        return "Lozinka mora imati najmanje $min znakova.";
+    }
+    if (!preg_match('/\p{Lu}/u', $l) || !preg_match('/\p{Ll}/u', $l) || !preg_match('/\d/', $l)) {
+        return 'Lozinka treba veliko slovo, malo slovo i broj.';
+    }
+    return null;
+}

@@ -2,9 +2,13 @@
 declare(strict_types=1);
 require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/layout.php';
+require __DIR__ . '/lib/auth.php';
 
 if (korisnik()) {
     preusmjeri('index.php');
+}
+if (korisnik_app()) {
+    preusmjeri('app.php');
 }
 
 const DUMMY_HASH = '$2y$10$NRmLDjmxiBXoOc6ODENXyuSQu3DHV9UVL7Dwzv1bA3NBnqZLv1ld.';
@@ -42,6 +46,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['osoblje_id'] = (int)$o['id'];
             preusmjeri('index.php');
         }
+        $ap = app_prijava_provjeri($pdo, $email, $lozinka);
+        if ($ap) {
+            $pdo->prepare('DELETE FROM login_pokusaji WHERE email = ?')->execute([$email]);
+            session_regenerate_id(true);
+            $_SESSION['app'] = ['tip' => $ap[0], 'id' => $ap[1]];
+            preusmjeri('app.php');
+        }
         $pdo->prepare('INSERT INTO login_pokusaji (email, ip, vrijeme) VALUES (?, ?, ?)')->execute([$email, $ip, time()]);
         $greska = 'E-mail ili lozinka nisu ispravni.';   // ista poruka bez obzira postoji li račun
     }
@@ -62,6 +73,7 @@ zaglavlje('Prijava');
       <input type="password" name="lozinka" autocomplete="current-password" required>
     </label>
     <button class="btn" type="submit">Prijavi se</button>
+    <p class="sitno"><a href="zaboravljena.php">Zaboravljena lozinka?</a> · <a href="registracija.php">Nemaš račun? Registriraj se</a></p>
   </form>
 </div>
 <?php podnozje(); ?>

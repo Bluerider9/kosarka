@@ -37,21 +37,10 @@ function post_akcija(): ?string
     return (string)($_POST['akcija'] ?? '');
 }
 
-function lozinka_ok(string $l): ?string
-{
-    if (mb_strlen($l) < 10) {
-        return 'Lozinka mora imati najmanje 10 znakova.';
-    }
-    if (!preg_match('/\p{Lu}/u', $l) || !preg_match('/\p{Ll}/u', $l) || !preg_match('/\d/', $l)) {
-        return 'Lozinka treba veliko slovo, malo slovo i broj.';
-    }
-    return null;
-}
-
 function admin_zaglavlje(string $naslov, array $k, string $aktivno): void
 {
     zaglavlje($naslov, $k, true);
-    $stavke = ['admin.php' => 'Pregled', 'admin-clanice.php' => 'Članice', 'admin-clanarine.php' => 'Članarine', 'admin-klub.php' => 'Klub', 'admin-kalendar.php' => 'Kalendar', 'admin-novosti.php' => 'Novosti', 'admin-myfalko.php' => 'MyFalko', 'admin-webshop.php' => 'Webshop', 'admin-dokumenti.php' => 'Dokumenti', 'admin-grupe.php' => 'Trening grupe', 'admin-raspored.php' => 'Raspored', 'admin-osoblje.php' => 'Osoblje', 'admin-baza.php' => 'Baza'];
+    $stavke = ['admin.php' => 'Pregled', 'admin-registracije.php' => 'Registracije', 'admin-clanice.php' => 'Članice', 'admin-clanarine.php' => 'Članarine', 'admin-klub.php' => 'Klub', 'admin-kalendar.php' => 'Kalendar', 'admin-novosti.php' => 'Novosti', 'admin-myfalko.php' => 'MyFalko', 'admin-webshop.php' => 'Webshop', 'admin-dokumenti.php' => 'Dokumenti', 'admin-grupe.php' => 'Trening grupe', 'admin-raspored.php' => 'Raspored', 'admin-osoblje.php' => 'Osoblje', 'admin-baza.php' => 'Baza'];
     echo '<nav class="anav">';
     foreach ($stavke as $url => $t) {
         echo '<a href="' . e($url) . '"' . ($url === $aktivno ? ' class="on"' : '') . '>' . e($t) . '</a>';
