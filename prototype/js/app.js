@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.387'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.388'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2159,8 +2159,7 @@ SCREENS['trener-kalendar'] = () => {
     body: trTog + `<div class="fk-bar"><button class="btn ghost sm" data-trmj="-1" aria-label="Prethodni mjesec">‹</button><h3>${MJESECI[m]} ${y}.</h3><button class="btn ghost sm" data-trmj="1" aria-label="Sljedeći mjesec">›</button></div>
       <div class="card fk-card"><div class="fk-head">${DANI.map((x) => `<span>${x}</span>`).join('')}</div><div class="fk-grid">${grid}</div>
         <div class="fk-leg"><span><i class="t-tr"></i>Trening</span><span><i class="t-ut"></i>Utakmica</span><span><i class="t-dg"></i>Događaj</span><span><i class="t-zd"></i>Zadatak</span></div></div>
-      <div class="row spread" style="margin-top:6px"><div class="section-title" style="margin:0">${sd}. ${MJ_GEN[sm - 1]}</div></div>
-      <div class="list" style="margin-top:8px">${du.map(red).join('') || '<div class="meta">Nema ničega ovaj dan.</div>'}</div>
+      <div id="trdan-src" data-naslov="${sd}. ${MJ_GEN[sm - 1]}" hidden><div class="list">${du.map(red).join('') || '<div class="meta">Nema ničega ovaj dan.</div>'}</div></div>
       ` }; };
 SCREENS['fan-novosti'] = () => novostiScreen('fan', tabbar('fan', FAN_TABS, 'pocetna')); // novosti se otvaraju s Početne (nema svog taba)
 /* Fan: sponzorstvo i donacije (prototip: iznosi i paketi su izmišljeni; plaćanje i ugovori dolaze u pravoj aplikaciji) */
@@ -3439,7 +3438,7 @@ document.addEventListener('click', (e) => {
   const ure = e.target.closest('[data-utkrezedit]'); if (ure) { closeModal(); strSheet(ure.dataset.utkrezedit); return; }
   if (e.target.closest('[data-trutk]')) { utkTrSheet(0); return; }
   const tdl = e.target.closest('[data-trdol]'); if (tdl) { trDolKal(tdl.dataset.trdol); return; }
-  const td = e.target.closest('[data-trdan]'); if (td) { state.trDan = td.dataset.trdan; render(); return; }
+  const td = e.target.closest('[data-trdan]'); if (td) { state.trDan = td.dataset.trdan; render(); const src = document.getElementById('trdan-src'); if (src) modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${src.dataset.naslov}</h2><button class="btn ghost sm xbtn" data-utkrezx aria-label="Zatvori">${ic('x', 18)}</button></div>${src.innerHTML}`); return; }
   const eo = e.target.closest('[data-ekipaop]'); if (eo) { const m = state.ekipaOpen = state.ekipaOpen || {}; m[eo.dataset.ekipaop] = !m[eo.dataset.ekipaop]; render(); return; }
   if (e.target.closest('[data-povvise]')) { state.povN = (state.povN || 0) + 1; render(); return; }
   const pf = e.target.closest('[data-povf]'); if (pf) { state.povF = pf.dataset.povf; state.povN = 0; render(); return; }
