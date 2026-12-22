@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.407'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.408'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2171,9 +2171,13 @@ const chatHtml = () => { state.chatSeen = CHAT.length;
   return `<div class="chat-list">${CHAT.map((m) => { const ja = m.ko === chatJa(); return `<div class="chat-m ${ja ? 'ja' : ''}">${ja ? '' : `<div class="chat-ko">${m.ko}</div>`}<div class="chat-b">${m.tekst}</div><div class="chat-vr">${m.vr}</div></div>`; }).join('')}</div>
   <div class="chat-in"><input class="input" id="chatTxt" maxlength="500" placeholder="Napiši poruku" autocomplete="off"><button class="btn" data-chatsend aria-label="Pošalji">${ic('chev', 18)}</button></div>
   <img alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onload="var l=document.querySelector('.chat-list');if(l)l.scrollTop=l.scrollHeight">`; };
+const chatPanel = () => `<div class="row spread" style="margin-bottom:6px"><h2 data-chatpanel>Chat</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div><div class="meta" style="margin-bottom:6px;text-align:left">Admin i treneri</div><div class="chat-ov">${chatHtml()}</div>`;
+function chatOverlay() { overlay(chatPanel(), 'm-top'); }
 function chatPosalji() { const n = $('#chatTxt'), t = n ? n.value.trim() : ''; if (!t) return; const ja = chatJa();
   CHAT.push({ ko: ja, tekst: t, vr: '10:05' });
   if (ja === 'Admin') notify('trener', 'Chat: Admin', t); else notify('admin', `Chat: ${ja}`, t);
+  const sh = document.querySelector('.m-overlay.m-top:not(.closing) [data-chatpanel]');
+  if (sh) { sh.closest('.m-sheet').innerHTML = chatPanel(); const i = $('#chatTxt'); if (i) i.focus(); return; }
   render(); }
 /* Tjedni izazov: trener pregledava radove svojih igračica (22.12.) */
 const trRadovi = () => VIDEA.map((v, i) => ({ v, i })).filter(({ v }) => { const p = PLAYERS.find((q) => q.ime === v.igr); return p && p.grupe[0] && TR_GRUPE.includes(p.grupe[0]); });
@@ -3362,7 +3366,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-osvjezi]')) { location.reload(); return; }
   if (e.target.closest('[data-protoupd]')) { updPrikazi(!state.noviUpdate); return; }
   const anv = e.target.closest('[data-anav]'); if (anv) { const id = anv.dataset.anav, ho = location.hash.slice(1); ADMIN_SUB[id].prvi(); if (ho === 'admin-' + id) render(); else location.hash = 'admin-' + id; return; }
-  if (e.target.closest('[data-hdrchat]')) { if (document.querySelector('.m-overlay.m-top')) return; location.hash = 'trener-chat'; return; }
+  if (e.target.closest('[data-hdrchat]')) { if (document.querySelector('.m-overlay.m-top')) return; chatOverlay(); return; }
   if (e.target.closest('[data-chatsend]')) { chatPosalji(); return; }
   const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
   const dan = e.target.closest('[data-dan]'); if (dan) { state.dan = +dan.dataset.dan; render(); return; }
@@ -3566,7 +3570,7 @@ document.addEventListener('click', (e) => {
     if (senO) { notify('admin', 'Nova narudžba u Webshopu', `Tena Perić: ${a.ime} (${v.v})${cash > 0 ? ` · naplatiti ${fmt(cash)} €` : ''}`); closeOverlay(); render(); toastIn('Narudžba poslana klubu (bez odobrenja roditelja)'); return; }
     notify('roditelj', 'Ana je izabrala artikl u Ormaru', `${a.ime} (${v.v}), ${fmt(a.cijena)}${cash > 0 ? ` · doplata ${fmt(cash)} €` : ''}. Pogledaj i odobri.`, nov);
     closeOverlay(); render(); toastIn('Poslano roditelju na odobrenje'); return; }
-  const ng = e.target.closest('[data-notgo]'); if (ng && !e.target.closest('button')) { const l = OBAVIJESTI[uloga()] || [], n = l[+ng.dataset.notgo]; if (n) { n.nova = false; const b = ng.querySelector('[data-notord],[data-notrad],[data-notfoto],[data-dokvidi]'); if (b) { b.click(); return; } const c = notifCilj(n); if (c && c !== 'akcija') { const nid = notifNovost(n); closeOverlay(); setTimeout(() => { if (location.hash.slice(1) === c) render(); else location.hash = c; if (nid) setTimeout(() => { const kt = document.querySelector(`[data-news="${nid}"]`); if (kt) kt.click(); }, 200); }, 490); } } return; }
+  const ng = e.target.closest('[data-notgo]'); if (ng && !e.target.closest('button')) { const l = OBAVIJESTI[uloga()] || [], n = l[+ng.dataset.notgo]; if (n) { n.nova = false; const b = ng.querySelector('[data-notord],[data-notrad],[data-notfoto],[data-dokvidi]'); if (b) { b.click(); return; } const c = notifCilj(n); if (c && c !== 'akcija') { const nid = notifNovost(n); closeOverlay(); if (c === 'trener-chat') { setTimeout(chatOverlay, 490); return; } setTimeout(() => { if (location.hash.slice(1) === c) render(); else location.hash = c; if (nid) setTimeout(() => { const kt = document.querySelector(`[data-news="${nid}"]`); if (kt) kt.click(); }, 200); }, 490); } } return; }
   const nr = e.target.closest('[data-notrad]');
   if (nr) { const r = (OBAVIJESTI[uloga()] || [])[+nr.dataset.notrad].rad; const foto = r.tip === 'foto';
     overlay(`${r.ok ? `<div style="display:flex;justify-content:center">${coinSvg(48)}</div><h2>Izazov ispunjen!</h2><div class="meta" style="text-align:center">${r.naslov} · Ana je osvojila ${fmt(r.nagrada)} ${FLC}</div>` : `<h2>Izazov nije ispunjen</h2><div class="meta" style="text-align:center">${r.naslov} · trener nije odobrio ${foto ? 'fotografiju' : 'video'}</div>`}

@@ -1913,3 +1913,9 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .chat-in .input{flex:1}
 .cog.qr{position:relative}
 .chat-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#C04848;border:2px solid #182454}
+
+.chat-ov .chat-list{max-height:38vh;min-height:140px}
+.m-overlay.m-top .m-sheet .chat-ov{display:flex;flex-direction:column}
+.chat-ov{text-align:left}
+.chat-ov .chat-m.ja{text-align:right}
+.m-overlay.m-top .m-sheet > .meta{text-align:left}
