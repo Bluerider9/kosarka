@@ -1967,3 +1967,4 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .pb-t{display:flex;flex-direction:column;min-width:0}.pb-t b{font-size:13px}.pb-t span{font-size:13px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb-t small{font-size:10px}
 .push-ban{background:rgba(255,255,255,.98);color:#182454;border:1px solid #d5d9e6}
 .pb-t span{opacity:1;color:#3b4468}
+.m-overlay.chat-full .chat-on{gap:14px;padding-left:4px}
