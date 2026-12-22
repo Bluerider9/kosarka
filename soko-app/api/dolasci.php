@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/lib/bootstrap.php';
+require dirname(__DIR__) . '/lib/falcoini.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -84,6 +85,18 @@ try {
             $pdo->prepare('INSERT INTO dolasci (clanica_id, grupa_id, datum, status, minute_kasnjenja, razlog, zabiljezio_id, azurirano) VALUES (?,?,?,?,?,?,?,?)')
                 ->execute([$clanica, $grupa, $datum, $status, $m, $r, $k['id'], $sad]);
         }
+    }
+    // Falcoini za dolazak: jednom po treningu; ispravak u izostanak ih oduzima.
+    $kljuc = $clanica . '|' . $grupa . '|' . $datum;
+    $pr = array_column(flc_pravila($pdo), 'iznos', 'kljuc');
+    $nagrada = in_array($status, ['dosla', 'rano'], true) ? (float)($pr['trening'] ?? 0.05) : ($status === 'kasni' ? (float)($pr['trening_kasnjenje'] ?? 0.02) : 0.0);
+    $st = $pdo->prepare("SELECT COALESCE(SUM(iznos),0) FROM falcoini WHERE clanica_id = ? AND izvor = 'trening' AND izvor_kljuc = ?");
+    $st->execute([$clanica, $kljuc]);
+    $dosad = round((float)$st->fetchColumn(), 2);
+    $razl = round($nagrada - $dosad, 2);
+    if (abs($razl) > 0.004) {
+        $pdo->prepare('INSERT INTO falcoini (clanica_id, iznos, razlog, izvor, izvor_kljuc, kreirano) VALUES (?,?,?,?,?,?)')
+            ->execute([$clanica, $razl, $razl > 0 ? 'Dolazak na trening ' . date('d.m.', strtotime($datum)) : 'Ispravak dolaska ' . date('d.m.', strtotime($datum)), 'trening', $kljuc, date('Y-m-d H:i:s')]);
     }
     $pdo->commit();
 } catch (Throwable $ex) {

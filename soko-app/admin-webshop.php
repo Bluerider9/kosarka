@@ -140,7 +140,7 @@ $hid = fn(string $x = '') => csrf_polje() . '<input type="hidden" name="tab" val
 <p class="muted">Slike artikala dolaze s ekranom Ormara u sloju aplikacije.</p>
 
 <?php else:
-    $nar = $pdo->query('SELECT n.*, c.ime, c.prezime FROM ormar_narudzbe n LEFT JOIN clanice c ON c.id = n.clanica_id ORDER BY n.id DESC LIMIT 100')->fetchAll();
+    $nar = $pdo->query('SELECT n.*, c.ime, c.prezime FROM ormar_narudzbe n LEFT JOIN clanice c ON c.id = n.clanica_id WHERE n.status <> \'rodcek\' ORDER BY n.id DESC LIMIT 100')->fetchAll();
     $clanice = $pdo->query('SELECT id, ime, prezime FROM clanice WHERE aktivna = 1 ORDER BY prezime, ime')->fetchAll();
     $artikli = $pdo->query('SELECT id, naziv, cijena FROM ormar_artikli WHERE aktivan = 1 ORDER BY naziv')->fetchAll();
     $zaNaplatu = 0.0;

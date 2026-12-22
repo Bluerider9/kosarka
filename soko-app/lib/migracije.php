@@ -447,6 +447,29 @@ CREATE TABLE IF NOT EXISTS mail_red (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 SQL;
 
+    $m['003_aplikacija'] = <<<'SQL'
+CREATE TABLE IF NOT EXISTS najave (
+  clanica_id INT UNSIGNED NOT NULL,
+  grupa_id INT UNSIGNED NOT NULL,
+  datum DATE NOT NULL,
+  odgovor VARCHAR(8) NOT NULL,
+  razlog VARCHAR(200) NULL,
+  tko VARCHAR(12) NOT NULL,
+  vrijeme DATETIME NOT NULL,
+  PRIMARY KEY (clanica_id, grupa_id, datum)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS najave_utakmica (
+  utakmica_id INT UNSIGNED NOT NULL,
+  clanica_id INT UNSIGNED NOT NULL,
+  odgovor VARCHAR(8) NOT NULL,
+  razlog VARCHAR(200) NULL,
+  tko VARCHAR(12) NOT NULL,
+  vrijeme DATETIME NOT NULL,
+  PRIMARY KEY (utakmica_id, clanica_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+SQL;
+
     return $m;
 }
 

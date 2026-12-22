@@ -6,12 +6,20 @@ require __DIR__ . '/lib/admin.php';
 require __DIR__ . '/lib/clanice.php';
 require __DIR__ . '/lib/clanarine.php';
 
-$k = trazi_admina();
+require __DIR__ . '/lib/auth.php';
 $pdo = db();
+$k = korisnik();
+if (!$k || !$k['uloga_admin']) {
+    $k = korisnik_app();
+    if (!$k || $k['tip'] !== 'roditelj') { preusmjeri('login.php'); }
+    $mojaDjeca = $pdo->prepare('SELECT clanica_id FROM clanice_roditelji WHERE roditelj_id = ?'); $mojaDjeca->execute([$k['id']]);
+    $mojaDjeca = array_map('intval', $mojaDjeca->fetchAll(PDO::FETCH_COLUMN));
+    $je_rod = true;
+} else { $je_rod = false; }
 $st = $pdo->prepare('SELECT cl.*, c.ime, c.prezime FROM clanarine cl JOIN clanice c ON c.id = cl.clanica_id WHERE cl.id = ?');
 $st->execute([(int)($_GET['id'] ?? 0)]);
 $cl = $st->fetch();
-if (!$cl) { http_response_code(404); exit('Uplatnica ne postoji.'); }
+if (!$cl || ($je_rod && (!in_array((int)$cl['clanica_id'], $mojaDjeca, true) || $cl['status'] === 'izradena'))) { http_response_code(404); exit('Uplatnica ne postoji.'); }
 
 $klub = klub_podaci($pdo);
 $platitelj = platitelj_clanice($pdo, (int)$cl['clanica_id']);
@@ -20,7 +28,7 @@ $hub3 = hub3_tekst($klub, $platitelj, (float)$cl['iznos'], $cl['poziv_na_broj'],
 
 zaglavlje('Uplatnica', $k, true);
 ?>
-<p class="noprint"><a href="admin-clanarine.php">‹ Članarine</a> · <button class="btn sm" type="button" onclick="window.print()">Isprintaj / PDF</button></p>
+<p class="noprint"><a href="<?= $je_rod ? 'app.php?s=clanarina' : 'admin-clanarine.php' ?>">‹ Natrag</a> · <button class="btn sm" type="button" onclick="window.print()">Isprintaj / PDF</button></p>
 <?php if ($klub['iban'] === ''): ?><p class="poruka err noprint">IBAN kluba nije upisan (Članarine → Postavke). Barkod i uplatnica bez njega ne vrijede.</p><?php endif; ?>
 <section class="uplatnica">
   <header>

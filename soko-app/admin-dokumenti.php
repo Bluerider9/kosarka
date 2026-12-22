@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/lib/bootstrap.php';
-require __DIR__ . '/lib/layout.php';
-require __DIR__ . '/lib/admin.php';
-require __DIR__ . '/lib/clanice.php';
-require __DIR__ . '/lib/obavijesti.php';
+require_once __DIR__ . '/lib/bootstrap.php';
+require_once __DIR__ . '/lib/layout.php';
+require_once __DIR__ . '/lib/admin.php';
+require_once __DIR__ . '/lib/clanice.php';
+require_once __DIR__ . '/lib/obavijesti.php';
 
-$k = trazi_admina();
+$k = isset($PRIKAZ_RODITELJ) ? trazi_app('roditelj') : trazi_admina();
 $pdo = db();
 $danas = date('Y-m-d');
 const MJ_GEN = [1 => 'siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'prosinca'];
@@ -26,7 +26,7 @@ function plus_godina(string $iso): string
     return sprintf('%04d-%02d-%02d', $y, $m, $d);
 }
 
-$akcija = post_akcija();
+$akcija = isset($PRIKAZ_RODITELJ) ? null : post_akcija();
 if ($akcija !== null) {
     $vrati = 'admin-dokumenti.php';
     $g = null;
@@ -92,7 +92,7 @@ if (isset($_GET['isp'])) {
     $klub = [postavka_k($pdo, 'klub_adresa', 'Drage Gervaisa 32'), postavka_k($pdo, 'klub_grad', '10000 Zagreb')];
     zaglavlje('Ispričnica', $k, true);
     ?>
-<p class="noprint"><a href="admin-dokumenti.php">‹ Dokumenti</a> · <button class="btn sm" type="button" onclick="window.print()">Isprintaj / PDF</button></p>
+<p class="noprint"><a href="<?= isset($PRIKAZ_RODITELJ) ? 'app.php?s=vise' : 'admin-dokumenti.php' ?>">‹ Natrag</a> · <button class="btn sm" type="button" onclick="window.print()">Isprintaj / PDF</button></p>
 <section class="memo">
   <header class="memo-gore"><img src="assets/falcons-emblem.svg" alt="" width="60" height="60"><div><strong>ŽENSKI KOŠARKAŠKI KLUB FALCONS ZAGREB</strong><br><span class="crvena">#zbognjih</span></div></header>
   <div class="crta crv"></div>

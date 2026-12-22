@@ -114,3 +114,19 @@ textarea { width:100%; padding:8px; border:1px solid var(--srebrna); border-radi
 .reg h2 { font-size:15px; margin:22px 0 0; color:var(--navy) } .reg .opis { color:#6b7390; font-size:13px }
 .izbor { display:grid; gap:10px; margin:16px 0 }
 .poruka.ok, .ok { color:#2e9e5b; font-weight:600 }
+
+/* aplikacija korisnika */
+.tabnav { position:fixed; left:0; right:0; bottom:0; display:flex; background:var(--navy); padding-bottom:env(safe-area-inset-bottom); z-index:5 }
+.tabnav a { flex:1; text-align:center; color:#b4c0cc; padding:13px 2px; font-size:12px; font-weight:700; text-decoration:none } .tabnav a.on { color:var(--zlatna); box-shadow:inset 0 3px 0 var(--zlatna) }
+.gore { text-align:right; margin:0 0 4px } .gore a { text-decoration:none }
+.znacka { background:var(--crvena); color:#fff; border-radius:10px; padding:1px 7px; font-size:11px; font-weight:800 }
+.tag { background:#e8ecf5; color:var(--navy); border-radius:8px; padding:2px 8px; font-size:11px; font-weight:700 } .tag.nije { background:#f8e1e1; color:var(--crvena) }
+.dane { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px } .inl { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap }
+.btn.crv { background:var(--crvena) } .btn.sv { background:#fff; color:var(--navy); border:1px solid var(--navy) } .btn.on { outline:3px solid var(--zlatna) }
+.traka { background:#e3e7ef; border-radius:6px; height:8px; margin:6px 0; overflow:hidden } .traka i { display:block; height:100%; background:#2e9e5b }
+.djeca { display:flex; gap:8px; margin-bottom:10px } .chip { padding:7px 14px; border-radius:20px; background:#fff; color:var(--navy); text-decoration:none; font-weight:700; font-size:13px } .chip.on { background:var(--navy); color:#fff }
+.ishod.dosla, .ishod-dosla { color:#2e9e5b } .ishod.nije { color:var(--crvena) } .ishod.kasni { color:#b8860b } .ishod.rano { color:#3b6fd6 }
+.red.ishod-dosla { background:linear-gradient(90deg,#fff,#e6f5ec) } .red.ishod-kasni { background:linear-gradient(90deg,#fff,#fdf1d9) } .red.ishod-rano { background:linear-gradient(90deg,#fff,#e4ecfb) } .red.ishod-nije { background:linear-gradient(90deg,#fff,#f8e1e1) }
+.dan.danas { color:var(--crvena) } .card.nova { border-left:4px solid var(--crvena) } .card.izazov { background:var(--navy); color:#fff } .card.izazov .muted { color:#b4c0cc }
+.veliko { font-size:30px; font-weight:900; color:var(--navy) } .opcija { margin:8px 0; padding:8px; border-radius:10px; background:#f2f4f8 } .opcija.sel { outline:2px solid var(--zlatna) }
+body:has(.tabnav) .wrap { padding-bottom:90px }
