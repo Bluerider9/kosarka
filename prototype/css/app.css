@@ -1919,3 +1919,28 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .chat-ov{text-align:left}
 .chat-ov .chat-m.ja{text-align:right}
 .m-overlay.m-top .m-sheet > .meta{text-align:left}
+
+.chat-head{display:flex;gap:14px;margin:0 0 10px;overflow-x:auto;padding:8px 10px}
+.chat-hm{display:flex;flex-direction:column;align-items:center;gap:3px}
+.chat-hm small{font-size:10px;font-weight:700;color:#182454}
+.chat-av{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#e3e7f4;color:#182454;font-size:13px;font-weight:800;box-shadow:0 0 0 2px #fff,0 0 0 4px #d5d9e6;flex-shrink:0}
+.chat-av.sm{width:30px;height:30px;font-size:11px}
+.chat-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.chat-av.on{box-shadow:0 0 0 2px #fff,0 0 0 5px #19e63c,0 0 10px 2px rgba(25,230,60,.55)}
+.m-overlay.chat-full .m-sheet{height:100%;max-height:100%;border-radius:0;display:flex;flex-direction:column;text-align:left}
+.m-overlay.chat-full .chat-ov{flex:1;min-height:0;display:flex;flex-direction:column}
+.m-overlay.chat-full .chat-ov .chat-list{flex:1;max-height:none;min-height:0}
+.chat-tag{color:#2d4bd0;font-weight:700}
+.chat-m.ja .chat-tag{color:#F0B64E}
+.chat-tag.me{background:rgba(240,182,78,.35);border-radius:4px;padding:0 3px;color:#182454}
+.chat-typing{display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7385;font-weight:600;padding:2px 6px}
+.td{display:inline-flex;gap:3px;background:#eef0f6;border-radius:12px;padding:7px 9px}
+.td i{width:5px;height:5px;border-radius:50%;background:#8a93ad;animation:tdot 1.2s infinite}
+.td i:nth-child(2){animation-delay:.2s}.td i:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.chat-sug{background:#fff;border:1px solid #d5d9e6;border-radius:14px;box-shadow:0 6px 18px rgba(13,19,48,.18);padding:4px;margin-top:6px}
+.chat-sg{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:7px 8px;border-radius:10px;text-align:left;font-family:inherit;cursor:pointer}
+.chat-sg:hover{background:#eef0f6}
+.chat-sg span{display:flex;flex-direction:column}.chat-sg b{font-size:13px;color:#182454}.chat-sg small{font-size:11px;color:#6b7385}
+.chat-pt{align-self:center;margin-top:6px}
+.chat-in{padding-bottom:6px}
