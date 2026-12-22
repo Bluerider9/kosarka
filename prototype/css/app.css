@@ -1975,3 +1975,9 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .pb-ic img{width:32px}
 
 .m-overlay.chat-full .qr-pan{overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+
+.kal-w { position: relative; display: block; width: 100%; }
+.kal-w > .input { padding-right: 40px; }
+.kal-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; background: transparent; color: var(--navy); display: grid; place-items: center; cursor: pointer; border-radius: 8px; }
+.kal-btn:hover { background: var(--line); }
+.kal-nat { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }

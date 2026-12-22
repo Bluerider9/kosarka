@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.424'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.425'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -3972,6 +3972,24 @@ document.addEventListener('change', (e) => {
 document.addEventListener('input', (e) => { if (e.target.id === 'bazaQ') { state.bazaQ = e.target.value; const p = e.target.selectionStart; render(); const n = document.getElementById('bazaQ'); if (n) { n.focus(); n.setSelectionRange(p, p); } } });
 
 /* Magenta = vidi se samo u prototipu, u pravoj aplikaciji tog teksta/gumba nema. Poruke (toast) koje spominju prototip ili "u pravoj aplikaciji" također. */
+// Odabir datuma iz kalendara uz sva polja za upis datuma (osim datuma rođenja, koji se upisuje brojevima)
+function kalIkone() {
+  document.querySelectorAll('input.input[placeholder^="dd.mm"]:not([data-kal])').forEach((inp) => {
+    inp.dataset.kal = '1';
+    const lab = inp.closest('.field') && inp.closest('.field').querySelector('label');
+    if (/rođenja/i.test((lab && lab.textContent) || '') || inp.id === 'apf_rod' || /^ig(Dat|Rod)|rDat|dRod/i.test(inp.id)) return;
+    const kratko = inp.placeholder === 'dd.mm.';
+    const w = document.createElement('span'); w.className = 'kal-w';
+    if (inp.parentElement && getComputedStyle(inp.parentElement).display.includes('flex')) w.style.flex = '1 1 0'; w.style.minWidth = '0';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kal-btn'; b.setAttribute('aria-label', 'Odaberi datum iz kalendara'); b.innerHTML = ic('cal', 18);
+    const nat = document.createElement('input'); nat.type = 'date'; nat.className = 'kal-nat'; nat.tabIndex = -1; nat.setAttribute('aria-hidden', 'true');
+    b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); const m = inp.value.match(/^(\d{2})\.(\d{2})\.(\d{4})/); if (m) nat.value = `${m[3]}-${m[2]}-${m[1]}`; try { nat.showPicker(); } catch (e) { nat.focus(); nat.click(); } });
+    nat.addEventListener('change', () => { const q = nat.value.split('-'); if (q.length !== 3) return; inp.value = kratko ? `${q[2]}.${q[1]}.` : `${q[2]}.${q[1]}.${q[0]}`; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); });
+    w.appendChild(b); w.appendChild(nat);
+  });
+}
+new MutationObserver(kalIkone).observe(document.body, { childList: true, subtree: true }); kalIkone();
 new MutationObserver(() => document.querySelectorAll('#toast, #toastIn').forEach((t) => t.classList.toggle('proto-t', /prototip|proto\)|sljedeći korak|pravoj aplikaciji/i.test(t.textContent)))).observe(document.body, { childList: true, subtree: true, characterData: true });
 
 document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || t.dataset.popisfile === undefined || !state.popis || !t.files[0]) return; const f = t.files[0];
