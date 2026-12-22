@@ -4,8 +4,8 @@ require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/auth.php';
 
-if (korisnik()) {
-    preusmjeri('index.php');
+if (($ko = korisnik())) {
+    preusmjeri(!empty($ko['uloga_admin']) && !je_mobitel() ? 'admin.php' : 'index.php');
 }
 if (korisnik_app()) {
     preusmjeri('app.php');
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('DELETE FROM login_pokusaji WHERE email = ?')->execute([$email]);
             session_regenerate_id(true);
             $_SESSION['osoblje_id'] = (int)$o['id'];
-            preusmjeri('index.php');
+            preusmjeri($o['uloga_admin'] && !je_mobitel() ? 'admin.php' : 'index.php');
         }
         $ap = app_prijava_provjeri($pdo, $email, $lozinka);
         if ($ap) {

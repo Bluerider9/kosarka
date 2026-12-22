@@ -99,3 +99,4 @@ function app_prijava_provjeri(PDO $pdo, string $email, string $lozinka): ?array
     if ($nadjen && $hash && $ok && $nadjen[1]['aktivan']) { return [$nadjen[0], (int)$nadjen[1]['id']]; }
     return null;
 }
+

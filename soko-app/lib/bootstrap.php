@@ -205,3 +205,10 @@ function lozinka_ok(string $l, int $min = 10): ?string
     }
     return null;
 }
+
+
+/** Mobitel (po User-Agentu): admin na mobitelu ostaje u mobilnoj aplikaciji, na računalu ide u admin panel. */
+function je_mobitel(): bool
+{
+    return (bool)preg_match('/Mobi|Android|iPhone|iPad|iPod/i', $_SERVER['HTTP_USER_AGENT'] ?? '');
+}
