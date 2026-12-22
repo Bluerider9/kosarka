@@ -23,6 +23,7 @@ function mail_slanje(string $na, string $predmet, string $html): ?string
         'Content-Transfer-Encoding: base64',
         'Auto-Submitted: auto-generated',
     ];
+    if (!preg_match('/<(html|table|p|br|div)\b/i', $html)) { $html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">' . nl2br(htmlspecialchars($html, ENT_QUOTES, 'UTF-8')) . '</div>'; }
     $tijelo = chunk_split(base64_encode($html));
     if ($t === 'log') {
         file_put_contents(sys_get_temp_dir() . '/soko-mail-log.txt', "TO $na | $predmet\n", FILE_APPEND);
