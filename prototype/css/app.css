@@ -1875,3 +1875,4 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .cal-row.ut-moja .utk-mom,.cal-row.ut-moja .utk-nas{color:#fff}
 .cal-row.ut-tuda .utk-mom,.cal-row.ut-tuda .utk-nas{color:#182454}
 .utk-list .cal-row{margin:0}
+.utk-hd .utk-h2{font-size:var(--fs-md,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
