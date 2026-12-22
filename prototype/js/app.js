@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.430'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.431'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1728,7 +1728,7 @@ const pregledAkcije = () => {
   if (reg) o.push(adminKartica('Nove registracije', `${reg} ${brG(reg, 'prijava čeka', 'prijave čekaju', 'prijava čeka')} potvrdu.`, 'Otvori', 'data-go="admin-clanovi"'));
   if (rad) o.push(adminKartica('Radovi tjednog izazova čekaju odobrenje', `${rad} ${brG(rad, 'rad', 'rada', 'radova')} (video i fotografije).`, 'Pregledaj', 'data-go="admin-zadatak"'));
   if (nar) o.push(adminKartica('Nove narudžbe u Webshopu', `${nar} ${brG(nar, 'narudžba čeka', 'narudžbe čekaju', 'narudžbi čeka')} izdavanje.`, 'Otvori', 'data-go="admin-ormar"'));
-  if (izv) o.push(adminKartica('Uplate za pregled', `${izv} ${brG(izv, 'stavka izvoda čeka', 'stavke izvoda čekaju', 'stavki izvoda čeka')} ručno sparivanje.`, 'Otvori', 'data-go="admin-clanarine"'));
+  if (izv) o.push(adminKartica('Uplate za pregled', `${izv} ${brG(izv, 'stavka izvoda čeka', 'stavke izvoda čekaju', 'stavki izvoda čeka')} ručno sparivanje.`, 'Otvori', 'data-cltabgo="uplate"'));
   (state.admUplNez || []).forEach((q) => o.push(adminKartica('Uplata nije zaprimljena', q.tekst, 'Pregledano', `data-uplnezok="${q.id}"`)));
   return o.join('');
 };
@@ -3487,6 +3487,7 @@ document.addEventListener('click', (e) => {
     modal(`<h3 style="margin:0 0 4px">Uredi: ${MAIL_PREDLOSCI[i].naziv}</h3><div class="meta">Mjesta koja se sama popune: {ime} {ime1} (samo ime) {mjesec} {godina} {rok}${k === 'dug' ? ' {ukupno}' : ''}. U tekstu se može koristiti <b>&lt;b&gt;podebljano&lt;/b&gt;</b>. Tablica s podacima i barkod ostaju uvijek isti.</div>${fld('predmet', 'Predmet', t.predmet)}${fld('ikona', 'Ikona (stoji na početku i na kraju naslova)', t.ikona)}${fld('naslov', 'Naslov', t.naslov)}${fld('uvod', 'Uvodni tekst', t.uvod, 1)}${fld('kraj', 'Završni tekst', t.kraj, 1)}<div class="row" style="gap:8px;margin-top:14px"><button class="btn red grow" data-mailspremi="${i}">Spremi</button><button class="btn ghost" data-mailzad="${i}">Vrati zadano</button><button class="btn ghost" data-mailpred="${i}">Odustani</button></div>`); return; }
   const msp = e.target.closest('[data-mailspremi]'); if (msp) { const i = +msp.dataset.mailspremi, k = MAIL_PREDLOSCI[i].ured; ['predmet', 'ikona', 'naslov', 'uvod', 'kraj'].forEach((id) => { MAIL_TXT[k][id] = document.getElementById('mu-' + id).value; }); toast('Tekst maila spremljen'); mailPogl(i); return; }
   const mzd = e.target.closest('[data-mailzad]'); if (mzd) { const i = +mzd.dataset.mailzad, k = MAIL_PREDLOSCI[i].ured; MAIL_TXT[k] = { ...MAIL_TXT_ZAD[k] }; toast('Vraćen zadani tekst'); mailPogl(i); return; }
+  const ctgo = e.target.closest('[data-cltabgo]'); if (ctgo) { state.clTab = ctgo.dataset.cltabgo; location.hash = '#admin-clanarine'; render(); return; }
   const ctab = e.target.closest('[data-cltab]'); if (ctab) { state.clTab = ctab.dataset.cltab; render(); return; }
   const ktab = e.target.closest('[data-klubtab]'); if (ktab) { state.klubTab = ktab.dataset.klubtab; render(); return; }
   const ltab = e.target.closest('[data-ligatab]'); if (ltab) { state.ligaTab = ltab.dataset.ligatab; render(); return; }
