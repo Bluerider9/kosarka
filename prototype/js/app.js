@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.426'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.427'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2819,7 +2819,6 @@ const ADMIN = {
   pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div><div class="grow"></div><button class="btn ghost sm proto-only" data-lijsim>Prototip: simuliraj učitan liječnički</button></div>${lijAlert()}${dgIzmjeneAlert()}${izazovPodsjetnik()}
     <div class="stats">
       <div class="stat"><div class="lbl">Ukupno članova</div><div class="val">${PLAYERS.length}</div><div class="hint">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih</div></div>
-      <div class="stat gold"><div class="lbl">Trening grupe</div><div class="val">${GROUPS.length}</div><div class="hint">${MOMCADI.length} ${brG(MOMCADI.length, 'momčad', 'momčadi', 'momčadi')}</div></div>
       <div class="stat silver"><div class="lbl">Dolaznost (tjedan)</div><div class="val">84%</div><div class="hint">prosjek svih grupa</div></div>
       <div class="stat ${PLAYERS.some((p) => p.clanarina === 'late') ? 'red' : 'gold'}"><div class="lbl">Dugovanja</div><div class="val">${PLAYERS.filter((p) => p.clanarina === 'late').length}</div><div class="hint">${fmt(PLAYERS.filter((p) => p.clanarina === 'late').reduce((z, p) => z + 2 * uplIznosP(p), 0))} € ukupno</div></div>
       <div class="stat ${lijIstek().isteklo.length ? 'red' : 'gold'} stat-btn" data-lijist role="button" tabindex="0"><div class="lbl">Liječnički ističu (${LIJ_DANI} dana)</div><div class="val">${lijIstek().uskoro.length}</div><div class="hint">${lijIstek().isteklo.length ? lijIstek().isteklo.length + ' već isteklo · ' : ''}klikni za popis</div></div></div>
