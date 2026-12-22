@@ -32,7 +32,7 @@ function podnozje(string $skripta = ''): void
 {
     ?>
 </main>
-<?php if ($skripta): ?><script src="assets/<?= e($skripta) ?>" defer></script><?php endif; ?>
+<?php foreach (array_filter(explode(',', $skripta)) as $js): ?><script src="assets/<?= e(trim($js)) ?>" defer></script><?php endforeach; ?>
 </body>
 </html>
 <?php

@@ -71,3 +71,11 @@ details.uredi > summary { cursor:pointer; color:var(--navy); font-weight:700; fo
 .brojke .card strong { display:block; font-size:28px; font-weight:900; color:var(--navy); }
 .akcije { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 @media (max-width:640px) { .forma .dva { grid-template-columns:1fr; } .tbl { font-size:13px; } }
+
+/* uplatnica */
+.uplatnica { background:#fff; border:1px solid var(--srebrna); border-radius:14px; padding:20px; max-width:760px }
+.uplatnica header { display:flex; gap:14px; align-items:center; margin-bottom:10px }
+.barkod-okvir { margin-top:14px; display:flex; justify-content:center }
+.barkod-okvir svg { max-width:100%; height:auto }
+.dan { margin:22px 0 8px }
+@media print { .top, .anav, .noprint { display:none !important } .uplatnica { border:0 } }
