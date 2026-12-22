@@ -90,3 +90,9 @@ details.uredi > summary { cursor:pointer; color:var(--navy); font-weight:700; fo
 b.t-u, b.t-d, b.t-z { display:inline-block; width:8px; height:8px; border-radius:50% }
 b.t-u { background:var(--crvena) } b.t-d { background:var(--zlatna) } b.t-z { background:#2e9e5b }
 textarea { width:100%; padding:8px; border:1px solid var(--srebrna); border-radius:8px; font:inherit }
+
+/* chat */
+.chat { display:flex; flex-direction:column; gap:8px; max-height:420px; overflow:auto; padding:10px; background:#fff; border:1px solid var(--srebrna); border-radius:12px; margin-bottom:10px }
+.msg { align-self:flex-start; max-width:80%; background:#eef1f6; border-radius:12px; padding:8px 12px }
+.msg.moja { align-self:flex-end; background:var(--navy); color:#fff }
+.msg small { display:block; opacity:.6; font-size:.7rem }
