@@ -79,3 +79,14 @@ details.uredi > summary { cursor:pointer; color:var(--navy); font-weight:700; fo
 .barkod-okvir svg { max-width:100%; height:auto }
 .dan { margin:22px 0 8px }
 @media print { .top, .anav, .noprint { display:none !important } .uplatnica { border:0 } }
+
+/* kalendar */
+.kal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; max-width:620px; margin:10px 0 }
+.kh { font-weight:700; font-size:.8rem; text-align:center; color:var(--navy) }
+.kd { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:52px; background:#fff; border:1px solid var(--srebrna); border-radius:10px; text-decoration:none; color:inherit }
+.kd.danas { border-color:var(--zlatna); border-width:2px }
+.kd.odabran { background:var(--navy); color:#fff }
+.kd i { display:flex; gap:3px; height:8px }
+b.t-u, b.t-d, b.t-z { display:inline-block; width:8px; height:8px; border-radius:50% }
+b.t-u { background:var(--crvena) } b.t-d { background:var(--zlatna) } b.t-z { background:#2e9e5b }
+textarea { width:100%; padding:8px; border:1px solid var(--srebrna); border-radius:8px; font:inherit }
