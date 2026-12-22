@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.404'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.405'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1858,16 +1858,16 @@ const SCREENS = {
     tabs: tabbar('trener', TRENER_TABS, 'kalendar'),
     body: rasporedScreen(['U12', 'U14']),
   }),
-  'trener-profil': () => ({
-    header: mHeader('Profil', 'Trener'),
-    tabs: tabbar('trener', TRENER_TABS, 'profil'),
-    body: `<div class="card stack"><div class="row"><div class="avatar">IP</div><div class="grow"><h3>Ivan Petrović</h3><div class="meta">Trener</div></div></div>
-      <div class="row" style="flex-wrap:wrap">${chip('U12', 'navy')}${chip('U14', 'navy')}</div></div>
+  'trener-profil': () => { const o = KLUB_OSOBLJE.find((x) => x.ime === TR_IME) || {}, ph = state.fotoTr,
+      av2 = ph ? `<div class="avatar xl photo"><img src="${ph}" alt="${TR_IME}"></div>` : `<div class="avatar xl">IP</div>`;
+    return { header: mHeader('Profil', 'Trener'), tabs: tabbar('trener', TRENER_TABS, 'profil'),
+    body: `<div class="card pf-hero"><div class="pf-av" data-fototr role="button" aria-label="Fotografija">${av2}<i class="pf-pen">${ic('edit', 16)}</i></div><h2>${TR_IME}</h2>
+        <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${TR_GRUPE.map((g) => chip(grupaLabel(g), 'navy')).join('')}</div><div class="meta">${o.uloga || 'Trener'}</div></div>
+      <div class="card pf-sec"><h4>Momčadi koje vodiš</h4>${(o.momcadi || []).map((id) => { const m = MOMCADI.find((x) => x.id === id); return m ? kv(m.naziv, m.lige.join(', ')) : ''; }).join('') || '<div class="meta">Nema dodijeljenih momčadi.</div>'}</div>
       <div class="section-title">Sigurnost</div>
       <div class="opt-list">${optRed('Promijeni lozinku', '', 'data-loz="zamjena"')}
         <div class="opt-row attend ${state.bio ? 'on' : ''}" data-optbio><span class="grow">Brza prijava<small>Otisak prsta / Face ID</small></span><div class="toggle"></div></div></div>
-      <button class="btn ghost block">Odjava</button>`,
-  }),
+      <button class="btn ghost block" data-go="start-login">Odjava</button>` }; },
 
   /* ---------- RODITELJ ---------- */
   'roditelj-pocetna': () => ({
@@ -3238,6 +3238,7 @@ const kvadratSlika = (url, cb) => { const im = new Image(); im.onload = () => { 
 const citajSliku = (f, cb) => { if (!f) return; const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f); };
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.dataset && t.dataset.fototrfile !== undefined) citajSliku(t.files[0], (u0) => kvadratSlika(u0, (u) => { state.fotoTr = u; closeModal(); render(); toastIn('Fotografija spremljena'); }));
   if (t.dataset && t.dataset.fotoigr) citajSliku(t.files[0], (u0) => kvadratSlika(u0, (u) => { state.fotoIgr = state.fotoIgr || {}; const id = t.dataset.fotoigr;
     if (uloga() === 'igracica') { (state.fotoCeka = state.fotoCeka || {})[id] = u; notify('roditelj', 'Ana želi novu profilnu fotografiju', 'Nova fotografija vidljiva je drugima tek kad je ti odobriš. Pogledaj i odobri.', null, null, null, id); closeModal(); render(); toastIn('Poslano roditelju na odobrenje'); return; }
     state.fotoIgr[id] = u; closeModal(); render(); toastIn('Fotografija spremljena'); }));
@@ -3391,6 +3392,11 @@ document.addEventListener('click', (e) => {
   const bt = e.target.closest('[data-bazatab]'); if (bt) { state.bazaTab = bt.dataset.bazatab; state.bazaQ = ''; render(); return; }
   if (e.target.closest('[data-bazacsv]')) { const t = BAZA.find((x) => x[0] === (state.bazaTab || 'clanovi')) || BAZA[0]; const csv = [t[2], ...t[3]()].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = t[0] + '.csv'; a.click(); toastIn('Preuzeta tablica ' + t[1]); return; }
+  if (e.target.closest('[data-fototr]')) { const ima = !!state.fotoTr;
+    modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${TR_IME}</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+      <div class="foto-big">${ima ? `<img src="${state.fotoTr}" alt="${TR_IME}">` : `<div class="avatar xl">IP</div>`}</div>
+      <div class="foto-act" style="margin-top:14px"><label class="btn block">${ic('image', 18)} ${ima ? 'Promijeni fotografiju' : 'Dodaj fotografiju'}<input type="file" accept="image/*" hidden data-fototrfile></label></div>${ima ? '<button class="btn ghost block" style="margin-top:8px" data-fototrukloni>Ukloni fotografiju</button>' : ''}`); return; }
+  if (e.target.closest('[data-fototrukloni]')) { delete state.fotoTr; closeModal(); render(); return; }
   const fv = e.target.closest('[data-fotoview]');
   if (fv) {
     const q = PLAYERS.find((x) => String(x.id) === fv.dataset.fotoview); const moze = fv.dataset.fotoul === 'admin' || fv.dataset.fotoul === 'igracica'; const ima = !!fotoIgr(q);
