@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.436'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.437'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1723,6 +1723,13 @@ function izazovKartica() {
 }
 const dgIzmjeneAlert = () => DG_IZMJENE.map((q) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>${q.naslov || 'Izmjena događaja'}</b><div>${q.tekst}</div></div><button class="btn ghost sm" data-dgizm="${q.id}">Pregledano</button></div>`).join('');
 const adminKartica = (naslov, tekst, gumb, attr) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>${naslov}</b><div>${tekst}</div></div><button class="btn ghost sm" ${attr}>${gumb}</button></div>`;
+const utkZaPotvrdu = () => {
+  const red = (i, m, par, btn) => { const z = (state.utkZ || {})[i]; const zelja = z && z.poslano ? `<div class="meta">Želja trenera: <b>${z.dan}, ${z.doba.toLowerCase()}</b>${z.must ? ' · ' + chip('mora biti taj dan', 'warn') : ''}</div>` : '<div class="meta">Trener još nije poslao želju.</div>'; return `<div class="list-row" style="display:block;padding:10px 0;border-top:1px solid var(--line,#e6e9f0)"><div class="row" style="gap:8px"><div class="grow"><b>${m.natjecanje}</b><div class="meta">${par} · ${m.datum || m.dat}</div></div>${btn}</div>${zelja}</div>`; };
+  const r = [];
+  if (!utkPot()) r.push(red(0, UTAKMICA, utkPar(UTAKMICA), `<button class="btn ghost sm" data-koloedit="${UTAKMICA.kolo.liga}-${UTAKMICA.kolo.k}">Potvrdi termin</button>`));
+  if (!utkPot2()) { const m = DRUGE_UTAKMICE[0]; r.push(red(1, m, utkPar(m), `<button class="btn ghost sm" data-go="admin-lige">Potvrdi termin</button>`)); }
+  return `<div class="card stack"><h3>Utakmice za potvrdu termina</h3>${r.join('') || '<div class="meta">Svi termini su potvrđeni.</div>'}</div>`;
+};
 const pregledAkcije = () => {
   const o = [], reg = prijave.filter((p) => p.status === 'ceka').length, rad = VIDEA.filter((v) => v.st === 'čeka').length, nar = novihNarudzbi(), izv = UPLATE.filter((u) => u.st === 'review').length;
   if (reg) o.push(adminKartica('Nove registracije', `${reg} ${brG(reg, 'prijava čeka', 'prijave čekaju', 'prijava čeka')} potvrdu.`, 'Otvori', 'data-go="admin-clanovi"'));
@@ -2848,9 +2855,7 @@ const ADMIN = {
       <div class="stat ${lijIstek().isteklo.length ? 'red' : 'gold'} stat-btn" data-lijist role="button" tabindex="0"><div class="lbl">Liječnički ističu (${LIJ_DANI} dana)</div><div class="val">${lijIstek().uskoro.length}</div><div class="hint">${lijIstek().isteklo.length ? lijIstek().isteklo.length + ' već isteklo · ' : ''}klikni za popis</div></div></div>
     <div class="grid-2">
       <div class="card"><h3 style="margin-bottom:16px">Današnji treninzi</h3><div class="list">${TRENINZI[TODAY].map((t) => trenRow(t, chip('trener: ' + GROUPS.find((g) => g.ime === t.g).trener.split(' ')[0], ''))).join('')}</div></div>
-      <div class="card stack"><h3>Zadnji uvoz izvoda</h3><div class="meta">Izvod br. ${IZVODI[0].br} · ${IZVODI[0].dat} · učitan ${IZVODI[0].ucit} · Erste (WRI)</div>
-        <div class="row">${chip(UPLATE.filter((u) => u.st === 'ok' || u.st === 'pre').length + ' spareno', 'ok')}${UPLATE.some((u) => u.st === 'review') ? chip(UPLATE.filter((u) => u.st === 'review').length + ' za pregled', 'warn') : ''}${UPLATE.some((u) => u.st === 'none') ? chip(UPLATE.filter((u) => u.st === 'none').length + ' nije članarina') : ''}</div>
-        <button class="btn ghost" data-go="admin-clanarine">Otvori članarine</button></div></div>`,
+      ${utkZaPotvrdu()}</div>`,
   clanovi: () => `<div class="page-head"><div><h1>Aktivni članovi</h1><div class="sub">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih · neaktivne i svi ostali podaci su u Bazi → Svi članovi</div></div><div class="grow"></div>
       <button class="btn ghost" data-pozivi>Pošalji pozive</button>
       <button class="btn" data-toast="Obrazac za novu članicu — sljedeći korak">${ic('plus', 18)} Nova članica</button></div>
