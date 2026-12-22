@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.401'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.402'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1576,7 +1576,7 @@ const MAPE_STARE = [
   { naziv: 'Tjedni - 16.11 - 22.11', radovi: [{ igr: 'Ana Horvat', datoteka: 'dres_ana.jpg', st: 'odobreno', tip: 'foto', dani: 9 }, { igr: 'Lea Kovač', datoteka: 'dres_lea.jpg', st: 'odobreno', tip: 'foto', dani: 9 }, { igr: 'Ema Jurić', datoteka: 'dres_ema.heic', st: 'odbijeno', tip: 'foto', dani: 9 }] },
   { naziv: 'Tjedni - 09.11 - 15.11', radovi: [{ igr: 'Mia Babić', datoteka: 'sut_mia.mp4', st: 'odobreno', tip: 'video', dani: 13 }, { igr: 'Nika Pavlić', datoteka: 'sut_nika.mov', st: 'odobreno', tip: 'video', dani: 13 }] },
 ];
-const VIDEA = [{ igr: 'Lea Kovač', datoteka: 'trica_lea.mp4', st: 'čeka', tip: 'video' }, { igr: 'Mia Babić', datoteka: 'zabijanje_mia.mov', st: 'čeka', tip: 'video' }, { igr: 'Nika Pavlić', datoteka: 'dres_nika.jpg', st: 'čeka', tip: 'foto' }]; // prototip: predani videi
+const VIDEA = [{ igr: 'Mia Kovač', datoteka: 'trica_mia.mp4', st: 'čeka', tip: 'video' }, { igr: 'Lana Babić', datoteka: 'zabijanje_lana.mov', st: 'čeka', tip: 'video' }, { igr: 'Nika Pavlić', datoteka: 'dres_nika.jpg', st: 'čeka', tip: 'foto' }]; // prototip: predani videi
 const mapeSve = () => [{ naziv: `Tjedni - ${IZ_RASPON[0].replace(/\.( |$)/g, '$1')}`, radovi: VIDEA, aktivna: true }, ...MAPE_STARE];
 function radoviMape() {
   const m = mapeSve(); if (state.admMapa === undefined) state.admMapa = 0;
@@ -1792,7 +1792,7 @@ const SCREENS = {
   'trener-danas': () => ({
     header: mHeader('Bok, Ivane', 'Utorak, 24. studenoga'),
     tabs: tabbar('trener', TRENER_TABS, 'danas'),
-    body: `<div class="section-title">Danas</div>` +
+    body: (() => { const n = trRadovi().filter(({ v }) => v.st === 'čeka').length; return n ? `<div class="card stack tight trrad-card" data-trrad role="button" tabindex="0" style="cursor:pointer;margin-bottom:14px"><div class="row spread"><div><h3>Tjedni izazov</h3><div class="meta">${n} ${brG(n, 'rad čeka', 'rada čekaju', 'radova čeka')} pregled</div></div><span class="link">Pregledaj ›</span></div></div>` : ''; })() + `<div class="section-title">Danas</div>` +
       (TRENINZI[TODAY].filter((t) => TR_GRUPE.includes(t.g)).map((t) => `<div class="card stack">${trenRow(t, chip('8 igračica', 'navy'))}
         <div class="row" style="gap:10px"><button class="btn grow" data-dolsheet="danas|${t.v}">${ic('check', 18)} Dolasci</button></div></div>`).join('') || '<div class="card"><div class="meta">Danas nemaš treninga.</div></div>') +
       (() => { const su = (TODAY + 1) % 7, L = (TRENINZI[su] || []).filter((t) => TR_GRUPE.includes(t.g));
@@ -2153,6 +2153,15 @@ function trDgNeSheet(id) { state.trDgRz = id;
 function trDgOdgovori(id, v, razlog) { const x = DOGADAJI.find((q) => q.id === id); if (!x) return; (state.trDg = state.trDg || {})[id] = { v, razlog: v === 'da' ? '' : razlog };
   notify('admin', v === 'da' ? 'Trener dolazi' : 'Trener ne dolazi', `${TR_IME} ${v === 'da' ? 'dolazi' : 'ne dolazi'}: ${x.naziv} (${fanDan(x.d)}).${v === 'ne' && razlog ? ' Razlog: ' + razlog + '.' : ''}`);
   closeModal(); render(); toastIn(v === 'da' ? 'Javljeno: dolazak' : 'Javljeno: nedolazak'); setTimeout(() => { const b = document.querySelector(`[data-trdan="${state.trDan}"]`); if (b) b.click(); }, 60); }
+/* Tjedni izazov: trener pregledava radove svojih igračica (22.12.) */
+const trRadovi = () => VIDEA.map((v, i) => ({ v, i })).filter(({ v }) => { const p = PLAYERS.find((q) => q.ime === v.igr); return p && p.grupe[0] && TR_GRUPE.includes(p.grupe[0]); });
+function trRadSheet() { const L = trRadovi().filter(({ v }) => v.st === 'čeka');
+  modal(`<div class="trrad"><div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Tjedni izazov</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div>
+    <div class="meta" style="margin-bottom:10px">${IZAZOV.naslov} · nagrada ${fmt(IZAZOV.nagrada)} ${FLC}</div>
+    ${L.length ? L.map(({ v, i }) => `<div class="card stack tight" style="margin-bottom:10px"><div class="row spread"><b>${v.igr}</b>${chip(v.tip === 'foto' ? 'Fotografija' : 'Video', 'navy')}</div>
+      <div class="trrad-pv">${ic(v.tip === 'foto' ? 'image' : 'play', 34)}<span>${v.datoteka}</span></div>
+      <div class="row" style="gap:10px"><button class="btn grow" data-vidok="${i}">${ic('check', 18)} Odobri</button><button class="btn ghost grow" data-vidno="${i}">${ic('x', 18)} Odbij</button></div></div>`).join('') : '<div class="card"><div class="meta">Nema radova koji čekaju pregled.</div></div>'}
+    <div class="meta proto-only" style="margin-top:6px">Samo u prototipu: pregled je zamjenski prikaz datoteke.</div></div>`); }
 function trStavke(y, m, d) {
   const wd = (new Date(y, m, d).getDay() + 6) % 7, key = dKey(y, m, d), st = [];
   (TRENINZI[wd] || []).filter((t) => TR_GRUPE.includes(t.g)).forEach((t) => st.push({ t: 'tr', g: t.g, vr: t.v, label: grupaLabel(t.g), det: `${t.v}–${t.do} · ${t.d}` }));
@@ -3422,6 +3431,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-vidsend]')) { const f = $('#vidFile') && $('#vidFile').files[0]; const v = { igr: 'Ana Horvat', datoteka: f ? f.name : (IZAZOV.vrsta === 'foto' ? 'dres_ana.jpg' : 'trica_ana.mp4'), st: 'čeka', ana: true, tip: IZAZOV.vrsta };
     if (state.video) VIDEA.splice(VIDEA.indexOf(state.video), 1); VIDEA.unshift(v); state.video = v; closeOverlay(); render(); toastIn(IZAZOV.vrsta === 'foto' ? 'Fotografija poslana treneru' : 'Video poslan treneru');
     notify('admin', 'Novi rad za izazov', `Ana Horvat: ${v.datoteka}`); notify('trener', 'Novi rad za izazov', `Ana Horvat je poslala ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}: ${IZAZOV.naslov}`); return; }
+  if (e.target.closest('[data-trrad]')) { trRadSheet(); return; }
   const mp = e.target.closest('[data-mapa]'); if (mp) { const k = +mp.dataset.mapa; state.admMapa = state.admMapa === k ? -1 : k; render(); return; }
   const vsk = e.target.closest('[data-vidskini]'); if (vsk) { const [mi, ri] = vsk.dataset.vidskini.split(':'); const f = mapeSve()[+mi]; toastIn(ri === 'sve' ? `Preuzimanje mape "${f.naziv}" (ZIP) — u prototipu se ne preuzima` : `Preuzimanje: ${f.radovi[+ri].datoteka} — u prototipu se ne preuzima`); return; }
   const vb = e.target.closest('[data-vidbrisi]'); if (vb) { const [mi, ri] = vb.dataset.vidbrisi.split(':'); mapeSve()[+mi].radovi.splice(+ri, 1); toastIn('Rad je obrisan iz mape'); render(); return; }
@@ -3430,7 +3440,7 @@ document.addEventListener('click', (e) => {
     const pl = PLAYERS.find((p) => p.ime === v.igr);
     if (ok && pl) { const n = IZAZOV.nagrada; FALCOINI[pl.id] = r2(FALCOINI[pl.id] + n); if (pl.id === IGR_ID) { FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Tjedni izazov: ${IZAZOV.naslov}`, iznos: n }); notify('igracica', 'Izazov odobren', `Dobila si +${fmt(n)} ${FLC} za tjedni izazov.`); notifyRodZadatak(n, v); } }
     else if (v.ana) { notify('igracica', 'Rad nije prihvaćen', 'Trener nije odobrio rad, pa je izazov zaključan do idućeg tjedna.'); notifyRodNeuspjeh(v); }
-    render(); return; }
+    render(); if (document.querySelector('.trrad')) trRadSheet(); return; }
   const am = e.target.closest('[data-admmj]');
   if (am) { const v = +am.dataset.admmj; if (v === 0) { state.admMj = { y: 2026, m: 10 }; state.admDan = '2026-11-24'; } else { let { y, m } = state.admMj; m += v; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } state.admMj = { y, m }; } render(); return; }
   if (e.target.closest('[data-pznovi]')) { POSLOVI.push({ id: Date.now(), dan: 0, naziv: 'Novi zadatak', rep: true, za: 'admin' }); render(); return; }
