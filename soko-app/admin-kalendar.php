@@ -111,8 +111,8 @@ admin_zaglavlje('Kalendar', $k, 'admin-kalendar.php');
 $hid = fn() => csrf_polje() . '<input type="hidden" name="tab" value="' . e($tab) . '"><input type="hidden" name="mj" value="' . e($mjesec) . '">' . ($dan ? '<input type="hidden" name="dan" value="' . e($dan) . '">' : '');
 $treneri = $pdo->query('SELECT id, ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1) ORDER BY ime')->fetchAll();
 ?>
-<h1>Kalendar</h1>
-<nav class="anav"><a href="?tab=kalendar"<?= $tab === 'kalendar' ? ' class="on"' : '' ?>>Kalendar</a><a href="?tab=zadaci"<?= $tab === 'zadaci' ? ' class="on"' : '' ?>>Zadaci osoblja</a></nav>
+<div class="page-head"><div><h1>Kalendar</h1><div class="sub">Utakmice, događaji i zadaci osoblja</div></div></div>
+<nav class="baza-tabs"><a href="?tab=kalendar"<?= $tab === 'kalendar' ? ' class="on"' : '' ?>>Kalendar</a><a href="?tab=zadaci"<?= $tab === 'zadaci' ? ' class="on"' : '' ?>>Zadaci osoblja</a></nav>
 
 <?php if ($tab === 'zadaci'):
     $zad = $pdo->query('SELECT * FROM zadaci_osoblja ORDER BY ponavljanje, dan, naziv')->fetchAll();
@@ -152,6 +152,7 @@ $treneri = $pdo->query('SELECT id, ime FROM osoblje WHERE aktivan = 1 AND (uloga
     foreach ($utRed as $u) { $tockice[$u['datum']]['u'] = 1; }
     for ($i = 1; $i <= $dana; $i++) { $dd = sprintf('%04d-%02d-%02d', $gY, $gM, $i); if (zadaci_za_dan($pdo, $dd)) { $tockice[$dd]['z'] = 1; } }
 ?>
+<div class="kal-2"><div class="kal-l">
 <div class="filtri"><a class="btn sm sv" href="?mj=<?= $prev ?>">‹</a> <strong style="margin:0 10px"><?= e(MJ_HR[$gM] . ' ' . $gY) ?></strong> <a class="btn sm sv" href="?mj=<?= $next ?>">›</a> <a class="btn sm sv" href="?mj=<?= date('Y-m') ?>&amp;dan=<?= $danas ?>">Danas</a></div>
 <div class="kal">
   <?php foreach (['Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub', 'Ned'] as $h): ?><div class="kh"><?= $h ?></div><?php endforeach; ?>
@@ -161,8 +162,8 @@ $treneri = $pdo->query('SELECT id, ime FROM osoblje WHERE aktivan = 1 AND (uloga
       <i><?= !empty($tk['u']) ? '<b class="t-u"></b>' : '' ?><?= !empty($tk['d']) ? '<b class="t-d"></b>' : '' ?><?= !empty($tk['z']) ? '<b class="t-z"></b>' : '' ?></i></a>
   <?php endfor; ?>
 </div>
-<p class="muted"><b class="t-u"></b> utakmice &nbsp; <b class="t-d"></b> događaji &nbsp; <b class="t-z"></b> zadaci osoblja</p>
-
+<p class="muted cal-leg"><b class="t-u"></b> utakmice &nbsp; <b class="t-d"></b> događaji &nbsp; <b class="t-z"></b> zadaci osoblja</p>
+</div><div class="kal-r">
 <?php if ($dan):
     [$yy, $mm, $ddn] = array_map('intval', explode('-', $dan));
     $dUt = array_filter($utRed, fn($u) => $u['datum'] === $dan);
@@ -200,5 +201,6 @@ $treneri = $pdo->query('SELECT id, ime FROM osoblje WHERE aktivan = 1 AND (uloga
 <details class="uredi" <?= $dan ? '' : 'open' ?>><summary>+ Novi događaj</summary>
   <?php $f = ['id' => 0, 'vrsta' => 'dogadjaj', 'datum_od' => $dan ?: $danas]; include __DIR__ . '/lib/forma-dogadjaj.php'; ?>
 </details>
+</div></div>
 <?php endif; ?>
 <?php podnozje(); ?>
