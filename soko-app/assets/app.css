@@ -96,3 +96,13 @@ textarea { width:100%; padding:8px; border:1px solid var(--srebrna); border-radi
 .msg { align-self:flex-start; max-width:80%; background:#eef1f6; border-radius:12px; padding:8px 12px }
 .msg.moja { align-self:flex-end; background:var(--navy); color:#fff }
 .msg small { display:block; opacity:.6; font-size:.7rem }
+
+/* memorandum / ispričnica */
+.memo { background:#fff; width:210mm; max-width:100%; min-height:297mm; padding:18mm 20mm; border:1px solid var(--srebrna); font-family:Calibri, Carlito, Arial, sans-serif; font-size:11pt; box-sizing:border-box }
+.memo-gore { display:flex; gap:14px; align-items:center; justify-content:flex-end; text-align:right; font-size:16pt; font-weight:700 }
+.memo .crvena { color:#ff0000 }
+.crta { height:2.25pt; margin:8px 0 } .crta.crv { background:#ff0000 } .crta.pl { background:#4472c4; margin-top:60mm }
+.isp { text-align:center; font-size:18pt; margin:24mm 0 10mm }
+.isp-t { font-size:12pt; text-indent:12mm; margin:0 0 10px }
+.memo-dolje { text-align:center; font-size:9pt }
+@media print { body { background:#fff } .memo { border:0; padding:0 } }
