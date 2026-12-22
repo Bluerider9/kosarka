@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.395'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.396'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2329,7 +2329,7 @@ const glavnoKolo = () => { const l = LIGE.find((x) => x.id === UTAKMICA.kolo.lig
 // Rezultat odigrane utakmice (samo čitanje): rezultat + igračice s koševima; za trenera i admina (Fan ne vidi igračice)
 const utkRezSheet = (lid, kn) => { const l = LIGE.find((x) => x.id === lid), k = l.kola.find((x) => String(x.k) === String(kn)), st = [...(k.strijelci || [])].sort((a, b) => b.k - a.k), adm = uloga() === 'admin', moja = uloga() === 'trener' && TR_LIGE.includes(l.naziv);
   modal(`<div class="${moja ? 'utk-own' : 'utk-oth'}"><div class="row spread utk-hd"><h2 class="utk-h2">${l.naziv} · ${k.k}. kolo</h2><button class="btn ghost sm xbtn" data-utkrezx aria-label="Zatvori">${ic('x', 18)}</button></div><div class="utk-in">
-    <div class="muted" style="margin-bottom:8px">${isoDan(k.d)} · ${k.gost ? `${k.prot} – Falcons` : `Falcons – ${k.prot}`}</div>
+    <div style="margin-bottom:10px"><div class="muted">${isoDan(k.d)}</div><div style="font-weight:800;font-size:var(--fs-md,15px);margin-top:2px">${k.gost ? `${k.prot} – Falcons` : `Falcons – ${k.prot}`}</div></div>
     ${k.rez ? '' : `<div class="muted" style="margin-bottom:8px">${UTAKMICA.kolo.liga === l.id && UTAKMICA.kolo.k === k.k ? (UTAKMICA.termin && UTAKMICA.dvorana ? `${UTAKMICA.vrijeme} · ${UTAKMICA.dvorana}` : 'Termin se potvrđuje') : (k.potvrdeno ? `${k.vr || ''}${k.dvorana ? ' · ' + k.dvorana : ''}` : 'Termin se potvrđuje')}</div>`}
     <div style="margin-bottom:12px">${koloChip(k) || chip('Utakmica još nije odigrana', 'warn')}</div>
     ${k.rez ? `<div class="section-title small" style="margin-top:0">Igračice i koševi</div>${st.length ? `<div class="list">${st.map((x) => { const p = PLAYERS.find((q) => q.id === x.id); return p ? `<div class="row spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${p.ime}</span><b>${x.k} ${brG(+x.k, 'koš', 'koša', 'koševa')}</b></div>` : ''; }).join('')}</div><div class="muted" style="margin-top:8px">Ukupno ${strZbroj(k)} ${brG(strZbroj(k), 'koš', 'koša', 'koševa')}</div>` : '<div class="muted">Strijelci još nisu upisani.</div>'}` : ''}
