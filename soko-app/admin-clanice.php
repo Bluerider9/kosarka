@@ -4,6 +4,7 @@ require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/admin.php';
 require __DIR__ . '/lib/clanice.php';
+require __DIR__ . '/lib/clanarine.php';
 
 $k = trazi_admina();
 $pdo = db();
@@ -47,8 +48,8 @@ if ($fStatus === 'aktivne') { $uvjeti[] = 'c.aktivna = 1'; }
 elseif ($fStatus === 'neaktivne') { $uvjeti[] = 'c.aktivna = 0'; }
 if ($fGrupa === 0) { $uvjeti[] = 'NOT EXISTS (SELECT 1 FROM clanice_grupe x WHERE x.clanica_id = c.id)'; }
 elseif ($fGrupa > 0) { $uvjeti[] = 'EXISTS (SELECT 1 FROM clanice_grupe x WHERE x.clanica_id = c.id AND x.grupa_id = ?)'; $par[] = $fGrupa; }
-if ($fTrazi !== '') { $uvjeti[] = "(c.ime LIKE ? OR c.prezime LIKE ?)"; $par[] = "%$fTrazi%"; $par[] = "%$fTrazi%"; }
-$sql = 'SELECT c.id, c.ime, c.prezime, c.godiste, c.aktivna FROM clanice c' . ($uvjeti ? ' WHERE ' . implode(' AND ', $uvjeti) : '') . ' ORDER BY c.prezime, c.ime LIMIT 500';
+if ($fTrazi !== '') { $uvjeti[] = "(c.ime LIKE ? OR c.prezime LIKE ? OR p.sifra LIKE ?)"; $par[] = "%$fTrazi%"; $par[] = "%$fTrazi%"; $par[] = "%$fTrazi%"; }
+$sql = 'SELECT c.id, c.ime, c.prezime, c.godiste, c.aktivna, p.sifra, p.foto, p.izuzece_razlog, p.izuzece_do FROM clanice c LEFT JOIN clanice_podaci p ON p.clanica_id = c.id' . ($uvjeti ? ' WHERE ' . implode(' AND ', $uvjeti) : '') . ' ORDER BY c.prezime, c.ime LIMIT 500';
 $st = $pdo->prepare($sql);
 $st->execute($par);
 $clanice = $st->fetchAll();
@@ -60,11 +61,20 @@ foreach ($pdo->query('SELECT clanica_id, grupa_id FROM clanice_grupe')->fetchAll
 $nazivi = array_column($sveGrupe, 'naziv', 'id');
 $natrag = http_build_query(array_filter(['grupa' => $fGrupa >= 0 ? $fGrupa : null, 'status' => $fStatus !== 'aktivne' ? $fStatus : null, 'q' => $fTrazi ?: null], fn($v) => $v !== null));
 
-admin_zaglavlje('Članice', $k, 'admin-clanice.php');
-?>
-<h1>Članice</h1>
+$danas = date('Y-m-d');
+$cl = clanarine_sezone($pdo);
+$momcadi = [];
+foreach ($pdo->query('SELECT cm.clanica_id, m.naziv, m.najstarije_godiste_dob FROM clanice_momcadi cm JOIN momcadi m ON m.id = cm.momcad_id ORDER BY m.najstarije_godiste_dob DESC')->fetchAll() as $r) { $momcadi[(int)$r['clanica_id']][] = $r['naziv']; }
+$cekaReg = (int)$pdo->query("SELECT COUNT(*) FROM prijave WHERE status = 'ceka'")->fetchColumn();
+$nAktivnih = (int)$pdo->query('SELECT COUNT(*) FROM clanice WHERE aktivna = 1')->fetchColumn();
 
-<details class="uredi"><summary>+ Nova članica</summary>
+admin_zaglavlje('Aktivni članovi', $k, 'admin-clanice.php');
+?>
+<div class="page-head"><div><h1>Aktivni članovi</h1><div class="sub"><?= $nAktivnih ?> aktivnih · neaktivne i svi ostali podaci su u Bazi → Svi članovi</div></div><div class="grow"></div>
+  <a class="btn" href="#nova" onclick="document.getElementById('nova').open=true"><?= ikona('plus', 18) ?> Nova članica</a></div>
+<?php if ($cekaReg): ?><div class="admin-alert"><?= ikona('bell', 20) ?><div class="grow"><b>Nove registracije: <?= $cekaReg ?></b><div><?= $cekaReg ?> <?= e(brg($cekaReg, 'prijava čeka', 'prijave čekaju', 'prijava čeka')) ?> potvrdu i dodjelu trening grupe.</div></div><a class="btn ghost sm" href="admin-registracije.php">Otvori</a></div><?php endif; ?>
+
+<details class="uredi" id="nova"><summary>Nova članica</summary>
 <form method="post" class="forma">
   <?= csrf_polje() ?><input type="hidden" name="akcija" value="nova"><input type="hidden" name="natrag" value="<?= e($natrag) ?>">
   <div class="dva">
@@ -78,34 +88,32 @@ admin_zaglavlje('Članice', $k, 'admin-clanice.php');
 </form>
 </details>
 
-<form method="get" class="filtri">
-  <label>Traži<input type="text" name="q" value="<?= e($fTrazi) ?>" placeholder="ime ili prezime"></label>
-  <label>Grupa<select name="grupa">
-    <option value="-1">Sve grupe</option>
-    <option value="0"<?= $fGrupa === 0 ? ' selected' : '' ?>>Bez grupe</option>
+<form method="get" class="toolbar">
+  <label class="search"><?= ikona('search', 18) ?><input type="text" name="q" value="<?= e($fTrazi) ?>" placeholder="Pretraži…"></label>
+  <select name="grupa" onchange="this.form.submit()">
+    <option value="-1">Sve grupe</option><option value="0"<?= $fGrupa === 0 ? ' selected' : '' ?>>Bez grupe</option>
     <?php foreach ($sveGrupe as $g): ?><option value="<?= (int)$g['id'] ?>"<?= $fGrupa === (int)$g['id'] ? ' selected' : '' ?>><?= e($g['naziv']) ?></option><?php endforeach; ?>
-  </select></label>
-  <label>Status<select name="status">
-    <?php foreach (['aktivne' => 'Aktivne', 'neaktivne' => 'Neaktivne', 'sve' => 'Sve'] as $v => $t): ?><option value="<?= $v ?>"<?= $fStatus === $v ? ' selected' : '' ?>><?= $t ?></option><?php endforeach; ?>
-  </select></label>
-  <button class="btn" type="submit">Filtriraj</button>
+  </select>
+  <select name="status" onchange="this.form.submit()"><?php foreach (['aktivne' => 'Aktivne', 'neaktivne' => 'Neaktivne', 'sve' => 'Sve'] as $v => $t): ?><option value="<?= $v ?>"<?= $fStatus === $v ? ' selected' : '' ?>><?= $t ?></option><?php endforeach; ?></select>
+  <div class="cl-legenda" style="margin-left:auto"><span><i class="ck ok"></i> Plaćeno</span><span><i class="ck open"></i> Čeka uplatu</span><span><i class="ck late"></i> Dugovanje</span><span><i class="ck fut"></i> Još nije</span></div>
 </form>
 
-<p class="muted"><?= count($clanice) ?> <?= e(brg(count($clanice), 'članica', 'članice', 'članica')) ?></p>
-<?php if ($clanice): ?>
-<table class="tbl">
-  <tr><th>Članica</th><th>Godište</th><th>Trening grupe</th><th></th></tr>
-  <?php foreach ($clanice as $c): $cid = (int)$c['id']; ?>
-  <tr>
-    <td><a href="admin-clanica.php?id=<?= $cid ?>"><strong><?= e($c['prezime'] . ' ' . $c['ime']) ?></strong></a><?= $c['aktivna'] ? '' : ' <span class="tag nije">Neaktivna</span>' ?></td>
-    <td><?= $c['godiste'] ? (int)$c['godiste'] : '—' ?></td>
-    <td><?php foreach ($grupeClanice[$cid] ?? [] as $gid): ?><span class="tag"><?= e($nazivi[$gid] ?? '?') ?></span><?php endforeach; ?>
-      <?= empty($grupeClanice[$cid]) ? '<span class="muted">bez grupe</span>' : '' ?></td>
-    <td>
-      <a class="btn sm sv" href="admin-clanica.php?id=<?= $cid ?>">Profil</a>
-    </td>
+<?php if (!$clanice): ?><div class="card muted">Nema članica za ovaj filter.</div><?php else: ?>
+<div class="baza-wrap"><table class="tbl click">
+  <tr><th>Šifra</th><th>Ime</th><th>Godište</th><th>Trening grupa</th><th>Momčad</th><th>Stanje dugovanja</th><th><?= kocke_zagl() ?></th></tr>
+  <?php foreach ($clanice as $c): $cid = (int)$c['id']; $r = $cl[$cid] ?? [];
+      $izuz = !empty($c['izuzece_razlog']) && (empty($c['izuzece_do']) || $c['izuzece_do'] >= $danas); $dug = dug_clanice($r, $danas); ?>
+  <tr data-href="admin-clanica.php?id=<?= $cid ?>">
+    <td><span class="meta cl-navy"><?= e((string)$c['sifra']) ?></span></td>
+    <td><div class="who"><img class="avatar sm" src="<?= !empty($c['foto']) ? e($c['foto']) : 'assets/falko-avatar.jpg' ?>" alt=""><a href="admin-clanica.php?id=<?= $cid ?>"><?= e($c['ime'] . ' ' . $c['prezime']) ?></a><?= $c['aktivna'] ? '' : ' <span class="tag nije">Neaktivna</span>' ?></div></td>
+    <td><?= $c['godiste'] ? (int)$c['godiste'] . '.' : '—' ?></td>
+    <td><?php foreach ($grupeClanice[$cid] ?? [] as $gid): ?><span class="chip navy"><?= e($nazivi[$gid] ?? '?') ?></span> <?php endforeach; ?><?= empty($grupeClanice[$cid]) ? '<span class="muted">bez grupe</span>' : '' ?></td>
+    <td><?= !empty($momcadi[$cid]) ? '<span class="chip navy">' . e($momcadi[$cid][0]) . '</span>' : '—' ?></td>
+    <td><?= $dug > 0 ? '<b style="color:#C04848">' . e(novac($dug)) . '</b>' : '<span class="meta">0,00 €</span>' ?></td>
+    <td><?= kocke_html($r, $izuz, $danas) ?></td>
   </tr>
   <?php endforeach; ?>
-</table>
+</table></div>
 <?php endif; ?>
+<script src="assets/redovi.js" defer></script>
 <?php podnozje(); ?>

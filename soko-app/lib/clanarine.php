@@ -208,3 +208,47 @@ function spari_uplatu(PDO $pdo, int $uplataId): void
     $pdo->prepare("UPDATE clanarine SET status = 'placena' WHERE id = ?")->execute([$cl['id']]);
     $pdo->prepare("UPDATE uplate SET status = 'spareno', clanarina_id = ?, clanica_id = ?, napomena = NULL WHERE id = ?")->execute([$cl['id'], $cid, $uplataId]);
 }
+
+/** Kockice članarine (10 mjeseci, rujan–lipanj), kao u prototipu. */
+const KOCKE_MJ = [[9, 'Rujan', 'R'], [10, 'Listopad', 'L'], [11, 'Studeni', 'S'], [12, 'Prosinac', 'P'], [1, 'Siječanj', 'S'], [2, 'Veljača', 'V'], [3, 'Ožujak', 'O'], [4, 'Travanj', 'T'], [5, 'Svibanj', 'S'], [6, 'Lipanj', 'L']];
+
+/** [clanica_id => [mjesec => red clanarine]] za tekuću sezonu. */
+function clanarine_sezone(PDO $pdo, array $ids = []): array
+{
+    $sez = sezona_pocetak();
+    $st = $pdo->prepare("SELECT * FROM clanarine WHERE status <> 'izradena' AND ((godina = ? AND mjesec >= 9) OR (godina = ? AND mjesec <= 6))");
+    $st->execute([$sez, $sez + 1]);
+    $o = [];
+    foreach ($st->fetchAll() as $r) { $o[(int)$r['clanica_id']][(int)$r['mjesec']] = $r; }
+    return $o;
+}
+
+function kocke_html(array $redovi, bool $izuzeta, string $danas): string
+{
+    $h = '<div class="cl-kocke">';
+    foreach (KOCKE_MJ as $i => [$m, $naz]) {
+        $r = $redovi[$m] ?? null;
+        if ($izuzeta) { $c = 'ex'; $t = 'izuzeta od članarine'; }
+        elseif (!$r) { $c = 'fut'; $t = 'još nije'; }
+        else {
+            $s = clanarina_status($r, $danas);
+            [$c, $t] = $s === 'placena' ? ['ok', 'plaćeno'] : ($s === 'kasni' ? ['late', 'dugovanje'] : ['open', 'čeka uplatu']);
+        }
+        $h .= ($i === 4 ? '<b class="cl-god"></b>' : '') . '<i class="ck ' . $c . '" title="' . htmlspecialchars($naz . ': ' . $t, ENT_QUOTES) . '"></i>';
+    }
+    return $h . '</div>';
+}
+
+function kocke_zagl(): string
+{
+    $sez = sezona_pocetak();
+    $dio = fn(array $l) => '<div class="cl-kocke">' . implode('', array_map(fn($x) => '<span title="' . $x[1] . '">' . $x[2] . '</span>', $l)) . '</div>';
+    return '<div class="cl-kocke cl-zagl"><div class="cl-gr"><b class="cl-god-l">' . $sez . '</b>' . $dio(array_slice(KOCKE_MJ, 0, 4)) . '</div><b class="cl-god"></b><div class="cl-gr"><b class="cl-god-l">' . ($sez + 1) . '</b>' . $dio(array_slice(KOCKE_MJ, 4)) . '</div></div>';
+}
+
+function dug_clanice(array $redovi, string $danas): float
+{
+    $z = 0.0;
+    foreach ($redovi as $r) { if (clanarina_status($r, $danas) === 'kasni') { $z += (float)$r['iznos']; } }
+    return $z;
+}
