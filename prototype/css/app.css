@@ -1952,3 +1952,6 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 
 .chat-head{margin:0;padding:6px 8px;gap:10px;overflow:visible}
 .chat-av.sm.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #19e63c,0 0 8px 2px rgba(25,230,60,.55)}
+.m-overlay.chat-full .m-sheet > .row:first-child{flex-wrap:nowrap}
+.m-overlay.chat-full .chat-head{gap:6px;padding:6px 4px;flex-wrap:nowrap;min-width:0}
+.m-overlay.chat-full .chat-av.sm{width:28px;height:28px;font-size:10px}
