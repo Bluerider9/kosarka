@@ -22,9 +22,9 @@ function zaglavlje(string $naslov, ?array $k = null, bool $sirok = false): void
 <title><?= e($naslov) ?> · <?= e(APP_NAME) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;display=swap">
-<link rel="stylesheet" href="assets/tokens.css">
-<link rel="stylesheet" href="assets/proto.css">
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/tokens.css?v=<?= asset_v('tokens.css') ?>">
+<link rel="stylesheet" href="assets/proto.css?v=<?= asset_v('proto.css') ?>">
+<link rel="stylesheet" href="assets/app.css?v=<?= asset_v('app.css') ?>">
 </head>
 <body class="<?= e($shell) ?>">
 <?php if ($shell === 'usr'): $h = $GLOBALS['APPHDR'] ?? [$naslov, '', '']; ?>
@@ -56,7 +56,7 @@ function podnozje(string $skripta = ''): void
         echo '</main>';
     }
     foreach (array_filter(explode(',', $skripta)) as $js) {
-        echo '<script src="assets/' . e(trim($js)) . '" defer></script>';
+        echo '<script src="assets/' . e(trim($js)) . '?v=' . asset_v(trim($js)) . '" defer></script>';
     }
     echo '</body></html>';
 }

@@ -212,3 +212,10 @@ function je_mobitel(): bool
 {
     return (bool)preg_match('/Mobi|Android|iPhone|iPad|iPod/i', $_SERVER['HTTP_USER_AGENT'] ?? '');
 }
+
+/** Verzija datoteke u adresi (probija Cloudflare i preglednikov cache nakon svakog uploada). */
+function asset_v(string $f): string
+{
+    $p = __DIR__ . '/../assets/' . $f;
+    return is_file($p) ? (string)filemtime($p) : '0';
+}
