@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.412'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.413'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2182,15 +2182,16 @@ const chatPiseTxt = () => { const l = chatTko().map(chatIme1); if (!l.length) re
 const chatNova = () => CHAT.length > (state.chatSeen || 0) && CHAT[CHAT.length - 1].ko !== chatJa();
 const chatHtml = () => { state.chatSeen = CHAT.length; const pt = chatPiseTxt();
   return `<div class="chat-list">${CHAT.map((m) => { const ja = m.ko === chatJa(); return `<div class="chat-m ${ja ? 'ja' : ''}">${ja ? '' : `<div class="chat-ko">${m.ko}</div>`}<div class="chat-b">${chatTekst(m.tekst)}</div><div class="chat-vr">${m.vr}</div></div>`; }).join('')}${pt ? `<div class="chat-typing"><span class="td"><i></i><i></i><i></i></span>${pt}…</div>` : ''}</div>
-  <button class="btn ghost sm proto-only chat-pt" data-chatpise>Prototip: tko piše (${(state.chatPise || 0) + 1}/3)</button>
+  <div class="row chat-pt" style="gap:8px;justify-content:center"><button class="btn ghost sm proto-only" data-chatpise>Prototip: tko piše (${(state.chatPise || 0) + 1}/3)</button><button class="btn ghost sm proto-only" data-chatdolazi>Prototip: stiže poruka</button></div>
   <div class="chat-sug" id="chatSug" hidden></div>
   <div class="chat-in"><input class="input" id="chatTxt" maxlength="500" placeholder="Napiši poruku, @ za oznaku" autocomplete="off"><button class="btn" data-chatsend aria-label="Pošalji">${ic('chev', 18)}</button></div>
   <img alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onload="var l=document.querySelector('.chat-list');if(l)l.scrollTop=l.scrollHeight">`; };
 const chatPanel = () => `<div class="row" style="margin-bottom:10px;gap:12px;align-items:center"><h2 data-chatpanel>Chat</h2>${chatHead()}<button class="btn ghost sm xbtn" style="margin-left:auto" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div><div class="chat-ov">${chatHtml()}</div>`;
 function chatKbd() { const o = document.querySelector('.m-overlay.chat-full'), vv = window.visualViewport; if (!o || !vv) return; const dev = document.querySelector('.device'); if (!dev) return;
   const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), r = dev.getBoundingClientRect(), dolje = Math.max(0, r.bottom - window.innerHeight); o.style.bottom = (kb ? kb + dolje : 0) + 'px'; const l = o.querySelector('.chat-list'); if (l && kb) l.scrollTop = l.scrollHeight; }
-function chatOverlay() { overlay(chatPanel(), 'm-top chat-full'); if (window.visualViewport) { window.visualViewport.removeEventListener('resize', chatKbd); window.visualViewport.addEventListener('resize', chatKbd); } }
-function chatRefresh(clr) { const sh = document.querySelector('.m-overlay.m-top:not(.closing) [data-chatpanel]'); if (sh) { const v = clr ? '' : (($('#chatTxt') || {}).value || ''); sh.closest('.m-sheet').innerHTML = chatPanel(); const i = $('#chatTxt'); if (i) { i.value = v; i.focus(); } } else render(); }
+const chatDolje = () => { const f = () => document.querySelectorAll('.chat-list').forEach((l) => { l.scrollTop = l.scrollHeight; }); f(); requestAnimationFrame(f); setTimeout(f, 80); };
+function chatOverlay() { overlay(chatPanel(), 'm-top chat-full'); chatDolje(); if (window.visualViewport) { window.visualViewport.removeEventListener('resize', chatKbd); window.visualViewport.addEventListener('resize', chatKbd); } }
+function chatRefresh(clr) { const sh = document.querySelector('.m-overlay.m-top:not(.closing) [data-chatpanel]'); if (sh) { const v = clr ? '' : (($('#chatTxt') || {}).value || ''); sh.closest('.m-sheet').innerHTML = chatPanel(); const i = $('#chatTxt'); if (i) { i.value = v; i.focus(); } chatDolje(); } else { render(); chatDolje(); } }
 function chatSug() { const i = $('#chatTxt'), bx = $('#chatSug'); if (!i || !bx) return; const m = i.value.match(/@([^\s@]*)$/);
   if (!m) { bx.hidden = true; return; } const q = m[1].toLowerCase();
   const L = CHAT_CLANOVI().filter((o) => o.ime !== chatJa() && (o.ime.toLowerCase().startsWith(q) || chatIme1(o.ime).toLowerCase().startsWith(q) || o.ime.toLowerCase().split(' ')[1].startsWith(q)));
@@ -4010,3 +4011,5 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target 
 document.addEventListener('click', (e) => { if (e.target.closest('[data-chatpise]')) { state.chatPise = ((state.chatPise || 0) + 1) % CHAT_PISE.length; chatRefresh(); return; }
   const tg = e.target.closest('[data-chattag]'); if (tg) { const i = $('#chatTxt'); i.value = i.value.replace(/@[^\s@]*$/, '@' + tg.dataset.chattag + ' '); chatSug(); i.focus(); } });
 document.addEventListener('input', (e) => { if (e.target && e.target.id === 'chatTxt') chatSug(); });
+
+document.addEventListener('click', (e) => { if (e.target.closest('[data-chatdolazi]')) { const ko = chatJa() === 'Maja Šimić' || chatJa() === TR_IME ? 'Maja Šimić' : 'Ivan Petrović'; CHAT.push({ ko, tekst: `Stigla je nova poruka (${CHAT.length + 1}). @${chatIme1(chatJa())} javi se kad možeš.`, vr: '10:07' }); chatRefresh(); } });
