@@ -30,6 +30,8 @@ if ($grupe) {
     }
 }
 
+$GLOBALS['SHELL'] = 'usr';
+$GLOBALS['APPHDR'] = ['Početna', $k['ime'], '<a class="cog" href="index.php" aria-label="Početna">' . ikona('home', 22) . '</a>' . ($k['uloga_admin'] ? '<a class="cog" href="admin.php" aria-label="Admin">' . ikona('cog', 22) . '</a>' : '') . '<form method="post" action="logout.php" style="margin:0">' . csrf_polje() . '<button class="cog" type="submit" aria-label="Odjava">' . ikona('lock', 22) . '</button></form>'];
 zaglavlje('Početna', $k);
 ?>
 <h1>Bok, <?= e($k['ime']) ?></h1>

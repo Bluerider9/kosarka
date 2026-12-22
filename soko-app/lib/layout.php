@@ -1,8 +1,18 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/ikone.php';
+
+/**
+ * Ljuske (kao u prototipu):
+ *  - 'adm': admin s bočnim izbornikom (admin_zaglavlje)
+ *  - 'usr': mobilni okvir s navy zaglavljem i tab-trakom (app.php, trener)
+ *  - bez ljuske: javne stranice (prijava, registracija)
+ * Za 'usr' prije zaglavlja postavi $GLOBALS['APPHDR'] = ['naslov', 'podnaslov', 'html ikona'] i $GLOBALS['TABBAR'] = html.
+ */
 function zaglavlje(string $naslov, ?array $k = null, bool $sirok = false): void
 {
+    $shell = $GLOBALS['SHELL'] ?? '';
     ?><!DOCTYPE html>
 <html lang="hr">
 <head>
@@ -12,28 +22,41 @@ function zaglavlje(string $naslov, ?array $k = null, bool $sirok = false): void
 <title><?= e($naslov) ?> · <?= e(APP_NAME) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/proto.css">
 <link rel="stylesheet" href="assets/app.css">
 </head>
-<body>
+<body class="<?= e($shell) ?>">
+<?php if ($shell === 'usr'): $h = $GLOBALS['APPHDR'] ?? [$naslov, '', '']; ?>
+<div class="stage"><div class="device">
+<div class="app-header"><div class="row"><div class="logo-badge"><img src="assets/falcons-emblem.svg" alt="ŽKK Falcons Zagreb"></div>
+<div class="grow"><h1><?= e($h[0]) ?></h1><div class="sub"><?= e($h[1]) ?></div></div><?= $h[2] ?></div></div>
+<div class="app-body">
+<?php elseif ($shell === 'adm'): ?>
+<?php else: ?>
 <?php if ($k): ?>
 <header class="top">
   <a class="brand" href="index.php"><img src="assets/falcons-emblem.svg" alt="" width="34" height="34"><span><?= e(APP_NAME) ?></span></a>
-  <div class="who">
-    <span><?= e($k['ime']) ?></span>
-    <form method="post" action="logout.php"><?= csrf_polje() ?><button class="link" type="submit">Odjava</button></form>
-  </div>
+  <div class="who"><span><?= e($k['ime']) ?></span>
+    <form method="post" action="logout.php"><?= csrf_polje() ?><button class="link" type="submit">Odjava</button></form></div>
 </header>
 <?php endif; ?>
 <main class="wrap<?= $sirok ? ' sirok' : '' ?>">
-<?php
+<?php endif;
 }
 
 function podnozje(string $skripta = ''): void
 {
-    ?>
-</main>
-<?php foreach (array_filter(explode(',', $skripta)) as $js): ?><script src="assets/<?= e(trim($js)) ?>" defer></script><?php endforeach; ?>
-</body>
-</html>
-<?php
+    $shell = $GLOBALS['SHELL'] ?? '';
+    if ($shell === 'usr') {
+        echo '</div>' . ($GLOBALS['TABBAR'] ?? '') . '</div></div>';
+    } elseif ($shell === 'adm') {
+        echo '</main></div>';
+    } else {
+        echo '</main>';
+    }
+    foreach (array_filter(explode(',', $skripta)) as $js) {
+        echo '<script src="assets/' . e(trim($js)) . '" defer></script>';
+    }
+    echo '</body></html>';
 }

@@ -160,9 +160,17 @@ $da_ne = function (string $akcija, array $skriveno, ?string $trenutno, bool $raz
     return $o . '</div>';
 };
 
+$GLOBALS['SHELL'] = 'usr';
+$NASLOVI = ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'clanarina' => 'Članarina', 'myfalko' => 'MyFalko', 'vise' => 'Profil', 'obavijesti' => 'Obavijesti', 'ormar' => 'Ormar', 'dokumenti' => 'Dokumenti'];
+$IKONE = ['pocetna' => 'home', 'raspored' => 'cal', 'novosti' => 'news', 'clanarina' => 'wallet', 'myfalko' => 'coin', 'vise' => 'user'];
+$sub = $uloga === 'fan' ? 'Prijatelj kluba' : ($dij ? $dij['ime'] . ' ' . $dij['prezime'] . ($dij['grupa'] ? ' · ' . $dij['grupa'] : '') : $k['ime']);
+$GLOBALS['APPHDR'] = [$s === 'pocetna' ? 'Bok, ' . ($rod || $uloga === 'fan' ? $k['ime'] : ($dij['ime'] ?? $k['ime'])) . '!' : ($NASLOVI[$s] ?? 'SOKO'), $sub,
+    '<a class="cog bell" href="app.php?s=obavijesti" aria-label="Obavijesti">' . ikona('bell', 22) . ($nepro ? '<span class="nb">' . $nepro . '</span>' : '') . '</a><a class="cog" href="app.php?s=vise" aria-label="Profil">' . ikona('cog', 22) . '</a>'];
+$tb = '<nav class="tabbar">';
+foreach ($TABOVI as $id => $naz) { $tb .= '<a href="app.php?s=' . e($id) . ($dij ? '&amp;d=' . (int)$dij['id'] : '') . '"' . ($s === $id ? ' class="on"' : '') . '><span class="ico">' . ikona($IKONE[$id] ?? 'home', 22) . '</span>' . e($naz) . '</a>'; }
+$GLOBALS['TABBAR'] = $tb . '</nav>';
 zaglavlje('SOKO', ['ime' => $k['ime']]);
 if ($flash): ?><p class="poruka<?= $flash['g'] ? ' err' : '' ?>"><?= e($flash['t']) ?></p><?php endif;
-echo '<p class="gore"><a href="app.php?s=obavijesti">🔔' . ($nepro ? ' <span class="znacka">' . $nepro . '</span>' : '') . '</a></p>';
 if (count($djeca) > 1 && !in_array($s, ['novosti', 'obavijesti'], true)) {
     echo '<div class="djeca">';
     foreach ($djeca as $d) { echo '<a class="chip' . ($dij && $d['id'] == $dij['id'] ? ' on' : '') . '" href="app.php?s=' . e($s) . '&amp;d=' . (int)$d['id'] . '">' . e($d['ime']) . '</a>'; }
@@ -172,11 +180,10 @@ if (count($djeca) > 1 && !in_array($s, ['novosti', 'obavijesti'], true)) {
 // ===== POČETNA =====
 if ($s === 'pocetna'):
     if ($uloga === 'fan'): ?>
-<h1>Bok, <?= e($k['ime']) ?>!</h1><p>Hvala ti što nas pratiš.</p>
+<p class="muted">Hvala ti što nas pratiš.</p>
 <?php foreach (array_slice(novosti_za($pdo, $k, []), 0, 3) as $n): ?><a class="card" href="app.php?s=novosti&amp;n=<?= (int)$n['id'] ?>"><span class="tag"><?= e($n['oznaka']) ?></span> <strong><?= e($n['naslov']) ?></strong><div class="muted"><?= e(datum_u_hr(substr($n['kreirano'], 0, 10))) ?></div></a><?php endforeach;
     elseif (!$dij): ?><div class="card"><p>Nema članice na računu.</p></div>
 <?php else: $dol = dolaznost($pdo, (int)$dij['id']); ?>
-<h1>Bok, <?= e($rod ? $k['ime'] : $dij['ime']) ?>!</h1>
 <div class="card"><strong><?= e($dij['ime'] . ' ' . $dij['prezime']) ?></strong> <span class="tag"><?= e($dij['grupa'] ?: 'bez grupe') ?></span>
 <div class="muted">Dolaznost: <?= $dol === null ? '—' : $dol . '%' ?></div><?php if ($dol !== null): ?><div class="traka"><i style="width:<?= $dol ?>%"></i></div><?php endif; ?>
 <?php if ($uloga === 'igracica'): ?><div class="muted">Falcoini: <strong><?= e(flc(flc_stanje($pdo, (int)$dij['id']))) ?></strong></div><?php endif; ?></div>
@@ -335,7 +342,4 @@ if ($s === 'vise'): ?>
 <form method="post" action="logout.php"><?= csrf_polje() ?><button class="btn sv" type="submit">Odjava</button></form>
 <?php endif;
 
-echo '<nav class="tabnav">';
-foreach ($TABOVI as $id => $naz) { echo '<a href="app.php?s=' . e($id) . ($dij ? '&amp;d=' . (int)$dij['id'] : '') . '"' . ($s === $id ? ' class="on"' : '') . '>' . e($naz) . '</a>'; }
-echo '</nav>';
 podnozje();
