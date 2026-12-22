@@ -1862,3 +1862,16 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .cal-row.ut-moja{background:var(--navy,#182454);} .cal-row.ut-moja b,.cal-row.ut-moja span{color:#fff;}
 .cal-row.ut-tuda{background:#cfe0f5;} .cal-row.ut-tuda b{color:#182454;} .cal-row.ut-tuda span{color:#3b4a74;}
 .cal-row.ut-moja span.chip{color:#1f7a4d;background:#d9f2e4;flex:0 0 auto;}
+/* v.392: prozor dana kod trenera: zračnije, centrirano, utakmice složene u stupac */
+.modal.modal-dev.mc{align-items:center;place-items:center;padding:20px}
+.modal.mc .sheet{padding:20px}
+.modal.mc .sheet h2{text-align:left}
+.utk-list{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.cal-row.utk-red{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 12px;border-radius:14px}
+.utk-red .utk-mom{font-weight:800;font-size:var(--fs-sm);letter-spacing:.06em}
+.utk-red .utk-nas{font-size:var(--fs-md,15px);line-height:1.3}
+.utk-red .utk-nas b{font-weight:800}
+.utk-red .utk-rez{display:flex;justify-content:center;margin-top:2px}
+.cal-row.ut-moja .utk-mom,.cal-row.ut-moja .utk-nas{color:#fff}
+.cal-row.ut-tuda .utk-mom,.cal-row.ut-tuda .utk-nas{color:#182454}
+.utk-list .cal-row{margin:0}
