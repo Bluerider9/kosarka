@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.410'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.411'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2173,7 +2173,7 @@ const chatIme1 = (n) => n.split(' ')[0];
 const chatInic = (n) => n.split(' ').map((x) => x[0]).join('');
 const chatAv = (o, sm) => { const on = !!CHAT_ONLINE[o.ime] || o.ime === chatJa(), ph = o.ime === TR_IME && state.fotoTr;
   return `<span class="chat-av ${on ? 'on' : ''} ${sm ? 'sm' : ''}" title="${o.ime}${on ? ' · online' : ''}">${ph ? `<img src="${state.fotoTr}" alt="">` : `<b>${chatInic(o.ime)}</b>`}</span>`; };
-const chatHead = () => `<div class="chat-head">${CHAT_CLANOVI().filter((o) => o.ime !== chatJa()).map((o) => `<div class="chat-hm">${chatAv(o)}<small>${chatIme1(o.ime)}</small></div>`).join('')}</div>`;
+const chatHead = () => `<div class="chat-head">${CHAT_CLANOVI().filter((o) => o.ime !== chatJa()).map((o) => `${chatAv(o, true)}`).join('')}</div>`;
 const chatEsc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const chatTekst = (t) => { const ja1 = chatIme1(chatJa()), re = new RegExp('@(' + CHAT_CLANOVI().map((o) => chatIme1(o.ime)).join('|') + ')(?![\\wčćžšđČĆŽŠĐ])', 'g');
   return chatEsc(t).replace(re, (m, n) => `<span class="chat-tag ${n === ja1 ? 'me' : ''}">${m}</span>`); };
@@ -2186,7 +2186,7 @@ const chatHtml = () => { state.chatSeen = CHAT.length; const pt = chatPiseTxt();
   <div class="chat-sug" id="chatSug" hidden></div>
   <div class="chat-in"><input class="input" id="chatTxt" maxlength="500" placeholder="Napiši poruku, @ za oznaku" autocomplete="off"><button class="btn" data-chatsend aria-label="Pošalji">${ic('chev', 18)}</button></div>
   <img alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onload="var l=document.querySelector('.chat-list');if(l)l.scrollTop=l.scrollHeight">`; };
-const chatPanel = () => `<div class="row spread" style="margin-bottom:8px"><h2 data-chatpanel>Chat</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${chatHead()}<div class="chat-ov">${chatHtml()}</div>`;
+const chatPanel = () => `<div class="row" style="margin-bottom:10px;gap:12px;align-items:center"><h2 data-chatpanel>Chat</h2>${chatHead()}<button class="btn ghost sm xbtn" style="margin-left:auto" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div><div class="chat-ov">${chatHtml()}</div>`;
 function chatKbd() { const o = document.querySelector('.m-overlay.chat-full'), vv = window.visualViewport; if (!o || !vv) return; const dev = document.querySelector('.device'); if (!dev) return;
   const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), r = dev.getBoundingClientRect(), dolje = Math.max(0, r.bottom - window.innerHeight); o.style.bottom = (kb ? kb + dolje : 0) + 'px'; const l = o.querySelector('.chat-list'); if (l && kb) l.scrollTop = l.scrollHeight; }
 function chatOverlay() { overlay(chatPanel(), 'm-top chat-full'); if (window.visualViewport) { window.visualViewport.removeEventListener('resize', chatKbd); window.visualViewport.addEventListener('resize', chatKbd); } }
