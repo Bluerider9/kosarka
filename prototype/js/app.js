@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.396'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.397'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2345,8 +2345,9 @@ let POSLOVI = [
   { id: 4, dan: 4, naziv: 'Javi treneru popis igračica za vikend utakmice', rep: true, za: 'admin' },
   { id: 5, dan: 5, naziv: 'Objavi raspored treninga za idući tjedan', rep: true, za: 'admin' },
   { id: 6, dan: 6, naziv: 'Planiraj tjedni izazov za idući tjedan (do 12:00)', rep: true, za: 'admin' },
-  { id: 7, dan: 4, naziv: 'Pošalji treneru plan treninga za idući tjedan', rep: true, za: 'trener' },
-  { id: 8, dan: null, d: '2026-12-21', naziv: 'Božićna čestitka klubu na društvenim mrežama', rep: false, za: 'oba' },
+  { id: 7, dan: 4, naziv: 'Pošalji treneru plan treninga za idući tjedan', rep: true, za: 'admin' },
+  { id: 10, dan: 3, naziv: 'Objavi popis igračica za vikend utakmice', rep: true, za: 'trener' },
+  { id: 8, dan: null, d: '2026-12-21', naziv: 'Božićna čestitka klubu na društvenim mrežama', rep: false, za: 'admin' },
 ];
 const poslovDan = (p) => (p.rep ? DANI_PUNO[p.dan] : isoDat(p.d));
 // Tjedna checklista (Kalendar): zadaci osoblja iz Baze za tjedan odabranog dana; kvačica po zadatku i datumu (`state.posDone`)
