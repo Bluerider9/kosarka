@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.416'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.417'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2177,7 +2177,7 @@ const chatOn = (o) => !!CHAT_ONLINE[o.ime];
 const chatHead = () => { const L = CHAT_CLANOVI().filter((o) => o.ime !== chatJa()); return `<div class="chat-head"><div class="chat-on">${L.filter(chatOn).map((o) => chatAv(o, true)).join('')}</div><div class="chat-off">${L.filter((o) => !chatOn(o)).map((o) => chatAv(o, true)).join('')}</div></div>`; };
 /* Push obavijest na mobitelu (prototip: traka na vrhu okvira; u pravoj aplikaciji je to sistemski push, 22.12.) */
 function pushBanner(naslov, tekst) { const dev = $('.device'); if (!dev) return; dev.querySelectorAll('.push-ban').forEach((x) => x.remove());
-  const b = document.createElement('div'); b.className = 'push-ban'; b.dataset.pushchat = '1'; b.innerHTML = `<div class="pb-ic">${ic('chat', 18)}</div><div class="pb-t"><b>SOKO · ${naslov}</b><span>${chatEsc(tekst)}</span><small class="proto-t">Prototip: push na mobitelu</small></div>`; dev.appendChild(b); setTimeout(() => b.classList.add('show'), 30); setTimeout(() => { b.classList.remove('show'); setTimeout(() => b.remove(), 400); }, 4500); }
+  const b = document.createElement('div'); b.className = 'push-ban'; b.dataset.pushchat = '1'; b.innerHTML = `<div class="pb-ic"><img src="assets/soko-o-light.svg" alt="SOKO"></div><div class="pb-t"><b>SOKO · ${naslov}</b><span>${chatEsc(tekst)}</span><small class="proto-t">Prototip: push na mobitelu</small></div>`; dev.appendChild(b); setTimeout(() => b.classList.add('show'), 30); setTimeout(() => { b.classList.remove('show'); setTimeout(() => b.remove(), 400); }, 4500); }
 const chatEsc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const chatTekst = (t) => { const ja1 = chatIme1(chatJa()), re = new RegExp('@(' + CHAT_CLANOVI().map((o) => chatIme1(o.ime)).join('|') + ')(?![\\wčćžšđČĆŽŠĐ])', 'g');
   return chatEsc(t).replace(re, (m, n) => `<span class="chat-tag ${n === ja1 ? 'me' : ''}">${m}</span>`); };
