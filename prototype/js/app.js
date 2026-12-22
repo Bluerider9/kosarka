@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.389'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.390'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -857,7 +857,7 @@ const utkSazetak = (kao, ime = 'Ana') => { const [t, c] = utkStatus(kao), dr = u
 const utkSheet = (kao) => { state.utkSheet = kao; const rod = kao === 'roditelj';
   overlay(`<div class="row spread" style="margin-bottom:10px"><h2>Iduće utakmice:</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div>
     ${rod ? roditeljUtakmicaPuna(PLAYERS.find((x) => x.id === IGR_ID)) : utakmicaPuna()}`, 'news-sheet'); };
-const utkTrSheet = (i) => { state.utkTrSheet = i; overlay(`<div class="row spread" style="margin-bottom:10px"><h2>Iduća utakmica</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div>${i === 1 ? utkProtoDruga() : utkTrenerGlavna()}`, 'm-center'); };
+const utkTrSheet = (i) => { state.utkTrSheet = i; overlay(`<div class="utk-own"><div class="row spread utk-hd"><h2>Iduća utakmica</h2><button class="btn ghost sm xbtn" data-utksheetx aria-label="Zatvori">${ic('x', 18)}</button></div><div class="utk-in">${i === 1 ? utkProtoDruga() : utkTrenerGlavna()}</div></div>`, 'm-center'); };
 const utakmicaKartica = () => igrSen() ? `<div class="card stack tight"><h3>Iduća utakmica</h3><div class="meta">Seniorke · termin se potvrđuje</div></div>` : utkSazetak('igracica');
 const roditeljUtakmica = () => utkSazetak('roditelj');
 
@@ -2322,13 +2322,13 @@ const isoDan = (iso) => { const [y, m, d] = iso.split('-').map(Number); const wd
 const jeVikend = (iso) => { const [y, m, d] = iso.split('-').map(Number); return [0, 6].includes(new Date(y, m - 1, d).getDay()); };
 const glavnoKolo = () => { const l = LIGE.find((x) => x.id === UTAKMICA.kolo.liga); return { liga: l, kolo: l.kola.find((x) => x.k === UTAKMICA.kolo.k) }; };
 // Rezultat odigrane utakmice (samo čitanje): rezultat + igračice s koševima; za trenera i admina (Fan ne vidi igračice)
-const utkRezSheet = (lid, kn) => { const l = LIGE.find((x) => x.id === lid), k = l.kola.find((x) => String(x.k) === String(kn)), st = [...(k.strijelci || [])].sort((a, b) => b.k - a.k), adm = uloga() === 'admin';
-  modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${l.naziv} · ${k.k}. kolo</h2><button class="btn ghost sm xbtn" data-utkrezx aria-label="Zatvori">${ic('x', 18)}</button></div>
+const utkRezSheet = (lid, kn) => { const l = LIGE.find((x) => x.id === lid), k = l.kola.find((x) => String(x.k) === String(kn)), st = [...(k.strijelci || [])].sort((a, b) => b.k - a.k), adm = uloga() === 'admin', moja = uloga() === 'trener' && TR_LIGE.includes(l.naziv);
+  modal(`<div class="${moja ? 'utk-own' : 'utk-oth'}"><div class="row spread utk-hd"><h2 style="font-size:var(--fs-xl)">${l.naziv} · ${k.k}. kolo</h2><button class="btn ghost sm xbtn" data-utkrezx aria-label="Zatvori">${ic('x', 18)}</button></div><div class="utk-in">
     <div class="muted" style="margin-bottom:8px">${isoDan(k.d)} · ${k.gost ? 'gostovanje kod ' : 'doma protiv '}${k.prot}</div>
     ${k.rez ? '' : `<div class="muted" style="margin-bottom:8px">${UTAKMICA.kolo.liga === l.id && UTAKMICA.kolo.k === k.k ? (UTAKMICA.termin && UTAKMICA.dvorana ? `${UTAKMICA.vrijeme} · ${UTAKMICA.dvorana}` : 'Termin se potvrđuje') : (k.potvrdeno ? `${k.vr || ''}${k.dvorana ? ' · ' + k.dvorana : ''}` : 'Termin se potvrđuje')}</div>`}
     <div style="margin-bottom:12px">${koloChip(k) || chip('Utakmica još nije odigrana', 'warn')}</div>
     ${k.rez ? `<div class="section-title small" style="margin-top:0">Igračice i koševi</div>${st.length ? `<div class="list">${st.map((x) => { const p = PLAYERS.find((q) => q.id === x.id); return p ? `<div class="row spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${p.ime}</span><b>${x.k} ${brG(+x.k, 'koš', 'koša', 'koševa')}</b></div>` : ''; }).join('')}</div><div class="muted" style="margin-top:8px">Ukupno ${strZbroj(k)} ${brG(strZbroj(k), 'koš', 'koša', 'koševa')}</div>` : '<div class="muted">Strijelci još nisu upisani.</div>'}` : ''}
-    ${adm ? `<button class="btn ghost" style="margin-top:14px;width:100%" data-utkrezedit="${lid}-${k.k}">Uredi rezultat i strijelce</button>` : ''}`); };
+    ${adm ? `<button class="btn ghost" style="margin-top:14px;width:100%" data-utkrezedit="${lid}-${k.k}">Uredi rezultat i strijelce</button>` : ''}</div></div>`); };
 const admUtakmice = () => LIGE.flatMap((l) => l.kola.map((k) => { const glavna = UTAKMICA.kolo.liga === l.id && UTAKMICA.kolo.k === k.k;
   return { d: k.d, vr: glavna ? UTAKMICA.vrijeme : (k.vr || '11:00'), opis: `${l.naziv} · ${k.k}. kolo · ${k.gost ? 'gostovanje kod ' : ''}${k.prot}`, rez: k.rez, kolo: (k.rez || k.d < '2026-11-26') ? k : null, glavna, lg: l, ko: k, nepotvrdeno: !k.rez && !glavna }; }));
 // Tjedni zadaci osoblja (14.12.): podsjetnici za admina i trenere koji se postavljaju u Kalendar; uređuju se u Bazi → Tjedni zadaci
@@ -3437,7 +3437,7 @@ document.addEventListener('click', (e) => {
   const urz = e.target.closest('[data-utkrez]'); if (urz) { const [a, b] = urz.dataset.utkrez.split('|'); utkRezSheet(a, b); return; }
   if (e.target.closest('[data-utkrezx]')) { closeModal(); return; }
   const ure = e.target.closest('[data-utkrezedit]'); if (ure) { closeModal(); strSheet(ure.dataset.utkrezedit); return; }
-  if (e.target.closest('[data-trutk]')) { utkTrSheet(0); return; }
+  if (e.target.closest('[data-trutk]')) { closeModal(); utkTrSheet(0); return; }
   const tdl = e.target.closest('[data-trdol]'); if (tdl) { trDolKal(tdl.dataset.trdol); return; }
   const td = e.target.closest('[data-trdan]'); if (td) { state.trDan = td.dataset.trdan; render(); const src = document.getElementById('trdan-src'); if (src) modal(`<div class="row spread" style="margin-bottom:10px"><h2 style="font-size:var(--fs-xl)">${src.dataset.naslov}</h2><button class="btn ghost sm xbtn" data-utkrezx aria-label="Zatvori">${ic('x', 18)}</button></div>${src.innerHTML}`); return; }
   const eo = e.target.closest('[data-ekipaop]'); if (eo) { const m = state.ekipaOpen = state.ekipaOpen || {}; m[eo.dataset.ekipaop] = !m[eo.dataset.ekipaop]; render(); return; }
