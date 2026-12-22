@@ -1944,3 +1944,8 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .chat-sg span{display:flex;flex-direction:column}.chat-sg b{font-size:13px;color:#182454}.chat-sg small{font-size:11px;color:#6b7385}
 .chat-pt{align-self:center;margin-top:6px}
 .chat-in{padding-bottom:6px}
+
+.m-overlay.chat-full .m-sheet{overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.m-overlay.chat-full{overscroll-behavior:contain}
+.m-overlay.chat-full .chat-ov .chat-list{overflow-y:auto;overscroll-behavior:contain}
+.m-overlay.chat-full .chat-head,.m-overlay.chat-full .chat-in,.m-overlay.chat-full .chat-pt,.m-overlay.chat-full .chat-sug{flex-shrink:0}

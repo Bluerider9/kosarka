@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.409'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.410'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1804,7 +1804,7 @@ const SCREENS = {
         return L.length ? `<div class="section-title">Događaji</div>` + L.map(({ key, x }) => `<div class="card stack tight"><div class="row spread"><h3>${x.naziv}</h3>${chip(fanDan(key), 'navy')}</div><div class="meta">${x.vr}${x.do ? '–' + x.do : ''}${x.mjesto ? ' · ' + x.mjesto : ''}</div>${x.opis ? `<div class="meta">${x.opis}</div>` : ''}${trDgTreba(x) ? trDgRsvp(x) : ''}</div>`).join('') : ''; })() +
       `<div class="section-title">Iduće utakmice</div>` + [{ ...UTAKMICA, potvrdeno: UTAKMICA.termin && UTAKMICA.dvorana }, { ...DRUGE_UTAKMICE[0], natjecanje: 'Kadetska liga', datum: UTAKMICA.datum, potvrdeno: false }].map((u, ui) => `<div class="card stack tight" data-utktr="${ui}" role="button" tabindex="0"><div class="row spread"><div><h3>${u.natjecanje}</h3><div class="meta">${u.gost ? 'Gostovanje kod' : 'Doma protiv'} ${u.protivnik}</div><div class="meta">${u.potvrdeno ? `${u.datum} · ${u.vrijeme}` : `${u.datum.replace(/\.\d{4}\.$/, '.')} · termin se potvrđuje`}</div></div><span class="link">Otvori ›</span></div></div>`).join('')
   }),
-  'trener-chat': () => ({ header: mHeader('Chat', 'Admin i treneri'), tabs: tabbar('trener', TRENER_TABS, 'danas'), body: `<a class="link back pf-back" data-go="trener-danas">← Početna</a><div class="chat-wrap">${chatHtml()}</div>` }),
+  'trener-chat': () => { setTimeout(() => { location.hash = 'trener-danas'; setTimeout(chatOverlay, 350); }, 0); return SCREENS['trener-danas'](); }, // chat je panel odozgo, nema zasebnog ekrana (22.12.)
   'trener-novosti': () => novostiScreen('trener', tabbar('trener', TRENER_TABS, 'novosti')),
   'igracica-novosti': () => novostiScreen('igracica', tabbar('igracica', IGRACICA_TABS, 'novosti')),
   'trener-qr': () => {
@@ -2187,7 +2187,9 @@ const chatHtml = () => { state.chatSeen = CHAT.length; const pt = chatPiseTxt();
   <div class="chat-in"><input class="input" id="chatTxt" maxlength="500" placeholder="Napiši poruku, @ za oznaku" autocomplete="off"><button class="btn" data-chatsend aria-label="Pošalji">${ic('chev', 18)}</button></div>
   <img alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onload="var l=document.querySelector('.chat-list');if(l)l.scrollTop=l.scrollHeight">`; };
 const chatPanel = () => `<div class="row spread" style="margin-bottom:8px"><h2 data-chatpanel>Chat</h2><button class="btn ghost sm xbtn" data-fxclose aria-label="Zatvori">${ic('x', 18)}</button></div>${chatHead()}<div class="chat-ov">${chatHtml()}</div>`;
-function chatOverlay() { overlay(chatPanel(), 'm-top chat-full'); }
+function chatKbd() { const o = document.querySelector('.m-overlay.chat-full'), vv = window.visualViewport; if (!o || !vv) return; const dev = document.querySelector('.device'); if (!dev) return;
+  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), r = dev.getBoundingClientRect(), dolje = Math.max(0, r.bottom - window.innerHeight); o.style.bottom = (kb ? kb + dolje : 0) + 'px'; const l = o.querySelector('.chat-list'); if (l && kb) l.scrollTop = l.scrollHeight; }
+function chatOverlay() { overlay(chatPanel(), 'm-top chat-full'); if (window.visualViewport) { window.visualViewport.removeEventListener('resize', chatKbd); window.visualViewport.addEventListener('resize', chatKbd); } }
 function chatRefresh(clr) { const sh = document.querySelector('.m-overlay.m-top:not(.closing) [data-chatpanel]'); if (sh) { const v = clr ? '' : (($('#chatTxt') || {}).value || ''); sh.closest('.m-sheet').innerHTML = chatPanel(); const i = $('#chatTxt'); if (i) { i.value = v; i.focus(); } } else render(); }
 function chatSug() { const i = $('#chatTxt'), bx = $('#chatSug'); if (!i || !bx) return; const m = i.value.match(/@([^\s@]*)$/);
   if (!m) { bx.hidden = true; return; } const q = m[1].toLowerCase();
