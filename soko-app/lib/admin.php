@@ -51,7 +51,7 @@ function lozinka_ok(string $l): ?string
 function admin_zaglavlje(string $naslov, array $k, string $aktivno): void
 {
     zaglavlje($naslov, $k, true);
-    $stavke = ['admin.php' => 'Pregled', 'admin-clanice.php' => 'Članice', 'admin-clanarine.php' => 'Članarine', 'admin-grupe.php' => 'Trening grupe', 'admin-raspored.php' => 'Raspored', 'admin-osoblje.php' => 'Osoblje', 'admin-baza.php' => 'Baza'];
+    $stavke = ['admin.php' => 'Pregled', 'admin-clanice.php' => 'Članice', 'admin-clanarine.php' => 'Članarine', 'admin-klub.php' => 'Klub', 'admin-grupe.php' => 'Trening grupe', 'admin-raspored.php' => 'Raspored', 'admin-osoblje.php' => 'Osoblje', 'admin-baza.php' => 'Baza'];
     echo '<nav class="anav">';
     foreach ($stavke as $url => $t) {
         echo '<a href="' . e($url) . '"' . ($url === $aktivno ? ' class="on"' : '') . '>' . e($t) . '</a>';
