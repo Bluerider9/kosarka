@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.423'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.424'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2571,7 +2571,7 @@ function dgSpremi() {
     if (stari && e.kao === 'autor' && zapis.autor.uloga !== 'admin') { const tx = `${zapis.autor.ime} je izmijenio događaj „${naziv}” (${isoDan(key)} u ${e.vr.trim()}).`; DG_IZMJENE.unshift({ id: Date.now(), tekst: tx }); notify('admin', 'Izmjena događaja', tx); }
     if (stari && e.kao !== 'autor' && zapis.autor.uloga === 'trener' && !e.obav) notify('trener', 'Admin je izmijenio vaš događaj', `„${naziv}”: ${isoDan(key)} u ${e.vr.trim()}${e.mjesto ? ', ' + e.mjesto : ''}.`);
     if (zapis.odg && (!stari || stari.odg !== zapis.odg) && zapis.odg === TR_IME && zapis.autor.uloga !== 'trener') notify('trener', 'Postavljen si za odgovornog trenera', `„${naziv}” (${isoDan(key)} u ${e.vr.trim()}): tebi stižu sve informacije i odgovori igračica.`);
-    if (e.obav) { const t = `${naziv}: ${isoDan(key)} u ${e.vr.trim()}${e.mjesto ? ', ' + e.mjesto : ''}.`; const n = stari ? 'Promjena događaja' : e.v === 'tp' ? (e.tip === 'putovanje' ? 'Novo putovanje' : 'Novi turnir') : e.v === 'tr' ? 'Dodatni trening' : e.v === 'ut' ? 'Nova utakmica' : 'Novi događaj';
+    if (e.obav) { const t = `${naziv}: ${isoDan(key)} u ${e.vr.trim()}${e.mjesto ? ', ' + e.mjesto : ''}.${e.opis.trim() ? ' Napomena: ' + (e.opis.trim().length > 100 ? e.opis.trim().slice(0, 100).trimEnd() + '…' : e.opis.trim()) : ''}`; const n = stari ? 'Promjena događaja' : e.v === 'tp' ? (e.tip === 'putovanje' ? 'Novo putovanje' : 'Novi turnir') : e.v === 'tr' ? 'Dodatni trening' : e.v === 'ut' ? 'Nova utakmica' : 'Novi događaj';
       if (e.v !== 'dg' && e.v !== 'tp') { notify('igracica', n, t); notify('roditelj', n, t); notify('trener', n, t); } else { if (e.pub.includes('igracice') || e.pub.includes('skola')) notify('igracica', n, t); if (e.pub.includes('roditelji') || e.pub.includes('skola')) notify('roditelj', n, t); if (e.pub.includes('treneri')) notify('trener', n, t); } }
   }
   state.admDan = key; state.admMj = { y: +m[3], m: +m[2] - 1 }; state.trDan = key; state.trMj = { y: +m[3], m: +m[2] - 1 }; state.dg = null; closeModal(); render(); toastIn(e.v === 'zd' ? 'Zadatak je dodan u kalendar' : e.id ? 'Izmjene su spremljene' : 'Događaj je dodan u kalendar');
