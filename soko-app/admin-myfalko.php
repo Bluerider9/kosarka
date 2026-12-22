@@ -150,15 +150,15 @@ $hid = fn(string $extra = '') => csrf_polje() . '<input type="hidden" name="tab"
     $rows = $pdo->query('SELECT c.id, c.ime, c.prezime, COALESCE(SUM(f.iznos),0) AS stanje FROM clanice c LEFT JOIN falcoini f ON f.clanica_id = c.id WHERE c.aktivna = 1 GROUP BY c.id, c.ime, c.prezime ORDER BY stanje DESC, c.prezime')->fetchAll();
     $povijest = $pdo->query('SELECT f.*, c.ime, c.prezime FROM falcoini f JOIN clanice c ON c.id = f.clanica_id ORDER BY f.id DESC LIMIT 20')->fetchAll();
 ?>
-<form method="post" class="forma"><?= $hid() ?><h2>Ručna dodjela / oduzimanje</h2>
+<div class="fal-3"><div class="fal-c"><form method="post" class="forma"><?= $hid() ?><h2>Ručna dodjela / oduzimanje</h2>
   <div class="dva"><label>Članica<select name="clanica"><option value="0">— odaberi —</option><?php foreach ($rows as $r): ?><option value="<?= (int)$r['id'] ?>"><?= e($r['prezime'] . ' ' . $r['ime'] . ' (' . flc((float)$r['stanje']) . ')') ?></option><?php endforeach; ?></select></label>
   <label>Iznos (FLC)<input type="text" name="iznos"></label>
   <label>Radnja<select name="smjer"><option value="dodaj">Dodijeli</option><option value="oduzmi">Oduzmi (traži razlog)</option></select></label>
   <label>Razlog<input type="text" name="razlog"></label></div>
   <button class="btn" name="akcija" value="flc_rucno" type="submit">Spremi</button></form>
-<h2 class="dan">Ljestvica</h2>
-<table class="tbl"><tr><th>#</th><th>Članica</th><th>Stanje</th></tr><?php foreach ($rows as $i => $r): ?><tr><td><?= $i + 1 ?></td><td><a href="admin-clanica.php?id=<?= (int)$r['id'] ?>&amp;tab=ostalo"><?= e($r['prezime'] . ' ' . $r['ime']) ?></a></td><td><?= e(flc((float)$r['stanje'])) ?></td></tr><?php endforeach; ?></table>
+</div><div class="fal-c"><h2 class="dan">Ljestvica</h2>
+<div class="fal-sk"><table class="tbl"><tr><th>#</th><th>Članica</th><th>Stanje</th></tr><?php foreach ($rows as $i => $r): ?><tr><td><?= $i + 1 ?></td><td><a href="admin-clanica.php?id=<?= (int)$r['id'] ?>&amp;tab=ostalo"><?= e($r['prezime'] . ' ' . $r['ime']) ?></a></td><td><?= e(flc((float)$r['stanje'])) ?></td></tr><?php endforeach; ?></table></div></div><div class="fal-c">
 <h2 class="dan">Zadnjih 20 zapisa</h2>
-<table class="tbl"><?php foreach ($povijest as $p): ?><tr><td><?= e(date('d.m. H:i', strtotime($p['kreirano']))) ?></td><td><?= e($p['prezime'] . ' ' . $p['ime']) ?></td><td><?= e($p['razlog']) ?></td><td><strong style="color:<?= $p['iznos'] < 0 ? 'var(--crvena)' : '#2e9e5b' ?>"><?= e(flc((float)$p['iznos'])) ?></strong></td></tr><?php endforeach; ?></table>
+<div class="fal-sk"><table class="tbl"><?php foreach ($povijest as $p): ?><tr><td><?= e(date('d.m. H:i', strtotime($p['kreirano']))) ?></td><td><?= e($p['prezime'] . ' ' . $p['ime']) ?></td><td><?= e($p['razlog']) ?></td><td><strong style="color:<?= $p['iznos'] < 0 ? 'var(--crvena)' : '#2e9e5b' ?>"><?= e(flc((float)$p['iznos'])) ?></strong></td></tr><?php endforeach; ?></table></div></div></div>
 <?php endif; ?>
 <?php podnozje(); ?>

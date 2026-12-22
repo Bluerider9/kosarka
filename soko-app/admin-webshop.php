@@ -145,13 +145,37 @@ $hid = fn(string $x = '') => csrf_polje() . '<input type="hidden" name="tab" val
     $artikli = $pdo->query('SELECT id, naziv, cijena FROM ormar_artikli WHERE aktivan = 1 ORDER BY naziv')->fetchAll();
     $zaNaplatu = 0.0;
 ?>
-<?php foreach ($nar as $n):
-    $s = $pdo->prepare('SELECT sv.*, a.naziv FROM ormar_stavke sv JOIN ormar_artikli a ON a.id = sv.artikl_id WHERE sv.narudzba_id = ?'); $s->execute([$n['id']]); $stavke = $s->fetchAll();
+<?php
+$red = [];
+foreach ($nar as $n) {
+    $s = $pdo->prepare('SELECT sv.*, a.naziv FROM ormar_stavke sv JOIN ormar_artikli a ON a.id = sv.artikl_id WHERE sv.narudzba_id = ?'); $s->execute([$n['id']]);
+    $stavke = $s->fetchAll();
     $stat = narudzba_status($n, $stavke);
     if (!$n['placeno'] && $stat !== 'odbijena') { $zaNaplatu += (float)$n['doplata']; }
+    $red[] = [$n, $stavke, $stat];
+}
 ?>
-<div class="card"><strong>#<?= (int)$n['id'] ?> · <?= e(trim(($n['prezime'] ?? '') . ' ' . ($n['ime'] ?? ''))) ?: '—' ?></strong> <span class="tag<?= $stat === 'odbijena' ? ' nije' : '' ?>"><?= e(NARUDZBA_STATUS_HR[$stat]) ?></span>
-  <div class="muted"><?= e(date('d.m.Y.', strtotime($n['kreirano']))) ?> · Falcoini <?= e(flc((float)$n['falcoini'])) ?> · doplata gotovinom <?= e(novac((float)$n['doplata'])) ?></div>
+<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="stat gold"><div class="lbl">Za naplatiti gotovinom</div><div class="val"><?= e(novac($zaNaplatu)) ?></div></div>
+  <div class="stat"><div class="lbl">Narudžbe</div><div class="val"><?= count($nar) ?></div></div>
+  <div class="stat"><div class="lbl">Čeka izdavanje</div><div class="val"><?= count(array_filter($red, fn($x) => in_array($x[2], ['prednaruceno','naruceno_dio','naruceno','placeno','izdano_dio'], true))) ?></div></div>
+</div>
+<details class="uredi" style="margin-bottom:12px"><summary>+ Ručna narudžba</summary>
+<form method="post" class="forma"><?= $hid() ?>
+  <div class="dva"><label>Članica<select name="clanica"><option value="0">—</option><?php foreach ($clanice as $c): ?><option value="<?= (int)$c['id'] ?>"><?= e($c['prezime'] . ' ' . $c['ime']) ?></option><?php endforeach; ?></select></label>
+  <label>Artikl<select name="artikl"><option value="0">—</option><?php foreach ($artikli as $a): ?><option value="<?= (int)$a['id'] ?>"><?= e($a['naziv'] . ' (' . novac((float)$a['cijena']) . ')') ?></option><?php endforeach; ?></select></label>
+  <label>Veličina<input type="text" name="velicina"></label><label>Plaća Falcoinima<input type="text" name="falcoini" value="0"></label></div>
+  <button class="btn" name="akcija" value="nar_nova" type="submit">Upiši narudžbu</button>
+  <p class="muted">Ostatak do cijene je doplata gotovinom pri preuzimanju. Bez zalihe za veličinu narudžba je predbilježba.</p></form></details>
+<div class="baza-wrap"><table class="tbl">
+<thead><tr><th>#</th><th>Članica</th><th>Datum</th><th>Artikli</th><th>FLC</th><th>Doplata</th><th>Status</th></tr></thead>
+<?php foreach ($red as [$n, $stavke, $stat]): ?>
+<tbody>
+<tr><td>#<?= (int)$n['id'] ?></td><td><strong><?= e(trim(($n['prezime'] ?? '') . ' ' . ($n['ime'] ?? ''))) ?: '—' ?></strong></td><td><?= e(date('d.m.Y.', strtotime($n['kreirano']))) ?></td>
+  <td><?= e(implode(', ', array_map(fn($sv) => $sv['naziv'] . ($sv['velicina'] ? ' ' . $sv['velicina'] : ''), $stavke))) ?></td>
+  <td><?= e(flc((float)$n['falcoini'])) ?></td><td><?= e(novac((float)$n['doplata'])) ?></td>
+  <td><span class="tag<?= $stat === 'odbijena' ? ' nije' : '' ?>"><?= e(NARUDZBA_STATUS_HR[$stat]) ?></span></td></tr>
+<tr><td></td><td colspan="6">
   <details class="uredi"><summary>Status i artikli</summary>
   <form method="post" class="forma"><?= $hid('<input type="hidden" name="id" value="' . (int)$n['id'] . '">') ?>
     <?php foreach ($stavke as $sv): ?><div class="kvacice"><strong><?= e($sv['naziv']) ?><?= $sv['velicina'] ? ' · ' . e($sv['velicina']) : '' ?><?= $sv['predbiljezba'] ? ' (predbilježba)' : '' ?></strong>
@@ -159,14 +183,8 @@ $hid = fn(string $x = '') => csrf_polje() . '<input type="hidden" name="tab" val
       <label><input type="checkbox" name="izdano[<?= (int)$sv['id'] ?>]" value="1"<?= $sv['izdano'] ? ' checked' : '' ?>> Izdano</label></div><?php endforeach; ?>
     <div class="kvacice"><label><input type="checkbox" name="placeno" value="1"<?= $n['placeno'] ? ' checked' : '' ?>> Plaćeno</label></div>
     <button class="btn sm" name="akcija" value="nar_spremi" type="submit">Spremi</button></form>
-  <form method="post"><?= $hid('<input type="hidden" name="id" value="' . (int)$n['id'] . '">') ?><?= $stat === 'odbijena' ? '<button class="btn sm sv" name="akcija" value="nar_vrati" type="submit">Vrati narudžbu</button>' : '<button class="btn sm crv" name="akcija" value="nar_odbij" type="submit">Odbij narudžbu</button>' ?></form></details></div>
-<?php endforeach; if (!$nar): ?><div class="card muted">Još nema narudžbi.</div><?php endif; ?>
-<div class="brojke"><div class="card"><strong><?= e(novac($zaNaplatu)) ?></strong>Za naplatiti gotovinom</div></div>
-<form method="post" class="forma"><?= $hid() ?><h2>Ručna narudžba</h2>
-  <div class="dva"><label>Članica<select name="clanica"><option value="0">—</option><?php foreach ($clanice as $c): ?><option value="<?= (int)$c['id'] ?>"><?= e($c['prezime'] . ' ' . $c['ime']) ?></option><?php endforeach; ?></select></label>
-  <label>Artikl<select name="artikl"><option value="0">—</option><?php foreach ($artikli as $a): ?><option value="<?= (int)$a['id'] ?>"><?= e($a['naziv'] . ' (' . novac((float)$a['cijena']) . ')') ?></option><?php endforeach; ?></select></label>
-  <label>Veličina<input type="text" name="velicina"></label><label>Plaća Falcoinima<input type="text" name="falcoini" value="0"></label></div>
-  <button class="btn" name="akcija" value="nar_nova" type="submit">Upiši narudžbu</button>
-  <p class="muted">Ostatak do cijene je doplata gotovinom pri preuzimanju. Bez zalihe za veličinu narudžba je predbilježba.</p></form>
+  <form method="post"><?= $hid('<input type="hidden" name="id" value="' . (int)$n['id'] . '">') ?><?= $stat === 'odbijena' ? '<button class="btn sm sv" name="akcija" value="nar_vrati" type="submit">Vrati narudžbu</button>' : '<button class="btn sm crv" name="akcija" value="nar_odbij" type="submit">Odbij narudžbu</button>' ?></form></details></td></tr>
+</tbody>
+<?php endforeach; if (!$nar): ?><tbody><tr><td colspan="7" class="muted">Još nema narudžbi.</td></tr></tbody><?php endif; ?></table></div>
 <?php endif; ?>
 <?php podnozje(); ?>

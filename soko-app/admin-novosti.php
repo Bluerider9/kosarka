@@ -128,7 +128,7 @@ admin_zaglavlje('Novosti', $k, 'admin-novosti.php');
 <form method="post" class="forma"><?= csrf_polje() ?><label>Nova poruka<textarea name="tekst" rows="2" maxlength="2000" required></textarea></label><button class="btn" name="akcija" value="chat_posalji" type="submit">Pošalji</button></form>
 
 <?php else:
-    $novosti = $pdo->query('SELECT n.*, (SELECT COUNT(*) FROM novosti_status s WHERE s.novost_id = n.id AND s.procitano IS NOT NULL) AS citalo FROM novosti n ORDER BY n.skica DESC, n.prikvaceno DESC, n.kreirano DESC')->fetchAll();
+    $novosti = $pdo->query('SELECT n.*, (SELECT COUNT(*) FROM novosti_status s WHERE s.novost_id = n.id AND s.procitano IS NOT NULL) AS citalo, (SELECT COUNT(*) FROM novosti_status s2 WHERE s2.novost_id = n.id) AS ukupno FROM novosti n ORDER BY n.skica DESC, n.prikvaceno DESC, n.kreirano DESC')->fetchAll();
     $forma = function (?array $n, bool $anketa) use ($PUB): string { $n = $n ?? []; ob_start();
         $uO = isset($n['uloge']) && $n['uloge'] !== '' ? explode(',', $n['uloge']) : ['roditelji', 'igracice', 'treneri'];
         $ank = !empty($n['anketa']) ? json_decode($n['anketa'], true) : null; ?>
@@ -154,20 +154,31 @@ admin_zaglavlje('Novosti', $k, 'admin-novosti.php');
 <details class="uredi"><summary>+ Nova anketa</summary><form method="post" class="forma"><?= csrf_polje() ?><?= $forma(null, true) ?><button class="btn" name="akcija" value="anketa_spremi" type="submit">Spremi anketu</button></form></details>
 <p class="muted">Skica nije objavljena: nitko je ne vidi i ne šalje se obavijest. Objavom (ili micanjem kvačice skice) objava postaje vidljiva. Oznake rezultata utakmica dolaze automatski u sloju aplikacije.</p>
 <?php if (!$novosti): ?><div class="card muted">Još nema objava.</div><?php endif; ?>
-<?php foreach ($novosti as $n): $ank = $n['anketa'] ? json_decode($n['anketa'], true) : null; ?>
-  <div class="card"<?= $n['skica'] ? ' style="border-style:dashed"' : '' ?>>
-    <span class="tag"><?= e($n['oznaka']) ?></span><?= $n['skica'] ? ' <span class="tag nije">Skica</span>' : '' ?><?= $n['prikvaceno'] ? ' <span class="tag">Prikvačeno</span>' : '' ?>
-    <h3 style="margin:6px 0"><?= e($n['naslov']) ?></h3>
-    <div class="muted"><?= e(datum_u_hr($n['kreirano'])) ?> · <?= e($PUB[$n['publika']] ?? $n['publika']) ?> · <?= e(implode(', ', array_map(fn($u) => ULOGE[$u] ?? $u, array_filter(explode(',', (string)$n['uloge']))))) ?><?= $n['skica'] ? '' : ' · pročitalo ' . (int)$n['citalo'] ?></div>
-    <?php if ($n['tekst']): ?><p><?= nl2br(e($n['tekst'])) ?></p><?php endif; ?>
-    <?php if ($ank): ?><ul><?php foreach ($ank['opcije'] as $o): ?><li><?= e($o) ?></li><?php endforeach; ?></ul>
-      <div class="muted">Anketa · <?= $ank['visestruko'] ? 'više odgovora' : 'jedan odgovor' ?> · <?= $ank['anonimno'] ? 'anonimno' : 's imenima' ?> · traje <?= (int)$ank['dana'] ?> <?= e(brg((int)$ank['dana'], 'dan', 'dana', 'dana')) ?></div><?php endif; ?>
-    <details class="uredi"><summary>Uredi</summary>
-      <form method="post" class="forma"><?= csrf_polje() ?><?= $forma($n, (bool)$ank) ?><button class="btn sm" name="akcija" value="<?= $ank ? 'anketa_spremi' : 'novost_spremi' ?>" type="submit">Spremi</button></form>
-      <form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="id" value="<?= (int)$n['id'] ?>">
-        <?php if ($n['skica']): ?><button class="btn sm" name="akcija" value="novost_objavi" type="submit">Objavi</button> <?php endif; ?>
-        <button class="btn sm sv" name="akcija" value="novost_dupliciraj" type="submit">Dupliciraj kao skicu</button>
-        <label class="kv"><input type="checkbox" name="potvrda" value="1"> Potvrđujem brisanje</label> <button class="btn sm crv" name="akcija" value="novost_brisi" type="submit">Obriši</button></form></details>
+<div class="nov-wrap"><div class="nov-gal">
+<?php
+$NOVSLIKA = ['Važno' => 'termin', 'Klub' => 'fotografiranje', 'Trening' => 'trening', 'Članarina' => 'clanarina', 'Škola košarke' => 'skola', 'Anketa' => 'anketa', 'Rezultat' => 'rezultat'];
+foreach ($novosti as $n):
+    $ank = $n['anketa'] ? json_decode($n['anketa'], true) : null;
+    $slika = $NOVSLIKA[$ank ? 'Anketa' : $n['oznaka']] ?? 'fotografiranje';
+    $postotak = (int)$n['ukupno'] > 0 ? min(100, (int)round(100 * (int)$n['citalo'] / (int)$n['ukupno'])) : 0;
+?>
+  <div class="nov-card nov-adm"<?= $n['skica'] ? ' style="border-style:dashed"' : '' ?>>
+    <div class="nov-cover"><img src="assets/novosti/<?= e($slika) ?>.svg" alt="">
+      <span class="tag nov-tag"><?= e($ank ? 'Anketa' : $n['oznaka']) ?></span><?php if ($n['skica']): ?><span class="nov-pin">Skica</span><?php elseif ($n['prikvaceno']): ?><span class="nov-pin"><?= ikona('pin', 12) ?> Prikvačeno</span><?php endif; ?></div>
+    <div class="nov-body"><b><?= e($n['naslov']) ?></b>
+      <small><?= e(datum_u_hr($n['kreirano'])) ?> · <?= e($PUB[$n['publika']] ?? $n['publika']) ?> · <?= e(implode(', ', array_map(fn($u) => ULOGE[$u] ?? $u, array_filter(explode(',', (string)$n['uloge']))))) ?></small>
+      <?php if (!$n['skica']): ?><div class="nov-read"><i style="width:<?= $postotak ?>%"></i></div><small>Pročitalo <?= (int)$n['citalo'] ?><?= (int)$n['ukupno'] ? ' od ' . (int)$n['ukupno'] : '' ?></small><?php endif; ?>
+      <?php if ($n['tekst']): ?><p class="nov-tekst"><?= nl2br(e($n['tekst'])) ?></p><?php endif; ?>
+      <?php if ($ank): ?><ul><?php foreach ($ank['opcije'] as $o): ?><li><?= e($o) ?></li><?php endforeach; ?></ul>
+        <small>Anketa · <?= $ank['visestruko'] ? 'više odgovora' : 'jedan odgovor' ?> · <?= $ank['anonimno'] ? 'anonimno' : 's imenima' ?> · traje <?= (int)$ank['dana'] ?> <?= e(brg((int)$ank['dana'], 'dan', 'dana', 'dana')) ?></small><?php endif; ?>
+      <details class="uredi"><summary>Uredi</summary>
+        <form method="post" class="forma"><?= csrf_polje() ?><?= $forma($n, (bool)$ank) ?><button class="btn sm" name="akcija" value="<?= $ank ? 'anketa_spremi' : 'novost_spremi' ?>" type="submit">Spremi</button></form>
+        <form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="id" value="<?= (int)$n['id'] ?>">
+          <?php if ($n['skica']): ?><button class="btn sm" name="akcija" value="novost_objavi" type="submit">Objavi</button> <?php endif; ?>
+          <button class="btn sm sv" name="akcija" value="novost_dupliciraj" type="submit">Dupliciraj kao skicu</button>
+          <label class="kv"><input type="checkbox" name="potvrda" value="1"> Potvrđujem brisanje</label> <button class="btn sm crv" name="akcija" value="novost_brisi" type="submit">Obriši</button></form></details>
+    </div>
   </div>
-<?php endforeach; endif; ?>
+<?php endforeach; ?></div></div>
+<?php endif; ?>
 <?php podnozje(); ?>

@@ -288,22 +288,25 @@ $svgGraf = function (array $ser, bool $dvije) use ($gw, $H) {
 <?php elseif ($tab === 'izvodi'):
     $iz = (int)($_GET['izvod'] ?? 0);
     $izvodi = $pdo->query("SELECT i.*, (SELECT COUNT(*) FROM uplate u WHERE u.izvod_id = i.id) AS n, (SELECT COUNT(*) FROM uplate u WHERE u.izvod_id = i.id AND u.status = 'pregled') AS pregled, (SELECT COALESCE(SUM(u.iznos),0) FROM uplate u WHERE u.izvod_id = i.id) AS zbroj FROM izvodi i ORDER BY i.datum_izvoda DESC, i.id DESC")->fetchAll();
+    if (!$iz && $izvodi) { $iz = (int)$izvodi[0]['id']; }
 ?>
-<div class="forma"><h2>Novi izvod</h2>
-  <form method="post" class="dva"><?= $hid('izvodi') ?><input type="hidden" name="akcija" value="izvod_novi">
+<div class="izv-2"><div class="izv-l">
+<details class="uredi"><summary>+ Novi izvod</summary>
+  <form method="post" class="forma"><?= $hid('izvodi') ?><input type="hidden" name="akcija" value="izvod_novi">
     <label>Datum izvoda<input type="date" name="datum_izvoda" value="<?= e($danas) ?>" required></label>
     <label>Broj izvoda (neobavezno)<input type="text" name="broj" maxlength="30"></label>
-    <div><button class="btn" type="submit">Otvori izvod</button></div>
+    <button class="btn" type="submit">Otvori izvod</button>
   </form>
   <p class="muted">Učitavanje Erste WRI datoteke dolazi kad vidimo njezin stvarni oblik. Do tada se uplate upisuju ručno i sparuju same po pozivu na broj.</p>
-</div>
-<?php if (!$izvodi): ?><div class="card muted">Još nema izvoda.</div><?php else: ?>
-<table class="tbl"><tr><th>Datum izvoda</th><th>Broj</th><th>Uplate</th><th>Status</th><th></th></tr>
+</details>
+<?php if (!$izvodi): ?><div class="card muted">Još nema izvoda.</div><?php endif; ?>
+<div class="izv-popis">
 <?php foreach ($izvodi as $i): ?>
-  <tr><td><?= e(datum_u_hr($i['datum_izvoda'])) ?></td><td><?= e((string)$i['broj']) ?></td><td><?= (int)$i['n'] ?> · <?= e(novac((float)$i['zbroj'])) ?></td>
-    <td><?= (int)$i['pregled'] ? '<span class="tag nije">Za pregled (' . (int)$i['pregled'] . ')</span>' : '<span class="tag">Obrađen</span>' ?></td>
-    <td><a class="btn sm sv" href="?tab=izvodi&amp;izvod=<?= (int)$i['id'] ?>">Otvori</a></td></tr>
-<?php endforeach; ?></table><?php endif; ?>
+  <a class="izv-it<?= (int)$i['id'] === $iz ? ' on' : '' ?>" href="?tab=izvodi&amp;izvod=<?= (int)$i['id'] ?>">
+    <div><strong><?= e(datum_u_hr($i['datum_izvoda'])) ?></strong><?= $i['broj'] ? ' <span class="muted">· ' . e((string)$i['broj']) . '</span>' : '' ?><div class="muted"><?= (int)$i['n'] ?> <?= e(brg((int)$i['n'], 'uplata', 'uplate', 'uplata')) ?> · <?= e(novac((float)$i['zbroj'])) ?></div></div>
+    <?= (int)$i['pregled'] ? '<span class="tag nije">Za pregled (' . (int)$i['pregled'] . ')</span>' : '<span class="tag">Obrađen</span>' ?></a>
+<?php endforeach; ?></div></div>
+<div class="izv-d">
 <?php if ($iz):
     $st = $pdo->prepare('SELECT * FROM izvodi WHERE id = ?'); $st->execute([$iz]); $izv = $st->fetch();
     if ($izv):
@@ -341,6 +344,7 @@ $svgGraf = function (array $ser, bool $dvije) use ($gw, $H) {
 <form method="post" class="forma" style="margin-top:14px"><?= $hid('izvodi') ?><input type="hidden" name="izvod" value="<?= $iz ?>">
   <button class="btn sm crv" name="akcija" value="izvod_brisi" type="submit">Obriši cijeli izvod</button> <span class="muted">Članarine kojima je to jedina uplata vraćaju se u "Čeka uplatu".</span></form>
 <?php endif; endif; ?>
+</div></div>
 
 <?php elseif ($tab === 'dugovanja'):
     $st = $pdo->prepare("SELECT cl.*, c.ime, c.prezime, c.aktivna, cp.sifra FROM clanarine cl JOIN clanice c ON c.id = cl.clanica_id LEFT JOIN clanice_podaci cp ON cp.clanica_id = c.id WHERE cl.status = 'poslana' AND cl.dospijece < ? ORDER BY cl.godina, cl.mjesec");
