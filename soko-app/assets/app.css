@@ -202,3 +202,9 @@ details#nova:not([open]) { display:none; }
 label.search input, .search input[type=text] { border:0 !important; box-shadow:none !important; background:none !important; padding:11px 0 !important; width:100%; }
 .page-head { display:flex; align-items:flex-start; gap:var(--s4); }
 .page-head .grow { flex:1; }
+.baza-tabs a { text-decoration:none; } .chip { text-decoration:none; }
+.cl-dugbtn { text-decoration:none; }
+.baza-tabs a { border:1px solid var(--silver-100,#dfe4ec); background:#fff; border-radius:999px; padding:8px 16px; font:700 var(--fs-sm) Montserrat,sans-serif; color:var(--navy); display:inline-flex; }
+.baza-tabs a.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+.baza-tabs { margin-bottom:var(--s4); }
+.chip.on { background:var(--navy); color:#fff; }

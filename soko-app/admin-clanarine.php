@@ -163,8 +163,8 @@ if ($akcija !== null) {
 // ---------- prikaz ----------
 admin_zaglavlje('Članarine', $k, 'admin-clanarine.php');
 ?>
-<h1>Članarine</h1>
-<nav class="anav">
+<div class="page-head"><div><h1>Članarine</h1><div class="sub">Sezona <?= sezona_pocetak() ?>./<?= substr((string)(sezona_pocetak() + 1), 2) ?>. · članarina se plaća 10 mjeseci, od rujna do lipnja</div></div></div>
+<nav class="baza-tabs">
   <?php foreach ($tabovi as $t => $n): ?><a href="?tab=<?= $t ?>"<?= $tab === $t ? ' class="on"' : '' ?>><?= $n ?></a><?php endforeach; ?>
 </nav>
 <?php
@@ -184,18 +184,49 @@ if ($tab === 'pregled'):
         $r['_s'] = $s; $prikaz[] = $r;
     }
 ?>
-<form method="get" class="filtri"><input type="hidden" name="tab" value="pregled">
-  <label>Mjesec<select name="mjesec"><option value="0">Svi mjeseci</option><?php foreach (MJESECI_SEZONE as $m): ?><option value="<?= $m ?>"<?= $fMj === $m ? ' selected' : '' ?>><?= e(MJESEC_HR[$m]) ?></option><?php endforeach; ?></select></label>
-  <label>Status<select name="status"><option value="">Svi</option><?php foreach (['ceka' => 'Čeka uplatu', 'placena' => 'Plaćeno', 'kasni' => 'Dugovanje'] as $v => $t): ?><option value="<?= $v ?>"<?= $fSt === $v ? ' selected' : '' ?>><?= $t ?></option><?php endforeach; ?></select></label>
-  <button class="btn" type="submit">Filtriraj</button>
-</form>
-<div class="brojke">
-  <div class="card"><strong><?= e(novac($sum['placena'])) ?></strong>Plaćeno (<?= $br['placena'] ?>)</div>
-  <div class="card"><strong><?= e(novac($sum['ceka'])) ?></strong>Čeka uplatu (<?= $br['ceka'] ?>)</div>
-  <div class="card"><strong style="color:var(--crvena)"><?= e(novac($sum['kasni'])) ?></strong>Dugovanje (<?= $br['kasni'] ?>)</div>
+<?php
+// grafovi po mjesecima sezone (sve poslane članarine, bez filtra)
+$po = array_fill(9, 4, 0) + array_fill(1, 6, 0); $ukM = array_map(fn() => 0.0, $po); $plM = $ukM; $dugU = 0.0; $dugN = []; $cekaT = 0.0;
+foreach ($rows as $r) {
+    $m = (int)$r['mjesec']; if (!isset($po[$m])) { continue; }
+    $s2 = clanarina_status($r, $danas); $po[$m]++; $ukM[$m] += (float)$r['iznos'];
+    if ($s2 === 'placena') { $plM[$m] += (float)$r['iznos']; }
+    elseif ($s2 === 'kasni') { $dugU += (float)$r['iznos']; $dugN[$r['clanica_id']] = 1; }
+    else { $cekaT += (float)$r['iznos']; }
+}
+$gw = 46; $H = 118;
+$svgGraf = function (array $ser, bool $dvije) use ($gw, $H) {
+    $mx = max(1, ...array_values($ser['uk'])); $W = $gw * 10; $o = '<svg class="cl-graf" viewBox="0 0 ' . $W . ' ' . ($H + 16) . '" preserveAspectRatio="xMidYMid meet">';
+    foreach (KOCKE_MJ as $i => [$m, $naz]) {
+        $x0 = $i * $gw + 7; $bw = $gw - 14; $u = $ser['uk'][$m]; $z = $ser['pl'][$m] ?? 0;
+        $o .= '<g><title>' . e($naz . ($dvije ? ': uplaćeno ' . round($z) . ' od ' . round($u) . ' €' : ': ' . $u)) . '</title>';
+        if ($u > 0) {
+            $hu = max(3, $u / $mx * ($H - 16)); $o .= '<rect x="' . $x0 . '" y="' . ($H - $hu) . '" width="' . $bw . '" height="' . $hu . '" rx="3" fill="' . ($dvije ? '#B4C0CC' : '#182454') . '"/>';
+            if ($dvije && $z > 0) { $hz = max(3, $z / $mx * ($H - 16)); $o .= '<rect x="' . $x0 . '" y="' . ($H - $hz) . '" width="' . $bw . '" height="' . $hz . '" rx="3" fill="#3fae6e"/>'; }
+            $o .= '<text x="' . ($x0 + $bw / 2) . '" y="' . ($H - $hu - 3) . '" text-anchor="middle" class="cl-gv">' . ($dvije ? ($z == $u ? round($u) : round($z) . '/' . round($u)) : $u) . '</text>';
+        } else { $o .= '<rect x="' . $x0 . '" y="' . ($H - 2) . '" width="' . $bw . '" height="2" rx="1" fill="#e6e9f0"/>'; }
+        $o .= '</g><text x="' . ($i * $gw + $gw / 2) . '" y="' . ($H + 12) . '" text-anchor="middle" class="cl-gm">' . e(mb_substr($naz, 0, 3)) . '</text>';
+    }
+    return $o . '</svg>';
+};
+?>
+<div class="cl-stat cl-grafovi">
+  <div class="card"><div class="cl-gh"><b>Poslano članarina po mjesecima</b></div><?= $svgGraf(['uk' => $po], false) ?></div>
+  <div class="card"><div class="cl-gh"><b>Iznosi članarina po mjesecima</b><div class="cl-gl"><span><i style="background:#B4C0CC"></i>Ukupni iznos</span><span><i style="background:#3fae6e"></i>Uplaćeno</span></div></div><?= $svgGraf(['uk' => $ukM, 'pl' => $plM], true) ?></div>
+  <div class="card cl-dugkart"><div class="meta">Ukupno dugovanje</div><b class="<?= $dugU > 0 ? '' : 'nula' ?>"><?= e(novac($dugU)) ?></b>
+    <div class="cl-dugn"><?= $dugU > 0 ? count($dugN) . ' ' . e(brg(count($dugN), 'igračica duguje', 'igračice duguju', 'igračica duguje')) : 'Nema dugovanja' ?></div>
+    <div class="meta cl-ceka">Tekući mjesec: <?= $cekaT > 0 ? e(novac($cekaT)) . ' čeka uplatu' : 'sve je plaćeno' ?></div>
+    <a class="btn sm cl-dugbtn" href="?tab=dugovanja">Dugovanja</a></div>
 </div>
+<form method="get" class="cl-legenda cl-leg-gore" style="gap:8px;align-items:center;flex-wrap:wrap"><input type="hidden" name="tab" value="pregled">
+  <?php foreach (['' => ['Sve', count($rows)], 'ceka' => ['Čeka uplatu', $br['ceka']], 'placena' => ['Plaćeno', $br['placena']], 'kasni' => ['Dugovanje', $br['kasni']]] as $v => [$t, $c]): ?>
+    <a class="chip<?= $fSt === (string)$v ? ' on' : '' ?>" href="?tab=pregled&amp;status=<?= $v ?>&amp;mjesec=<?= $fMj ?>"><?= $t ?> <?= $c ?></a><?php endforeach; ?>
+  <span class="meta" style="margin-left:auto">Mjesec:</span>
+  <select name="mjesec" onchange="this.form.submit()" style="width:auto;min-width:160px"><option value="0">Svi mjeseci</option><?php foreach (MJESECI_SEZONE as $m): ?><option value="<?= $m ?>"<?= $fMj === $m ? ' selected' : '' ?>><?= e(MJESEC_HR[$m]) ?></option><?php endforeach; ?></select>
+  <input type="hidden" name="status" value="<?= e($fSt) ?>">
+</form>
 <?php if (!$prikaz): ?><div class="card muted">Nema poslanih članarina za ovaj odabir. Izradi i pošalji ih u tabu Izrada.</div><?php else: ?>
-<table class="tbl"><tr><th>Članica</th><th>Mjesec</th><th>Iznos</th><th>Poziv na broj</th><th>Dospijeće</th><th>Status</th><th></th></tr>
+<div class="baza-wrap"><table class="tbl"><tr><th>Članica</th><th>Mjesec</th><th>Iznos</th><th>Poziv na broj</th><th>Dospijeće</th><th>Status</th><th></th></tr>
 <?php foreach ($prikaz as $r): ?>
   <tr>
     <td><a href="admin-clanica.php?id=<?= (int)$r['clanica_id'] ?>&amp;tab=ostalo"><strong><?= e($r['prezime'] . ' ' . $r['ime']) ?></strong></a><div class="muted"><?= e((string)$r['sifra']) ?><?= $r['aktivna'] ? '' : ' · neaktivna' ?></div></td>
@@ -206,7 +237,7 @@ if ($tab === 'pregled'):
     <td><span class="tag<?= $r['_s'] === 'kasni' ? ' nije' : '' ?>"><?= e(STATUS_HR[$r['_s']]) ?></span></td>
     <td><a class="btn sm sv" href="uplatnica.php?id=<?= (int)$r['id'] ?>">Uplatnica</a></td>
   </tr>
-<?php endforeach; ?></table><?php endif; ?>
+<?php endforeach; ?></table></div><?php endif; ?>
 
 <?php elseif ($tab === 'izrada'):
     $mj = (int)($_GET['mjesec'] ?? 0);
