@@ -127,7 +127,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.402'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.403'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2161,7 +2161,7 @@ function trRadSheet() { const L = trRadovi().filter(({ v }) => v.st === 'čeka')
     ${L.length ? L.map(({ v, i }) => `<div class="card stack tight" style="margin-bottom:10px"><div class="row spread"><b>${v.igr}</b>${chip(v.tip === 'foto' ? 'Fotografija' : 'Video', 'navy')}</div>
       <div class="trrad-pv">${ic(v.tip === 'foto' ? 'image' : 'play', 34)}<span>${v.datoteka}</span></div>
       <div class="row" style="gap:10px"><button class="btn grow" data-vidok="${i}">${ic('check', 18)} Odobri</button><button class="btn ghost grow" data-vidno="${i}">${ic('x', 18)} Odbij</button></div></div>`).join('') : '<div class="card"><div class="meta">Nema radova koji čekaju pregled.</div></div>'}
-    <div class="meta proto-only" style="margin-top:6px">Samo u prototipu: pregled je zamjenski prikaz datoteke.</div></div>`); }
+    <div class="meta proto-only" style="margin-top:6px">Samo u prototipu: pregled je zamjenski prikaz datoteke.</div>${L.length ? `<button class="btn ghost sm proto-only" style="margin-top:8px" data-trradadm="${L[0].i}">Prototip: admin je upravo odobrio prvi rad</button>` : ''}</div>`); }
 function trStavke(y, m, d) {
   const wd = (new Date(y, m, d).getDay() + 6) % 7, key = dKey(y, m, d), st = [];
   (TRENINZI[wd] || []).filter((t) => TR_GRUPE.includes(t.g)).forEach((t) => st.push({ t: 'tr', g: t.g, vr: t.v, label: grupaLabel(t.g), det: `${t.v}–${t.do} · ${t.d}` }));
@@ -3432,11 +3432,14 @@ document.addEventListener('click', (e) => {
     if (state.video) VIDEA.splice(VIDEA.indexOf(state.video), 1); VIDEA.unshift(v); state.video = v; closeOverlay(); render(); toastIn(IZAZOV.vrsta === 'foto' ? 'Fotografija poslana treneru' : 'Video poslan treneru');
     notify('admin', 'Novi rad za izazov', `Ana Horvat: ${v.datoteka}`); notify('trener', 'Novi rad za izazov', `Ana Horvat je poslala ${IZAZOV.vrsta === 'foto' ? 'fotografiju' : 'video'}: ${IZAZOV.naslov}`); return; }
   if (e.target.closest('[data-trrad]')) { trRadSheet(); return; }
+  const tra = e.target.closest('[data-trradadm]'); if (tra) { const v = VIDEA[+tra.dataset.trradadm]; v.st = 'odobreno'; v.tko = 'admin'; const pl = PLAYERS.find((q) => q.ime === v.igr); if (pl) FALCOINI[pl.id] = r2(FALCOINI[pl.id] + IZAZOV.nagrada); toastIn('Admin je odobrio rad (popis još nije osvježen)'); return; }
   const mp = e.target.closest('[data-mapa]'); if (mp) { const k = +mp.dataset.mapa; state.admMapa = state.admMapa === k ? -1 : k; render(); return; }
   const vsk = e.target.closest('[data-vidskini]'); if (vsk) { const [mi, ri] = vsk.dataset.vidskini.split(':'); const f = mapeSve()[+mi]; toastIn(ri === 'sve' ? `Preuzimanje mape "${f.naziv}" (ZIP) — u prototipu se ne preuzima` : `Preuzimanje: ${f.radovi[+ri].datoteka} — u prototipu se ne preuzima`); return; }
   const vb = e.target.closest('[data-vidbrisi]'); if (vb) { const [mi, ri] = vb.dataset.vidbrisi.split(':'); mapeSve()[+mi].radovi.splice(+ri, 1); toastIn('Rad je obrisan iz mape'); render(); return; }
   const vk = e.target.closest('[data-vidok],[data-vidno]');
-  if (vk) { const ok = vk.dataset.vidok !== undefined; const v = VIDEA[+(ok ? vk.dataset.vidok : vk.dataset.vidno)]; v.st = ok ? 'odobreno' : 'odbijeno';
+  if (vk) { const ok = vk.dataset.vidok !== undefined; const v = VIDEA[+(ok ? vk.dataset.vidok : vk.dataset.vidno)];
+    if (v.st !== 'čeka') { toastIn(`Admin je već odlučio: ${v.st}. Ocjena admina vrijedi.`); closeModal(); render(); if (document.querySelector('.trrad') || uloga() === 'trener') trRadSheet(); return; }
+    v.st = ok ? 'odobreno' : 'odbijeno'; v.tko = uloga() === 'trener' ? 'trener' : 'admin';
     const pl = PLAYERS.find((p) => p.ime === v.igr);
     if (ok && pl) { const n = IZAZOV.nagrada; FALCOINI[pl.id] = r2(FALCOINI[pl.id] + n); if (pl.id === IGR_ID) { FALCOIN_POVIJEST.unshift({ dat: 'Danas', opis: `Tjedni izazov: ${IZAZOV.naslov}`, iznos: n }); notify('igracica', 'Izazov odobren', `Dobila si +${fmt(n)} ${FLC} za tjedni izazov.`); notifyRodZadatak(n, v); } }
     else if (v.ana) { notify('igracica', 'Rad nije prihvaćen', 'Trener nije odobrio rad, pa je izazov zaključan do idućeg tjedna.'); notifyRodNeuspjeh(v); }
