@@ -1858,3 +1858,7 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .utk-own .utk-hd .xbtn{color:#fff}
 .utk-in{background:#fff;border-radius:14px;padding:14px}
 .m-sheet:has(.utk-own){background:var(--navy,#182454);padding:12px}
+/* v.391: red utakmice u kalendaru trenera: moja tamnoplava, tuđa svijetloplava */
+.cal-row.ut-moja{background:var(--navy,#182454);} .cal-row.ut-moja b,.cal-row.ut-moja span{color:#fff;}
+.cal-row.ut-tuda{background:#cfe0f5;} .cal-row.ut-tuda b{color:#182454;} .cal-row.ut-tuda span{color:#3b4a74;}
+.cal-row.ut-moja span.chip{color:#1f7a4d;background:#d9f2e4;flex:0 0 auto;}
