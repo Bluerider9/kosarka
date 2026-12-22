@@ -1878,3 +1878,5 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .utk-hd .utk-h2{font-size:var(--fs-md,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .utk-own .utk-hd .xbtn{background:#fff;color:#182454}
 .utk-own .utk-hd .xbtn svg{stroke:#182454}
+/* v.401: razmak između gumba Dolazim/Ne dolazim i poruke potvrde (trener, događaj) */
+.trdg-rsvp .rsvp-msg{margin-top:14px}
