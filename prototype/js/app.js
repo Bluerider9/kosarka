@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.429'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.430'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -1722,6 +1722,16 @@ function izazovKartica() {
     <div class="meta" style="margin-top:8px;text-align:center">${gotovo ? 'Izazov ispunjen — nagrada je tvoja!' : `${z.odradeno} od ${z.cilj} · još ${z.cilj - z.odradeno} do nagrade`}</div>${kraj}</div>`;
 }
 const dgIzmjeneAlert = () => DG_IZMJENE.map((q) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>${q.naslov || 'Izmjena događaja'}</b><div>${q.tekst}</div></div><button class="btn ghost sm" data-dgizm="${q.id}">Pregledano</button></div>`).join('');
+const adminKartica = (naslov, tekst, gumb, attr) => `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>${naslov}</b><div>${tekst}</div></div><button class="btn ghost sm" ${attr}>${gumb}</button></div>`;
+const pregledAkcije = () => {
+  const o = [], reg = prijave.filter((p) => p.status === 'ceka').length, rad = VIDEA.filter((v) => v.st === 'čeka').length, nar = novihNarudzbi(), izv = UPLATE.filter((u) => u.st === 'review').length;
+  if (reg) o.push(adminKartica('Nove registracije', `${reg} ${brG(reg, 'prijava čeka', 'prijave čekaju', 'prijava čeka')} potvrdu.`, 'Otvori', 'data-go="admin-clanovi"'));
+  if (rad) o.push(adminKartica('Radovi tjednog izazova čekaju odobrenje', `${rad} ${brG(rad, 'rad', 'rada', 'radova')} (video i fotografije).`, 'Pregledaj', 'data-go="admin-zadatak"'));
+  if (nar) o.push(adminKartica('Nove narudžbe u Webshopu', `${nar} ${brG(nar, 'narudžba čeka', 'narudžbe čekaju', 'narudžbi čeka')} izdavanje.`, 'Otvori', 'data-go="admin-ormar"'));
+  if (izv) o.push(adminKartica('Uplate za pregled', `${izv} ${brG(izv, 'stavka izvoda čeka', 'stavke izvoda čekaju', 'stavki izvoda čeka')} ručno sparivanje.`, 'Otvori', 'data-go="admin-clanarine"'));
+  (state.admUplNez || []).forEach((q) => o.push(adminKartica('Uplata nije zaprimljena', q.tekst, 'Pregledano', `data-uplnezok="${q.id}"`)));
+  return o.join('');
+};
 const izazovPodsjetnik = () => { const fali = IZ_PUBLIKE.filter(([k]) => !(k === 'skole' ? IZ_PLAN_SKOLE : IZ_PLAN)[1]); if (!fali.length) return '';
   return `<div class="admin-alert">${ic('bell', 20)}<div class="grow"><b>Tjedni izazov za idući tjedan (30.11.–6.12.) još nije planiran: ${fali.map(([, t]) => t).join(', ')}</b><div>Planiraj ga najkasnije u <b>nedjelju 29.11. do 12:00</b> (za 5 dana), kad se objavljuje i raspored.</div></div><button class="btn sm" data-izuredi="1" data-izp="${fali[0][0]}">Planiraj izazov</button></div>`; };
 function videoSheet() {
@@ -2817,7 +2827,7 @@ const ADMIN = {
       ...[0, 1, 2].map((i) => ({ id: 'dv' + i, label: 'Dvorana ' + (i + 1), val: (k) => (k.dvorane && k.dvorane[i]) || '', html: (k) => `<input class="input" data-protdv="${k.id}-${i}" placeholder="Dvorana ${i + 1}" value="${(k.dvorane && k.dvorane[i]) || ''}" style="min-width:140px">` })),
       { id: 'logo', label: 'Logotip', val: (k) => (k.logo ? 1 : 0), html: (k) => `<div class="row" style="gap:6px"><label class="btn ghost sm">${ic('upload', 16)} ${k.logo ? 'Promijeni' : 'Učitaj'}<input type="file" accept="image/*" hidden data-protlogo="${k.id}"></label>${k.logo ? `<button class="btn ghost sm" data-protukloni="${k.id}">Ukloni</button>` : ''}</div>` }] }),
   prijave: () => ADMIN.clanovi(),
-  pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div><div class="grow"></div><button class="btn ghost sm proto-only" data-lijsim>Prototip: simuliraj učitan liječnički</button></div>${lijAlert()}${dgIzmjeneAlert()}${izazovPodsjetnik()}
+  pregled: () => `<div class="page-head"><div><h1>Pregled</h1><div class="sub">Utorak, 24. studenoga 2026.</div></div><div class="grow"></div><button class="btn ghost sm proto-only" data-simsve>Prototip: simuliraj sve obavijesti</button></div>${lijAlert()}${dgIzmjeneAlert()}${izazovPodsjetnik()}${pregledAkcije()}
     <div class="stats">
       <div class="stat"><div class="lbl">Ukupno članova</div><div class="val">${PLAYERS.length} ${trendStr(PLAYERS.length, PLAYERS.length - 1, 10, 3, 'Ukupno članova')}</div><div class="hint">${PLAYERS.filter((p) => !p.neaktivna).length} aktivnih</div></div>
       <div class="stat silver"><div class="lbl">Dolaznost (tjedan)</div><div class="val">84% ${trendStr(84, 82, 5, 2, 'Dolaznost')}</div><div class="hint">prosjek svih grupa</div></div>
@@ -3750,6 +3760,19 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-lijist]')) { const { uskoro, isteklo } = lijIstek(), red = (x) => `<div class="lij-row" data-lijprof="${x.p.id}" role="button" style="cursor:pointer"><div class="grow"><b>${x.p.ime}</b><div class="meta">${x.p.grupe.join(', ')} · vrijedi do ${x.do}.</div></div>${x.d < 0 ? chip('isteklo prije ' + (-x.d) + ' d', 'danger') : chip(x.d === 0 ? 'ističe danas' : 'za ' + x.d + ' d', x.d <= 14 ? 'warn' : 'navy')}</div>`;
     modal(`<div class="row spread" style="margin-bottom:6px"><h2 style="font-size:var(--fs-xl)">Liječnički pregledi</h2><button class="btn ghost sm xbtn" data-close aria-label="Zatvori">${ic('x', 18)}</button></div><div class="meta" style="margin-bottom:10px">Pregled vrijedi točno godinu dana. Ističu u idućih ${LIJ_DANI} dana: <b>${uskoro.length}</b>.</div>${uskoro.length ? uskoro.map(red).join('') : '<div class="meta">Nijedan pregled ne ističe u idućih ' + LIJ_DANI + ' dana.</div>'}${isteklo.length ? `<h4 style="margin:16px 0 4px;color:var(--red)">Već istekli (${isteklo.length})</h4>${isteklo.map(red).join('')}` : ''}<div class="meta" style="margin-top:10px">Klik na red otvara profil članice.</div>`); return; }
   const lPf = e.target.closest('[data-lijprof]'); if (lPf) { closeModal(); state.profil = +lPf.dataset.lijprof; state.apfTab = 'ostalo'; location.hash = 'admin-profil'; return; }
+  if (e.target.closest('[data-uplnezok]')) { const id = +e.target.closest('[data-uplnezok]').dataset.uplnezok; state.admUplNez = (state.admUplNez || []).filter((q) => q.id !== id); render(); return; }
+  if (e.target.closest('[data-simsve]')) {
+    if (!prijave.some((p) => p.status === 'ceka') && prijave[0]) prijave[0].status = 'ceka';
+    if (!VIDEA.some((v) => v.st === 'čeka')) VIDEA.forEach((v) => { v.st = 'čeka'; });
+    if (!novihNarudzbi() && NARUDZBE[0]) NARUDZBE[0].st = 'čeka';
+    if (!UPLATE.some((u) => u.st === 'review')) { const u = UPLATE.find((x) => x.st === 'ok'); if (u) u.st = 'review'; }
+    if (IZ_PLAN[1]) IZ_PLAN[1] = null;
+    if (!DG_IZMJENE.some((q) => q.id === 9000)) DG_IZMJENE.unshift({ id: 9000, naslov: 'Želja za termin utakmice', tekst: `Trener ${TR_IME} želi utakmicu (Pretkadetska liga · protiv ${UTAKMICA.protivnik}): subota, poslijepodne. Mora biti taj dan zbog drugih obveza trenera.` });
+    if (!(state.admUplNez || []).length) (state.admUplNez = state.admUplNez || []).push({ id: Date.now(), tekst: `${PLAYERS[0].ime}: roditelj je javio uplatu 15.11., ali nije stigla na izvod u ${UPL_JAV_DANA} dana.` });
+    const kand = PLAYERS.filter((p) => !p.neaktivna && !jeSkolaP(p) && !LIJ_PREGLEDI.some((x) => x.igr === p.id && x.st === 'ceka'));
+    if (kand[0]) { const t = document.createElement('button'); t.setAttribute('data-lijsim', ''); document.body.appendChild(t); t.click(); t.remove(); }
+    render(); toastIn('Sve obavijesti za akciju su na Pregledu'); return;
+  }
   if (e.target.closest('[data-lijsim]')) { const kand = PLAYERS.filter((p) => !p.neaktivna && !jeSkolaP(p) && !LIJ_PREGLEDI.some((x) => x.igr === p.id && x.st === 'ceka')); const p = kand[0]; if (!p) { toastIn('Svi imaju pregled na čekanju'); return; }
     const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#182454'; g.font = 'bold 30px sans-serif'; g.fillText('LIJEČNIČKA POTVRDA', 120, 90); g.font = '20px sans-serif'; g.fillText('(primjer za prototip)', 190, 125); g.fillStyle = '#b4c0cc'; for (let y = 190; y < 700; y += 38) g.fillRect(60, y, 480, 3);
     g.fillStyle = '#182454'; g.font = '22px sans-serif'; g.fillText(p.ime, 60, 175); g.fillText('Sposobna za bavljenje košarkom.', 60, 740);
@@ -3825,7 +3848,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-uplav2]')) { const id = +e.target.closest('[data-uplav2]').dataset.uplav2, kd = PLAYERS.find((x) => x.id === id), ime = kd.ime.split(' ')[0], tko = state.uplKoJ || 'Marija Horvat', d = new Date(), r = new Date(d.getTime() + UPL_JAV_DANA * 864e5); state.uplJav = state.uplJav || {}; state.uplJav[id] = { tko, datum: fmtD(d), rok: fmtD(r), istek: false };
     if (tko !== 'Marija Horvat') notify('roditelj', 'Uplata članarine je javljena', `${tko} je ${spolTxt(tko, 'javio', 'javila')} uplatu članarine za ${ime} (${UPL_MJ.naziv}). Ne uplaćuj ponovno.`); closeModal(); render(); toastIn(tko === 'Marija Horvat' ? 'Uplata javljena. Drugi roditelj je obaviješten u aplikaciji, a admin je vidi u Pregledu članarina.' : 'Uplatu je javio drugi roditelj'); return; }
   if (e.target.closest('[data-uplkoj]')) { state.uplKoJ = state.uplKoJ === 'Tomislav Horvat' ? 'Marija Horvat' : 'Tomislav Horvat'; if (state.uplJav) state.uplJav = {}; render(); return; }
-  if (e.target.closest('[data-uplistek]')) { const id = +e.target.closest('[data-uplistek]').dataset.uplistek, j = uplJav(id), kd = PLAYERS.find((x) => x.id === id); if (!j) return; j.istek = true; notify('roditelj', 'Uplata nije zaprimljena', `Uplata članarine za ${kd.ime.split(' ')[0]} (${UPL_MJ.naziv}) koju je ${spolTxt(j.tko, 'javio', 'javila')} ${j.tko} ${j.datum} nije stigla na izvod u ${UPL_JAV_DANA} dana. Uplatnica je ponovno otvorena; ako je uplaćeno, javi se klubu.`); notify('admin', 'Uplata nije zaprimljena', `${kd.ime}: roditelj je javio uplatu ${j.datum}, ali nije stigla na izvod u ${UPL_JAV_DANA} dana.`); render(); toastIn('Obavijest i e-mail "Uplata nije zaprimljena" poslani roditeljima'); return; }
+  if (e.target.closest('[data-uplistek]')) { const id = +e.target.closest('[data-uplistek]').dataset.uplistek, j = uplJav(id), kd = PLAYERS.find((x) => x.id === id); if (!j) return; j.istek = true; notify('roditelj', 'Uplata nije zaprimljena', `Uplata članarine za ${kd.ime.split(' ')[0]} (${UPL_MJ.naziv}) koju je ${spolTxt(j.tko, 'javio', 'javila')} ${j.tko} ${j.datum} nije stigla na izvod u ${UPL_JAV_DANA} dana. Uplatnica je ponovno otvorena; ako je uplaćeno, javi se klubu.`); notify('admin', 'Uplata nije zaprimljena', `${kd.ime}: roditelj je javio uplatu ${j.datum}, ali nije stigla na izvod u ${UPL_JAV_DANA} dana.`); (state.admUplNez = state.admUplNez || []).push({ id: Date.now(), tekst: `${kd.ime}: roditelj je javio uplatu ${j.datum}, ali nije stigla na izvod u ${UPL_JAV_DANA} dana.` }); render(); toastIn('Obavijest i e-mail "Uplata nije zaprimljena" poslani roditeljima'); return; }
   if (e.target.closest('[data-uplpl]')) { const d = rodDjeca(), p = d.find((x) => x.id === state.clDijete) || d[0]; state.uplPl = state.uplPl || {}; state.uplPl[p.id] = !state.uplPl[p.id]; render(); return; }
   if (e.target.closest('[data-uplvise]')) { state.rodDvoje = !state.rodDvoje; state.clDijete = PLAYERS[0].id; render(); return; }
   if (e.target.closest('[data-cldij]')) { state.clDijete = +e.target.closest('[data-cldij]').dataset.cldij; if (state.rodDvoje) state.igrSkola = jeSkolaP(rodDij()); render(); return; }
