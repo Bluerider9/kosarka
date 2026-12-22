@@ -91,7 +91,7 @@ $obradene = $pdo->query("SELECT * FROM prijave WHERE status IN ('potvrdeno','odb
 $TIP = ['roditelj' => 'Nova djevojčica', 'r2' => 'Drugi roditelj', 'igr' => 'Igračica'];
 admin_zaglavlje('Registracije', $k, 'admin-registracije.php');
 ?>
-<h1>Registracije</h1>
+<div class="page-head"><div><h1>Registracije</h1></div></div>
 <?php if ($roditelj > 0): ?><p class="muted"><?= (int)$roditelj ?> <?= brg((int)$roditelj, 'zahtjev igračice čeka', 'zahtjeva igračica čekaju', 'zahtjeva igračica čeka') ?> potvrdu roditelja.</p><?php endif; ?>
 <?php if (!$cekaju): ?><p class="muted">Nema prijava koje čekaju.</p><?php endif; ?>
 <?php foreach ($cekaju as $p): $d = json_decode($p['podaci'], true); $dj = $d['dijete'] ?? $d; ?>

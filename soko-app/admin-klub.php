@@ -173,8 +173,8 @@ admin_zaglavlje('Klub', $k, 'admin-klub.php');
 $hid = fn(string $t, string $extra = '') => csrf_polje() . '<input type="hidden" name="tab" value="' . e($t) . '">' . $extra;
 $brisi = fn(string $t, string $akc, int $id, string $extra = '') => '<form method="post" class="forma">' . $hid($t, $extra) . '<input type="hidden" name="id" value="' . $id . '"><label class="kv"><input type="checkbox" name="potvrda" value="1"> Potvrđujem brisanje</label> <button class="btn sm crv" name="akcija" value="' . $akc . '" type="submit">Obriši</button></form>';
 ?>
-<h1>Klub</h1>
-<nav class="anav"><?php foreach ($tabovi as $t => $n): ?><a href="?tab=<?= $t ?>"<?= $tab === $t ? ' class="on"' : '' ?>><?= $n ?></a><?php endforeach; ?></nav>
+<div class="page-head"><div><h1>Klub</h1></div></div>
+<nav class="anav baza-tabs"><?php foreach ($tabovi as $t => $n): ?><a href="?tab=<?= $t ?>"<?= $tab === $t ? ' class="on"' : '' ?>><?= $n ?></a><?php endforeach; ?></nav>
 
 <?php if ($tab === 'momcadi'):
     $momcadi = $pdo->query('SELECT * FROM momcadi ORDER BY najstarije_godiste_dob IS NULL, najstarije_godiste_dob DESC, naziv')->fetchAll();

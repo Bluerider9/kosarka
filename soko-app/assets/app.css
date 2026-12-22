@@ -214,3 +214,6 @@ label.search input, .search input[type=text] { border:0 !important; box-shadow:n
 .kal-2 { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:var(--s5); align-items:start; } @media (max-width:1100px){ .kal-2 { grid-template-columns:1fr; } }
 .kal-2 .kal { max-width:none; } .kal-2 .kd { min-height:64px; }
 .kal-r details.uredi { margin-top:var(--s3); }
+.anav.baza-tabs { display:flex; gap:6px; flex-wrap:wrap; border:0; padding:0; }
+.anav.baza-tabs a { border:1px solid var(--silver-100,#dfe4ec); background:#fff; border-radius:999px; padding:8px 16px; color:var(--navy); text-decoration:none; font-weight:700; }
+.anav.baza-tabs a.on { background:var(--navy); color:#fff; border-color:var(--navy); }

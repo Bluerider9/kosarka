@@ -167,7 +167,7 @@ admin_zaglavlje($c['ime'] . ' ' . $c['prezime'], $k, 'admin-clanice.php');
   <h1 style="margin:0"><?= e($c['ime'] . ' ' . $c['prezime']) ?><?= $c['aktivna'] ? '' : ' <span class="tag nije">Neaktivna</span>' ?></h1>
   <div class="muted">Šifra <?= e((string)$p['sifra']) ?> · <?= $grupa ? e($grupa['naziv']) : 'bez trening grupe' ?><?= $c['godiste'] ? ' · godište ' . (int)$c['godiste'] : '' ?></div>
 </div>
-<nav class="anav">
+<nav class="anav baza-tabs">
   <?php foreach (['osnovno' => 'Osnovno', 'grupe' => 'Grupe', 'ostalo' => 'Ostalo'] as $t => $n): ?>
     <a href="?id=<?= $id ?>&amp;tab=<?= $t ?>"<?= $tab === $t ? ' class="on"' : '' ?>><?= $n ?></a>
   <?php endforeach; ?>

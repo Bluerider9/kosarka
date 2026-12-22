@@ -25,7 +25,7 @@ $tablica = $pdo->query('SELECT COUNT(*) FROM osoblje')->fetchColumn();
 
 admin_zaglavlje('Baza', $k, 'admin-baza.php');
 ?>
-<h1>Baza podataka</h1>
+<div class="page-head"><div><h1>Baza podataka</h1></div></div>
 <p class="muted">Izmjene strukture baze primjenjuju se ovdje, jednom, nakon svakog novog izdanja aplikacije.</p>
 <table class="tbl">
   <tr><th>Izmjena</th><th>Stanje</th></tr>

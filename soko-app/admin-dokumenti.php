@@ -116,8 +116,8 @@ $clanice = $pdo->query('SELECT id, ime, prezime FROM clanice WHERE aktivna = 1 O
 admin_zaglavlje('Dokumenti', $k, 'admin-dokumenti.php');
 $hid = fn() => csrf_polje();
 ?>
-<h1>Dokumenti</h1>
-<nav class="anav"><a href="?tab=lijecnicki"<?= $tab === 'lijecnicki' ? ' class="on"' : '' ?>>Liječnički pregledi</a><a href="?tab=ispricnice"<?= $tab === 'ispricnice' ? ' class="on"' : '' ?>>Ispričnice</a></nav>
+<div class="page-head"><div><h1>Dokumenti</h1></div></div>
+<nav class="anav baza-tabs"><a href="?tab=lijecnicki"<?= $tab === 'lijecnicki' ? ' class="on"' : '' ?>>Liječnički pregledi</a><a href="?tab=ispricnice"<?= $tab === 'ispricnice' ? ' class="on"' : '' ?>>Ispričnice</a></nav>
 <?php if ($tab === 'ispricnice'):
     $isp = $pdo->query("SELECT d.*, c.ime, c.prezime FROM dokumenti d JOIN clanice c ON c.id = d.clanica_id WHERE d.vrsta = 'ispricnica' ORDER BY d.id DESC LIMIT 50")->fetchAll();
 ?>

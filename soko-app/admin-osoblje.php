@@ -86,7 +86,7 @@ $nazivi = array_column($sveGrupe, 'naziv', 'id');
 
 admin_zaglavlje('Osoblje', $k, 'admin-osoblje.php');
 ?>
-<h1>Osoblje kluba</h1>
+<div class="page-head"><div><h1>Osoblje kluba</h1></div></div>
 <p class="muted">Računi admina i trenera otvaraju se ovdje. Lozinku postavljaš ti i predaješ je osobi; ona je poslije može tražiti da joj promijeniš.</p>
 
 <details class="uredi"><summary>+ Novi račun</summary>

@@ -54,7 +54,7 @@ foreach ($pdo->query('SELECT og.grupa_id, o.ime, o.prezime FROM osoblje_grupe og
 
 admin_zaglavlje('Trening grupe', $k, 'admin-grupe.php');
 ?>
-<h1>Trening grupe</h1>
+<div class="page-head"><div><h1>Trening grupe</h1></div></div>
 <form method="post" class="forma">
   <?= csrf_polje() ?><input type="hidden" name="akcija" value="nova">
   <label>Nova grupa<input type="text" name="naziv" maxlength="80" required></label>

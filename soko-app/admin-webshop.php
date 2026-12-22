@@ -117,8 +117,8 @@ if ($akcija !== null) {
 admin_zaglavlje('Webshop', $k, 'admin-webshop.php');
 $hid = fn(string $x = '') => csrf_polje() . '<input type="hidden" name="tab" value="' . e($tab) . '">' . $x;
 ?>
-<h1>Webshop (Ormar)</h1>
-<nav class="anav"><a href="?tab=narudzbe"<?= $tab === 'narudzbe' ? ' class="on"' : '' ?>>Narudžbe</a><a href="?tab=artikli"<?= $tab === 'artikli' ? ' class="on"' : '' ?>>Artikli i zaliha</a></nav>
+<div class="page-head"><div><h1>Webshop (Ormar)</h1></div></div>
+<nav class="anav baza-tabs"><a href="?tab=narudzbe"<?= $tab === 'narudzbe' ? ' class="on"' : '' ?>>Narudžbe</a><a href="?tab=artikli"<?= $tab === 'artikli' ? ' class="on"' : '' ?>>Artikli i zaliha</a></nav>
 
 <?php if ($tab === 'artikli'):
     $art = $pdo->query('SELECT * FROM ormar_artikli ORDER BY aktivan DESC, kategorija, naziv')->fetchAll();

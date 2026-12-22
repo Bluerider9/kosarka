@@ -111,8 +111,8 @@ if ($akcija !== null) {
 $tab = ($_GET['tab'] ?? '') === 'chat' ? 'chat' : 'novosti';
 admin_zaglavlje('Novosti', $k, 'admin-novosti.php');
 ?>
-<h1>Novosti</h1>
-<nav class="anav"><a href="?tab=novosti"<?= $tab === 'novosti' ? ' class="on"' : '' ?>>Novosti i ankete</a><a href="?tab=chat"<?= $tab === 'chat' ? ' class="on"' : '' ?>>Chat osoblja</a></nav>
+<div class="page-head"><div><h1>Novosti</h1></div></div>
+<nav class="anav baza-tabs"><a href="?tab=novosti"<?= $tab === 'novosti' ? ' class="on"' : '' ?>>Novosti i ankete</a><a href="?tab=chat"<?= $tab === 'chat' ? ' class="on"' : '' ?>>Chat osoblja</a></nav>
 
 <?php if ($tab === 'chat'):
     $por = $pdo->query('SELECT c.*, o.ime FROM chat_poruke c JOIN osoblje o ON o.id = c.autor_id ORDER BY c.id DESC LIMIT 100')->fetchAll();

@@ -63,7 +63,7 @@ function forma_termina(array $sveGrupe, array $t = []): void
 
 admin_zaglavlje('Raspored treninga', $k, 'admin-raspored.php');
 ?>
-<h1>Raspored treninga</h1>
+<div class="page-head"><div><h1>Raspored treninga</h1></div></div>
 <?php if (!$sveGrupe): ?>
   <div class="card">Prvo dodaj <a href="admin-grupe.php">trening grupe</a>.</div>
 <?php else: ?>

@@ -89,8 +89,8 @@ if ($akcija !== null) {
 admin_zaglavlje('MyFalko', $k, 'admin-myfalko.php');
 $hid = fn(string $extra = '') => csrf_polje() . '<input type="hidden" name="tab" value="' . e($tab) . '">' . $extra;
 ?>
-<h1>MyFalko</h1>
-<nav class="anav"><?php foreach ($tabovi as $t => $n): ?><a href="?tab=<?= $t ?>"<?= $tab === $t ? ' class="on"' : '' ?>><?= $n ?></a><?php endforeach; ?></nav>
+<div class="page-head"><div><h1>MyFalko</h1></div></div>
+<nav class="anav baza-tabs"><?php foreach ($tabovi as $t => $n): ?><a href="?tab=<?= $t ?>"<?= $tab === $t ? ' class="on"' : '' ?>><?= $n ?></a><?php endforeach; ?></nav>
 
 <?php if ($tab === 'pravila'): $pr = flc_pravila($pdo); ?>
 <p class="muted">1 FLC = 1 €. Tjedni i mjesečni bonus dodjeljuje se automatski na kraju razdoblja (dnevni posao u sloju aplikacije); svaki izostanak prekida niz.</p>
