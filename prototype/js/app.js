@@ -128,7 +128,7 @@ function lozSheet(mod) {
     <ul class="loz-pravila">${LOZ_PRAVILA.map((r, i) => `<li data-lr="${i}">${r[0]}</li>`).join('')}<li data-lr="same">Obje lozinke su iste</li></ul>
     <button class="btn block" data-lozspremi disabled>Spremi lozinku</button></form>`);
 }
-const APP_VERZIJA = '2026-12-22.413'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
+const APP_VERZIJA = '2026-12-22.415'; // povećati pri svakoj objavi (mora se poklapati s verzija.json)
 const APP_NAME = 'SOKO'; // radni naziv aplikacije — mijenja se samo ovdje
 const BLUERIDER = 'assets/bluerider-lockup-light.svg';
 const EMBLEM = 'assets/falcons-emblem.svg';
@@ -2173,7 +2173,11 @@ const chatIme1 = (n) => n.split(' ')[0];
 const chatInic = (n) => n.split(' ').map((x) => x[0]).join('');
 const chatAv = (o, sm) => { const on = !!CHAT_ONLINE[o.ime] || o.ime === chatJa(), ph = o.ime === TR_IME && state.fotoTr;
   return `<span class="chat-av ${on ? 'on' : ''} ${sm ? 'sm' : ''}" title="${o.ime}${on ? ' · online' : ''}">${ph ? `<img src="${state.fotoTr}" alt="">` : `<b>${chatInic(o.ime)}</b>`}</span>`; };
-const chatHead = () => `<div class="chat-head">${CHAT_CLANOVI().filter((o) => o.ime !== chatJa()).map((o) => `${chatAv(o, true)}`).join('')}</div>`;
+const chatOn = (o) => !!CHAT_ONLINE[o.ime];
+const chatHead = () => { const L = CHAT_CLANOVI().filter((o) => o.ime !== chatJa()); return `<div class="chat-head"><div class="chat-on">${L.filter(chatOn).map((o) => chatAv(o, true)).join('')}</div><div class="chat-off">${L.filter((o) => !chatOn(o)).map((o) => chatAv(o, true)).join('')}</div></div>`; };
+/* Push obavijest na mobitelu (prototip: traka na vrhu okvira; u pravoj aplikaciji je to sistemski push, 22.12.) */
+function pushBanner(naslov, tekst) { const dev = $('.device'); if (!dev) return; dev.querySelectorAll('.push-ban').forEach((x) => x.remove());
+  const b = document.createElement('div'); b.className = 'push-ban'; b.dataset.pushchat = '1'; b.innerHTML = `<div class="pb-ic">${ic('chat', 18)}</div><div class="pb-t"><b>SOKO · ${naslov}</b><span>${chatEsc(tekst)}</span><small class="proto-t">Prototip: push na mobitelu</small></div>`; dev.appendChild(b); setTimeout(() => b.classList.add('show'), 30); setTimeout(() => { b.classList.remove('show'); setTimeout(() => b.remove(), 400); }, 4500); }
 const chatEsc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const chatTekst = (t) => { const ja1 = chatIme1(chatJa()), re = new RegExp('@(' + CHAT_CLANOVI().map((o) => chatIme1(o.ime)).join('|') + ')(?![\\wčćžšđČĆŽŠĐ])', 'g');
   return chatEsc(t).replace(re, (m, n) => `<span class="chat-tag ${n === ja1 ? 'me' : ''}">${m}</span>`); };
@@ -2182,7 +2186,7 @@ const chatPiseTxt = () => { const l = chatTko().map(chatIme1); if (!l.length) re
 const chatNova = () => CHAT.length > (state.chatSeen || 0) && CHAT[CHAT.length - 1].ko !== chatJa();
 const chatHtml = () => { state.chatSeen = CHAT.length; const pt = chatPiseTxt();
   return `<div class="chat-list">${CHAT.map((m) => { const ja = m.ko === chatJa(); return `<div class="chat-m ${ja ? 'ja' : ''}">${ja ? '' : `<div class="chat-ko">${m.ko}</div>`}<div class="chat-b">${chatTekst(m.tekst)}</div><div class="chat-vr">${m.vr}</div></div>`; }).join('')}${pt ? `<div class="chat-typing"><span class="td"><i></i><i></i><i></i></span>${pt}…</div>` : ''}</div>
-  <div class="row chat-pt" style="gap:8px;justify-content:center"><button class="btn ghost sm proto-only" data-chatpise>Prototip: tko piše (${(state.chatPise || 0) + 1}/3)</button><button class="btn ghost sm proto-only" data-chatdolazi>Prototip: stiže poruka</button></div>
+  <div class="row chat-pt" style="gap:8px;justify-content:center"><button class="btn ghost sm proto-only" data-chatpise>Prototip: tko piše (${(state.chatPise || 0) + 1}/3)</button><button class="btn ghost sm proto-only" data-chatdolazi>Prototip: stiže poruka</button><button class="btn ghost sm proto-only" data-chatpush>Prototip: push</button></div>
   <div class="chat-sug" id="chatSug" hidden></div>
   <div class="chat-in"><input class="input" id="chatTxt" maxlength="500" placeholder="Napiši poruku, @ za oznaku" autocomplete="off"><button class="btn" data-chatsend aria-label="Pošalji">${ic('chev', 18)}</button></div>
   <img alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" onload="var l=document.querySelector('.chat-list');if(l)l.scrollTop=l.scrollHeight">`; };
@@ -2201,7 +2205,7 @@ function chatPosalji() { const n = $('#chatTxt'), t = n ? n.value.trim() : ''; i
   CHAT.push({ ko: ja, tekst: t, vr: '10:05' });
   const oz = CHAT_CLANOVI().filter((o) => o.ime !== ja && new RegExp('@' + chatIme1(o.ime) + '(?![\\wčćžšđČĆŽŠĐ])').test(t));
   const drugi = uloga() === 'trener' ? 'admin' : 'trener';
-  notify(drugi, `Chat: ${ja}${oz.length ? ' te spominje' : ''}`, t);
+  notify(drugi, `Chat: ${ja}${oz.length ? ' te spominje' : ''}`, t); // druga strana dobiva i push na mobitelu
   chatRefresh(true); }
 /* Tjedni izazov: trener pregledava radove svojih igračica (22.12.) */
 const trRadovi = () => VIDEA.map((v, i) => ({ v, i })).filter(({ v }) => { const p = PLAYERS.find((q) => q.ime === v.igr); return p && p.grupe[0] && TR_GRUPE.includes(p.grupe[0]); });
@@ -4013,3 +4017,6 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-chatpise
 document.addEventListener('input', (e) => { if (e.target && e.target.id === 'chatTxt') chatSug(); });
 
 document.addEventListener('click', (e) => { if (e.target.closest('[data-chatdolazi]')) { const ko = chatJa() === 'Maja Šimić' || chatJa() === TR_IME ? 'Maja Šimić' : 'Ivan Petrović'; CHAT.push({ ko, tekst: `Stigla je nova poruka (${CHAT.length + 1}). @${chatIme1(chatJa())} javi se kad možeš.`, vr: '10:07' }); chatRefresh(); } });
+
+document.addEventListener('click', (e) => { if (e.target.closest('[data-chatpush]')) { closeOverlay(); setTimeout(() => { const ko = chatJa() === TR_IME ? 'Mislav Kokotović' : 'Maja Šimić', t = `@${chatIme1(chatJa())} možeš li pogledati raspored za vikend?`; CHAT.push({ ko, tekst: t, vr: '10:09' }); render(); pushBanner(ko, t); }, 900); return; }
+  if (e.target.closest('[data-pushchat]')) { e.target.closest('.push-ban').remove(); if (document.querySelector('.m-overlay.m-top')) return; chatOverlay(); } });

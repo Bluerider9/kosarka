@@ -1955,3 +1955,15 @@ body[data-uloga=roditelj] .proto-sw, body[data-uloga=igracica] .proto-sw { displ
 .m-overlay.chat-full .m-sheet > .row:first-child{flex-wrap:nowrap}
 .m-overlay.chat-full .chat-head{gap:6px;padding:6px 4px;flex-wrap:nowrap;min-width:0}
 .m-overlay.chat-full .chat-av.sm{width:28px;height:28px;font-size:10px}
+
+.m-overlay.chat-full .chat-head{flex:1;display:flex;justify-content:space-between;align-items:center;gap:0;padding:6px 6px;min-width:0;overflow:visible}
+.chat-on{display:flex;gap:6px}
+.chat-off{display:flex;margin-left:auto}
+.chat-off .chat-av{margin-left:-22px;filter:grayscale(.6);opacity:.85}
+.chat-off .chat-av:first-child{margin-left:0}
+.push-ban{position:absolute;top:10px;left:10px;right:10px;z-index:60;display:flex;gap:10px;align-items:center;background:rgba(24,36,84,.97);color:#fff;border-radius:18px;padding:11px 14px;box-shadow:0 10px 28px rgba(13,19,48,.4);transform:translateY(-130%);opacity:0;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s;cursor:pointer}
+.push-ban.show{transform:none;opacity:1}
+.pb-ic{width:34px;height:34px;border-radius:10px;background:#F0B64E;color:#182454;display:grid;place-items:center;flex-shrink:0}
+.pb-t{display:flex;flex-direction:column;min-width:0}.pb-t b{font-size:13px}.pb-t span{font-size:13px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb-t small{font-size:10px}
+.push-ban{background:rgba(255,255,255,.98);color:#182454;border:1px solid #d5d9e6}
+.pb-t span{opacity:1;color:#3b4468}
