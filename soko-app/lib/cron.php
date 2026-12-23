@@ -133,3 +133,14 @@ function cron_bonus(PDO $pdo, string $danas, array &$log): void
         $log[] = "Mjesečni bonus ($kM): $br";
     }
 }
+
+/** Podsjetnik roditeljima (i igračici s računom): liječnički ističe za 30 dana, odnosno istekao je jučer. */
+function cron_lijecnicki(PDO $pdo, string $danas, array &$log): void
+{
+    $n = 0;
+    foreach ([[date('Y-m-d', strtotime($danas . ' +30 day')), 'Liječnički pregled ističe za 30 dana'], [date('Y-m-d', strtotime($danas . ' -1 day')), 'Liječnički pregled je istekao']] as [$dat, $naslov]) {
+        $st = $pdo->prepare('SELECT c.id, c.ime FROM clanice c JOIN clanice_podaci cp ON cp.clanica_id = c.id WHERE c.aktivna = 1 AND cp.lijecnicki_do = ?'); $st->execute([$dat]);
+        foreach ($st->fetchAll() as $c) { cron_obitelj($pdo, (int)$c['id'], 'lijecnicki', $naslov, $c['ime'] . ': učitajte novi pregled u Dokumentima (vrijedi do ' . datum_u_hr($dat) . ').'); $n++; }
+    }
+    $log[] = "Liječnički podsjetnici: $n";
+}

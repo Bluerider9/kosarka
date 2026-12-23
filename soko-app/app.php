@@ -120,6 +120,7 @@ if ($a !== null) {
             $pdo->prepare("DELETE FROM dokumenti WHERE vrsta = 'lijecnicki' AND clanica_id = ? AND datum = ?")->execute([$cid, $dat]);
             $pdo->prepare("INSERT INTO dokumenti (vrsta, clanica_id, naziv, putanja, datum, status, ucitao_tip, ucitao_id, kreirano, istice) VALUES ('lijecnicki',?,?,?,?,'ceka','roditelj',?,?,?)")
                 ->execute([$cid, $cc['ime'] . ' ' . $cc['prezime'] . '_' . datum_u_hr($dat), 'lijecnicki/' . $ime, $dat, $k['id'], date('Y-m-d H:i:s'), date('Y-m-d', strtotime($dat . ' +1 year'))]);
+            foreach ($pdo->query('SELECT id FROM osoblje WHERE aktivan = 1 AND uloga_admin = 1')->fetchAll(PDO::FETCH_COLUMN) as $aid) { obavijesti_dodaj($pdo, 'osoblje', (int)$aid, 'lijecnicki', 'Novi liječnički pregled čeka potvrdu', $cc['ime'] . ' ' . $cc['prezime']); }
             flash_app('Pregled je poslan klubu na potvrdu.');
             preusmjeri('app.php?s=dokumenti');
             break;

@@ -16,6 +16,7 @@ $log = [];
 cron_clanarine($pdo, $danas, $log);
 cron_dugovanja($pdo, $danas, $log);
 cron_bonus($pdo, $danas, $log);
+cron_lijecnicki($pdo, $danas, $log);
 [$ok, $ne] = mail_red_posalji($pdo, 200);
 $log[] = "Mailovi: poslano $ok, neuspjelo $ne";
 echo implode("\n", $log) . "\n";
