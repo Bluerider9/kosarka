@@ -59,6 +59,8 @@ $utk_kartica = function (array $u) use ($pdo, $dij, $rod): string {
     if (!$u['potvrdjeno'] || !$u['datum']) { return $o . m_poruka('warn', 'Utakmica još nije potvrđena') . '</div>'; }
     $o .= '<div class="meta">' . e(datum_hr($u['datum'])) . ($u['vrijeme'] ? ' u ' . e($u['vrijeme']) : '') . ($u['dvorana'] ? ' · ' . e($u['dvorana']) : '') . '</div>';
     if (!$u['popis_objavljen']) { return $o . m_poruka('warn', 'Popis još nije objavljen') . '</div>'; }
+    $np = $pdo->prepare('SELECT na_popisu FROM utakmice_igracice WHERE utakmica_id = ? AND clanica_id = ?'); $np->execute([$u['id'], $dij['id']]);
+    if (!(int)$np->fetchColumn()) { return $o . m_poruka('no', $rod ? $dij['ime'] . ' nije u sastavu za ovu utakmicu.' : 'Nisi u sastavu za ovu utakmicu.') . '</div>'; }
     if ($u['dolazak']) { $o .= '<div class="meta">Dolazak u ' . e($u['dolazak']) . '</div>'; }
     $o .= $nu ? m_poruka($nu['odgovor'] === 'da' ? 'ok' : 'no', ($nu['odgovor'] === 'da' ? 'Dolazi' : 'Ne dolazi: ' . $nu['razlog'])) : m_poruka('warn', $rod ? $dij['ime'] . ' je pozvana, potvrdite njen dolazak.' : 'U ekipi si, potvrdi svoj dolazak.');
     return $o . m_rsvp('utk_odg', ['clanica' => $dij['id'], 'utakmica' => $u['id']], 'pocetna', $nu['odgovor'] ?? null, true, true, $rod ? 'Dolazi' : 'Dolazim', $rod ? 'Ne dolazi' : 'Ne dolazim') . '</div>';

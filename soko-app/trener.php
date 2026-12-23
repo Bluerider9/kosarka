@@ -59,6 +59,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         preusmjeri('trener.php');
     }
+    if ($a === 'popis') {
+        $uid = (int)($_POST['utakmica'] ?? 0);
+        $u = $pdo->prepare('SELECT u.*, l.momcad_id, l.naziv AS liga, p.naziv AS protivnik FROM utakmice u JOIN lige l ON l.id = u.liga_id JOIN protivnici p ON p.id = u.protivnik_id WHERE u.id = ?'); $u->execute([$uid]); $u = $u->fetch();
+        $vr = (string)($_POST['dolazak'] ?? '');
+        if ($u && in_array((int)$u['momcad_id'], trener_momcadi($pdo, $k), true) && $u['potvrdjeno'] && !$u['popis_objavljen'] && preg_match('/^\d{2}:\d{2}$/', $vr)) {
+            $iz = array_map('intval', (array)($_POST['igr'] ?? []));
+            $dop = array_map('intval', $pdo->query('SELECT clanica_id FROM clanice_momcadi WHERE momcad_id = ' . (int)$u['momcad_id'])->fetchAll(PDO::FETCH_COLUMN));
+            $iz = array_values(array_intersect($iz, $dop));
+            if (!$iz) { flash_app('Označi barem jednu igračicu.', true); preusmjeri('trener.php?s=utakmice'); }
+            $pdo->beginTransaction();
+            foreach ($iz as $cid) {
+                $pdo->prepare('DELETE FROM utakmice_igracice WHERE utakmica_id = ? AND clanica_id = ?')->execute([$uid, $cid]);
+                $pdo->prepare('INSERT INTO utakmice_igracice (utakmica_id, clanica_id, na_popisu) VALUES (?,?,1)')->execute([$uid, $cid]);
+            }
+            $pdo->prepare('UPDATE utakmice SET popis_objavljen = 1, dolazak = ? WHERE id = ?')->execute([$vr, $uid]);
+            $pdo->commit();
+            $par = $u['doma'] ? 'Falcons – ' . $u['protivnik'] : $u['protivnik'] . ' – Falcons';
+            foreach ($iz as $cid) {
+                $ime = $pdo->query('SELECT ime FROM clanice WHERE id = ' . $cid)->fetchColumn();
+                obavijest_obitelji($pdo, $cid, 'trener', 'utakmica', $ime . ' je pozvana!', $par . ', ' . datum_hr($u['datum']) . ', dolazak u ' . $vr . '. Potvrdite dolazak.');
+            }
+            flash_app('Popis je objavljen.');
+        }
+        preusmjeri('trener.php?s=utakmice');
+    }
     if ($a === 'lozinka_nova') {
         $tr = (string)($_POST['trenutna'] ?? ''); $n1 = (string)($_POST['nova'] ?? ''); $n2 = (string)($_POST['nova2'] ?? '');
         $h = $pdo->prepare('SELECT lozinka_hash FROM osoblje WHERE id = ?'); $h->execute([$k['id']]); $h = (string)$h->fetchColumn();
@@ -169,6 +194,17 @@ if ($s === 'utakmice'):
 <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="mora" value="1"<?= $zz['mora'] ? ' checked' : '' ?>> Mora biti taj dan (zbog drugih obveza)</label>
 <button class="btn" type="submit"><?= $zz['dan'] ? 'Promijeni želju' : 'Pošalji želju adminu' ?></button></form>
 <?php else: ?><div class="meta"><?= e(datum_hr($u['datum'])) ?><?= $u['vrijeme'] ? ' u ' . e($u['vrijeme']) : '' ?><?= $u['dvorana'] ? ' · ' . e($u['dvorana']) : '' ?></div>
+<?php if ($u['popis_objavljen'] === 0 || !$u['popis_objavljen']) {
+    $ig = $pdo->prepare('SELECT c.id, c.ime, c.prezime FROM clanice c JOIN clanice_momcadi cm ON cm.clanica_id = c.id WHERE cm.momcad_id = ? AND c.aktivna = 1 ORDER BY c.prezime, c.ime'); $ig->execute([$u['momcad_id']]); $ig = $ig->fetchAll();
+    $otk = $pdo->prepare("SELECT clanica_id, razlog FROM najave_utakmica WHERE utakmica_id = ? AND odgovor = 'ne'"); $otk->execute([$u['id']]); $otk = array_column($otk->fetchAll(), 'razlog', 'clanica_id');
+    $mal = (bool)preg_match('/U1[12]/', (string)$u['liga']); $dz = $u['vrijeme'] ? date('H:i', strtotime($u['datum'] . ' ' . $u['vrijeme'] . ($mal ? ' -45 minutes' : ' -1 hour'))) : '';
+    if ($ig): ?>
+<form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="akcija" value="popis"><input type="hidden" name="utakmica" value="<?= (int)$u['id'] ?>">
+<div class="meta"><b>Popis igračica</b></div>
+<?php foreach ($ig as $i): $nem = isset($otk[$i['id']]); ?><label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="igr[]" value="<?= (int)$i['id'] ?>"<?= $nem ? ' disabled' : ' checked' ?>> <?= e($i['ime'] . ' ' . $i['prezime']) ?><?= $nem ? ' <small>· ne može: ' . e((string)$otk[$i['id']]) . '</small>' : '' ?></label><?php endforeach; ?>
+<label>Dolazak (okupljanje)<input type="time" name="dolazak" value="<?= e($dz) ?>" required></label>
+<button class="btn" type="submit">Objavi popis</button></form>
+<?php endif; } ?>
 <?= $u['popis_objavljen'] ? '<div class="meta">Dolazak u ' . e((string)$u['dolazak']) . ' · ' . $da . ' ' . brg($da, 'dolazi', 'dolaze', 'dolazi') . ' · ' . $ne . ' ' . brg($ne, 'ne dolazi', 'ne dolaze', 'ne dolazi') . '</div>' : m_poruka('warn', 'Popis još nije objavljen') ?>
 <?php foreach ($nj as $x) { if ($x['odgovor'] === 'ne') { echo '<div class="meta">✕ ' . e($x['ime'] . ' ' . $x['prezime']) . ($x['razlog'] ? ' · ' . e($x['razlog']) : '') . '</div>'; } } endif; ?></div>
 <?php endforeach;

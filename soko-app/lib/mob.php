@@ -122,3 +122,5 @@ function trener_utakmice(PDO $pdo, array $k, bool $odigrane, int $limit = 10): a
 
 /** Oznaka trening grupe (U14 → U14/U16/U18 kao u prototipu). */
 function grupa_oznaka(string $naziv): string { return $naziv === 'U14' ? 'U14/U16/U18' : $naziv; }
+
+if (!function_exists('flash_app')) { function flash_app(string $t, bool $g = false): void { $_SESSION['flash'] = ['t' => $t, 'g' => $g]; } }
