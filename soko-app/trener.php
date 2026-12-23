@@ -46,6 +46,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         preusmjeri('trener.php?s=utakmice');
     }
+    if ($a === 'rad_odluka') {
+        $iid = (int)($_POST['izazov'] ?? 0); $cid = (int)($_POST['clanica'] ?? 0); $ok = ($_POST['odluka'] ?? '') === 'odobri';
+        $st = $pdo->prepare('SELECT s.status, i.nagrada, i.naslov FROM izazovi_sudionice s JOIN izazovi i ON i.id = s.izazov_id WHERE s.izazov_id = ? AND s.clanica_id = ?'); $st->execute([$iid, $cid]); $r = $st->fetch();
+        if ($r && in_array($cid, trener_radovi_clanice($pdo, $gids), true)) {
+            if ($r['status'] !== 'ceka') { flash_app('Admin je već odlučio, ocjena admina vrijedi.', true); }
+            else {
+                $pdo->prepare('UPDATE izazovi_sudionice SET status=?, odlucio_tip=?, odlucio_id=?, odluceno=? WHERE izazov_id=? AND clanica_id=?')->execute([$ok ? 'odobreno' : 'odbijeno', 'osoblje', $k['id'], date('Y-m-d H:i:s'), $iid, $cid]);
+                if ($ok && (float)$r['nagrada'] > 0) { flc_dodaj($pdo, $cid, (float)$r['nagrada'], 'Tjedni izazov: ' . $r['naslov'], 'izazov', (string)$iid); }
+                flash_app($ok ? 'Odobreno, nagrada je isplaćena.' : 'Odbijeno, izazov je zaključan za tu igračicu.');
+            }
+        }
+        preusmjeri('trener.php');
+    }
     if ($a === 'lozinka_nova') {
         $tr = (string)($_POST['trenutna'] ?? ''); $n1 = (string)($_POST['nova'] ?? ''); $n2 = (string)($_POST['nova2'] ?? '');
         $h = $pdo->prepare('SELECT lozinka_hash FROM osoblje WHERE id = ?'); $h->execute([$k['id']]); $h = (string)$h->fetchColumn();
@@ -59,6 +72,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     preusmjeri('trener.php?s=' . urlencode((string)($_POST['natrag'] ?? 'pocetna')));
 }
 
+/** id-evi članica čija je matična (prva) trening grupa jedna od trenerovih */
+function trener_radovi_clanice(PDO $pdo, array $gids): array
+{
+    if (!$gids) { return []; }
+    $in = implode(',', array_map('intval', $gids));
+    return array_map('intval', $pdo->query("SELECT clanica_id FROM clanice_grupe GROUP BY clanica_id HAVING MIN(grupa_id) IN ($in)")->fetchAll(PDO::FETCH_COLUMN));
+}
 $NAS = ['chat' => 'Chat', 'profil' => 'Moj profil', 'pocetna' => 'Početna', 'ekipa' => 'Ekipa', 'utakmice' => 'Utakmice', 'kalendar' => 'Kalendar', 'novosti' => 'Novosti', 'obavijesti' => 'Obavijesti'];
 trener_okvir($k, $s, $s === 'pocetna' ? 'Bok, ' . $k['ime'] . '!' : $NAS[$s]);
 
@@ -79,6 +99,15 @@ $raspored_dan = function (string $d) use ($pdo, $gids): array {
 };
 
 if ($s === 'pocetna'):
+    $rc = trener_radovi_clanice($pdo, $gids);
+    $radovi = $rc ? $pdo->query("SELECT s.izazov_id, s.clanica_id, s.rad, i.naslov, i.vrsta, c.ime, c.prezime FROM izazovi_sudionice s JOIN izazovi i ON i.id = s.izazov_id JOIN clanice c ON c.id = s.clanica_id WHERE s.status = 'ceka' AND s.clanica_id IN (" . implode(',', $rc) . ") ORDER BY s.prikljucena")->fetchAll() : [];
+    if ($radovi): ?>
+<div class="card stack"><h3>Tjedni izazov · <?= count($radovi) ?> <?= brg(count($radovi), 'rad čeka', 'rada čekaju', 'radova čeka') ?> pregled</h3>
+<?php foreach ($radovi as $r): ?><div class="meta" style="margin-top:10px"><b><?= e($r['ime'] . ' ' . $r['prezime']) ?></b> · <?= e($r['naslov']) ?> · <?= $r['vrsta'] === 'foto' ? 'Fotografija' : 'Video' ?><?= $r['rad'] ? ' · ' . e($r['rad']) : '' ?></div>
+<form method="post" class="rsvp"><?= csrf_polje() ?><input type="hidden" name="akcija" value="rad_odluka"><input type="hidden" name="izazov" value="<?= (int)$r['izazov_id'] ?>"><input type="hidden" name="clanica" value="<?= (int)$r['clanica_id'] ?>">
+<button class="btn" name="odluka" value="odobri" type="submit">Odobri</button><button class="btn ghost" name="odluka" value="odbij" type="submit">Odbij</button></form>
+<?php endforeach; ?></div>
+<?php endif;
     if (!$grupe): ?><div class="card"><p>Još nisi dodijeljen/a nijednoj trening grupi. Admin ti je treba dodijeliti.</p></div><?php endif;
     $tr = $raspored_dan($danas); ?>
 <?php if (!$tr): ?><div class="card"><div class="meta">Danas nema treninga.</div></div><?php endif;
