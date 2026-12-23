@@ -54,7 +54,7 @@ $trening_blok = function () use ($pdo, $dij, $rod, $danas): string {
 };
 
 /** Utakmička kartica s javljanjem dolaska. */
-$utk_kartica = function (array $u) use ($pdo, $dij, $rod): string {
+$utk_kartica = function (array $u) use ($pdo, $dij, $rod, $k): string {
     $nu = $pdo->prepare('SELECT * FROM najave_utakmica WHERE utakmica_id = ? AND clanica_id = ?'); $nu->execute([$u['id'], $dij['id']]); $nu = $nu->fetch();
     $o = '<div class="card stack"><div class="row"><div class="grow"><h3>' . e($u['liga']) . ' · ' . (int)$u['kolo'] . '. kolo</h3><div class="meta">' . e(m_par($u)) . '</div></div></div>';
     if (!$u['potvrdjeno'] || !$u['datum']) { return $o . m_poruka('warn', 'Utakmica još nije potvrđena') . '</div>'; }
@@ -64,7 +64,8 @@ $utk_kartica = function (array $u) use ($pdo, $dij, $rod): string {
     if (!(int)$np->fetchColumn()) { return $o . m_poruka('no', $rod ? $dij['ime'] . ' nije u sastavu za ovu utakmicu.' : 'Nisi u sastavu za ovu utakmicu.') . '</div>'; }
     if ($u['dolazak']) { $o .= '<div class="meta">Dolazak u ' . e($u['dolazak']) . '</div>'; }
     $o .= $nu ? m_poruka($nu['odgovor'] === 'da' ? 'ok' : 'no', ($nu['odgovor'] === 'da' ? 'Dolazi' : 'Ne dolazi: ' . $nu['razlog'])) : m_poruka('warn', $rod ? $dij['ime'] . ' je pozvana, potvrdite njen dolazak.' : 'U ekipi si, potvrdi svoj dolazak.');
-    return $o . m_rsvp('utk_odg', ['clanica' => $dij['id'], 'utakmica' => $u['id']], 'pocetna', $nu['odgovor'] ?? null, true, true, $rod ? 'Dolazi' : 'Dolazim', $rod ? 'Ne dolazi' : 'Ne dolazim') . '</div>';
+    $prij = $rod ? m_prijevoz_blok($pdo, $u, $k, (int)$dij['id']) : '';
+    return $o . m_rsvp('utk_odg', ['clanica' => $dij['id'], 'utakmica' => $u['id']], 'pocetna', $nu['odgovor'] ?? null, true, true, $rod ? 'Dolazi' : 'Dolazim', $rod ? 'Ne dolazi' : 'Ne dolazim') . $prij . '</div>';
 };
 
 /** Događaji za ovu članicu u idućih 14 dana. */

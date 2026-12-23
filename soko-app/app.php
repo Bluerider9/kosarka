@@ -60,6 +60,23 @@ if ($a !== null) {
             obavijest_obitelji($pdo, $cid, $tko, 'najava', $imeC . ($odg === 'da' ? ' dolazi' : ' ne dolazi') . ' na utakmicu', $razlog);
             flash_app('Odgovor je spremljen.');
             break;
+        case 'vozim':
+            $uid = (int)($_POST['utakmica'] ?? 0);
+            if (!$rod || !$ok) { break; }
+            $st = $pdo->prepare('SELECT u.*, l.momcad_id FROM utakmice u JOIN lige l ON l.id = u.liga_id WHERE u.id = ? AND u.prijevoz = 1'); $st->execute([$uid]); $u = $st->fetch();
+            if (!$u) { break; }
+            if (($_POST['odgovor'] ?? '') === 'ne') {
+                $pdo->prepare('DELETE FROM utakmice_vozaci WHERE utakmica_id = ? AND roditelj_id = ?')->execute([$uid, $k['id']]);
+                flash_app('Vožnja je otkazana.'); break;
+            }
+            $mj = max(0, min(6, (int)($_POST['mjesta'] ?? 0))); $dg = max(0, min($mj, (int)($_POST['dogovoreno'] ?? 0)));
+            $pdo->prepare('DELETE FROM utakmice_vozaci WHERE utakmica_id = ? AND roditelj_id = ?')->execute([$uid, $k['id']]);
+            $pdo->prepare('INSERT INTO utakmice_vozaci (utakmica_id, roditelj_id, clanica_id, mjesta, dogovoreno) VALUES (?,?,?,?,?)')->execute([$uid, $k['id'], $cid, $mj, $dg]);
+            foreach ($pdo->query('SELECT osoblje_id FROM osoblje_momcadi WHERE momcad_id = ' . (int)$u['momcad_id'])->fetchAll(PDO::FETCH_COLUMN) as $oid) {
+                obavijesti_dodaj($pdo, 'osoblje', (int)$oid, 'najava', 'Prijevoz: ' . $imeC . ' ' . $k['prezime'] . ' može voziti', $imeC . ' + ' . $mj . ' ' . brg($mj, 'mjesto', 'mjesta', 'mjesta') . ' · ' . ($u['doma'] ? 'Falcons' : 'gostovanje') , 'trener.php?s=utakmice');
+            }
+            flash_app('Hvala! Vožnja je prijavljena.');
+            break;
         case 'dog_odg':
             $did = (int)($_POST['dogadjaj'] ?? 0);
             if (!$ok || ($odg === 'ne' && $razlog === '')) { flash_app('Za "ne dolazi" upiši razlog.', true); break; }

@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $par = $u['doma'] ? 'Falcons – ' . $u['protivnik'] : $u['protivnik'] . ' – Falcons';
             foreach ($iz as $cid) {
                 $ime = $pdo->query('SELECT ime FROM clanice WHERE id = ' . $cid)->fetchColumn();
-                obavijest_obitelji($pdo, $cid, 'trener', 'utakmica', $ime . ' je pozvana!', $par . ', ' . datum_hr($u['datum']) . ', dolazak u ' . $vr . '. Potvrdite dolazak.');
+                obavijest_obitelji($pdo, $cid, 'trener', 'utakmica', $ime . ' je pozvana!', $par . ', ' . datum_hr($u['datum']) . ', dolazak u ' . $vr . '. Potvrdite dolazak.' . (!empty($u['prijevoz']) ? ' Traži se ' . (int)$u['auta'] . ' ' . brg((int)$u['auta'], 'vozač', 'vozača', 'vozača') . ' roditelja.' : ''));
             }
             flash_app('Popis je objavljen.');
         }
@@ -229,7 +229,8 @@ if ($s === 'utakmice'):
 <button class="btn" type="submit">Objavi popis</button></form>
 <?php endif; } ?>
 <?= $u['popis_objavljen'] ? '<div class="meta">Dolazak u ' . e((string)$u['dolazak']) . ' · ' . $da . ' ' . brg($da, 'dolazi', 'dolaze', 'dolazi') . ' · ' . $ne . ' ' . brg($ne, 'ne dolazi', 'ne dolaze', 'ne dolazi') . '</div>' : m_poruka('warn', 'Popis još nije objavljen') ?>
-<?php foreach ($nj as $x) { if ($x['odgovor'] === 'ne') { echo '<div class="meta">✕ ' . e($x['ime'] . ' ' . $x['prezime']) . ($x['razlog'] ? ' · ' . e($x['razlog']) : '') . '</div>'; } } endif; ?></div>
+<?php foreach ($nj as $x) { if ($x['odgovor'] === 'ne') { echo '<div class="meta">✕ ' . e($x['ime'] . ' ' . $x['prezime']) . ($x['razlog'] ? ' · ' . e($x['razlog']) : '') . '</div>'; } } endif; ?>
+<?php if (!empty($u['prijevoz'])): $vz = m_vozaci($pdo, (int)$u['id']); $slz = 0; foreach ($vz as $x) { $slz += max(0, (int)$x['mjesta'] - (int)$x['dogovoreno']); } ?><div class="stack" style="border-top:1px solid #e3e8f0;padding-top:8px"><div class="meta"><b>Prijevoz: <?= count($vz) ?> od <?= (int)$u['auta'] ?></b><?= $vz ? ' · slobodno ukupno ' . $slz : '' ?></div><?php foreach ($vz as $x) { echo '<div class="meta">' . e($x['rime'] . ' ' . $x['rprezime']) . ' · ' . e($x['cime']) . ' + ' . (int)$x['mjesta'] . ' ' . brg((int)$x['mjesta'], 'mjesto', 'mjesta', 'mjesta') . ' · ' . (int)$x['dogovoreno'] . ' dogovoreno, ' . max(0, (int)$x['mjesta'] - (int)$x['dogovoreno']) . ' slobodno</div>'; } ?></div><?php endif; ?></div>
 <?php endforeach;
     $odi = trener_utakmice($pdo, $k, true, 8);
     if ($odi): ?><div class="card sched-matches"><h3>Odigrane</h3><?php foreach ($odi as $u): $pob = (int)$u['nasi'] > (int)$u['njihovi']; ?>

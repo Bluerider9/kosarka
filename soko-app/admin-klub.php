@@ -5,6 +5,7 @@ require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/admin.php';
 require __DIR__ . '/lib/clanice.php';
 require __DIR__ . '/lib/clanarine.php';
+require_once __DIR__ . '/lib/obavijesti.php';
 
 $k = trazi_admina();
 $pdo = db();
@@ -127,12 +128,23 @@ if ($akcija !== null) {
             $njihovi = ($_POST['njihovi'] ?? '') === '' ? null : max(0, (int)$_POST['njihovi']);
             if (($nasi === null) !== ($njihovi === null)) { $g = 'Upiši oba dijela rezultata ili nijedan.'; break; }
             $kom = trim((string)($_POST['komentar'] ?? '')) ?: null;
-            $vals = [$kolo, $datum, $vr ?: null, $prot, $doma, $zam, $dv, $pot, $nasi, $njihovi, $kom];
+            $prij = !empty($_POST['prijevoz']) ? 1 : 0; $auta = $prij ? max(1, min(9, (int)($_POST['auta'] ?? 1))) : null;
+            $vals = [$kolo, $datum, $vr ?: null, $prot, $doma, $zam, $dv, $pot, $nasi, $njihovi, $kom, $prij, $auta];
             if ($akcija === 'kolo_novo') {
-                $pdo->prepare('INSERT INTO utakmice (liga_id, kolo, datum, vrijeme, protivnik_id, doma, zamjena_domacinstva, dvorana_id, potvrdjeno, nasi, njihovi, komentar) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$liga, ...$vals]);
+                $pdo->prepare('INSERT INTO utakmice (liga_id, kolo, datum, vrijeme, protivnik_id, doma, zamjena_domacinstva, dvorana_id, potvrdjeno, nasi, njihovi, komentar, prijevoz, auta) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$liga, ...$vals]);
                 flash('Kolo je dodano.');
             } else {
-                $pdo->prepare('UPDATE utakmice SET kolo=?, datum=?, vrijeme=?, protivnik_id=?, doma=?, zamjena_domacinstva=?, dvorana_id=?, potvrdjeno=?, nasi=?, njihovi=?, komentar=? WHERE id=?')->execute([...$vals, $id]);
+                $st0 = $pdo->prepare('SELECT datum, vrijeme, potvrdjeno, doma FROM utakmice WHERE id = ?'); $st0->execute([$id]); $staro = $st0->fetch() ?: [];
+                $pdo->prepare('UPDATE utakmice SET kolo=?, datum=?, vrijeme=?, protivnik_id=?, doma=?, zamjena_domacinstva=?, dvorana_id=?, potvrdjeno=?, nasi=?, njihovi=?, komentar=?, prijevoz=?, auta=? WHERE id=?')->execute([...$vals, $id]);
+                if ($pot && $nasi === null && ($staro && (!$staro['potvrdjeno'] || $staro['datum'] !== $datum || $staro['vrijeme'] !== ($vr ?: null)))) {
+                    $lq = $pdo->prepare('SELECT l.naziv, l.momcad_id, p.naziv AS prot FROM lige l, protivnici p WHERE l.id = ? AND p.id = ?'); $lq->execute([$liga ?: (int)$pdo->query('SELECT liga_id FROM utakmice WHERE id = ' . (int)$id)->fetchColumn(), $prot]); $lg = $lq->fetch();
+                    if ($lg && $lg['momcad_id']) {
+                        $nas = $staro['potvrdjeno'] ? 'Promjena utakmice' : 'Utakmica potvrđena';
+                        foreach ($pdo->query('SELECT osoblje_id FROM osoblje_momcadi WHERE momcad_id = ' . (int)$lg['momcad_id'])->fetchAll(PDO::FETCH_COLUMN) as $oid) {
+                            obavijesti_dodaj($pdo, 'osoblje', (int)$oid, 'utakmica', $nas, $lg['naziv'] . ' · ' . $kolo . '. kolo · ' . ($doma ? 'Falcons – ' . $lg['prot'] : $lg['prot'] . ' – Falcons') . ' · ' . datum_hr($datum) . ' u ' . $vr, 'trener.php?s=utakmice');
+                        }
+                    }
+                }
                 flash('Kolo je spremljeno.');
             }
             break;
@@ -265,6 +277,8 @@ $brisi = fn(string $t, string $akc, int $id, string $extra = '') => '<form metho
         <label>Datum (dd.mm.gggg)<input type="text" name="datum" value="<?= !empty($u['datum']) ? e(datum_u_hr($u['datum'])) : '' ?>" placeholder="dd.mm.gggg"></label>
         <label>Vrijeme (hh:mm)<input type="text" name="vrijeme" value="<?= e((string)($u['vrijeme'] ?? '')) ?>" placeholder="hh:mm"></label>
         <label>Dvorana<select name="dvorana_id"><option value="0">— nije određena —</option><?php foreach ($dvorane as $d): ?><option value="<?= (int)$d['id'] ?>"<?= (int)($u['dvorana_id'] ?? 0) === (int)$d['id'] ? ' selected' : '' ?>><?= e($d['naziv'] . ($d['pn'] ? ' (' . $d['pn'] . ')' : '')) ?></option><?php endforeach; ?></select></label>
+        <label class="kv"><input type="checkbox" name="prijevoz" value="1"<?= !empty($u['prijevoz']) ? ' checked' : '' ?>> Potrebna vožnja roditelja (gostovanje)</label>
+        <label>Potreban broj automobila<input type="number" name="auta" min="1" max="9" value="<?= e((string)($u['auta'] ?? '')) ?>"></label>
         <label>Naši koševi<input type="number" name="nasi" min="0" value="<?= e((string)($u['nasi'] ?? '')) ?>"></label>
         <label>Njihovi koševi<input type="number" name="njihovi" min="0" value="<?= e((string)($u['njihovi'] ?? '')) ?>"></label>
       </div>

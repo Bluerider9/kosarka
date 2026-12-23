@@ -148,3 +148,34 @@ function m_izazov_traka(PDO $pdo, array $dij, string $danas): string
     $rok = date('d.m.', strtotime("$pon +6 day"));
     return '<a class="card challenge stack" href="app.php?s=myfalko" style="display:block;text-decoration:none;color:inherit"><div class="row"><div class="grow"><h3>' . e((string)$iz['naslov']) . '</h3><div class="meta">' . e($tekst) . '</div></div><div class="meta">do ' . e($rok) . '</div></div><div class="hdr-prog" style="margin-top:8px"><i style="width:' . $pct . '%"></i></div></a>';
 }
+
+
+/** Popis vozača za utakmicu: [ [roditelj_id, ime, dijete, mjesta, dogovoreno], ... ] */
+function m_vozaci(PDO $pdo, int $uid): array
+{
+    $st = $pdo->prepare('SELECT v.*, r.ime AS rime, r.prezime AS rprezime, c.ime AS cime FROM utakmice_vozaci v JOIN roditelji r ON r.id = v.roditelj_id JOIN clanice c ON c.id = v.clanica_id WHERE v.utakmica_id = ? ORDER BY v.roditelj_id');
+    $st->execute([$uid]);
+    return $st->fetchAll();
+}
+
+/** Blok "Prijevoz na utakmicu" (roditelj: forma, ostali: samo pregled). */
+function m_prijevoz_blok(PDO $pdo, array $u, ?array $rod, ?int $cid): string
+{
+    if (empty($u['prijevoz'])) { return ''; }
+    $v = m_vozaci($pdo, (int)$u['id']);
+    $potr = max(1, (int)$u['auta']); $slob = 0;
+    $o = '<div class="stack" style="border-top:1px solid #e3e8f0;padding-top:10px"><h3>Prijevoz na utakmicu</h3><div class="meta">Prijavljeno ' . count($v) . ' od ' . $potr . ' ' . brg($potr, 'vozača', 'vozača', 'vozača') . '</div>';
+    $moj = null;
+    foreach ($v as $x) {
+        $sl = max(0, (int)$x['mjesta'] - (int)$x['dogovoreno']); $slob += $sl;
+        if ($rod && (int)$x['roditelj_id'] === (int)$rod['id']) { $moj = $x; }
+        $o .= '<div class="meta">' . e($x['rime'] . ' ' . $x['rprezime']) . ' · ' . e($x['cime']) . ' + ' . (int)$x['mjesta'] . ' ' . brg((int)$x['mjesta'], 'mjesto', 'mjesta', 'mjesta') . ' · ' . (int)$x['dogovoreno'] . ' dogovoreno, ' . $sl . ' slobodno</div>';
+    }
+    if ($v) { $o .= '<div class="meta"><b>Slobodno ukupno: ' . $slob . '</b></div>'; }
+    if ($rod && $cid) {
+        $o .= '<form method="post" class="stack">' . csrf_polje() . '<input type="hidden" name="akcija" value="vozim"><input type="hidden" name="natrag" value="pocetna"><input type="hidden" name="utakmica" value="' . (int)$u['id'] . '"><input type="hidden" name="clanica" value="' . (int)$cid . '">'
+            . '<div class="row" style="gap:8px"><label class="meta grow">Slobodna mjesta uz dijete<input class="input" type="number" name="mjesta" min="0" max="6" value="' . (int)($moj['mjesta'] ?? 3) . '"></label><label class="meta grow">Već dogovoreno<input class="input" type="number" name="dogovoreno" min="0" max="6" value="' . (int)($moj['dogovoreno'] ?? 0) . '"></label></div>'
+            . '<div class="row" style="gap:8px"><button class="btn grow" type="submit" name="odgovor" value="da">' . ($moj ? 'Uredi mjesta' : 'Mogu voziti') . '</button>' . ($moj ? '<button class="btn ghost" type="submit" name="odgovor" value="ne">Ipak ne mogu</button>' : '') . '</div></form>';
+    }
+    return $o . '</div>';
+}
