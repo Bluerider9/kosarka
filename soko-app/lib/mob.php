@@ -1,0 +1,82 @@
+<?php
+declare(strict_types=1);
+
+/** Pomoćne funkcije za mobilni prikaz (isti markup kao prototip). */
+
+function m_chip(string $t, string $v = ''): string { return '<span class="chip' . ($v ? ' ' . $v : '') . '">' . e($t) . '</span>'; }
+
+function m_av(?string $foto, string $velicina = ''): string
+{
+    return '<div class="avatar ' . $velicina . ' photo' . ($foto ? '' : ' falko') . '"><img src="' . e($foto ?: 'assets/falko-avatar.jpg') . '" alt=""></div>';
+}
+
+/** Klasa kružića za ishod treninga. */
+function m_dot(?array $ishod, bool $buduci): string
+{
+    $s = $ishod['status'] ?? '';
+    return match ($s) { 'dosla' => 'dot-yes', 'kasni' => 'dot-late', 'rano' => 'dot-rano', 'nije' => 'dot-no', default => 'dot-wait' };
+}
+
+/** Kartica "Treninzi ovaj tjedan" (klik otvara detalje; JS u app-mob.js). */
+function m_tjedan(PDO $pdo, array $dij, bool $rod, string $danas, string $naslov = 'Treninzi ovaj tjedan', bool $unutra = false): string
+{
+    $pon = date('Y-m-d', strtotime('monday this week'));
+    $tr = treninzi_razdoblje($pdo, $dij, $pon, 7);
+    $dots = ''; $det = '';
+    foreach ($tr as $d => $lista) {
+        foreach ($lista as $t) {
+            $c = m_dot($t['ishod'], $d > $danas);
+            $dots .= '<i class="' . $c . '"></i>';
+            [$cl, $tx] = ishod_txt($t['ishod'], $rod, $dij['ime']);
+            $tx = $tx ?: ($d >= $danas ? 'Još nije' : 'Bez evidencije');
+            $det .= '<div class="row"><i class="' . $c . ' big"></i><div class="grow"><h3>' . e(DANI[(int)date('N', strtotime($d))]) . ' ' . e(date('j.n.', strtotime($d))) . ' · ' . e($t['vrijeme_od']) . '</h3><div class="meta">' . e($tx) . '</div></div></div>';
+        }
+    }
+    if ($dots === '') { return '<div class="card"><div class="meta">Ovaj tjedan nema treninga.</div></div>'; }
+    return '<div class="card week-dots' . ($unutra ? ' ph-wk' : '') . '" data-tjedan><div class="wk-head"><h3>' . e($naslov) . '</h3><div class="wd-row">' . $dots . '<span class="wd-chev">' . ikona('chev', 16) . '</span></div></div><div class="wk-detail">' . $det . '</div></div>';
+}
+
+/** Dva gumba Dolazim / Ne dolazim. $otvoreno=false -> zaključano. */
+function m_rsvp(string $akcija, array $skriveno, string $natrag, ?string $trenutno, bool $razlog, bool $otvoreno = true, string $da = 'Dolazim', string $ne = 'Ne dolazim'): string
+{
+    $o = '<form method="post" class="rsvp"' . ($razlog ? ' data-razlog' : '') . '>' . csrf_polje() . '<input type="hidden" name="akcija" value="' . e($akcija) . '"><input type="hidden" name="natrag" value="' . e($natrag) . '">';
+    foreach ($skriveno as $n => $v) { $o .= '<input type="hidden" name="' . e($n) . '" value="' . e((string)$v) . '">'; }
+    if ($razlog) { $o .= '<input type="hidden" name="razlog" value="">'; }
+    $dis = $otvoreno ? '' : ' disabled';
+    $o .= '<button type="submit" name="odgovor" value="da" class="yes' . ($trenutno === 'da' ? ' on' : '') . '"' . $dis . '>' . ikona('check', 18) . ' ' . e($da) . '</button>';
+    $o .= '<button type="submit" name="odgovor" value="ne" class="no' . ($trenutno === 'ne' ? ' on' : '') . '"' . $dis . '>' . ikona('x', 18) . ' ' . e($ne) . '</button></form>';
+    return $o;
+}
+
+function m_poruka(string $klasa, string $t): string { return '<div class="rsvp-msg ' . $klasa . '">' . e($t) . '</div>'; }
+
+/** Blok vremena (zlatni kvadrat + opis). */
+function m_termin(string $vrijeme, string $kat, string $dvorana, string $dan = ''): string
+{
+    return '<div class="row"><div class="time-block gold sm"><b>' . e($vrijeme) . '</b>' . ($dan ? '<span>' . e($dan) . '</span>' : '') . '</div><div class="grow"><h3>' . e($kat) . '</h3>' . ($dvorana !== '' ? '<div class="meta">' . e($dvorana) . '</div>' : '') . '</div></div>';
+}
+
+/** Utakmice na kojima djevojčica igra (neodigrane / odigrane). */
+function m_utakmice(PDO $pdo, int $cid, bool $odigrane, int $limit = 10): array
+{
+    $uv = $odigrane ? 'u.nasi IS NOT NULL ORDER BY u.datum DESC, u.id DESC' : 'u.nasi IS NULL AND (u.datum IS NULL OR u.datum >= ?) ORDER BY u.datum IS NULL, u.datum, u.kolo';
+    $st = $pdo->prepare('SELECT u.*, l.naziv AS liga, p.naziv AS protivnik, d.naziv AS dvorana FROM utakmice u JOIN lige l ON l.id = u.liga_id JOIN protivnici p ON p.id = u.protivnik_id LEFT JOIN dvorane d ON d.id = u.dvorana_id JOIN clanice_momcadi cm ON cm.momcad_id = l.momcad_id AND cm.clanica_id = ? WHERE ' . $uv . ' LIMIT ' . $limit);
+    $st->execute($odigrane ? [$cid] : [$cid, date('Y-m-d')]);
+    return $st->fetchAll();
+}
+
+function m_par(array $u): string { return $u['doma'] ? 'Falcons – ' . $u['protivnik'] : $u['protivnik'] . ' – Falcons'; }
+
+function m_slika_novosti(array $n): string
+{
+    static $map = ['Važno' => 'termin', 'Klub' => 'fotografiranje', 'Trening' => 'trening', 'Članarina' => 'clanarina', 'Škola košarke' => 'skola', 'Anketa' => 'anketa', 'Rezultat' => 'rezultat'];
+    if (!empty($n['slika'])) { return $n['slika']; }
+    return 'assets/novosti/' . ($map[$n['oznaka']] ?? 'termin') . '.svg';
+}
+
+/** Tekst u rodu korisnika (spol: Z/M); nepoznato -> oblik s kosom crtom. */
+function spol_txt(array $k, string $m, string $z): string
+{
+    $sp = strtoupper(substr((string)($k['spol'] ?? ''), 0, 1));
+    return $sp === 'M' ? $m : ($sp === 'Z' || $sp === 'Ž' ? $z : $m . '/' . lcfirst(preg_replace('/^\S+\s+/u', '', $z)) );
+}

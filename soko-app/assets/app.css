@@ -273,3 +273,5 @@ label.search input, .search input[type=text] { border:0 !important; box-shadow:n
 @media (max-width:1000px){.izv-2{grid-template-columns:1fr}}
 .izv-it.on{background:#fff!important;color:var(--navy,#182454)!important}
 .izv-it .muted{color:#6b7585!important}
+.sd-day{width:98px}.cats a{flex-shrink:0;cursor:pointer}.cats{align-items:center}
+.card.fc-hero{color:#fff}.card.fc-hero .fc-num,.card.fc-hero .fc-eur{color:#fff}.card.fc-hero .btn.gold{background:var(--gold);color:var(--navy)}.card.challenge{background:var(--navy);color:#fff}.card.challenge h3,.card.challenge .meta,.card.challenge b{color:#fff}

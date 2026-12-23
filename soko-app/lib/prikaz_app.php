@@ -1,0 +1,261 @@
+<?php
+declare(strict_types=1);
+/** Prikaz mobilne aplikacije (roditelj / igračica / prijatelj kluba) – isti markup kao prototip. Uključuje se iz app.php. */
+
+$GLOBALS['SHELL'] = 'usr';
+$NASLOVI = ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'clanarina' => 'Članarina', 'myfalko' => 'MyFalko', 'vise' => 'Opcije', 'obavijesti' => 'Obavijesti', 'ormar' => 'Ormar', 'dokumenti' => 'Dokumenti'];
+$IKONE = ['pocetna' => 'home', 'raspored' => 'cal', 'novosti' => 'news', 'clanarina' => 'wallet', 'myfalko' => 'coin', 'dokumenti' => 'file', 'ormar' => 'bag'];
+$dol = $dij ? dolaznost($pdo, (int)$dij['id']) : null;
+$cpd = null;
+if ($dij) { $q = $pdo->prepare('SELECT * FROM clanice_podaci WHERE clanica_id = ?'); $q->execute([$dij['id']]); $cpd = $q->fetch() ?: []; }
+$foto = $cpd['foto'] ?? null;
+
+// zaglavlje
+$naslov = $s === 'pocetna' ? 'Bok, ' . ($rod || $uloga === 'fan' ? $k['ime'] : ($dij['ime'] ?? $k['ime'])) . '!' : ($NASLOVI[$s] ?? 'SOKO');
+$sub = $uloga === 'fan' ? 'Hvala ti što nas pratiš.' : ($dij ? e($dij['ime'] . ' ' . $dij['prezime']) . ($dij['grupa'] ? ' · ' . e($dij['grupa']) : '') : e($k['ime']));
+$raw = false;
+if ($uloga === 'igracica' && $s === 'pocetna' && $dol !== null) {
+    $sub = '<span class="hdr-att">Dolaznost u sezoni <b>' . $dol . '%</b></span><div class="hdr-prog"><i style="width:' . $dol . '%"></i></div>'; $raw = true;
+}
+$GLOBALS['APPHDR'] = [$naslov, $sub,
+    '<a class="cog bell" href="app.php?s=obavijesti" aria-label="Obavijesti">' . ikona('bell', 22) . ($nepro ? '<span class="nb">' . $nepro . '</span>' : '') . '</a><a class="cog" href="app.php?s=vise" aria-label="Opcije">' . ikona('cog', 22) . '</a>', $raw];
+$tb = '<nav class="tabbar">';
+foreach ($TABOVI as $id => $naz) { $tb .= '<a href="app.php?s=' . e($id) . ($dij ? '&amp;d=' . (int)$dij['id'] : '') . '"' . ($s === $id ? ' class="on"' : '') . '><span class="ico">' . ikona($IKONE[$id] ?? 'home', 22) . '</span>' . e($naz) . '</a>'; }
+$GLOBALS['TABBAR'] = $tb . '</nav>';
+zaglavlje('SOKO', ['ime' => $k['ime']]);
+if ($flash): ?><div class="rsvp-msg <?= $flash['g'] ? 'no' : 'ok' ?>" style="margin-bottom:12px"><?= e($flash['t']) ?></div><?php endif;
+if (count($djeca) > 1 && in_array($s, ['pocetna', 'clanarina', 'dokumenti'], true)) {
+    echo '<div class="cl-djeca">';
+    foreach ($djeca as $d) { echo '<a class="chip' . ($dij && $d['id'] == $dij['id'] ? ' navy' : '') . '" href="app.php?s=' . e($s) . '&amp;d=' . (int)$d['id'] . '" style="padding:6px 12px">' . m_av(null, 'sm') . ' ' . e($d['ime']) . '</a>'; }
+    echo '</div>';
+}
+
+/** Trening kartica: današnji / sljedeći, s javljanjem dolaska. */
+$trening_blok = function () use ($pdo, $dij, $rod, $danas): string {
+    $tr = treninzi_razdoblje($pdo, $dij, $danas, 3);
+    $o = ''; $n = 0;
+    foreach ($tr as $d => $lista) {
+        foreach ($lista as $t) {
+            $naslov = $d === $danas ? 'Današnji trening' : ($n === 0 ? 'Sljedeći trening' : 'Nakon toga');
+            $otv = najava_otvorena($d, $t['vrijeme_od']); $nj = $t['najava']['odgovor'] ?? null;
+            $o .= '<div class="card stack"><h3>' . e($naslov) . '</h3>' . m_termin($t['vrijeme_od'] . '–' . $t['vrijeme_do'], (string)$dij['grupa'], (string)$t['dvorana'], $d === $danas ? '' : DANI[(int)date('N', strtotime($d))]);
+            [$cl, $tx] = ishod_txt($t['ishod'], $rod, $dij['ime']);
+            if ($tx) { $o .= m_poruka($cl === 'nije' ? 'no' : ($cl === 'dosla' ? 'ok' : 'warn'), $tx); }
+            elseif ($nj) { $o .= m_poruka($nj === 'da' ? 'ok' : 'no', ($nj === 'da' ? 'Dolazi' : 'Ne dolazi') . ($t['najava']['razlog'] ? ': ' . $t['najava']['razlog'] : '')); }
+            elseif ($otv) { $o .= m_poruka('warn', 'Molim te budi odgovorna i javi na vrijeme.'); }
+            if (!$tx) { $o .= m_rsvp('najava', ['clanica' => $dij['id'], 'grupa' => $t['grupa_id'], 'datum' => $d, 'od' => $t['vrijeme_od']], 'pocetna', $nj, false, $otv, $rod ? 'Dolazi' : 'Dolazim', $rod ? 'Ne dolazi' : 'Ne dolazim'); }
+            $o .= '</div>';
+            if (++$n >= ($d === $danas ? 2 : 1) + 0 && $d !== $danas) { return $o; }
+            if ($n >= 2) { return $o; }
+        }
+    }
+    return $o ?: '<div class="card"><div class="meta">U idućim danima nema treninga.</div></div>';
+};
+
+/** Utakmička kartica s javljanjem dolaska. */
+$utk_kartica = function (array $u) use ($pdo, $dij, $rod): string {
+    $nu = $pdo->prepare('SELECT * FROM najave_utakmica WHERE utakmica_id = ? AND clanica_id = ?'); $nu->execute([$u['id'], $dij['id']]); $nu = $nu->fetch();
+    $o = '<div class="card stack"><div class="row"><div class="grow"><h3>' . e($u['liga']) . ' · ' . (int)$u['kolo'] . '. kolo</h3><div class="meta">' . e(m_par($u)) . '</div></div></div>';
+    if (!$u['potvrdjeno'] || !$u['datum']) { return $o . m_poruka('warn', 'Utakmica još nije potvrđena') . '</div>'; }
+    $o .= '<div class="meta">' . e(datum_hr($u['datum'])) . ' ' . e(datum_u_hr($u['datum'])) . ($u['vrijeme'] ? ' u ' . e($u['vrijeme']) : '') . ($u['dvorana'] ? ' · ' . e($u['dvorana']) : '') . '</div>';
+    if (!$u['popis_objavljen']) { return $o . m_poruka('warn', 'Popis još nije objavljen') . '</div>'; }
+    if ($u['dolazak']) { $o .= '<div class="meta">Dolazak u ' . e($u['dolazak']) . '</div>'; }
+    $o .= $nu ? m_poruka($nu['odgovor'] === 'da' ? 'ok' : 'no', ($nu['odgovor'] === 'da' ? 'Dolazi' : 'Ne dolazi: ' . $nu['razlog'])) : m_poruka('warn', $rod ? $dij['ime'] . ' je pozvana, potvrdite njen dolazak.' : 'U ekipi si, potvrdi svoj dolazak.');
+    return $o . m_rsvp('utk_odg', ['clanica' => $dij['id'], 'utakmica' => $u['id']], 'pocetna', $nu['odgovor'] ?? null, true, true, $rod ? 'Dolazi' : 'Dolazim', $rod ? 'Ne dolazi' : 'Ne dolazim') . '</div>';
+};
+
+/** Događaji za ovu članicu u idućih 14 dana. */
+$dogadjaji = function () use ($pdo, $dij, $uloga, $danas): array {
+    $ev = $pdo->prepare('SELECT * FROM dogadjaji WHERE datum_od <= ? AND COALESCE(datum_do, datum_od) >= ? ORDER BY datum_od');
+    $ev->execute([date('Y-m-d', strtotime('+14 day')), $danas]);
+    $izl = [];
+    foreach ($ev->fetchAll() as $dg) {
+        $pub = array_filter(explode(',', (string)$dg['publika'])); $uk = $uloga === 'igracica' ? 'igracice' : 'roditelji';
+        if ($dij['skola'] ? !in_array('skola', $pub, true) : !in_array($uk, $pub, true)) { continue; }
+        $izl[] = $dg;
+    }
+    return $izl;
+};
+
+// ===== POČETNA =====
+if ($s === 'pocetna'):
+    if ($uloga === 'fan'):
+        foreach (array_slice(novosti_za($pdo, $k, []), 0, 3) as $n): ?>
+<a class="card news" href="app.php?s=novosti&amp;n=<?= (int)$n['id'] ?>"><div class="news-img"><img src="<?= e(m_slika_novosti($n)) ?>" alt=""></div><div class="news-info"><div class="row" style="gap:8px"><?= m_chip($n['oznaka'], 'navy') ?></div><h3><?= e($n['naslov']) ?></h3><div class="meta"><?= e(datum_u_hr(substr($n['kreirano'], 0, 10))) ?></div></div></a>
+<?php endforeach;
+    elseif (!$dij): ?><div class="card"><p>Nema članice na računu.</p></div>
+<?php else:
+    $kl = clanarine_sezone($pdo, [(int)$dij['id']])[(int)$dij['id']] ?? [];
+    $izuz = !empty($cpd['izuzece_razlog']) && (!$cpd['izuzece_do'] || $cpd['izuzece_do'] >= $danas);
+    if ($rod): ?>
+<div class="card stack pcard"><div class="pc-top row"><?= m_av($foto, 'xl') ?><div class="grow"><div class="pc-name"><?= e($dij['ime'] . ' ' . $dij['prezime']) ?></div><div class="meta"><?= e($dij['grupa'] ?: 'bez grupe') ?></div></div></div>
+<div class="ph-info"><div class="meta">Članarina</div><?= kocke_html($kl, $izuz, $danas) ?><?= m_tjedan($pdo, $dij, true, $danas, 'Dolasci ovaj tjedan', true) ?></div>
+<a class="btn ghost" href="app.php?s=vise">Profil ›</a></div>
+<?php else: ?>
+<?= m_tjedan($pdo, $dij, false, $danas) ?>
+<?php endif;
+    echo $trening_blok();
+    if (!$dij['skola']):
+        $ut = m_utakmice($pdo, (int)$dij['id'], false, 2);
+        foreach ($ut as $u) { echo $utk_kartica($u); }
+    endif;
+    foreach ($dogadjaji() as $dg):
+        $o = $pdo->prepare("SELECT * FROM dogadjaji_odgovori WHERE dogadjaj_id = ? AND tip_korisnika = 'clanica' AND korisnik_id = ?"); $o->execute([$dg['id'], $dij['id']]); $o = $o->fetch(); ?>
+<div class="card stack"><div class="row"><div class="grow"><h3><?= e($dg['naslov']) ?></h3><div class="meta"><?= e(datum_u_hr($dg['datum_od'])) ?><?= $dg['datum_do'] ? '–' . e(datum_u_hr($dg['datum_do'])) : '' ?><?= $dg['vrijeme_od'] ? ' · ' . e($dg['vrijeme_od']) : '' ?><?= $dg['mjesto'] ? ' · ' . e($dg['mjesto']) : '' ?></div></div><?= m_chip($dg['vrsta'], 'gold') ?></div>
+<?php foreach (['polazak' => 'Polazak', 'povratak' => 'Povratak', 'smjestaj' => 'Smještaj'] as $f => $t): if ($dg[$f]): ?><div class="meta"><?= $t ?>: <?= e($dg[$f]) ?></div><?php endif; endforeach; ?>
+<?= $dg['opis'] ? '<div class="meta">' . nl2br(e($dg['opis'])) . '</div>' : '' ?>
+<?= $o ? m_poruka($o['odgovor'] === 'da' ? 'ok' : 'no', $o['odgovor'] === 'da' ? 'Dolazi' : 'Ne dolazi: ' . $o['razlog']) : '' ?>
+<?= m_rsvp('dog_odg', ['clanica' => $dij['id'], 'dogadjaj' => $dg['id']], 'pocetna', $o['odgovor'] ?? null, true, true, $rod ? 'Dolazi' : 'Dolazim', $rod ? 'Ne dolazi' : 'Ne dolazim') ?></div>
+<?php endforeach;
+    if ($rod): ?><a class="card row" style="flex-direction:row" href="app.php?s=ormar"><span class="mapa-ic"><?= ikona('bag', 22) ?></span><div class="grow"><h3>Ormar</h3><div class="meta">Klupski webshop</div></div><?= ikona('chev', 18) ?></a><?php endif;
+    endif;
+endif;
+
+// ===== RASPORED =====
+if ($s === 'raspored' && $dij):
+    $pon = date('Y-m-d', strtotime('monday this week')); $tr = treninzi_razdoblje($pdo, $dij, $pon, 7); ?>
+<div class="sched-note"><?= ikona('clock', 16) ?> Raspored za idući tjedan ažurira se subotom.</div>
+<div class="card sched-week">
+<?php for ($i = 0; $i < 7; $i++): $d = date('Y-m-d', strtotime("$pon +$i day")); ?>
+<div class="sd<?= $d === $danas ? ' today' : ($d < $danas ? ' past' : '') ?>"><div class="sd-day"><b><?= e(DANI[$i + 1]) ?></b><span><?= e(date('j.n.', strtotime($d))) ?></span></div><div class="sd-list">
+<?php foreach ($tr[$d] ?? [] as $t): [$cl, $tx] = ishod_txt($t['ishod'], $rod, $dij['ime']); $cls = ['dosla' => 'r-yes', 'kasni' => 'r-late', 'nije' => 'r-no', 'rano' => 'r-rano'][$cl] ?? ''; ?>
+<div class="sd-t <?= $cls ?>"><b><?= e($t['vrijeme_od'] . '–' . $t['vrijeme_do']) ?></b><span><?= e((string)$dij['grupa']) ?></span><small><?= e((string)$t['dvorana']) ?></small></div>
+<?php endforeach; if (empty($tr[$d])): ?><div class="sd-none">Nema treninga</div><?php endif; ?></div></div>
+<?php endfor; ?></div>
+<?php if (!$dij['skola']):
+    $sljede = m_utakmice($pdo, (int)$dij['id'], false, 3); $odigrane = m_utakmice($pdo, (int)$dij['id'], true, 10);
+    if ($sljede || $odigrane): ?><div class="card sched-matches"><h3>Utakmice</h3>
+<?php foreach ($sljede as $u): ?><div class="mt"><div class="mt-d"><b><?= $u['datum'] ? e(date('j.n.', strtotime($u['datum']))) : '—' ?></b><span><?= $u['potvrdjeno'] && $u['vrijeme'] ? e($u['vrijeme']) : 'termin se potvrđuje' ?></span></div><div class="mt-o grow"><b><?= e(m_par($u)) ?></b><span><?= e($u['liga']) ?> · <?= (int)$u['kolo'] ?>. kolo</span></div></div><?php endforeach;
+foreach ($odigrane as $u):
+    $kq = $pdo->prepare('SELECT kosevi FROM utakmice_igracice WHERE utakmica_id = ? AND clanica_id = ?'); $kq->execute([$u['id'], $dij['id']]); $kos = (int)$kq->fetchColumn();
+    $pob = (int)$u['nasi'] > (int)$u['njihovi']; ?>
+<div class="mt"><div class="mt-d"><b><?= e(date('j.n.', strtotime($u['datum']))) ?></b><span><?= e($u['liga']) ?></span></div><div class="mt-o grow"><b><?= e(m_par($u)) ?></b><span><?= $kos ? ($rod ? e($dij['ime']) . ' je zabila ' : 'Zabila si ') . $kos . ' ' . brg($kos, 'koš', 'koša', 'koševa') : 'Bez koševa' ?></span></div><div class="mt-r <?= $pob ? 'w' : 'l' ?>"><?= $u['doma'] ? (int)$u['nasi'] . ':' . (int)$u['njihovi'] : (int)$u['njihovi'] . ':' . (int)$u['nasi'] ?></div></div>
+<?php endforeach; ?></div><?php endif; endif;
+endif;
+
+// ===== NOVOSTI =====
+if ($s === 'novosti'):
+    $sve = novosti_za($pdo, $k, $djeca);
+    $nid = (int)($_GET['n'] ?? 0);
+    if ($nid): foreach ($sve as $n) { if ((int)$n['id'] !== $nid) { continue; }
+        $st = $pdo->prepare('SELECT COUNT(*) FROM novosti_status WHERE novost_id = ? AND tip_korisnika = ? AND korisnik_id = ?'); $st->execute([$nid, $uloga, $k['id']]);
+        if (!$st->fetchColumn()) { $pdo->prepare('INSERT INTO novosti_status (novost_id, tip_korisnika, korisnik_id, procitano) VALUES (?,?,?,?)')->execute([$nid, $uloga, $k['id'], date('Y-m-d H:i:s')]); }
+        $st = $pdo->prepare('SELECT glas FROM novosti_status WHERE novost_id = ? AND tip_korisnika = ? AND korisnik_id = ?'); $st->execute([$nid, $uloga, $k['id']]); $moj = $st->fetchColumn(); ?>
+<p><a href="app.php?s=novosti">‹ Novosti</a></p><div class="card stack"><img src="<?= e(str_replace('.svg', '-c.svg', m_slika_novosti($n))) ?>" alt="" style="width:100%;border-radius:12px"><div><?= m_chip($n['oznaka'], 'navy') ?></div><h2><?= e($n['naslov']) ?></h2><div class="meta"><?= e(datum_u_hr(substr($n['kreirano'], 0, 10))) ?></div><p><?= nl2br(e((string)$n['tekst'])) ?></p>
+<?php if ($n['anketa']): $an = json_decode($n['anketa'], true); $zatv = strtotime($n['kreirano']) + $an['dana'] * 86400 < time();
+    $br = array_fill(0, count($an['opcije']), 0); $uk = 0;
+    foreach ($pdo->query('SELECT glas FROM novosti_status WHERE glas IS NOT NULL AND novost_id = ' . $nid)->fetchAll(PDO::FETCH_COLUMN) as $gl) { $uk++; foreach (explode(',', $gl) as $i) { if (isset($br[(int)$i])) { $br[(int)$i]++; } } }
+    $vidi = ($moj !== false && $moj !== null) || $zatv;
+    if (!$zatv): ?><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="glas"><input type="hidden" name="novost" value="<?= $nid ?>"><?php endif;
+    foreach ($an['opcije'] as $i => $op): $sel = $moj !== false && $moj !== null && in_array((string)$i, explode(',', (string)$moj), true); $p = $uk ? (int)round(100 * $br[$i] / $uk) : 0; ?>
+<div class="poll-opt<?= $sel ? ' sel' : '' ?>" style="padding:10px 12px;border:2px solid var(--silver-100);border-radius:12px;margin-bottom:8px"><?php if (!$zatv): ?><label><input type="<?= $an['visestruko'] ? 'checkbox' : 'radio' ?>" name="opcija[]" value="<?= $i ?>"<?= $sel ? ' checked' : '' ?>> <?= e($op) ?></label><?php else: ?><?= e($op) ?><?php endif; ?>
+<?php if ($vidi): ?><div class="traka"><i style="width:<?= $p ?>%"></i></div><span class="meta"><?= $p ?>% (<?= $br[$i] ?>)</span><?php endif; ?></div>
+<?php endforeach; if (!$zatv): ?><button class="btn" type="submit"><?= $moj ? 'Promijeni glas' : 'Glasaj' ?></button></form><?php endif; ?>
+<div class="meta"><?= $zatv ? 'Anketa je zatvorena.' : 'Glas možeš promijeniti do isteka ankete.' ?> Odgovorilo: <?= $uk ?></div>
+<?php endif; ?></div>
+<?php break; } else:
+    if (!$sve): ?><div class="card"><div class="meta">Još nema novosti.</div></div><?php endif;
+    foreach ($sve as $n): $pr = $pdo->prepare('SELECT COUNT(*) FROM novosti_status WHERE novost_id = ? AND tip_korisnika = ? AND korisnik_id = ?'); $pr->execute([$n['id'], $uloga, $k['id']]); $nova = !$pr->fetchColumn();
+        $oz = ['Rezultat' => 'ok', 'Važno' => 'danger', 'Članarina' => 'warn', 'Trening' => 'ok'][$n['oznaka']] ?? 'navy'; ?>
+<a class="card news<?= $nova ? ' unread' : '' ?>" href="app.php?s=novosti&amp;n=<?= (int)$n['id'] ?>"><div class="news-img"><img src="<?= e(m_slika_novosti($n)) ?>" alt=""></div><div class="news-info"><div class="row" style="gap:8px"><?= $n['prikvaceno'] ? '<span class="pin">' . ikona('pin', 14) . '</span>' : '' ?><?= m_chip($n['oznaka'], $oz) ?></div><h3><?= $nova ? '<span class="dot"></span>' : '' ?><?= e($n['naslov']) ?></h3><div class="meta"><?= e(datum_u_hr(substr($n['kreirano'], 0, 10))) ?></div></div></a>
+<?php endforeach; endif; endif;
+
+// ===== OBAVIJESTI =====
+if ($s === 'obavijesti'):
+    $st = $pdo->prepare('SELECT * FROM obavijesti WHERE tip_korisnika = ? AND korisnik_id = ? ORDER BY id DESC LIMIT 40'); $st->execute([$uloga, $k['id']]); $ob = $st->fetchAll();
+    if ($nepro): ?><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="obav_citaj"><input type="hidden" name="natrag" value="obavijesti"><button class="btn ghost" type="submit">Označi sve pročitanima</button></form><?php endif;
+    if (!$ob): ?><div class="card"><div class="meta">Nema obavijesti.</div></div><?php endif; ?>
+<div class="card stack"><div class="list"><?php foreach ($ob as $o): ?><div class="row notif<?= $o['procitano'] ? '' : ' new' ?>"><div class="grow"><h3><?= e($o['naslov']) ?></h3><?= $o['tekst'] ? '<div class="meta">' . e($o['tekst']) . '</div>' : '' ?><div class="meta n-vr"><?= e(date('d.m.Y. H:i', strtotime($o['kreirano']))) ?></div></div></div><?php endforeach; ?></div></div>
+<?php endif;
+
+// ===== ČLANARINA (roditelj) =====
+if ($s === 'clanarina' && $rod && $dij):
+    $st = $pdo->prepare("SELECT * FROM clanarine WHERE clanica_id = ? AND status <> 'izradena' ORDER BY godina DESC, mjesec DESC"); $st->execute([$dij['id']]); $cl = $st->fetchAll();
+    if (!empty($cpd['izuzece_razlog']) && (!$cpd['izuzece_do'] || $cpd['izuzece_do'] >= $danas)): ?><div class="card"><?= e($dij['ime']) ?> je izuzeta od članarine (<?= e($cpd['izuzece_razlog']) ?>).</div>
+<?php else:
+    $placene = []; $otvorena = null;
+    foreach ($cl as $c) { if (clanarina_status($c, $danas) === 'placena') { $placene[] = $c; } elseif (!$otvorena) { $otvorena = $c; } }
+    if (!$cl): ?><div class="card"><div class="meta">Još nema poslanih uplatnica.</div></div><?php endif;
+    if ($otvorena): $c = $otvorena; $stt = clanarina_status($c, $danas);
+        $jv = $pdo->prepare('SELECT * FROM uplate_javljene WHERE clanarina_id = ? AND istek >= ? ORDER BY id DESC LIMIT 1'); $jv->execute([$c['id'], $danas]); $jv = $jv->fetch(); ?>
+<div class="card stack"><div class="row"><div class="grow"><h3>Uplatnica · <?= e($MJN[(int)$c['mjesec']] . ' ' . $c['godina']) ?>.</h3><div class="meta">Rok: <?= e(datum_u_hr($c['dospijece'])) ?></div></div><?= m_chip($jv ? 'Čeka potvrdu banke' : ($stt === 'kasni' ? 'Dugovanje' : 'Dospijeva'), $jv ? 'warn' : ($stt === 'kasni' ? 'danger' : 'warn')) ?></div>
+<?php if ($jv): ?><?= m_poruka('warn', 'Uplata je javljena ' . date('d.m.', strtotime($jv['javljeno'])) . '. Ne uplaćuj ponovno.') ?>
+<?php else: $kl = klub_podaci($pdo); ?>
+<div class="upl-m"><div><span>Iznos</span><b><?= e(novac((float)$c['iznos'])) ?></b></div><div><span>Primatelj</span><b><?= e($kl['naziv'] ?? '') ?></b></div><div><span>IBAN</span><b><?= e($kl['iban'] ?? '') ?></b></div><div><span>Model i poziv na broj</span><b>HR00 <?= e($c['poziv_na_broj']) ?></b></div><div><span>Opis</span><b><?= e(opis_placanja((int)$c['godina'], (int)$c['mjesec'])) ?></b></div></div>
+<a class="btn" href="uplatnica.php?id=<?= (int)$c['id'] ?>"><?= ikona('download', 18) ?> Preuzmi uplatnicu (PDF)</a>
+<form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="uplata_jav"><input type="hidden" name="natrag" value="clanarina"><input type="hidden" name="clanarina" value="<?= (int)$c['id'] ?>"><input type="hidden" name="clanica" value="<?= (int)$dij['id'] ?>"><button class="btn ghost" type="submit"><?= e(spol_txt($k, 'Uplatio sam', 'Uplatila sam')) ?></button></form>
+<?php endif; ?></div><?php endif; ?>
+<div class="card stack"><h3>Povijest</h3><div class="list">
+<?php foreach ($placene as $c): $pq = $pdo->prepare('SELECT platitelj, datum FROM uplate WHERE clanarina_id = ? ORDER BY id DESC LIMIT 1'); $pq->execute([$c['id']]); $pl = $pq->fetch(); ?>
+<div class="row"><div class="grow"><h3><?= e($MJN[(int)$c['mjesec']] . ' ' . $c['godina']) ?>.</h3><div class="meta"><?= $pl ? e((string)$pl['platitelj']) . ' · uplaćeno ' . e(datum_u_hr($pl['datum'])) : 'Plaćeno' ?></div></div><b><?= e(novac((float)$c['iznos'])) ?></b><?= m_chip('Plaćeno', 'ok') ?></div>
+<?php endforeach; if (!$placene): ?><div class="meta">Još nema plaćenih članarina.</div><?php endif; ?></div></div>
+<?php endif; endif;
+
+// ===== DOKUMENTI (roditelj) =====
+if ($s === 'dokumenti' && $rod && $dij):
+    $lp = $pdo->prepare("SELECT d.*, c.ime FROM dokumenti d JOIN clanice c ON c.id = d.clanica_id JOIN clanice_roditelji cr ON cr.clanica_id = d.clanica_id AND cr.roditelj_id = ? WHERE d.vrsta IN ('lijecnicki','ispricnica') ORDER BY d.id DESC LIMIT 20"); $lp->execute([$k['id']]);
+    $ld = $cpd['lijecnicki_do'] ?? null; $stanje = !$ld ? 'crveno' : ($ld < $danas ? 'crveno' : (strtotime($ld) < strtotime('+30 day') ? 'zuto' : 'zeleno')); ?>
+<div class="card stack"><h3>Potvrda o članstvu</h3><div class="meta">Potvrda se izrađuje automatski.</div></div>
+<div class="card stack"><h3>Liječnički pregled</h3>
+<?= m_poruka($stanje === 'zeleno' ? 'ok' : ($stanje === 'zuto' ? 'warn' : 'no'), $ld ? ($ld < $danas ? 'Istekao ' : 'Vrijedi do ') . datum_u_hr($ld) : 'Nema potvrđenog pregleda') ?>
+<?php foreach ($lp->fetchAll() as $d): if ($d['vrsta'] !== 'lijecnicki') { continue; } ?><div class="row"><div class="grow"><h3><?= e(datum_u_hr($d['datum'])) ?></h3><div class="meta"><?= e($d['ime']) ?></div></div><?= m_chip(['ceka' => 'Čeka potvrdu kluba', 'potvrdeno' => 'Potvrđen', 'odbijeno' => 'Odbijen'][$d['status']] ?? '', ['potvrdeno' => 'ok', 'odbijeno' => 'danger'][$d['status']] ?? 'warn') ?></div><?php endforeach; ?></div>
+<?php $isp = array_filter($lp->fetchAll() ?: [], fn($d) => false); $lp2 = $pdo->prepare("SELECT d.*, c.ime FROM dokumenti d JOIN clanice c ON c.id = d.clanica_id JOIN clanice_roditelji cr ON cr.clanica_id = d.clanica_id AND cr.roditelj_id = ? WHERE d.vrsta = 'ispricnica' AND d.istice >= ? ORDER BY d.id DESC"); $lp2->execute([$k['id'], $danas]); $isp = $lp2->fetchAll();
+    if ($isp): ?><div class="card stack"><h3>Dokumenti od kluba</h3><div class="list"><?php foreach ($isp as $d): ?><div class="row"><div class="grow"><h3>Ispričnica · <?= e($d['ime']) ?></h3><div class="meta"><?= e(datum_u_hr($d['datum'])) ?></div></div><a class="btn sm" href="ispricnica.php?id=<?= (int)$d['id'] ?>">Otvori</a></div><?php endforeach; ?></div></div><?php endif; ?>
+<div class="card stack"><h3>Privole</h3><div class="meta">Pravila privatnosti i privola za fotografije (samo za čitanje).</div></div>
+<?php endif;
+
+// ===== MYFALKO (igračica) =====
+if ($s === 'myfalko' && $uloga === 'igracica' && $dij):
+    $stanje = flc_stanje($pdo, (int)$dij['id']);
+    $pon = date('Y-m-d', strtotime('monday this week')); $pub = $dij['skola'] ? 'skola' : 'selekcija';
+    $iz = $pdo->prepare('SELECT * FROM izazovi WHERE tjedan_od = ? AND publika = ?'); $iz->execute([$pon, $pub]); $iz = $iz->fetch();
+    $povij = $pdo->prepare('SELECT * FROM falcoini WHERE clanica_id = ? ORDER BY id DESC LIMIT 12'); $povij->execute([$dij['id']]); ?>
+<div class="card fc-hero compact"><span class="coin-ic"><?= ikona('coin', 36) ?></span><div class="fc-num"><?= e(flc($stanje)) ?></div><div class="fc-eur">= <?= e(novac($stanje)) ?> u Ormaru</div><a class="btn gold" href="app.php?s=ormar"><?= ikona('bag', 18) ?> Ormar</a></div>
+<?php if (!$iz): ?><div class="card"><div class="meta">Ovaj tjedan još nema izazova.</div></div><?php else:
+    $sd = $pdo->prepare('SELECT * FROM izazovi_sudionice WHERE izazov_id = ? AND clanica_id = ?'); $sd->execute([$iz['id'], $dij['id']]); $sd = $sd->fetch(); ?>
+<div class="card challenge<?= $sd ? '' : ' mystery' ?> stack"><div class="row"><div class="grow"><h3>Tjedni izazov</h3><div class="meta"><?= e(date('d.m.', strtotime($pon))) ?> - <?= e(date('d.m.', strtotime("$pon +6 day"))) ?></div></div><b><?= e($sd ? flc((float)$iz['nagrada']) : '???') ?></b></div>
+<?php if (!$sd): ?><div class="meta">Izazov je tajna dok se ne priključiš.</div><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="prikljuci"><input type="hidden" name="natrag" value="myfalko"><input type="hidden" name="izazov" value="<?= (int)$iz['id'] ?>"><button class="btn gold" type="submit">Priključi se i otkrij izazov</button></form>
+<?php else: ?><h3><?= e($iz['naslov']) ?></h3><div class="meta"><?= e((string)$iz['opis']) ?></div>
+<?php if ($iz['vrsta'] === 'dolasci'): $od = $pdo->prepare("SELECT COUNT(*) FROM dolasci WHERE clanica_id = ? AND datum >= ? AND status IN ('dosla','kasni','rano')"); $od->execute([$dij['id'], $pon]); $br = (int)$od->fetchColumn(); ?><div class="wd-row"><?php for ($i = 0; $i < (int)$iz['treninga']; $i++): ?><i class="<?= $i < $br ? 'dot-yes' : 'dot-wait' ?>"></i><?php endfor; ?></div><div class="meta"><?= $br ?> od <?= (int)$iz['treninga'] ?> treninga</div>
+<?php elseif ($sd['status'] === 'u tijeku'): ?><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="rad"><input type="hidden" name="natrag" value="myfalko"><input type="hidden" name="izazov" value="<?= (int)$iz['id'] ?>"><label>Poveznica ili opis rada<input type="text" name="rad" required></label><button class="btn" type="submit">Pošalji na odobrenje</button></form>
+<?php else: ?><?= m_poruka(['odobreno' => 'ok', 'odbijeno' => 'no'][$sd['status']] ?? 'warn', ['ceka' => 'Čeka odobrenje trenera', 'odobreno' => 'Ispunjeno', 'odbijeno' => 'Odbijeno (zaključano)'][$sd['status']] ?? $sd['status']) ?><?php endif; endif; ?></div><?php endif; ?>
+<div class="card stack"><h3>Povijest zarađenih FLC-a</h3><div class="list"><?php foreach ($povij->fetchAll() as $f): ?><div class="row"><div class="grow"><h3><?= e($f['razlog']) ?></h3><div class="meta"><?= e(date('d.m.Y.', strtotime($f['kreirano']))) ?></div></div><b style="color:<?= $f['iznos'] < 0 ? 'var(--red)' : '#1d7a43' ?>"><?= $f['iznos'] > 0 ? '+' : '' ?><?= e(flc((float)$f['iznos'])) ?></b></div><?php endforeach; ?></div></div>
+<?php endif;
+
+// ===== ORMAR =====
+if ($s === 'ormar'):
+    $art = $pdo->query('SELECT * FROM ormar_artikli WHERE aktivan = 1 ORDER BY kategorija, naziv')->fetchAll();
+    $stanje = $uloga === 'igracica' ? flc_stanje($pdo, (int)$dij['id']) : 0.0;
+    $kat = (string)($_GET['k'] ?? ''); $kats = array_values(array_unique(array_filter(array_column($art, 'kategorija'))));
+    if ($uloga !== 'fan'): ?><p><a href="app.php?s=<?= $uloga === 'igracica' ? 'myfalko' : 'pocetna' ?>">‹ Natrag</a></p><?php endif;
+    if ($uloga === 'roditelj'):
+        $cek = $pdo->prepare("SELECT n.*, c.ime FROM ormar_narudzbe n JOIN clanice c ON c.id = n.clanica_id JOIN clanice_roditelji cr ON cr.clanica_id = n.clanica_id AND cr.roditelj_id = ? WHERE n.status = 'rodcek'"); $cek->execute([$k['id']]);
+        foreach ($cek->fetchAll() as $n): $sv = $pdo->query('SELECT a.naziv, s.velicina FROM ormar_stavke s JOIN ormar_artikli a ON a.id = s.artikl_id WHERE s.narudzba_id = ' . (int)$n['id'])->fetch(); ?>
+<div class="card stack"><h3><?= e($n['ime']) ?> je izabrala: <?= e($sv['naziv'] . ($sv['velicina'] ? ' (' . $sv['velicina'] . ')' : '')) ?></h3><div class="meta"><?= e(flc((float)$n['falcoini'])) ?> + doplata <?= e(novac((float)$n['doplata'])) ?> gotovinom</div>
+<div class="rsvp"><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="ormar_odluka"><input type="hidden" name="natrag" value="ormar"><input type="hidden" name="narudzba" value="<?= (int)$n['id'] ?>"><input type="hidden" name="clanica" value="<?= (int)$n['clanica_id'] ?>"><input type="hidden" name="odluka" value="da"><button class="yes on" style="width:100%" type="submit">Odobri</button></form><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="ormar_odluka"><input type="hidden" name="natrag" value="ormar"><input type="hidden" name="narudzba" value="<?= (int)$n['id'] ?>"><input type="hidden" name="clanica" value="<?= (int)$n['clanica_id'] ?>"><input type="hidden" name="odluka" value="ne"><button class="no" style="width:100%" type="submit">Odbij</button></form></div></div>
+<?php endforeach; endif;
+    if ($uloga === 'igracica'): ?><div class="card fc-hero compact"><div class="fc-num"><?= e(flc($stanje)) ?></div><div class="fc-eur">= <?= e(novac($stanje)) ?> u Ormaru</div></div><?php endif; ?>
+<div class="cats"><a class="chip<?= $kat === '' ? ' navy' : '' ?>" href="app.php?s=ormar" style="padding:8px 14px">Sve</a><?php foreach ($kats as $kt): ?><a class="chip<?= $kat === $kt ? ' navy' : '' ?>" href="app.php?s=ormar&amp;k=<?= urlencode($kt) ?>" style="padding:8px 14px"><?= e($kt) ?></a><?php endforeach; ?></div>
+<div class="ormar-grid">
+<?php foreach ($art as $r): if ($kat !== '' && $r['kategorija'] !== $kat) { continue; }
+    $zal = $pdo->prepare('SELECT velicina, kolicina FROM ormar_zalihe WHERE artikl_id = ? ORDER BY velicina'); $zal->execute([$r['id']]); $zal = $zal->fetchAll();
+    $sl = json_decode((string)$r['slike'], true) ?: []; $uk = array_sum(array_column($zal, 'kolicina')); ?>
+<form method="post" class="card item"><?= csrf_polje() ?><input type="hidden" name="akcija" value="narudzba"><input type="hidden" name="natrag" value="ormar"><input type="hidden" name="artikl" value="<?= (int)$r['id'] ?>"><?php if ($dij): ?><input type="hidden" name="clanica" value="<?= (int)$dij['id'] ?>"><?php endif; ?>
+<div class="item-tile"><?= $sl ? '<img src="' . e($sl[0]) . '" alt="">' : e(mb_substr($r['naziv'], 0, 1)) ?></div><h3><?= e($r['naziv']) ?></h3><div><b><?= e($uloga === 'igracica' ? flc((float)$r['cijena']) : novac((float)$r['cijena'])) ?></b> <?= $r['oznaka'] ? m_chip($r['oznaka'], 'gold') : '' ?></div>
+<div class="stock"><?= $zal ? ($uk > 0 ? 'na stanju ' . $uk : 'predbilježba') : '' ?></div>
+<?= $zal ? '<select name="velicina">' . implode('', array_map(fn($z) => '<option value="' . e($z['velicina']) . '">' . e($z['velicina']) . ($z['kolicina'] > 0 ? ' (' . (int)$z['kolicina'] . ')' : ' (predbilježba)') . '</option>', $zal)) . '</select>' : '<input type="hidden" name="velicina" value="">' ?>
+<?php if ($uloga === 'igracica'): ?><input type="hidden" name="falcoini" value="<?= e(number_format(min($stanje, (float)$r['cijena']), 2, ',', '')) ?>"><?php endif; ?>
+<button class="btn sm" type="submit"><?= $uloga === 'igracica' ? 'Izaberi' : 'Naruči' ?></button></form>
+<?php endforeach; ?></div>
+<?php endif;
+
+// ===== OPCIJE / PROFIL =====
+if ($s === 'vise'): ?>
+<div class="card stack pcard"><div class="pc-top row"><?= m_av($foto, 'xl') ?><div class="grow"><div class="pc-name"><?= e($k['ime'] . (isset($k['prezime']) ? ' ' . $k['prezime'] : '')) ?></div><div class="meta"><?= e($k['email']) ?></div></div></div>
+<?php if ($rod): foreach ($djeca as $d): ?><div class="meta"><?= e($d['ime'] . ' ' . $d['prezime']) ?> · <?= e((string)$d['grupa']) ?></div><?php endforeach; endif; ?></div>
+<a class="card row" style="flex-direction:row" href="app.php?s=ormar"><span class="mapa-ic"><?= ikona('bag', 22) ?></span><div class="grow"><h3>Ormar</h3><div class="meta">Klupski webshop</div></div><?= ikona('chev', 18) ?></a>
+<form method="post" action="logout.php"><?= csrf_polje() ?><button class="btn ghost" type="submit">Odjava</button></form>
+<?php endif;
+
+echo '<script src="assets/app-mob.js?v=' . asset_v('app-mob.js') . '"></script>';
+podnozje();

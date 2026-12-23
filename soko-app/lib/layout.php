@@ -30,7 +30,7 @@ function zaglavlje(string $naslov, ?array $k = null, bool $sirok = false): void
 <?php if ($shell === 'usr'): $h = $GLOBALS['APPHDR'] ?? [$naslov, '', '']; ?>
 <div class="stage"><div class="device">
 <div class="app-header"><div class="row"><div class="logo-badge"><img src="assets/falcons-emblem.svg" alt="ŽKK Falcons Zagreb"></div>
-<div class="grow"><h1><?= e($h[0]) ?></h1><div class="sub"><?= e($h[1]) ?></div></div><?= $h[2] ?></div></div>
+<div class="grow"><h1><?= e($h[0]) ?></h1><div class="sub"><?= !empty($h[3]) ? $h[1] : e($h[1]) ?></div></div><?= $h[2] ?></div></div>
 <div class="app-body">
 <?php elseif ($shell === 'adm'): ?>
 <?php else: ?>
