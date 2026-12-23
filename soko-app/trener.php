@@ -343,6 +343,7 @@ if ($s === 'chat'):
 <a class="btn ghost" href="trener.php?s=qr" style="display:block;text-align:center">Kreiranje QR koda</a>
 <div class="card stack"><h3>Promijeni lozinku</h3><form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="akcija" value="lozinka_nova">
 <label>Trenutna lozinka<input type="password" name="trenutna" required autocomplete="current-password"></label><label>Nova lozinka (najmanje 10 znakova)<input type="password" name="nova" required autocomplete="new-password"></label><label>Ponovi novu lozinku<input type="password" name="nova2" required autocomplete="new-password"></label><button class="btn" type="submit">Spremi lozinku</button></form></div>
+<?= push_kartica() ?>
 <form method="post" action="logout.php"><?= csrf_polje() ?><button class="btn ghost" type="submit" style="width:100%">Odjava</button></form>
 <?php elseif ($s === 'obavijesti'):
     $st = $pdo->prepare("SELECT * FROM obavijesti WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? ORDER BY id DESC LIMIT 40"); $st->execute([$k['id']]); $ob = $st->fetchAll();

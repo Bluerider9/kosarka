@@ -603,6 +603,14 @@ CREATE TABLE IF NOT EXISTS chat_status (
   pise_do DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 SQL;
+    $m['007_push_vapid'] = <<<'SQL'
+CREATE TABLE IF NOT EXISTS push_vapid (
+  id INT UNSIGNED NOT NULL PRIMARY KEY,
+  javni VARCHAR(120) NOT NULL,
+  privatni TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+SQL;
+
 
     return $m;
 }

@@ -328,6 +328,7 @@ if ($s === 'vise'): ?>
 <div class="card stack pcard"><div class="pc-top row"><?= m_av($foto, 'xl') ?><div class="grow"><div class="pc-name"><?= e($k['ime'] . (isset($k['prezime']) ? ' ' . $k['prezime'] : '')) ?></div><div class="meta"><?= e($k['email']) ?></div></div></div>
 <?php if ($rod): foreach ($djeca as $d): ?><div class="meta"><?= e($d['ime'] . ' ' . $d['prezime']) ?> · <?= e((string)$d['grupa']) ?></div><?php endforeach; endif; ?></div>
 <a class="card row" style="flex-direction:row" href="app.php?s=ormar"><span class="mapa-ic"><?= ikona('bag', 22) ?></span><div class="grow"><h3>Ormar</h3><div class="meta">Klupski webshop</div></div><?= ikona('chev', 18) ?></a>
+<?= push_kartica() ?>
 <form method="post" action="logout.php"><?= csrf_polje() ?><button class="btn ghost" type="submit">Odjava</button></form>
 <?php endif;
 

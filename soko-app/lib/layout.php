@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/push.php';
 
 require_once __DIR__ . '/ikone.php';
 
@@ -19,7 +20,11 @@ function zaglavlje(string $naslov, ?array $k = null, bool $sirok = false): void
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#182454">
-<title><?= e($naslov) ?> · <?= e(APP_NAME) ?></title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/ikone/soko-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<?php if ($shell === 'usr'): ?><meta name="csrf" content="<?= e(csrf()) ?>">
+<?php endif; ?><title><?= e($naslov) ?> · <?= e(APP_NAME) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;display=swap">
 <link rel="stylesheet" href="assets/tokens.css?v=<?= asset_v('tokens.css') ?>">
@@ -55,6 +60,7 @@ function podnozje(string $skripta = ''): void
     } else {
         echo '</main>';
     }
+    if ($shell === 'usr') { echo '<script src="assets/push.js?v=' . asset_v('push.js') . '" defer></script>'; }
     foreach (array_filter(explode(',', $skripta)) as $js) {
         echo '<script src="assets/' . e(trim($js)) . '?v=' . asset_v(trim($js)) . '" defer></script>';
     }
