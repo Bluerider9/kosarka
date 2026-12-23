@@ -22,6 +22,7 @@ function app_djeca(PDO $pdo, array $k): array
         $x = $g->fetch() ?: ['id' => 0, 'naziv' => ''];
         $d['grupa_id'] = (int)$x['id']; $d['grupa'] = $x['naziv'];
         $d['skola'] = stripos($x['naziv'], 'Škola') === 0;
+        $d['sen'] = strtoupper($x['naziv']) === 'SEN';
     }
     return $djeca;
 }

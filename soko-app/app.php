@@ -15,7 +15,9 @@ $ime = $dij['ime'] ?? '';
 $TABOVI = ['roditelj' => ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'clanarina' => 'Članarina', 'dokumenti' => 'Dokumenti'],
     'igracica' => ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'myfalko' => 'MyFalko'],
     'fan' => ['pocetna' => 'Početna', 'novosti' => 'Novosti', 'ormar' => 'Ormar']][$uloga];
+if ($uloga === 'igracica' && !empty($dij['sen'])) { unset($TABOVI['myfalko']); }  // Seniorke: bez MyFalka, Ormara i izazova
 $s = array_key_exists($_GET['s'] ?? '', $TABOVI + ['obavijesti' => 1, 'ormar' => 1, 'dokumenti' => 1, 'vise' => 1]) ? $_GET['s'] : 'pocetna';
+if ($uloga === 'igracica' && !empty($dij['sen']) && in_array($_GET['s'] ?? '', ['myfalko', 'ormar'], true)) { $s = 'pocetna'; }
 $moje = fn(int $cid) => in_array($cid, array_map(fn($d) => (int)$d['id'], $djeca), true);
 $povrat = fn(string $s2) => 'app.php?s=' . $s2 . ($dij ? '&d=' . $dij['id'] : '');
 
