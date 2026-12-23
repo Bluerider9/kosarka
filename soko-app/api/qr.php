@@ -31,6 +31,7 @@ $id = qr_provjeri((string)($in['kod'] ?? ''));
 if ($id === null) { odg(422, ['ok' => false, 'greska' => 'Kod je istekao, skeniraj ponovno.']); }
 $st = $pdo->prepare('SELECT * FROM qr_termini WHERE id = ?'); $st->execute([$id]); $t = $st->fetch();
 if (!$t) { odg(404, ['ok' => false, 'greska' => 'Nepoznat kod.']); }
+if (strtotime((string)$t['kreirano']) < time() - 12 * 3600) { odg(422, ['ok' => false, 'greska' => 'Ovaj QR termin je završen.']); }
 $cid = (int)$k['id'];
 $dup = $pdo->prepare('SELECT 1 FROM qr_skenirano WHERE termin_id = ? AND clanica_id = ?'); $dup->execute([$id, $cid]);
 if ($dup->fetch()) { odg(200, ['ok' => true, 'vec' => true, 'poruka' => 'Dolazak je već zabilježen.']); }

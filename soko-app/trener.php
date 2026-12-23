@@ -343,7 +343,8 @@ if ($s === 'chat'):
 <div class="qr-frame" id="qr-kod" style="margin:6px auto;max-width:260px"></div><div class="meta" id="qr-tekst" style="word-break:break-all;font-size:11px"></div>
 <div class="qr-timer" style="justify-content:center"><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--silver-100)" stroke-width="3"/><circle id="qr-arc" cx="18" cy="18" r="16" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="100.5" stroke-dashoffset="0" transform="rotate(-90 18 18)" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/></svg><span>Novi kod za <b id="qr-odb">30</b> s</span></div>
 <div class="meta">Igračice skeniraju kod u aplikaciji. Kod se sam mijenja svakih 30 sekundi.</div></div>
-<div class="card"><div class="row spread"><h3>Skenirano</h3><b id="qr-n" style="font-weight:900">0</b></div></div>
+<?php $sk = $pdo->prepare('SELECT c.ime, c.prezime, q.vrijeme FROM qr_skenirano q JOIN clanice c ON c.id = q.clanica_id WHERE q.termin_id = ? ORDER BY q.vrijeme DESC'); $sk->execute([$t['id']]); $skl = $sk->fetchAll(); ?>
+<div class="card stack"><div class="row spread"><h3>Skenirano</h3><b id="qr-n" style="font-weight:900"><?= count($skl) ?></b></div><?php foreach ($skl as $x) { echo '<div class="row" style="justify-content:space-between"><span>' . e($x['ime'] . ' ' . $x['prezime']) . '</span><span class="meta">' . e(date('H:i', strtotime($x['vrijeme']))) . '</span></div>'; } ?></div>
 <div id="qr-gen" data-termin="<?= (int)$t['id'] ?>"></div>
 <script src="assets/bwip-js.js?v=<?= asset_v('bwip-js.js') ?>"></script><script src="assets/qr.js?v=<?= asset_v('qr.js') ?>"></script>
 <?php else: ?>
