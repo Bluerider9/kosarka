@@ -35,6 +35,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare("UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? AND vrsta = 'chat'")->execute([$k['id']]);
         preusmjeri('trener.php?s=chat');
     }
+    if ($a === 'zelja') {
+        $uid = (int)($_POST['utakmica'] ?? 0); $dan = (string)($_POST['dan'] ?? ''); $doba = (string)($_POST['doba'] ?? '');
+        $ok = in_array($dan, ['pet', 'sub', 'ned'], true) && in_array($doba, ['prijepodne', 'poslijepodne', 'predvecer'], true);
+        $mogu = in_array((int)$pdo->query('SELECT l.momcad_id FROM utakmice u JOIN lige l ON l.id = u.liga_id WHERE u.id = ' . $uid)->fetchColumn(), trener_momcadi($pdo, $k), true);
+        if ($ok && $mogu) {
+            $pdo->prepare('DELETE FROM utakmice_zelje WHERE utakmica_id = ?')->execute([$uid]);
+            $pdo->prepare('INSERT INTO utakmice_zelje (utakmica_id, dan, doba, mora, trener_id) VALUES (?,?,?,?,?)')->execute([$uid, $dan, $doba, isset($_POST['mora']) ? 1 : 0, $k['id']]);
+            flash_app('Želja je poslana adminu.');
+        }
+        preusmjeri('trener.php?s=utakmice');
+    }
     if ($a === 'lozinka_nova') {
         $tr = (string)($_POST['trenutna'] ?? ''); $n1 = (string)($_POST['nova'] ?? ''); $n2 = (string)($_POST['nova2'] ?? '');
         $h = $pdo->prepare('SELECT lozinka_hash FROM osoblje WHERE id = ?'); $h->execute([$k['id']]); $h = (string)$h->fetchColumn();
@@ -120,6 +131,14 @@ if ($s === 'utakmice'):
         $da = count(array_filter($nj, fn($x) => $x['odgovor'] === 'da')); $ne = count($nj) - $da; ?>
 <div class="card stack"><h3><?= e($u['liga']) ?> · <?= (int)$u['kolo'] ?>. kolo</h3><div class="meta"><?= e(m_par($u)) ?></div>
 <?php if (!$u['potvrdjeno'] || !$u['datum']): ?><?= m_poruka('warn', 'Utakmica još nije potvrđena') ?>
+<?php $zq = $pdo->prepare('SELECT * FROM utakmice_zelje WHERE utakmica_id = ?'); $zq->execute([$u['id']]); $zz = $zq->fetch() ?: ['dan' => '', 'doba' => '', 'mora' => 0];
+      $ZDn = ['pet' => 'Petak', 'sub' => 'Subota', 'ned' => 'Nedjelja']; $ZDb = ['prijepodne' => 'Prijepodne', 'poslijepodne' => 'Poslijepodne', 'predvecer' => 'Predvečer']; ?>
+<form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="akcija" value="zelja"><input type="hidden" name="utakmica" value="<?= (int)$u['id'] ?>">
+<div class="meta"><b>Želja za termin</b><?= $zz['dan'] ? ' · poslano' : '' ?></div>
+<div style="display:flex;gap:8px"><select name="dan" required><option value="">Dan</option><?php foreach ($ZDn as $kk => $v): ?><option value="<?= $kk ?>"<?= $zz['dan'] === $kk ? ' selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select>
+<select name="doba" required><option value="">Doba dana</option><?php foreach ($ZDb as $kk => $v): ?><option value="<?= $kk ?>"<?= $zz['doba'] === $kk ? ' selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select></div>
+<label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="mora" value="1"<?= $zz['mora'] ? ' checked' : '' ?>> Mora biti taj dan (zbog drugih obveza)</label>
+<button class="btn" type="submit"><?= $zz['dan'] ? 'Promijeni želju' : 'Pošalji želju adminu' ?></button></form>
 <?php else: ?><div class="meta"><?= e(datum_hr($u['datum'])) ?><?= $u['vrijeme'] ? ' u ' . e($u['vrijeme']) : '' ?><?= $u['dvorana'] ? ' · ' . e($u['dvorana']) : '' ?></div>
 <?= $u['popis_objavljen'] ? '<div class="meta">Dolazak u ' . e((string)$u['dolazak']) . ' · ' . $da . ' ' . brg($da, 'dolazi', 'dolaze', 'dolazi') . ' · ' . $ne . ' ' . brg($ne, 'ne dolazi', 'ne dolaze', 'ne dolazi') . '</div>' : m_poruka('warn', 'Popis još nije objavljen') ?>
 <?php foreach ($nj as $x) { if ($x['odgovor'] === 'ne') { echo '<div class="meta">✕ ' . e($x['ime'] . ' ' . $x['prezime']) . ($x['razlog'] ? ' · ' . e($x['razlog']) : '') . '</div>'; } } endif; ?></div>
