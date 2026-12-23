@@ -3,8 +3,8 @@ declare(strict_types=1);
 /** Prikaz mobilne aplikacije (roditelj / igračica / prijatelj kluba) – isti markup kao prototip. Uključuje se iz app.php. */
 
 $GLOBALS['SHELL'] = 'usr';
-$NASLOVI = ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'clanarina' => 'Članarina', 'myfalko' => 'MyFalko', 'vise' => 'Opcije', 'obavijesti' => 'Obavijesti', 'ormar' => 'Ormar', 'dokumenti' => 'Dokumenti'];
-$IKONE = ['pocetna' => 'home', 'raspored' => 'cal', 'novosti' => 'news', 'clanarina' => 'wallet', 'myfalko' => 'coin', 'dokumenti' => 'file', 'ormar' => 'bag'];
+$NASLOVI = ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'clanarina' => 'Članarina', 'myfalko' => 'MyFalko', 'vise' => 'Opcije', 'obavijesti' => 'Obavijesti', 'ormar' => 'Ormar', 'dokumenti' => 'Dokumenti', 'kalendar' => 'Kalendar', 'podrska' => 'Podrži'];
+$IKONE = ['pocetna' => 'home', 'raspored' => 'cal', 'novosti' => 'news', 'clanarina' => 'wallet', 'myfalko' => 'coin', 'dokumenti' => 'file', 'ormar' => 'bag', 'kalendar' => 'cal', 'podrska' => 'coin'];
 $dol = $dij ? dolaznost($pdo, (int)$dij['id']) : null;
 $cpd = null;
 if ($dij) { $q = $pdo->prepare('SELECT * FROM clanice_podaci WHERE clanica_id = ?'); $q->execute([$dij['id']]); $cpd = $q->fetch() ?: []; }
@@ -84,8 +84,9 @@ if ($s === 'pocetna'):
     if ($uloga === 'fan'):
         foreach (array_slice(novosti_za($pdo, $k, []), 0, 3) as $n): ?>
 <a class="card news" href="app.php?s=novosti&amp;n=<?= (int)$n['id'] ?>"><div class="news-img"><img src="<?= e(m_slika_novosti($n)) ?>" alt=""></div><div class="news-info"><div class="row" style="gap:8px"><?= m_chip($n['oznaka'], 'navy') ?></div><h3><?= e($n['naslov']) ?></h3><div class="meta"><?= e(datum_u_hr(substr($n['kreirano'], 0, 10))) ?></div></div></a>
-<?php endforeach;
-    elseif (!$dij): ?><div class="card"><p>Nema članice na računu.</p></div>
+<?php endforeach; ?>
+<p style="text-align:center"><a href="app.php?s=novosti">Sve novosti ›</a></p>
+<?php elseif (!$dij): ?><div class="card"><p>Nema članice na računu.</p></div>
 <?php else:
     $kl = clanarine_sezone($pdo, [(int)$dij['id']])[(int)$dij['id']] ?? [];
     $izuz = !empty($cpd['izuzece_razlog']) && (!$cpd['izuzece_do'] || $cpd['izuzece_do'] >= $danas);
@@ -225,6 +226,36 @@ if ($s === 'myfalko' && $uloga === 'igracica' && $dij):
 <?php endif;
 
 // ===== ORMAR =====
+if ($s === 'kalendar' && $uloga === 'fan'):
+    $mj = preg_match('/^\d{4}-\d{2}$/', (string)($_GET['m'] ?? '')) ? $_GET['m'] : date('Y-m');
+    $prvi = strtotime($mj . '-01'); $dana = (int)date('t', $prvi); $odm = (int)date('N', $prvi) - 1;
+    $sel = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['d'] ?? '')) ? $_GET['d'] : $danas;
+    $ut = $pdo->query("SELECT u.*, l.naziv AS liga, p.naziv AS protivnik FROM utakmice u JOIN lige l ON l.id = u.liga_id JOIN protivnici p ON p.id = u.protivnik_id WHERE u.datum LIKE '$mj-%' ORDER BY u.datum")->fetchAll();
+    $utd = []; foreach ($ut as $u) { $utd[$u['datum']][] = $u; }
+    $dgs = array_filter($pdo->query("SELECT * FROM dogadjaji WHERE datum_od <= '$mj-31' AND COALESCE(datum_do, datum_od) >= '$mj-01'")->fetchAll(), fn($x) => in_array('fanovi', explode(',', (string)$x['publika']), true));
+    $dgd = fn(string $d) => array_values(array_filter($dgs, fn($x) => $x['datum_od'] <= $d && ($x['datum_do'] ?: $x['datum_od']) >= $d));
+    $MJF = [1 => 'Siječanj', 'Veljača', 'Ožujak', 'Travanj', 'Svibanj', 'Lipanj', 'Srpanj', 'Kolovoz', 'Rujan', 'Listopad', 'Studeni', 'Prosinac']; ?>
+<div class="card stack"><div class="row" style="justify-content:space-between"><a class="btn sm ghost" href="app.php?s=kalendar&amp;m=<?= date('Y-m', strtotime('-1 month', $prvi)) ?>">‹</a><h3><?= e($MJF[(int)date('n', $prvi)] . ' ' . date('Y', $prvi)) ?></h3><a class="btn sm ghost" href="app.php?s=kalendar&amp;m=<?= date('Y-m', strtotime('+1 month', $prvi)) ?>">›</a></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px"><?php foreach (['P', 'U', 'S', 'Č', 'P', 'S', 'N'] as $dn) { echo '<b class="meta">' . $dn . '</b>'; }
+    for ($i = 0; $i < $odm; $i++) { echo '<span></span>'; }
+    for ($d = 1; $d <= $dana; $d++): $ds = sprintf('%s-%02d', $mj, $d); $dots = '';
+        foreach ($utd[$ds] ?? [] as $u) { $c = $u['nasi'] === null ? 'var(--navy)' : ((int)$u['nasi'] > (int)$u['njihovi'] ? '#2e9e5b' : ((int)$u['nasi'] < (int)$u['njihovi'] ? 'var(--red)' : '#9aa3b2')); $dots .= '<i style="background:' . $c . '"></i>'; }
+        if ($dgd($ds)) { $dots .= '<i style="background:var(--gold)"></i>'; } ?>
+<a href="app.php?s=kalendar&amp;m=<?= e($mj) ?>&amp;d=<?= e($ds) ?>" style="padding:8px 0;border-radius:10px;text-decoration:none;color:var(--navy);font-weight:700;<?= $ds === $sel ? 'background:var(--navy);color:#fff;' : ($ds === $danas ? 'box-shadow:inset 0 0 0 2px var(--gold);' : '') ?>"><?= $d ?><span style="display:flex;gap:2px;justify-content:center;min-height:6px"><?= $dots ?></span></a>
+<?php endfor; ?></div></div>
+<div class="card stack"><h3><?= e(datum_hr($sel)) ?></h3><?php $ima = false;
+    foreach ($utd[$sel] ?? [] as $u) { $ima = true; echo '<div class="row"><div class="grow"><h3>' . e($u['liga']) . ' · ' . (int)$u['kolo'] . '. kolo</h3><div class="meta">' . e(m_par($u)) . ($u['potvrdjeno'] && $u['vrijeme'] ? ' · ' . e($u['vrijeme']) : ' · termin se potvrđuje') . '</div></div>' . ($u['nasi'] !== null ? '<b>' . (int)$u['nasi'] . ':' . (int)$u['njihovi'] . '</b>' : '') . '</div>'; }
+    foreach ($dgd($sel) as $x) { $ima = true; echo '<div class="row"><div class="grow"><h3>' . e($x['naslov']) . '</h3><div class="meta">' . ($x['vrijeme_od'] ? e($x['vrijeme_od']) : '') . ($x['mjesto'] ? ' · ' . e($x['mjesto']) : '') . '</div></div></div>'; }
+    if (!$ima) { echo '<div class="meta">Nema ničega za ovaj dan.</div>'; } ?></div>
+<?php endif;
+
+if ($s === 'podrska' && $uloga === 'fan'): ?>
+<div class="card stack"><h3>Doniraj klubu</h3><div class="meta">Svaki euro ide u rad s djevojčicama. Za donaciju nam se javi na info@zkkfalcons.hr.</div></div>
+<?php foreach ([['Podupiratelj kluba', 'od 100 €'], ['Sponzor ekipe', 'od 500 €'], ['Glavni sponzor', 'po dogovoru']] as [$pn, $pc]): ?>
+<div class="card stack"><div class="row"><div class="grow"><h3><?= e($pn) ?></h3><div class="meta"><?= e($pc) ?></div></div>
+<form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="upit_sponzor"><input type="hidden" name="paket" value="<?= e($pn) ?>"><button class="btn" type="submit">Zanima me</button></form></div></div>
+<?php endforeach; endif;
+
 if ($s === 'ormar'):
     $art = $pdo->query('SELECT * FROM ormar_artikli WHERE aktivan = 1 ORDER BY kategorija, naziv')->fetchAll();
     $stanje = $uloga === 'igracica' ? flc_stanje($pdo, (int)$dij['id']) : 0.0;

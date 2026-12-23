@@ -14,9 +14,9 @@ $rod = $uloga === 'roditelj';
 $ime = $dij['ime'] ?? '';
 $TABOVI = ['roditelj' => ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'clanarina' => 'Članarina', 'dokumenti' => 'Dokumenti'],
     'igracica' => ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'myfalko' => 'MyFalko'],
-    'fan' => ['pocetna' => 'Početna', 'novosti' => 'Novosti', 'ormar' => 'Ormar']][$uloga];
+    'fan' => ['pocetna' => 'Početna', 'kalendar' => 'Kalendar', 'podrska' => 'Podrži', 'ormar' => 'Ormar']][$uloga];
 if ($uloga === 'igracica' && !empty($dij['sen'])) { unset($TABOVI['myfalko']); }  // Seniorke: bez MyFalka, Ormara i izazova
-$s = array_key_exists($_GET['s'] ?? '', $TABOVI + ['obavijesti' => 1, 'ormar' => 1, 'dokumenti' => 1, 'vise' => 1]) ? $_GET['s'] : 'pocetna';
+$s = array_key_exists($_GET['s'] ?? '', $TABOVI + ['obavijesti' => 1, 'novosti' => 1, 'ormar' => 1, 'dokumenti' => 1, 'vise' => 1]) ? $_GET['s'] : 'pocetna';
 if ($uloga === 'igracica' && !empty($dij['sen']) && in_array($_GET['s'] ?? '', ['myfalko', 'ormar'], true)) { $s = 'pocetna'; }
 $moje = fn(int $cid) => in_array($cid, array_map(fn($d) => (int)$d['id'], $djeca), true);
 $povrat = fn(string $s2) => 'app.php?s=' . $s2 . ($dij ? '&d=' . $dij['id'] : '');
@@ -103,6 +103,13 @@ if ($a !== null) {
             if ($uloga !== 'igracica' || !$dij || $opis === '') { flash_app('Upiši poveznicu ili opis rada.', true); break; }
             $pdo->prepare("UPDATE izazovi_sudionice SET rad = ?, status = 'ceka' WHERE izazov_id = ? AND clanica_id = ? AND status = 'u tijeku'")->execute([$opis, $iid, $dij['id']]);
             flash_app('Rad je poslan na odobrenje.');
+            break;
+        case 'upit_sponzor':
+            if ($uloga !== 'fan') { break; }
+            $pak = mb_substr(trim((string)($_POST['paket'] ?? '')), 0, 60);
+            foreach ($pdo->query('SELECT id FROM osoblje WHERE aktivan = 1 AND uloga_admin = 1')->fetchAll(PDO::FETCH_COLUMN) as $aid) { obavijesti_dodaj($pdo, 'osoblje', (int)$aid, 'sponzor', 'Upit za sponzorstvo: ' . $pak, $k['ime'] . ' (' . $k['email'] . ')'); }
+            flash_app('Upit je poslan klubu, javit će vam se.');
+            preusmjeri('app.php?s=podrska');
             break;
         case 'obav_citaj':
             $pdo->prepare('UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = ? AND korisnik_id = ?')->execute([$uloga, $k['id']]);
