@@ -5,6 +5,7 @@ require __DIR__ . '/lib/layout.php';
 
 $k = trazi_prijavu();
 if (!empty($k['uloga_admin']) && !je_mobitel() && empty($_GET['mob'])) { preusmjeri('admin.php'); }
+if (empty($_GET['stara'])) { preusmjeri('trener.php'); }
 $grupe = grupe_korisnika($k);
 $pdo = db();
 

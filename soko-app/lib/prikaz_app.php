@@ -57,7 +57,7 @@ $utk_kartica = function (array $u) use ($pdo, $dij, $rod): string {
     $nu = $pdo->prepare('SELECT * FROM najave_utakmica WHERE utakmica_id = ? AND clanica_id = ?'); $nu->execute([$u['id'], $dij['id']]); $nu = $nu->fetch();
     $o = '<div class="card stack"><div class="row"><div class="grow"><h3>' . e($u['liga']) . ' · ' . (int)$u['kolo'] . '. kolo</h3><div class="meta">' . e(m_par($u)) . '</div></div></div>';
     if (!$u['potvrdjeno'] || !$u['datum']) { return $o . m_poruka('warn', 'Utakmica još nije potvrđena') . '</div>'; }
-    $o .= '<div class="meta">' . e(datum_hr($u['datum'])) . ' ' . e(datum_u_hr($u['datum'])) . ($u['vrijeme'] ? ' u ' . e($u['vrijeme']) : '') . ($u['dvorana'] ? ' · ' . e($u['dvorana']) : '') . '</div>';
+    $o .= '<div class="meta">' . e(datum_hr($u['datum'])) . ($u['vrijeme'] ? ' u ' . e($u['vrijeme']) : '') . ($u['dvorana'] ? ' · ' . e($u['dvorana']) : '') . '</div>';
     if (!$u['popis_objavljen']) { return $o . m_poruka('warn', 'Popis još nije objavljen') . '</div>'; }
     if ($u['dolazak']) { $o .= '<div class="meta">Dolazak u ' . e($u['dolazak']) . '</div>'; }
     $o .= $nu ? m_poruka($nu['odgovor'] === 'da' ? 'ok' : 'no', ($nu['odgovor'] === 'da' ? 'Dolazi' : 'Ne dolazi: ' . $nu['razlog'])) : m_poruka('warn', $rod ? $dij['ime'] . ' je pozvana, potvrdite njen dolazak.' : 'U ekipi si, potvrdi svoj dolazak.');

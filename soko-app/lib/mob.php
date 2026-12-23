@@ -80,3 +80,44 @@ function spol_txt(array $k, string $m, string $z): string
     $sp = strtoupper(substr((string)($k['spol'] ?? ''), 0, 1));
     return $sp === 'M' ? $m : ($sp === 'Z' || $sp === 'Ž' ? $z : $m . '/' . lcfirst(preg_replace('/^\S+\s+/u', '', $z)) );
 }
+
+/** Okvir trenerske aplikacije: zaglavlje + tab-traka. */
+function trener_okvir(array $k, string $s, string $naslov, string $sub = ''): void
+{
+    $pdo = db();
+    $q = $pdo->prepare("SELECT COUNT(*) FROM obavijesti WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? AND procitano = 0"); $q->execute([$k['id']]);
+    $nep = (int)$q->fetchColumn();
+    $GLOBALS['SHELL'] = 'usr';
+    $GLOBALS['APPHDR'] = [$naslov, $sub ?: $k['ime'],
+        '<a class="cog bell" href="trener.php?s=obavijesti" aria-label="Obavijesti">' . ikona('bell', 22) . ($nep ? '<span class="nb">' . $nep . '</span>' : '') . '</a>'
+        . (!empty($k['uloga_admin']) ? '<a class="cog" href="admin.php?x=1" aria-label="Admin">' . ikona('cog', 22) . '</a>' : '')
+        . '<form method="post" action="logout.php" style="display:inline">' . csrf_polje() . '<button class="cog" type="submit" aria-label="Odjava" style="border:0">' . ikona('lock', 22) . '</button></form>'];
+    $tab = ['pocetna' => ['Početna', 'home'], 'ekipa' => ['Ekipa', 'users'], 'utakmice' => ['Utakmice', 'cup'], 'kalendar' => ['Kalendar', 'cal'], 'novosti' => ['Novosti', 'news']];
+    $tb = '<nav class="tabbar">';
+    foreach ($tab as $id => [$naz, $ik]) { $tb .= '<a href="trener.php?s=' . $id . '"' . ($s === $id ? ' class="on"' : '') . '><span class="ico">' . ikona($ik, 22) . '</span>' . $naz . '</a>'; }
+    $GLOBALS['TABBAR'] = $tb . '</nav>';
+    zaglavlje($naslov, $k);
+}
+
+/** Momčadi trenera (admin: sve). */
+function trener_momcadi(PDO $pdo, array $k): array
+{
+    if (!empty($k['uloga_admin'])) { return array_map('intval', $pdo->query('SELECT id FROM momcadi')->fetchAll(PDO::FETCH_COLUMN)); }
+    $st = $pdo->prepare('SELECT momcad_id FROM osoblje_momcadi WHERE osoblje_id = ?'); $st->execute([$k['id']]);
+    return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/** Utakmice liga trenerovih momčadi. */
+function trener_utakmice(PDO $pdo, array $k, bool $odigrane, int $limit = 10): array
+{
+    $mom = trener_momcadi($pdo, $k);
+    if (!$mom) { return []; }
+    $in = implode(',', $mom);
+    $uv = $odigrane ? 'u.nasi IS NOT NULL ORDER BY u.datum DESC, u.id DESC' : 'u.nasi IS NULL AND (u.datum IS NULL OR u.datum >= ?) ORDER BY u.datum IS NULL, u.datum, u.kolo';
+    $st = $pdo->prepare("SELECT u.*, l.naziv AS liga, l.momcad_id, p.naziv AS protivnik, d.naziv AS dvorana FROM utakmice u JOIN lige l ON l.id = u.liga_id JOIN protivnici p ON p.id = u.protivnik_id LEFT JOIN dvorane d ON d.id = u.dvorana_id WHERE l.momcad_id IN ($in) AND $uv LIMIT $limit");
+    $st->execute($odigrane ? [] : [date('Y-m-d')]);
+    return $st->fetchAll();
+}
+
+/** Oznaka trening grupe (U14 → U14/U16/U18 kao u prototipu). */
+function grupa_oznaka(string $naziv): string { return $naziv === 'U14' ? 'U14/U16/U18' : $naziv; }

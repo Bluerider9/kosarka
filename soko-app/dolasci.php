@@ -35,11 +35,10 @@ foreach ($st->fetchAll() as $r) {
 $buducnost = $datum > date('Y-m-d');
 $n = count($clanice);
 
-$GLOBALS['SHELL'] = 'usr';
-$GLOBALS['APPHDR'] = ['Dolasci', $k['ime'], '<a class="cog" href="index.php" aria-label="Početna">' . ikona('home', 22) . '</a>' . ($k['uloga_admin'] ? '<a class="cog" href="admin.php" aria-label="Admin">' . ikona('cog', 22) . '</a>' : '') . '<form method="post" action="logout.php" style="margin:0">' . csrf_polje() . '<button class="cog" type="submit" aria-label="Odjava">' . ikona('lock', 22) . '</button></form>'];
-zaglavlje('Dolasci', $k);
+require_once __DIR__ . '/lib/app.php'; require_once __DIR__ . '/lib/mob.php';
+trener_okvir($k, 'pocetna', 'Dolasci', (string)$grupa['naziv']);
 ?>
-<p><a class="link" href="index.php">‹ Natrag</a></p>
+<p><a class="link" href="trener.php">‹ Natrag</a></p>
 <h1><?= e($grupa['naziv']) ?></h1>
 <p class="muted"><?= e(datum_hr($datum)) ?></p>
 
