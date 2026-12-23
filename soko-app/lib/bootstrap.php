@@ -113,7 +113,7 @@ function korisnik(): ?array
     if (!$id) {
         return $k = null;
     }
-    $st = db()->prepare('SELECT id, ime, prezime, email, uloga_admin, uloga_trener, aktivan FROM osoblje WHERE id = ?');
+    $st = db()->prepare('SELECT id, ime, prezime, email, uloga_admin, uloga_trener, aktivan, foto FROM osoblje WHERE id = ?');
     $st->execute([$id]);
     $r = $st->fetch();
     if (!$r || !$r['aktivan'] || !($r['uloga_admin'] || $r['uloga_trener'])) {

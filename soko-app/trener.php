@@ -91,6 +91,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('INSERT INTO qr_termini (tip, naziv, trener_id, kreirano) VALUES (?,?,?,?)')->execute([$tip, $naziv, $k['id'], date('Y-m-d H:i:s')]);
         preusmjeri('trener.php?s=qr&t=' . (int)$pdo->lastInsertId());
     }
+    if ($a === 'foto_trener') {
+        $f = $_FILES['foto'] ?? null;
+        if ($f && $f['error'] === UPLOAD_ERR_OK && $f['size'] <= 8 * 1024 * 1024) {
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+            $im = $mime === 'image/jpeg' ? @imagecreatefromjpeg($f['tmp_name']) : ($mime === 'image/png' ? @imagecreatefrompng($f['tmp_name']) : false);
+            if ($im) {
+                $w = imagesx($im); $h = imagesy($im); $a2 = min($w, $h);
+                $q = imagecreatetruecolor(400, 400); imagecopyresampled($q, $im, 0, 0, intdiv($w - $a2, 2), intdiv($h - $a2, 2), 400, 400, $a2, $a2);
+                $dir = dirname(__DIR__) . '/soko-uploads/osoblje'; if (!is_dir($dir)) { @mkdir($dir, 0750, true); }
+                $ime = bin2hex(random_bytes(12)) . '.jpg'; imagejpeg($q, $dir . '/' . $ime, 85);
+                $pdo->prepare('UPDATE osoblje SET foto = ? WHERE id = ?')->execute([$ime, $k['id']]);
+                flash_app('Fotografija je spremljena.');
+            } else { flash_app('Odaberi JPG ili PNG sliku.', true); }
+        } else { flash_app('Odaberi sliku do 8 MB.', true); }
+        preusmjeri('trener.php?s=profil');
+    }
     if ($a === 'lozinka_nova') {
         $tr = (string)($_POST['trenutna'] ?? ''); $n1 = (string)($_POST['nova'] ?? ''); $n2 = (string)($_POST['nova2'] ?? '');
         $h = $pdo->prepare('SELECT lozinka_hash FROM osoblje WHERE id = ?'); $h->execute([$k['id']]); $h = (string)$h->fetchColumn();
@@ -266,12 +282,15 @@ if ($s === 'chat'):
     $pdo->prepare("UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? AND vrsta = 'chat'")->execute([$k['id']]);
     $por = array_reverse($pdo->query('SELECT c.*, o.ime FROM chat_poruke c JOIN osoblje o ON o.id = c.autor_id ORDER BY c.id DESC LIMIT 100')->fetchAll());
     $cl = $pdo->query('SELECT ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1) ORDER BY ime')->fetchAll(PDO::FETCH_COLUMN); ?>
-<div class="card stack chat-wrap"><div class="meta">Admin i treneri: <?= e(implode(', ', $cl)) ?>. Upiši @Ime da netko dobije posebnu obavijest.</div>
+<?php $lcl = $pdo->query('SELECT id, ime, foto FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1) AND id <> ' . (int)$k['id'] . ' ORDER BY ime')->fetchAll(); ?>
+<div class="card stack chat-wrap"><div class="chat-ppl" id="chat-ppl" data-csrf="<?= e(csrf()) ?>" data-zadnja="<?= (int)($por ? end($por)['id'] : 0) ?>"><?php foreach ($lcl as $c): ?><span class="chat-p" data-id="<?= (int)$c['id'] ?>" title="<?= e($c['ime']) ?>"><?= $c['foto'] ? '<div class="avatar sm photo"><img src="datoteka.php?osoblje=' . (int)$c['id'] . '" alt=""></div>' : m_av(null, 'sm') ?></span><?php endforeach; ?></div>
+<div class="meta">Upiši @Ime da netko dobije posebnu obavijest.</div>
 <div class="chat-list" id="chat-list"><?php if (!$por): ?><div class="meta">Još nema poruka.</div><?php endif; foreach ($por as $p): $ja = (int)$p['autor_id'] === (int)$k['id']; ?>
 <div class="chat-m<?= $ja ? ' ja' : '' ?>"><?php if (!$ja): ?><div class="chat-ko"><?= e($p['ime']) ?></div><?php endif; ?><div class="chat-b"><?= nl2br(e($p['tekst'])) ?></div><div class="chat-vr"><?= e(date('d.m. H:i', strtotime($p['kreirano']))) ?></div></div>
 <?php endforeach; ?></div>
 <form method="post" class="chat-in"><?= csrf_polje() ?><input type="hidden" name="akcija" value="chat_posalji"><input class="input" name="tekst" maxlength="2000" placeholder="Poruka…" required autocomplete="off"><button class="btn" type="submit">Pošalji</button></form></div>
-<script src="assets/app-mob.js?v=<?= asset_v('app-mob.js') ?>"></script><script>document.getElementById('chat-list').scrollTop=1e6</script>
+<div class="chat-pise" id="chat-pise"></div>
+<script src="assets/app-mob.js?v=<?= asset_v('app-mob.js') ?>"></script><script src="assets/chat.js?v=<?= asset_v('chat.js') ?>"></script>
 <?php elseif ($s === 'qr'):
     $tid = (int)($_GET['t'] ?? 0);
     $t = null;
@@ -293,7 +312,8 @@ if ($s === 'chat'):
 <?php endif; ?>
 <?php elseif ($s === 'profil'):
     $mm = $pdo->prepare('SELECT m.naziv FROM osoblje_momcadi om JOIN momcadi m ON m.id = om.momcad_id WHERE om.osoblje_id = ? ORDER BY m.id'); $mm->execute([$k['id']]); $mm = $mm->fetchAll(PDO::FETCH_COLUMN); ?>
-<div class="card stack"><div class="pf-hero" style="text-align:center"><?= m_av(null, 'xl') ?><h2><?= e($k['ime']) ?></h2><div class="meta"><?= e($k['email']) ?></div><?php if ($mm): ?><div class="meta">Zadužen za: <?= e(implode(', ', $mm)) ?></div><?php endif; ?></div></div>
+<div class="card stack"><div class="pf-hero" style="text-align:center"><?= !empty($k['foto']) ? '<div class="avatar xl photo"><img src="datoteka.php?osoblje=' . (int)$k['id'] . '" alt=""></div>' : m_av(null, 'xl') ?><h2><?= e($k['ime']) ?></h2><div class="meta"><?= e($k['email']) ?></div><?php if ($mm): ?><div class="meta">Zadužen za: <?= e(implode(', ', $mm)) ?></div><?php endif; ?></div></div>
+<form method="post" enctype="multipart/form-data" class="card stack"><?= csrf_polje() ?><input type="hidden" name="akcija" value="foto_trener"><h3>Fotografija</h3><input type="file" name="foto" accept="image/*" required><button class="btn" type="submit">Spremi fotografiju</button></form>
 <a class="btn ghost" href="trener.php?s=qr" style="display:block;text-align:center">Kreiranje QR koda</a>
 <div class="card stack"><h3>Promijeni lozinku</h3><form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="akcija" value="lozinka_nova">
 <label>Trenutna lozinka<input type="password" name="trenutna" required autocomplete="current-password"></label><label>Nova lozinka (najmanje 10 znakova)<input type="password" name="nova" required autocomplete="new-password"></label><label>Ponovi novu lozinku<input type="password" name="nova2" required autocomplete="new-password"></label><button class="btn" type="submit">Spremi lozinku</button></form></div>

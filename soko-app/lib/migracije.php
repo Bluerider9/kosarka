@@ -594,6 +594,16 @@ CREATE TABLE IF NOT EXISTS qr_skenirano (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 SQL;
 
+    $m['006_chat_status_foto'] = <<<'SQL'
+ALTER TABLE osoblje ADD COLUMN foto VARCHAR(120) NULL;
+
+CREATE TABLE IF NOT EXISTS chat_status (
+  osoblje_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  zadnje DATETIME NOT NULL,
+  pise_do DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+SQL;
+
     return $m;
 }
 

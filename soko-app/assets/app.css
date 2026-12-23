@@ -275,3 +275,7 @@ label.search input, .search input[type=text] { border:0 !important; box-shadow:n
 .izv-it .muted{color:#6b7585!important}
 .sd-day{width:98px}.cats a{flex-shrink:0;cursor:pointer}.cats{align-items:center}
 .card.fc-hero{color:#fff}.card.fc-hero .fc-num,.card.fc-hero .fc-eur{color:#fff}.card.fc-hero .btn.gold{background:var(--gold);color:var(--navy)}.card.challenge{background:var(--navy);color:#fff}.card.challenge h3,.card.challenge .meta,.card.challenge b{color:#fff}
+.chat-ppl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chat-p .avatar{box-shadow:0 0 0 2px #fff;opacity:.55}
+.chat-p.on .avatar{opacity:1;box-shadow:0 0 0 3px #39ff14,0 0 8px #39ff14}
+.chat-pise{min-height:18px;font-size:12px;color:var(--navy);opacity:.7;padding:0 4px}

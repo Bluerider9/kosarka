@@ -6,6 +6,13 @@ require __DIR__ . '/lib/app.php';
 
 $pdo = db(); $os = korisnik(); $k = $os ? $os + ['tip' => 'osoblje'] : korisnik_app();
 if (!$k) { http_response_code(403); exit('Prijava je potrebna.'); }
+if (isset($_GET['osoblje'])) {
+    if (($k['tip'] ?? '') !== 'osoblje') { http_response_code(404); exit('Nije pronađeno.'); }
+    $q = $pdo->prepare('SELECT foto FROM osoblje WHERE id = ?'); $q->execute([(int)$_GET['osoblje']]); $fn = (string)$q->fetchColumn();
+    $pf = dirname(__DIR__) . '/soko-uploads/osoblje/' . $fn;
+    if (!preg_match('#^[a-f0-9]+\.jpg$#', $fn) || !is_file($pf)) { http_response_code(404); exit('Nije pronađeno.'); }
+    header('Content-Type: image/jpeg'); header('Cache-Control: private, max-age=300'); header('X-Content-Type-Options: nosniff'); readfile($pf); exit;
+}
 $st = $pdo->prepare("SELECT * FROM dokumenti WHERE id = ? AND vrsta = 'lijecnicki' AND putanja IS NOT NULL"); $st->execute([(int)($_GET['id'] ?? 0)]); $d = $st->fetch();
 $smije = false;
 if ($d) {
