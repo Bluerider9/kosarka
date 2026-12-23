@@ -255,6 +255,16 @@ $dan_detalji = function (string $d) use ($pdo, $raspored_dan, $najave, $danas, $
         } else {
             $da = $nj['da']; $bar = '<div class="hdr-prog" style="background:#e9edf3;margin-top:6px"><i style="width:' . (int)round(100 * $da / $uk) . '%;background:#2e9d5b"></i></div><div class="meta">Najavilo dolazak ' . $da . ' od ' . $uk . ' · ne ' . brg($nj['ne'], 'dolazi', 'dolaze', 'dolazi') . '</div>';
         }
+        $lst = '';
+        if ($d <= $danas) {
+            $q = $pdo->prepare("SELECT c.ime, c.prezime, d.status FROM clanice c JOIN clanice_grupe cg ON cg.clanica_id = c.id LEFT JOIN dolasci d ON d.clanica_id = c.id AND d.grupa_id = cg.grupa_id AND d.datum = ? WHERE cg.grupa_id = ? AND c.aktivna = 1 ORDER BY c.prezime, c.ime"); $q->execute([$d, $gid]);
+            $TX = ['dosla' => 'Bila', 'kasni' => 'Kasnila', 'rano' => 'Otišla ranije', 'nije' => 'Nije bila', 'opravdano' => 'Opravdano'];
+        } else {
+            $q = $pdo->prepare("SELECT c.ime, c.prezime, n.odgovor AS status FROM clanice c JOIN clanice_grupe cg ON cg.clanica_id = c.id LEFT JOIN najave n ON n.clanica_id = c.id AND n.grupa_id = cg.grupa_id AND n.datum = ? WHERE cg.grupa_id = ? AND c.aktivna = 1 ORDER BY c.prezime, c.ime"); $q->execute([$d, $gid]);
+            $TX = ['da' => 'Dolazi', 'ne' => 'Ne dolazi'];
+        }
+        foreach ($q->fetchAll() as $c) { $t = $TX[$c['status'] ?? ''] ?? ($d <= $danas ? 'Nije zabilježeno' : 'Nije javila'); $lst .= '<div class="row" style="justify-content:space-between"><span>' . e($c['ime'] . ' ' . $c['prezime']) . '</span><span class="meta">' . e($t) . '</span></div>'; }
+        if ($lst) { $bar .= '<details><summary class="meta" style="cursor:pointer">Popis po igračici</summary><div class="stack">' . $lst . '</div></details>'; }
         $o .= '<div class="stack"><div class="row"><div class="time-block gold sm"><b>' . e($r['vrijeme_od']) . '</b></div><div class="grow"><h3>' . e(grupa_oznaka($r['naziv'])) . '</h3><div class="meta">' . e((string)$r['dvorana']) . '</div></div></div>' . $bar . '</div>';
     }
     foreach ($pdo->query("SELECT u.*, l.naziv AS liga, p.naziv AS protivnik FROM utakmice u JOIN lige l ON l.id = u.liga_id JOIN protivnici p ON p.id = u.protivnik_id WHERE u.datum = '" . e($d) . "'")->fetchAll() as $u) { $ima = true; $o .= '<div class="row"><div class="grow"><h3>' . e($u['liga']) . ' · ' . (int)$u['kolo'] . '. kolo</h3><div class="meta">' . e(m_par($u)) . ($u['nasi'] !== null ? ' · ' . (int)$u['nasi'] . ':' . (int)$u['njihovi'] : '') . '</div></div></div>'; }
