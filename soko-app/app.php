@@ -16,8 +16,9 @@ $TABOVI = ['roditelj' => ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'no
     'igracica' => ['pocetna' => 'Početna', 'raspored' => 'Raspored', 'novosti' => 'Novosti', 'myfalko' => 'MyFalko'],
     'fan' => ['pocetna' => 'Početna', 'kalendar' => 'Kalendar', 'podrska' => 'Podrži', 'ormar' => 'Ormar']][$uloga];
 if ($uloga === 'igracica' && !empty($dij['sen'])) { unset($TABOVI['myfalko']); }  // Seniorke: bez MyFalka, Ormara i izazova
-$s = array_key_exists($_GET['s'] ?? '', $TABOVI + ['obavijesti' => 1, 'novosti' => 1, 'ormar' => 1, 'dokumenti' => 1, 'vise' => 1]) ? $_GET['s'] : 'pocetna';
-if ($uloga === 'igracica' && !empty($dij['sen']) && in_array($_GET['s'] ?? '', ['myfalko', 'ormar'], true)) { $s = 'pocetna'; }
+$s = array_key_exists($_GET['s'] ?? '', $TABOVI + ['obavijesti' => 1, 'novosti' => 1, 'ormar' => 1, 'dokumenti' => 1, 'vise' => 1, 'skeniraj' => 1]) ? $_GET['s'] : 'pocetna';
+if ($uloga === 'igracica' && !empty($dij['sen']) && in_array($_GET['s'] ?? '', ['myfalko', 'ormar', 'skeniraj'], true)) { $s = 'pocetna'; }
+if ($s === 'skeniraj' && $uloga !== 'igracica') { $s = 'pocetna'; }
 $moje = fn(int $cid) => in_array($cid, array_map(fn($d) => (int)$d['id'], $djeca), true);
 $povrat = fn(string $s2) => 'app.php?s=' . $s2 . ($dij ? '&d=' . $dij['id'] : '');
 

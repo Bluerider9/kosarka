@@ -576,6 +576,24 @@ INSERT INTO ormar_zalihe (artikl_id, velicina, kolicina) VALUES (1010, 'XL', 0);
 INSERT INTO ormar_zalihe (artikl_id, velicina, kolicina) VALUES (1010, 'XXL', 0)
 SQL;
 
+    $m['005_qr'] = <<<'SQL'
+CREATE TABLE IF NOT EXISTS qr_termini (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tip VARCHAR(12) NOT NULL,
+  naziv VARCHAR(160) NOT NULL,
+  trener_id INT UNSIGNED NOT NULL,
+  kreirano DATETIME NOT NULL,
+  dodijeljeno DECIMAL(8,2) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS qr_skenirano (
+  termin_id INT UNSIGNED NOT NULL,
+  clanica_id INT UNSIGNED NOT NULL,
+  vrijeme DATETIME NOT NULL,
+  PRIMARY KEY (termin_id, clanica_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+SQL;
+
     return $m;
 }
 

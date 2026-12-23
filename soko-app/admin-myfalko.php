@@ -6,6 +6,7 @@ require __DIR__ . '/lib/admin.php';
 require __DIR__ . '/lib/clanice.php';
 require __DIR__ . '/lib/falcoini.php';
 require __DIR__ . '/lib/obavijesti.php';
+require_once __DIR__ . '/lib/app.php';
 
 $k = trazi_admina();
 $pdo = db();
@@ -23,6 +24,16 @@ if ($akcija !== null) {
     $g = null;
     $iznos = fn(string $f) => round(max(0, (float)str_replace(',', '.', (string)($_POST[$f] ?? '0'))), 2);
     switch ($akcija) {
+        case 'qr_dodijeli':
+            $tid = (int)($_POST['termin'] ?? 0); $iz = $iznos('iznos');
+            $q = $pdo->prepare("SELECT * FROM qr_termini WHERE id = ? AND tip = 'dogadjaj' AND dodijeljeno IS NULL"); $q->execute([$tid]); $t = $q->fetch();
+            if (!$t || $iz <= 0) { $g = 'Upiši iznos veći od 0.'; break; }
+            $sk = $pdo->prepare('SELECT clanica_id FROM qr_skenirano WHERE termin_id = ?'); $sk->execute([$tid]);
+            foreach ($sk->fetchAll(PDO::FETCH_COLUMN) as $cid) {
+                if (flc_dodaj($pdo, (int)$cid, $iz, $t['naziv'], 'qr', (string)$tid)) { obavijest_obitelji($pdo, (int)$cid, '', 'falcoini', 'Dobila si +' . flc($iz), $t['naziv']); }
+            }
+            $pdo->prepare('UPDATE qr_termini SET dodijeljeno = ? WHERE id = ?')->execute([$iz, $tid]);
+            break;
         case 'pravilo_spremi':
             $naziv = trim((string)($_POST['naziv'] ?? ''));
             if ($naziv === '') { $g = 'Naziv pravila je obavezan.'; break; }
@@ -156,6 +167,11 @@ $hid = fn(string $extra = '') => csrf_polje() . '<input type="hidden" name="tab"
   <label>Radnja<select name="smjer"><option value="dodaj">Dodijeli</option><option value="oduzmi">Oduzmi (traži razlog)</option></select></label>
   <label>Razlog<input type="text" name="razlog"></label></div>
   <button class="btn" name="akcija" value="flc_rucno" type="submit">Spremi</button></form>
+<h2 class="dan" style="margin-top:18px">Dolasci na događaje (QR)</h2>
+<?php $qd = $pdo->query("SELECT t.*, (SELECT COUNT(*) FROM qr_skenirano s WHERE s.termin_id = t.id) AS n FROM qr_termini t WHERE t.tip = 'dogadjaj' ORDER BY t.id DESC LIMIT 10")->fetchAll();
+if (!$qd): ?><div class="meta">Nema događaja. Trener ih stvara u Opcije → Kreiranje QR koda.</div><?php endif; foreach ($qd as $d): ?>
+<form method="post" class="forma" style="margin-bottom:10px"><?= $hid() ?><input type="hidden" name="termin" value="<?= (int)$d['id'] ?>"><div class="row spread"><b><?= e($d['naziv']) ?></b><span class="meta"><?= e(date('d.m.', strtotime($d['kreirano']))) ?> · skenirano <?= (int)$d['n'] ?></span></div>
+<?php if ($d['dodijeljeno'] !== null): ?><div class="meta">Dodijeljeno svima: <?= e(flc((float)$d['dodijeljeno'])) ?></div><?php else: ?><div class="dva"><label>Iznos (FLC)<input type="text" name="iznos"></label><button class="btn sm" name="akcija" value="qr_dodijeli" type="submit">Dodijeli svima</button></div><?php endif; ?></form><?php endforeach; ?>
 </div><div class="fal-c"><h2 class="dan">Ljestvica</h2>
 <div class="fal-sk"><table class="tbl"><tr><th>#</th><th>Članica</th><th>Stanje</th></tr><?php foreach ($rows as $i => $r): ?><tr><td><?= $i + 1 ?></td><td><a href="admin-clanica.php?id=<?= (int)$r['id'] ?>&amp;tab=ostalo"><?= e($r['prezime'] . ' ' . $r['ime']) ?></a></td><td><?= e(flc((float)$r['stanje'])) ?></td></tr><?php endforeach; ?></table></div></div><div class="fal-c">
 <h2 class="dan">Zadnjih 20 zapisa</h2>

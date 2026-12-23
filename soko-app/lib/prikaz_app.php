@@ -17,8 +17,9 @@ $raw = false;
 if ($uloga === 'igracica' && $s === 'pocetna' && $dol !== null) {
     $sub = '<span class="hdr-att">Dolaznost u sezoni <b>' . $dol . '%</b></span><div class="hdr-prog"><i style="width:' . $dol . '%"></i></div>'; $raw = true;
 }
+$qrIkona = ($uloga === 'igracica' && empty($dij['sen'])) ? '<a class="cog qr" href="app.php?s=skeniraj" aria-label="Skeniraj QR kod">' . ikona('qr', 22) . '</a>' : '';
 $GLOBALS['APPHDR'] = [$naslov, $sub,
-    '<a class="cog bell" href="app.php?s=obavijesti" aria-label="Obavijesti">' . ikona('bell', 22) . ($nepro ? '<span class="nb">' . $nepro . '</span>' : '') . '</a><a class="cog" href="app.php?s=vise" aria-label="Opcije">' . ikona('cog', 22) . '</a>', $raw];
+    $qrIkona . '<a class="cog bell" href="app.php?s=obavijesti" aria-label="Obavijesti">' . ikona('bell', 22) . ($nepro ? '<span class="nb">' . $nepro . '</span>' : '') . '</a><a class="cog" href="app.php?s=vise" aria-label="Opcije">' . ikona('cog', 22) . '</a>', $raw];
 $tb = '<nav class="tabbar">';
 foreach ($TABOVI as $id => $naz) { $tb .= '<a href="app.php?s=' . e($id) . ($dij ? '&amp;d=' . (int)$dij['id'] : '') . '"' . ($s === $id ? ' class="on"' : '') . '><span class="ico">' . ikona($IKONE[$id] ?? 'home', 22) . '</span>' . e($naz) . '</a>'; }
 $GLOBALS['TABBAR'] = $tb . '</nav>';
@@ -192,7 +193,15 @@ if ($s === 'novosti'):
 <?php endforeach; endif; endif;
 
 // ===== OBAVIJESTI =====
-if ($s === 'obavijesti'):
+if ($s === 'skeniraj'): ?>
+<div class="card stack qr-scan" id="qr-scan" data-csrf="<?= e(csrf()) ?>" style="text-align:center">
+<div class="viewfinder"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div class="laser"></div><video id="qr-video" playsinline muted style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><?= ikona('qr', 54) ?></div>
+<h2>Skeniraj QR kod</h2><p class="meta">Usmjeri kameru na QR kod koji prikazuje trener. Vrijedi za seniorsku utakmicu i događaje.</p>
+<button class="btn" type="button" id="qr-start">Pokreni kameru</button>
+<div class="rsvp-msg" id="qr-poruka" style="display:none"></div>
+<form id="qr-rucno" class="forma" style="text-align:left"><label>Ako kamera ne radi, upiši kod ispod QR-a<input type="text" id="qr-kod-unos" autocomplete="off" placeholder="SQR1.…"></label><button class="btn ghost" type="submit">Potvrdi kod</button></form>
+</div><script src="assets/qr.js?v=<?= asset_v('qr.js') ?>"></script>
+<?php elseif ($s === 'obavijesti'):
     $st = $pdo->prepare('SELECT * FROM obavijesti WHERE tip_korisnika = ? AND korisnik_id = ? ORDER BY id DESC LIMIT 40'); $st->execute([$uloga, $k['id']]); $ob = $st->fetchAll();
     if ($nepro): ?><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="obav_citaj"><input type="hidden" name="natrag" value="obavijesti"><button class="btn ghost" type="submit">Označi sve pročitanima</button></form><?php endif;
     if (!$ob): ?><div class="card"><div class="meta">Nema obavijesti.</div></div><?php endif; ?>

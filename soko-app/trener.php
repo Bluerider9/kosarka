@@ -8,7 +8,7 @@ require __DIR__ . '/lib/mob.php';
 $k = trazi_prijavu();
 $pdo = db();
 $danas = date('Y-m-d');
-$S = ['pocetna', 'ekipa', 'utakmice', 'kalendar', 'novosti', 'obavijesti', 'chat', 'profil'];
+$S = ['pocetna', 'ekipa', 'utakmice', 'kalendar', 'novosti', 'obavijesti', 'chat', 'profil', 'qr'];
 $s = in_array($_GET['s'] ?? '', $S, true) ? $_GET['s'] : 'pocetna';
 $grupe = grupe_korisnika($k);
 $gids = array_map(fn($g) => (int)$g['id'], $grupe);
@@ -84,6 +84,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         preusmjeri('trener.php?s=utakmice');
     }
+    if ($a === 'qr_novi') {
+        $tip = ($_POST['tip'] ?? '') === 'dogadjaj' ? 'dogadjaj' : 'utakmica';
+        $naziv = $tip === 'utakmica' ? 'Seniorska utakmica' : mb_substr(trim((string)($_POST['naziv'] ?? '')), 0, 160);
+        if ($naziv === '') { flash_app('Upiši naziv događaja.', true); preusmjeri('trener.php?s=qr'); }
+        $pdo->prepare('INSERT INTO qr_termini (tip, naziv, trener_id, kreirano) VALUES (?,?,?,?)')->execute([$tip, $naziv, $k['id'], date('Y-m-d H:i:s')]);
+        preusmjeri('trener.php?s=qr&t=' . (int)$pdo->lastInsertId());
+    }
     if ($a === 'lozinka_nova') {
         $tr = (string)($_POST['trenutna'] ?? ''); $n1 = (string)($_POST['nova'] ?? ''); $n2 = (string)($_POST['nova2'] ?? '');
         $h = $pdo->prepare('SELECT lozinka_hash FROM osoblje WHERE id = ?'); $h->execute([$k['id']]); $h = (string)$h->fetchColumn();
@@ -104,7 +111,7 @@ function trener_radovi_clanice(PDO $pdo, array $gids): array
     $in = implode(',', array_map('intval', $gids));
     return array_map('intval', $pdo->query("SELECT clanica_id FROM clanice_grupe GROUP BY clanica_id HAVING MIN(grupa_id) IN ($in)")->fetchAll(PDO::FETCH_COLUMN));
 }
-$NAS = ['chat' => 'Chat', 'profil' => 'Moj profil', 'pocetna' => 'Početna', 'ekipa' => 'Ekipa', 'utakmice' => 'Utakmice', 'kalendar' => 'Kalendar', 'novosti' => 'Novosti', 'obavijesti' => 'Obavijesti'];
+$NAS = ['chat' => 'Chat', 'profil' => 'Moj profil', 'qr' => 'QR kod', 'pocetna' => 'Početna', 'ekipa' => 'Ekipa', 'utakmice' => 'Utakmice', 'kalendar' => 'Kalendar', 'novosti' => 'Novosti', 'obavijesti' => 'Obavijesti'];
 trener_okvir($k, $s, $s === 'pocetna' ? 'Bok, ' . $k['ime'] . '!' : $NAS[$s]);
 
 /** najave za trening: [da, ne, nepoznato] */
@@ -265,9 +272,29 @@ if ($s === 'chat'):
 <?php endforeach; ?></div>
 <form method="post" class="chat-in"><?= csrf_polje() ?><input type="hidden" name="akcija" value="chat_posalji"><input class="input" name="tekst" maxlength="2000" placeholder="Poruka…" required autocomplete="off"><button class="btn" type="submit">Pošalji</button></form></div>
 <script src="assets/app-mob.js?v=<?= asset_v('app-mob.js') ?>"></script><script>document.getElementById('chat-list').scrollTop=1e6</script>
+<?php elseif ($s === 'qr'):
+    $tid = (int)($_GET['t'] ?? 0);
+    $t = null;
+    if ($tid) { $q = $pdo->prepare('SELECT * FROM qr_termini WHERE id = ?'); $q->execute([$tid]); $t = $q->fetch() ?: null; }
+    if ($t): ?>
+<div class="card stack" style="text-align:center"><h2><?= e($t['naziv']) ?></h2><div class="meta"><?= $t['tip'] === 'utakmica' ? 'Seniorska utakmica · bodovi se dodjeljuju sami' : 'Događaj · nagradu određuje admin' ?></div>
+<div class="qr-frame" id="qr-kod" style="margin:6px auto;max-width:260px"></div><div class="meta" id="qr-tekst" style="word-break:break-all;font-size:11px"></div>
+<div class="qr-timer" style="justify-content:center"><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--silver-100)" stroke-width="3"/><circle id="qr-arc" cx="18" cy="18" r="16" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="100.5" stroke-dashoffset="0" transform="rotate(-90 18 18)" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/></svg><span>Novi kod za <b id="qr-odb">30</b> s</span></div>
+<div class="meta">Igračice skeniraju kod u aplikaciji. Kod se sam mijenja svakih 30 sekundi.</div></div>
+<div class="card"><div class="row spread"><h3>Skenirano</h3><b id="qr-n" style="font-weight:900">0</b></div></div>
+<div id="qr-gen" data-termin="<?= (int)$t['id'] ?>"></div>
+<script src="assets/bwip-js.js?v=<?= asset_v('bwip-js.js') ?>"></script><script src="assets/qr.js?v=<?= asset_v('qr.js') ?>"></script>
+<?php else: ?>
+<div class="card stack"><h3>Novi QR kod</h3><form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="akcija" value="qr_novi">
+<label>Vrsta<select name="tip" id="qr-tip"><option value="utakmica">Seniorska utakmica</option><option value="dogadjaj">Događaj</option></select></label>
+<label>Naziv događaja (samo za događaj)<input type="text" name="naziv" maxlength="160" placeholder="npr. Turnir u Samoboru"></label>
+<button class="btn" type="submit">Prikaži QR kod</button></form>
+<div class="meta">Trening nema QR: dolazak na trening bilježiš u Dolascima.</div></div>
+<?php endif; ?>
 <?php elseif ($s === 'profil'):
     $mm = $pdo->prepare('SELECT m.naziv FROM osoblje_momcadi om JOIN momcadi m ON m.id = om.momcad_id WHERE om.osoblje_id = ? ORDER BY m.id'); $mm->execute([$k['id']]); $mm = $mm->fetchAll(PDO::FETCH_COLUMN); ?>
 <div class="card stack"><div class="pf-hero" style="text-align:center"><?= m_av(null, 'xl') ?><h2><?= e($k['ime']) ?></h2><div class="meta"><?= e($k['email']) ?></div><?php if ($mm): ?><div class="meta">Zadužen za: <?= e(implode(', ', $mm)) ?></div><?php endif; ?></div></div>
+<a class="btn ghost" href="trener.php?s=qr" style="display:block;text-align:center">Kreiranje QR koda</a>
 <div class="card stack"><h3>Promijeni lozinku</h3><form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="akcija" value="lozinka_nova">
 <label>Trenutna lozinka<input type="password" name="trenutna" required autocomplete="current-password"></label><label>Nova lozinka (najmanje 10 znakova)<input type="password" name="nova" required autocomplete="new-password"></label><label>Ponovi novu lozinku<input type="password" name="nova2" required autocomplete="new-password"></label><button class="btn" type="submit">Spremi lozinku</button></form></div>
 <form method="post" action="logout.php"><?= csrf_polje() ?><button class="btn ghost" type="submit" style="width:100%">Odjava</button></form>
