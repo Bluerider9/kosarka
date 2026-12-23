@@ -4,6 +4,7 @@ require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/app.php';
 require __DIR__ . '/lib/mob.php';
+require __DIR__ . '/lib/chat.php';
 
 $k = trazi_prijavu();
 $pdo = db();
@@ -23,16 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare("INSERT INTO dogadjaji_odgovori (dogadjaj_id, tip_korisnika, korisnik_id, odgovor, razlog) VALUES (?, 'osoblje', ?, ?, NULL)")->execute([$did, $k['id'], $odg]);
     }
     if ($a === 'chat_posalji') {
-        $tekst = trim((string)($_POST['tekst'] ?? ''));
-        if ($tekst !== '' && mb_strlen($tekst) <= 2000) {
-            $pdo->prepare('INSERT INTO chat_poruke (autor_id, tekst, kreirano) VALUES (?,?,?)')->execute([$k['id'], $tekst, date('Y-m-d H:i:s')]);
-            foreach ($pdo->query('SELECT id, ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1)')->fetchAll() as $o) {
-                if ((int)$o['id'] === (int)$k['id']) { continue; }
-                $sp = stripos($tekst, '@' . $o['ime']) !== false;
-                obavijesti_dodaj($pdo, 'osoblje', (int)$o['id'], 'chat', ($sp ? 'Chat: ' . $k['ime'] . ' te spominje' : 'Chat: ' . $k['ime']), $tekst, 'chat');
-            }
-        }
-        $pdo->prepare("UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? AND vrsta = 'chat'")->execute([$k['id']]);
+        chat_posalji($pdo, $k, (string)($_POST['tekst'] ?? ''));
         preusmjeri('trener.php?s=chat');
     }
     if ($a === 'zelja') {
@@ -322,18 +314,8 @@ if ($s === 'novosti'):
 endif;
 
 if ($s === 'chat'):
-    $pdo->prepare("UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? AND vrsta = 'chat'")->execute([$k['id']]);
-    $por = array_reverse($pdo->query('SELECT c.*, o.ime FROM chat_poruke c JOIN osoblje o ON o.id = c.autor_id ORDER BY c.id DESC LIMIT 100')->fetchAll());
-    $cl = $pdo->query('SELECT ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1) ORDER BY ime')->fetchAll(PDO::FETCH_COLUMN); ?>
-<?php $lcl = $pdo->query('SELECT id, ime, foto FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1) AND id <> ' . (int)$k['id'] . ' ORDER BY ime')->fetchAll(); ?>
-<div class="card stack chat-wrap"><div class="chat-ppl" id="chat-ppl" data-csrf="<?= e(csrf()) ?>" data-zadnja="<?= (int)($por ? end($por)['id'] : 0) ?>"><?php foreach ($lcl as $c): ?><span class="chat-p" data-id="<?= (int)$c['id'] ?>" title="<?= e($c['ime']) ?>"><?= $c['foto'] ? '<div class="avatar sm photo"><img src="datoteka.php?osoblje=' . (int)$c['id'] . '" alt=""></div>' : m_av(null, 'sm') ?></span><?php endforeach; ?></div>
-<div class="meta">Upiši @Ime da netko dobije posebnu obavijest.</div>
-<div class="chat-list" id="chat-list"><?php if (!$por): ?><div class="meta">Još nema poruka.</div><?php endif; foreach ($por as $p): $ja = (int)$p['autor_id'] === (int)$k['id']; ?>
-<div class="chat-m<?= $ja ? ' ja' : '' ?>"><?php if (!$ja): ?><div class="chat-ko"><?= e($p['ime']) ?></div><?php endif; ?><div class="chat-b"><?= nl2br(e($p['tekst'])) ?></div><div class="chat-vr"><?= e(date('d.m. H:i', strtotime($p['kreirano']))) ?></div></div>
-<?php endforeach; ?></div>
-<form method="post" class="chat-in"><?= csrf_polje() ?><input type="hidden" name="akcija" value="chat_posalji"><input class="input" name="tekst" maxlength="2000" placeholder="Poruka…" required autocomplete="off"><button class="btn" type="submit">Pošalji</button></form></div>
-<div class="chat-pise" id="chat-pise"></div>
-<script src="assets/app-mob.js?v=<?= asset_v('app-mob.js') ?>"></script><script src="assets/chat.js?v=<?= asset_v('chat.js') ?>"></script>
+    chat_komponenta($pdo, $k, 'trener.php?s=chat'); ?>
+<script src="assets/chat.js?v=<?= asset_v('chat.js') ?>"></script>
 <?php elseif ($s === 'qr'):
     $tid = (int)($_GET['t'] ?? 0);
     $t = null;

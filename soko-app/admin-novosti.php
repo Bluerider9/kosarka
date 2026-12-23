@@ -5,6 +5,7 @@ require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/admin.php';
 require __DIR__ . '/lib/clanice.php';
 require __DIR__ . '/lib/obavijesti.php';
+require __DIR__ . '/lib/chat.php';
 
 $k = trazi_admina();
 $pdo = db();
@@ -92,16 +93,7 @@ if ($akcija !== null) {
             flash('Obrisano.');
         }
     } elseif ($akcija === 'chat_posalji') {
-        $tekst = trim((string)($_POST['tekst'] ?? ''));
-        if ($tekst === '' || mb_strlen($tekst) > 2000) { $g = 'Poruka je prazna ili preduga.'; }
-        else {
-            $pdo->prepare('INSERT INTO chat_poruke (autor_id, tekst, kreirano) VALUES (?,?,?)')->execute([$k['id'], $tekst, date('Y-m-d H:i:s')]);
-            foreach ($pdo->query('SELECT id, ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1)')->fetchAll() as $o) {
-                if ((int)$o['id'] === (int)$k['id']) { continue; }
-                $spomenut = stripos($tekst, '@' . $o['ime']) !== false;
-                obavijesti_dodaj($pdo, 'osoblje', (int)$o['id'], 'chat', ($spomenut ? 'Chat: ' . $k['ime'] . ' te spominje' : 'Chat: ' . $k['ime']), $tekst, 'chat');
-            }
-        }
+        if (!chat_posalji($pdo, $k, (string)($_POST['tekst'] ?? ''))) { $g = 'Poruka je prazna ili preduga.'; }
         $vrati = 'admin-novosti.php?tab=chat';
     }
     if ($g) { flash($g, true); }
@@ -115,17 +107,8 @@ admin_zaglavlje('Novosti', $k, 'admin-novosti.php');
 <nav class="anav baza-tabs"><a href="?tab=novosti"<?= $tab === 'novosti' ? ' class="on"' : '' ?>>Novosti i ankete</a><a href="?tab=chat"<?= $tab === 'chat' ? ' class="on"' : '' ?>>Chat osoblja</a></nav>
 
 <?php if ($tab === 'chat'):
-    $por = $pdo->query('SELECT c.*, o.ime FROM chat_poruke c JOIN osoblje o ON o.id = c.autor_id ORDER BY c.id DESC LIMIT 100')->fetchAll();
-    $por = array_reverse($por);
-    $clanovi = $pdo->query('SELECT ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1) ORDER BY ime')->fetchAll(PDO::FETCH_COLUMN);
-?>
-<p class="muted">Zajednički razgovor admina i trenera. Svatko dobiva obavijest; ako upišeš @Ime, ta osoba dobiva posebnu obavijest. Članovi: <?= e(implode(', ', $clanovi)) ?>.</p>
-<div class="chat">
-<?php if (!$por): ?><div class="muted">Još nema poruka.</div><?php endif; ?>
-<?php foreach ($por as $p): $moja = (int)$p['autor_id'] === (int)$k['id']; ?>
-  <div class="msg<?= $moja ? ' moja' : '' ?>"><?php if (!$moja): ?><strong><?= e($p['ime']) ?></strong><?php endif; ?><div><?= nl2br(e($p['tekst'])) ?></div><small><?= e(date('d.m. H:i', strtotime($p['kreirano']))) ?></small></div>
-<?php endforeach; ?></div>
-<form method="post" class="forma"><?= csrf_polje() ?><label>Nova poruka<textarea name="tekst" rows="2" maxlength="2000" required></textarea></label><button class="btn" name="akcija" value="chat_posalji" type="submit">Pošalji</button></form>
+    chat_komponenta($pdo, $k, 'admin-novosti.php?tab=chat'); ?>
+<script src="assets/chat.js?v=<?= asset_v('chat.js') ?>"></script>
 
 <?php else:
     $novosti = $pdo->query('SELECT n.*, (SELECT COUNT(*) FROM novosti_status s WHERE s.novost_id = n.id AND s.procitano IS NOT NULL) AS citalo, (SELECT COUNT(*) FROM novosti_status s2 WHERE s2.novost_id = n.id) AS ukupno FROM novosti n ORDER BY n.skica DESC, n.prikvaceno DESC, n.kreirano DESC')->fetchAll();

@@ -279,3 +279,15 @@ label.search input, .search input[type=text] { border:0 !important; box-shadow:n
 .chat-p .avatar{box-shadow:0 0 0 2px #fff;opacity:.55}
 .chat-p.on .avatar{opacity:1;box-shadow:0 0 0 3px #39ff14,0 0 8px #39ff14}
 .chat-pise{min-height:18px;font-size:12px;color:var(--navy);opacity:.7;padding:0 4px}
+/* chat: oznake, nova poruka, prijedlozi */
+.chat-listwrap{position:relative;display:flex;flex-direction:column;min-height:0;flex:1}
+.chat-listwrap .chat-list{flex:1}
+.chat-nova{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#182454;color:#fff;border:0;border-radius:99px;padding:7px 14px;font:700 12px Montserrat,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.chat-at{font-weight:800;color:#182454;background:rgba(24,36,84,.10);border-radius:6px;padding:0 3px}
+.chat-m.ja .chat-at{color:#fff;background:rgba(255,255,255,.2)}
+.chat-at.ja{background:#F0B64E;color:#182454}
+.chat-in{position:relative}
+.chat-sug{position:absolute;left:0;bottom:100%;background:#fff;border:1px solid #d9deea;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);overflow:hidden;min-width:200px;z-index:5}
+.chat-sug button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 14px;font:600 14px Montserrat,sans-serif;color:#182454;cursor:pointer}
+.chat-sug button:hover{background:#eef0f6}
+.chat-sug[hidden],.chat-nova[hidden]{display:none}
