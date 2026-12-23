@@ -124,3 +124,27 @@ function trener_utakmice(PDO $pdo, array $k, bool $odigrane, int $limit = 10): a
 function grupa_oznaka(string $naziv): string { return $naziv === 'U14' ? 'U14/U16/U18' : $naziv; }
 
 if (!function_exists('flash_app')) { function flash_app(string $t, bool $g = false): void { $_SESSION['flash'] = ['t' => $t, 'g' => $g]; } }
+
+/** Statusna traka tjednog izazova na Početnoj igračice (samo kad je izazov objavljen i članica priključena). */
+function m_izazov_traka(PDO $pdo, array $dij, string $danas): string
+{
+    if (!empty($dij['sen'])) { return ''; }
+    $pon = date('Y-m-d', strtotime('monday this week', strtotime($danas)));
+    $pub = !empty($dij['skola']) ? 'skola' : 'selekcija';
+    $q = $pdo->prepare('SELECT * FROM izazovi WHERE tjedan_od = ? AND publika = ?'); $q->execute([$pon, $pub]); $iz = $q->fetch();
+    if (!$iz) { return ''; }
+    $q = $pdo->prepare('SELECT * FROM izazovi_sudionice WHERE izazov_id = ? AND clanica_id = ?'); $q->execute([$iz['id'], $dij['id']]); $sd = $q->fetch();
+    if (!$sd) { return ''; }
+    $nagrada = flc((float)$iz['nagrada']); $pct = 0;
+    if ($iz['vrsta'] === 'dolasci') {
+        $q = $pdo->prepare("SELECT COUNT(*) FROM dolasci WHERE clanica_id = ? AND datum >= ? AND status IN ('dosla','kasni','rano')"); $q->execute([$dij['id'], $pon]);
+        $br = (int)$q->fetchColumn(); $uk = max(1, (int)$iz['treninga']);
+        $tekst = $br . ' od ' . $uk . ' treninga'; $pct = min(100, (int)round(100 * $br / $uk));
+        if ($br >= $uk) { $tekst = 'Ispunjeno · +' . $nagrada; }
+    } else {
+        $m = ['u tijeku' => ['Pošalji ' . ($iz['vrsta'] === 'video' ? 'video' : 'fotografiju'), 0], 'ceka' => ['Čeka odobrenje trenera', 60], 'odobreno' => ['Ispunjeno · +' . $nagrada, 100], 'odbijeno' => ['Zaključano', 0]];
+        [$tekst, $pct] = $m[$sd['status']] ?? [$sd['status'], 0];
+    }
+    $rok = date('d.m.', strtotime("$pon +6 day"));
+    return '<a class="card challenge stack" href="app.php?s=myfalko" style="display:block;text-decoration:none;color:inherit"><div class="row"><div class="grow"><h3>' . e((string)$iz['naslov']) . '</h3><div class="meta">' . e($tekst) . '</div></div><div class="meta">do ' . e($rok) . '</div></div><div class="hdr-prog" style="margin-top:8px"><i style="width:' . $pct . '%"></i></div></a>';
+}

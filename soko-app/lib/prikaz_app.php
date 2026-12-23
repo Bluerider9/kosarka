@@ -97,6 +97,7 @@ if ($s === 'pocetna'):
 <a class="btn ghost" href="app.php?s=vise">Profil ›</a></div>
 <?php else: ?>
 <?= m_tjedan($pdo, $dij, false, $danas) ?>
+<?= m_izazov_traka($pdo, $dij, $danas) ?>
 <?php endif;
     echo $trening_blok();
     if (!$dij['skola']):
