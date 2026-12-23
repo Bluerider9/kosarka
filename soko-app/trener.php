@@ -8,7 +8,7 @@ require __DIR__ . '/lib/mob.php';
 $k = trazi_prijavu();
 $pdo = db();
 $danas = date('Y-m-d');
-$S = ['pocetna', 'ekipa', 'utakmice', 'kalendar', 'novosti', 'obavijesti'];
+$S = ['pocetna', 'ekipa', 'utakmice', 'kalendar', 'novosti', 'obavijesti', 'chat', 'profil'];
 $s = in_array($_GET['s'] ?? '', $S, true) ? $_GET['s'] : 'pocetna';
 $grupe = grupe_korisnika($k);
 $gids = array_map(fn($g) => (int)$g['id'], $grupe);
@@ -22,11 +22,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare("DELETE FROM dogadjaji_odgovori WHERE dogadjaj_id = ? AND tip_korisnika = 'osoblje' AND korisnik_id = ?")->execute([$did, $k['id']]);
         $pdo->prepare("INSERT INTO dogadjaji_odgovori (dogadjaj_id, tip_korisnika, korisnik_id, odgovor, razlog) VALUES (?, 'osoblje', ?, ?, NULL)")->execute([$did, $k['id'], $odg]);
     }
+    if ($a === 'chat_posalji') {
+        $tekst = trim((string)($_POST['tekst'] ?? ''));
+        if ($tekst !== '' && mb_strlen($tekst) <= 2000) {
+            $pdo->prepare('INSERT INTO chat_poruke (autor_id, tekst, kreirano) VALUES (?,?,?)')->execute([$k['id'], $tekst, date('Y-m-d H:i:s')]);
+            foreach ($pdo->query('SELECT id, ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1)')->fetchAll() as $o) {
+                if ((int)$o['id'] === (int)$k['id']) { continue; }
+                $sp = stripos($tekst, '@' . $o['ime']) !== false;
+                obavijesti_dodaj($pdo, 'osoblje', (int)$o['id'], 'chat', ($sp ? 'Chat: ' . $k['ime'] . ' te spominje' : 'Chat: ' . $k['ime']), $tekst, 'chat');
+            }
+        }
+        $pdo->prepare("UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? AND vrsta = 'chat'")->execute([$k['id']]);
+        preusmjeri('trener.php?s=chat');
+    }
+    if ($a === 'lozinka_nova') {
+        $tr = (string)($_POST['trenutna'] ?? ''); $n1 = (string)($_POST['nova'] ?? ''); $n2 = (string)($_POST['nova2'] ?? '');
+        $h = $pdo->prepare('SELECT lozinka_hash FROM osoblje WHERE id = ?'); $h->execute([$k['id']]); $h = (string)$h->fetchColumn();
+        if (!password_verify($tr, $h)) { flash_app('Trenutna lozinka nije ispravna.', true); }
+        elseif ($n1 !== $n2) { flash_app('Nove lozinke nisu iste.', true); }
+        elseif ($m = lozinka_ok($n1, 10)) { flash_app($m, true); }
+        else { $pdo->prepare('UPDATE osoblje SET lozinka_hash = ? WHERE id = ?')->execute([password_hash($n1, PASSWORD_DEFAULT), $k['id']]); flash_app('Lozinka je promijenjena.'); }
+        preusmjeri('trener.php?s=profil');
+    }
     if ($a === 'obav_citaj') { $pdo->prepare("UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = 'osoblje' AND korisnik_id = ?")->execute([$k['id']]); }
     preusmjeri('trener.php?s=' . urlencode((string)($_POST['natrag'] ?? 'pocetna')));
 }
 
-$NAS = ['pocetna' => 'Početna', 'ekipa' => 'Ekipa', 'utakmice' => 'Utakmice', 'kalendar' => 'Kalendar', 'novosti' => 'Novosti', 'obavijesti' => 'Obavijesti'];
+$NAS = ['chat' => 'Chat', 'profil' => 'Moj profil', 'pocetna' => 'Početna', 'ekipa' => 'Ekipa', 'utakmice' => 'Utakmice', 'kalendar' => 'Kalendar', 'novosti' => 'Novosti', 'obavijesti' => 'Obavijesti'];
 trener_okvir($k, $s, $s === 'pocetna' ? 'Bok, ' . $k['ime'] . '!' : $NAS[$s]);
 
 /** najave za trening: [da, ne, nepoznato] */
@@ -149,7 +171,23 @@ if ($s === 'novosti'):
 <?php endforeach; endif;
 endif;
 
-if ($s === 'obavijesti'):
+if ($s === 'chat'):
+    $pdo->prepare("UPDATE obavijesti SET procitano = 1 WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? AND vrsta = 'chat'")->execute([$k['id']]);
+    $por = array_reverse($pdo->query('SELECT c.*, o.ime FROM chat_poruke c JOIN osoblje o ON o.id = c.autor_id ORDER BY c.id DESC LIMIT 100')->fetchAll());
+    $cl = $pdo->query('SELECT ime FROM osoblje WHERE aktivan = 1 AND (uloga_trener = 1 OR uloga_admin = 1) ORDER BY ime')->fetchAll(PDO::FETCH_COLUMN); ?>
+<div class="card stack chat-wrap"><div class="meta">Admin i treneri: <?= e(implode(', ', $cl)) ?>. Upiši @Ime da netko dobije posebnu obavijest.</div>
+<div class="chat-list" id="chat-list"><?php if (!$por): ?><div class="meta">Još nema poruka.</div><?php endif; foreach ($por as $p): $ja = (int)$p['autor_id'] === (int)$k['id']; ?>
+<div class="chat-m<?= $ja ? ' ja' : '' ?>"><?php if (!$ja): ?><div class="chat-ko"><?= e($p['ime']) ?></div><?php endif; ?><div class="chat-b"><?= nl2br(e($p['tekst'])) ?></div><div class="chat-vr"><?= e(date('d.m. H:i', strtotime($p['kreirano']))) ?></div></div>
+<?php endforeach; ?></div>
+<form method="post" class="chat-in"><?= csrf_polje() ?><input type="hidden" name="akcija" value="chat_posalji"><input class="input" name="tekst" maxlength="2000" placeholder="Poruka…" required autocomplete="off"><button class="btn" type="submit">Pošalji</button></form></div>
+<script src="assets/app-mob.js?v=<?= asset_v('app-mob.js') ?>"></script><script>document.getElementById('chat-list').scrollTop=1e6</script>
+<?php elseif ($s === 'profil'):
+    $mm = $pdo->prepare('SELECT m.naziv FROM osoblje_momcadi om JOIN momcadi m ON m.id = om.momcad_id WHERE om.osoblje_id = ? ORDER BY m.id'); $mm->execute([$k['id']]); $mm = $mm->fetchAll(PDO::FETCH_COLUMN); ?>
+<div class="card stack"><div class="pf-hero" style="text-align:center"><?= m_av(null, 'xl') ?><h2><?= e($k['ime']) ?></h2><div class="meta"><?= e($k['email']) ?></div><?php if ($mm): ?><div class="meta">Zadužen za: <?= e(implode(', ', $mm)) ?></div><?php endif; ?></div></div>
+<div class="card stack"><h3>Promijeni lozinku</h3><form method="post" class="forma"><?= csrf_polje() ?><input type="hidden" name="akcija" value="lozinka_nova">
+<label>Trenutna lozinka<input type="password" name="trenutna" required autocomplete="current-password"></label><label>Nova lozinka (najmanje 10 znakova)<input type="password" name="nova" required autocomplete="new-password"></label><label>Ponovi novu lozinku<input type="password" name="nova2" required autocomplete="new-password"></label><button class="btn" type="submit">Spremi lozinku</button></form></div>
+<form method="post" action="logout.php"><?= csrf_polje() ?><button class="btn ghost" type="submit" style="width:100%">Odjava</button></form>
+<?php elseif ($s === 'obavijesti'):
     $st = $pdo->prepare("SELECT * FROM obavijesti WHERE tip_korisnika = 'osoblje' AND korisnik_id = ? ORDER BY id DESC LIMIT 40"); $st->execute([$k['id']]); $ob = $st->fetchAll();
     if (array_filter($ob, fn($o) => !$o['procitano'])): ?><form method="post"><?= csrf_polje() ?><input type="hidden" name="akcija" value="obav_citaj"><input type="hidden" name="natrag" value="obavijesti"><button class="btn ghost" type="submit">Označi sve pročitanima</button></form><?php endif;
     if (!$ob): ?><div class="card"><div class="meta">Nema obavijesti.</div></div><?php endif; ?>

@@ -89,8 +89,10 @@ function trener_okvir(array $k, string $s, string $naslov, string $sub = ''): vo
     $nep = (int)$q->fetchColumn();
     $GLOBALS['SHELL'] = 'usr';
     $GLOBALS['APPHDR'] = [$naslov, $sub ?: $k['ime'],
-        '<a class="cog bell" href="trener.php?s=obavijesti" aria-label="Obavijesti">' . ikona('bell', 22) . ($nep ? '<span class="nb">' . $nep . '</span>' : '') . '</a>'
-        . (!empty($k['uloga_admin']) ? '<a class="cog" href="admin.php?x=1" aria-label="Admin">' . ikona('cog', 22) . '</a>' : '')
+        '<a class="cog" href="trener.php?s=chat" aria-label="Chat">' . ikona('chat', 22) . '</a>'
+        . '<a class="cog bell" href="trener.php?s=obavijesti" aria-label="Obavijesti">' . ikona('bell', 22) . ($nep ? '<span class="nb">' . $nep . '</span>' : '') . '</a>'
+        . '<a class="cog" href="trener.php?s=profil" aria-label="Moj profil">' . ikona('user', 22) . '</a>'
+        . (!empty($k['uloga_admin']) ? '<a class="cog" href="admin.php?x=1" aria-label="Admin">' . ikona('cog', 22) . '</a>' : '<a class="cog" href="trener.php?s=profil" aria-label="Moj profil">' . ikona('cog', 22) . '</a>')
         . '<form method="post" action="logout.php" style="display:inline">' . csrf_polje() . '<button class="cog" type="submit" aria-label="Odjava" style="border:0">' . ikona('lock', 22) . '</button></form>'];
     $tab = ['pocetna' => ['Početna', 'home'], 'ekipa' => ['Ekipa', 'users'], 'utakmice' => ['Utakmice', 'cup'], 'kalendar' => ['Kalendar', 'cal'], 'novosti' => ['Novosti', 'news']];
     $tb = '<nav class="tabbar">';
