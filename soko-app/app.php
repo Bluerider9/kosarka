@@ -104,6 +104,25 @@ if ($a !== null) {
             $pdo->prepare("UPDATE izazovi_sudionice SET rad = ?, status = 'ceka' WHERE izazov_id = ? AND clanica_id = ? AND status = 'u tijeku'")->execute([$opis, $iid, $dij['id']]);
             flash_app('Rad je poslan na odobrenje.');
             break;
+        case 'lij_ucitaj':
+            if (!$rod) { break; }
+            $cid = (int)($_POST['clanica'] ?? 0); $dat = (string)($_POST['datum'] ?? ''); $f = $_FILES['foto'] ?? null;
+            if (!$moje($cid) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dat) || $dat > $danas) { flash_app('Upiši datum pregleda (ne u budućnosti).', true); break; }
+            if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 8 * 1024 * 1024) { flash_app('Odaberi fotografiju pregleda (do 8 MB).', true); break; }
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+            $im = $mime === 'image/jpeg' ? @imagecreatefromjpeg($f['tmp_name']) : ($mime === 'image/png' ? @imagecreatefrompng($f['tmp_name']) : false);
+            if (!$im) { flash_app('Dopuštene su samo JPG i PNG fotografije.', true); break; }
+            $w = imagesx($im); $h = imagesy($im); $m = max($w, $h);
+            if ($m > 1600) { $r = 1600 / $m; $im = imagescale($im, (int)round($w * $r), (int)round($h * $r)); }
+            $dir = dirname(__DIR__) . '/soko-uploads/lijecnicki'; if (!is_dir($dir)) { @mkdir($dir, 0750, true); }
+            $ime = bin2hex(random_bytes(12)) . '.jpg'; imagejpeg($im, $dir . '/' . $ime, 82);
+            $cc = $pdo->prepare('SELECT ime, prezime FROM clanice WHERE id = ?'); $cc->execute([$cid]); $cc = $cc->fetch();
+            $pdo->prepare("DELETE FROM dokumenti WHERE vrsta = 'lijecnicki' AND clanica_id = ? AND datum = ?")->execute([$cid, $dat]);
+            $pdo->prepare("INSERT INTO dokumenti (vrsta, clanica_id, naziv, putanja, datum, status, ucitao_tip, ucitao_id, kreirano, istice) VALUES ('lijecnicki',?,?,?,?,'ceka','roditelj',?,?,?)")
+                ->execute([$cid, $cc['ime'] . ' ' . $cc['prezime'] . '_' . datum_u_hr($dat), 'lijecnicki/' . $ime, $dat, $k['id'], date('Y-m-d H:i:s'), date('Y-m-d', strtotime($dat . ' +1 year'))]);
+            flash_app('Pregled je poslan klubu na potvrdu.');
+            preusmjeri('app.php?s=dokumenti');
+            break;
         case 'upit_sponzor':
             if ($uloga !== 'fan') { break; }
             $pak = mb_substr(trim((string)($_POST['paket'] ?? '')), 0, 60);

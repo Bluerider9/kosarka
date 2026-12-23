@@ -142,9 +142,9 @@ $hid = fn() => csrf_polje();
   <div class="dva"><label>Članica<select name="clanica"><option value="0">—</option><?php foreach ($clanice as $c): ?><option value="<?= (int)$c['id'] ?>"><?= e($c['prezime'] . ' ' . $c['ime']) ?></option><?php endforeach; ?></select></label>
   <label>Datum pregleda (dd.mm.gggg)<input type="text" name="datum" required></label></div>
   <button class="btn" name="akcija" value="lij_novi" type="submit">Upiši</button>
-  <p class="muted">Potvrđeni pregled vrijedi godinu dana i sam postavlja "Liječnički pregled do" na profilu. Učitavanje fotografije pregleda dolazi u sloju aplikacije, uz pravnu provjeru čuvanja zdravstvenih podataka maloljetnica.</p></form>
+  <p class="muted">Potvrđeni pregled vrijedi godinu dana i sam postavlja "Liječnički pregled do" na profilu. Roditelji sami učitavaju fotografiju u aplikaciji (sprema se izvan weba, vidi je samo admin i roditelj).</p></form>
 <?php if ($lij): ?><table class="tbl"><tr><th>Članica</th><th>Pregled</th><th>Vrijedi do</th><th>Status</th><th></th></tr>
-<?php foreach ($lij as $d): ?><tr><td><?= e($d['prezime'] . ' ' . $d['ime']) ?></td><td><?= e(datum_u_hr($d['datum'])) ?></td><td><?= e(datum_u_hr($d['istice'])) ?></td>
+<?php foreach ($lij as $d): ?><tr><td><?= e($d['prezime'] . ' ' . $d['ime']) ?></td><td><?= e(datum_u_hr($d['datum'])) ?><?= $d['putanja'] ? ' · <a href="datoteka.php?id=' . (int)$d['id'] . '" target="_blank">fotografija</a>' : '' ?></td><td><?= e(datum_u_hr($d['istice'])) ?></td>
   <td><span class="tag<?= $d['status'] === 'odbijeno' ? ' nije' : '' ?>"><?= e($ST[$d['status']] ?? $d['status']) ?></span><?= $d['razlog'] ? '<div class="muted">' . e($d['razlog']) . '</div>' : '' ?></td>
   <td><?php if ($d['status'] === 'ceka'): ?><form method="post" style="display:flex;gap:6px;flex-wrap:wrap"><?= $hid() ?><input type="hidden" name="id" value="<?= (int)$d['id'] ?>"><button class="btn sm" name="akcija" value="lij_potvrdi" type="submit">Potvrdi</button>
     <input type="text" name="razlog" placeholder="razlog odbijanja" size="14"><button class="btn sm crv" name="akcija" value="lij_odbij" type="submit">Odbij</button></form>
